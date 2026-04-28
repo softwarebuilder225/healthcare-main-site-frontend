@@ -16,7 +16,7 @@ import { MenuOutlined } from "@ant-design/icons";
 import {
   enterProtocolSectionChat,
   filterProtocolSectionChatHistory,
-  getProtocolConverstion,
+  getProtocolConversation,
   myTrialsDetail,
   startNewChat,
   deleteConversation,
@@ -304,7 +304,7 @@ export default function KScribeGenerateDocumentPage({
     setChatEnterLoading(true);
     setChatEnterError(null);
     try {
-      const conversation = await getProtocolConverstion(deliverableId, conversationId);
+      const conversation = await getProtocolConversation(deliverableId, conversationId);
       setCurrentConversation(conversation ?? null);
       setMessages(Array.isArray(conversation?.messages) ? conversation.messages : []);
     } catch (err: any) {

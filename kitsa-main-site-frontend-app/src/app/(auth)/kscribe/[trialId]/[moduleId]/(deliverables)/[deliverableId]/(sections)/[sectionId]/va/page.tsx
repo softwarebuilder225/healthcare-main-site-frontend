@@ -18,7 +18,7 @@ import { MenuOutlined } from "@ant-design/icons";
 import {
   enterProtocolSectionChat,
   filterProtocolSectionChatHistory,
-  getProtocolConverstion,
+  getProtocolConversation,
   myTrialsDetail,
   startNewChat,
   deleteConversation,
@@ -268,7 +268,7 @@ export default function KScribeValidatePage() {
 
   const fetchConversation = useCallback(async (conversationId: number) => {
     try {
-      const conversation = await getProtocolConverstion(deliverableId, conversationId);
+      const conversation = await getProtocolConversation(deliverableId, conversationId);
       setCurrentConversation(conversation);
       currentConversationIdRef.current = conversation?.conversation_id ?? null;
       setMessages(conversation?.messages ?? []);

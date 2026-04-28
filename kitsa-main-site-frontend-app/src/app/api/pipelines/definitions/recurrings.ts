@@ -38,14 +38,17 @@ export const createRecurringRun = async (data: any) => {
     const { pipeline_id, ...others } = data;
     const response = await apiClient.post(
       `/manage/pipelines/recurring-run/create/${pipeline_id}`,
-      others
+      others,
     );
     return handleApiResponse(response, {
       skipDataStatusCheck: true,
       defaultErrorMessage: "Failed to create recurring run",
     });
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while creating recurring run");
+    handleApiError(
+      error,
+      "An unexpected error occurred while creating recurring run",
+    );
   }
 };
 
@@ -56,30 +59,16 @@ export const updateRecurringRun = async (data: any) => {
     const { id, pipeline_id, ...others } = data;
     const response = await apiClient.put(
       `/manage/pipelines/recurring-run/update/${pipeline_id}/${id}`,
-      others
+      others,
     );
     return handleApiResponse(response, {
       skipDataStatusCheck: true,
       defaultErrorMessage: "Failed to update recurring run",
     });
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while updating recurring run");
-  }
-};
-
-export const deleteRecurringRun = async (
-  pipeline_id: string,
-  recurring_run_id: number
-) => {
-  try {
-    const response = await apiClient.delete(
-      `/manage/pipelines/recurring-run/delete/${pipeline_id}/${recurring_run_id}`
+    handleApiError(
+      error,
+      "An unexpected error occurred while updating recurring run",
     );
-    return handleApiResponse(response, {
-      skipDataStatusCheck: true,
-      defaultErrorMessage: "Failed to delete recurring run",
-    });
-  } catch (error) {
-    handleApiError(error, "An unexpected error occurred while deleting recurring run");
   }
 };

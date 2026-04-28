@@ -1,5 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { getProtocolConverstion } from "@/app/api/my-protocols";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { getProtocolConversation } from "@/app/api/my-protocols";
 import { websocketService } from "@/services/websocket";
 import {
   CHAT_ACTION,
@@ -51,7 +57,9 @@ function isVisibleHistoryMessage(message: InitialMessage): boolean {
   );
 }
 
-function getOldestVisibleTimestamp(messages: InitialMessage[] = []): string | null {
+function getOldestVisibleTimestamp(
+  messages: InitialMessage[] = [],
+): string | null {
   let oldest: string | null = null;
   for (const message of messages) {
     if (!message.created_at || !isVisibleHistoryMessage(message)) continue;
@@ -105,7 +113,10 @@ function getResumableAgentIndex(items: StreamItem[]): number {
     : -1;
 }
 
-function getResumableAgentId(items: StreamItem[], shouldResume: boolean): string | null {
+function getResumableAgentId(
+  items: StreamItem[],
+  shouldResume: boolean,
+): string | null {
   if (!shouldResume) return null;
   const idx = getResumableAgentIndex(items);
   if (idx < 0) return null;
@@ -155,7 +166,10 @@ type ParsedPipelineEvent = {
   prefix?: string;
 };
 
-const PIPELINE_EVENT_SUFFIXES: Exclude<PipelineEventBaseType, "awaiting_user">[] = [
+const PIPELINE_EVENT_SUFFIXES: Exclude<
+  PipelineEventBaseType,
+  "awaiting_user"
+>[] = [
   "started",
   "job_status",
   "stage_start",
@@ -166,7 +180,9 @@ const PIPELINE_EVENT_SUFFIXES: Exclude<PipelineEventBaseType, "awaiting_user">[]
   "error",
 ];
 
-function parsePipelineEventType(eventType?: string): ParsedPipelineEvent | null {
+function parsePipelineEventType(
+  eventType?: string,
+): ParsedPipelineEvent | null {
   if (!eventType) return null;
   if (eventType === "awaiting_user") {
     return { baseType: "awaiting_user" };
@@ -192,7 +208,10 @@ function getPipelinePrefixFromAction(action?: string): string {
   return action.toLowerCase().includes("valid") ? "validation" : "generation";
 }
 
-function getPipelineEventName(prefix: string, baseType: PipelineEventBaseType): string {
+function getPipelineEventName(
+  prefix: string,
+  baseType: PipelineEventBaseType,
+): string {
   return `${prefix}_${baseType}`;
 }
 
@@ -206,9 +225,13 @@ function buildValidationSummary(data: Record<string, any>) {
   if (!hasAny) return null;
   return {
     total_findings:
-      typeof data?.total_findings === "number" ? data.total_findings : undefined,
+      typeof data?.total_findings === "number"
+        ? data.total_findings
+        : undefined,
     critical_count:
-      typeof data?.critical_count === "number" ? data.critical_count : undefined,
+      typeof data?.critical_count === "number"
+        ? data.critical_count
+        : undefined,
     major_count:
       typeof data?.major_count === "number" ? data.major_count : undefined,
     overall_assessment:
@@ -241,7 +264,9 @@ function normalizeInitialMessages(
   });
 
   const ensureGenerationItem = (jobId: number) => {
-    if (result.some((item) => item.kind === "generation" && item.jobId === jobId)) {
+    if (
+      result.some((item) => item.kind === "generation" && item.jobId === jobId)
+    ) {
       return;
     }
     result.push({ kind: "generation", jobId });
@@ -293,7 +318,10 @@ function normalizeInitialMessages(
         ...makeIdleState(),
         status: "running",
         jobId,
-        stages: stagesTemplate.map((s) => ({ ...s, sections: [...s.sections] })),
+        stages: stagesTemplate.map((s) => ({
+          ...s,
+          sections: [...s.sections],
+        })),
       }));
       return;
     }
@@ -370,9 +398,7 @@ function normalizeInitialMessages(
               error: metadata.error,
             };
           });
-          const allDone = sections.every(
-            (sec) => sec.status !== "in_progress",
-          );
+          const allDone = sections.every((sec) => sec.status !== "in_progress");
           return {
             ...s,
             sections,
@@ -381,7 +407,8 @@ function normalizeInitialMessages(
         });
       } else if (stage === "planning" || stage === "validation_planning") {
         const paused = (metadata.questions_count ?? 0) > 0;
-        const stageKey = stage === "validation_planning" ? "validation_planning" : "planning";
+        const stageKey =
+          stage === "validation_planning" ? "validation_planning" : "planning";
         setGenStage(jobId, stageKey, (s) => ({
           ...s,
           status: (paused ? "warning" : "completed") as StageStatus,
@@ -390,7 +417,9 @@ function normalizeInitialMessages(
       } else {
         setGenStage(jobId, stage, (s) => ({
           ...s,
-          status: (metadata.has_errors ? "warning" : "completed") as StageStatus,
+          status: (metadata.has_errors
+            ? "warning"
+            : "completed") as StageStatus,
           issuesCount: metadata.issues_count,
         }));
       }
@@ -582,10 +611,7 @@ function normalizeInitialMessages(
  * idempotent: cached thinking/tool/text blocks are consumed first, and only the
  * unfinished tail is appended to the UI.
  */
-function replayStreamEvents(
-  base: StreamItem[],
-  events: any[],
-): StreamItem[] {
+function replayStreamEvents(base: StreamItem[], events: any[]): StreamItem[] {
   let result = [...base];
   let activeAgentId: string | null = getResumableAgentId(result, true);
   let pendingTextMessageId: string | null = null;
@@ -668,9 +694,7 @@ function replayStreamEvents(
         );
         if (idx >= 0) {
           result = result.map((item, i) =>
-            i === idx
-              ? { ...(item as any), content: thinkingText }
-              : item,
+            i === idx ? { ...(item as any), content: thinkingText } : item,
           );
         } else {
           result = [
@@ -740,8 +764,7 @@ function replayStreamEvents(
         toolQueryMap.set(tcId, nextQ);
         const idx = findLastIndex(
           result,
-          (i) =>
-            i.kind === "tool_result" && (i as any).toolCall.id === tcId,
+          (i) => i.kind === "tool_result" && (i as any).toolCall.id === tcId,
         );
         if (idx >= 0) {
           result = result.map((item, i) =>
@@ -770,8 +793,7 @@ function replayStreamEvents(
         const query = toolQueryMap.get(tcId) || "";
         const idx = findLastIndex(
           result,
-          (i) =>
-            i.kind === "tool_result" && (i as any).toolCall.id === tcId,
+          (i) => i.kind === "tool_result" && (i as any).toolCall.id === tcId,
         );
         if (idx >= 0) {
           result = result.map((item, i) =>
@@ -900,9 +922,7 @@ function replayStreamEvents(
         // Normal path: append delta to the tracked active bubble.
         const idx = findLastIndex(
           result,
-          (i) =>
-            i.kind === "agent" &&
-            (i as any).message.id === activeAgentId,
+          (i) => i.kind === "agent" && (i as any).message.id === activeAgentId,
         );
         if (idx >= 0) {
           result = result.map((item, i) => {
@@ -926,9 +946,7 @@ function replayStreamEvents(
         if (!activeAgentId) break;
         const idx = findLastIndex(
           result,
-          (i) =>
-            i.kind === "agent" &&
-            (i as any).message.id === activeAgentId,
+          (i) => i.kind === "agent" && (i as any).message.id === activeAgentId,
         );
         if (idx >= 0) {
           result = result.map((item, i) =>
@@ -1097,7 +1115,8 @@ export function useStreamChat({
           prev,
           (i) =>
             i.kind === "agent" &&
-            (i as { kind: "agent"; message: AgentMessage }).message.id === activeId,
+            (i as { kind: "agent"; message: AgentMessage }).message.id ===
+              activeId,
         );
         if (idx < 0) return prev;
         const next = [...prev];
@@ -1491,11 +1510,13 @@ export function useStreamChat({
         setItems((prev) =>
           prev.map((item) =>
             item.kind === "agent" &&
-            (item as { kind: "agent"; message: AgentMessage }).message.id === messageId
+            (item as { kind: "agent"; message: AgentMessage }).message.id ===
+              messageId
               ? {
                   ...item,
                   message: {
-                    ...(item as { kind: "agent"; message: AgentMessage }).message,
+                    ...(item as { kind: "agent"; message: AgentMessage })
+                      .message,
                     isStreaming: true,
                   },
                 }
@@ -1545,7 +1566,8 @@ export function useStreamChat({
       // updater stays pure (no side-effects). Prefer data.messageId when the backend
       // includes it so the bubble ID matches what TEXT_MESSAGE_END / done will see.
       if (!activeAgentMessageIdRef.current) {
-        const resumeId = (data.messageId as string | undefined) || `msg-resume-${Date.now()}`;
+        const resumeId =
+          (data.messageId as string | undefined) || `msg-resume-${Date.now()}`;
         activeAgentMessageIdRef.current = resumeId;
         const resumeMsg: AgentMessage = {
           id: resumeId,
@@ -1569,14 +1591,19 @@ export function useStreamChat({
           base,
           (i) =>
             i.kind === "agent" &&
-            (i as { kind: "agent"; message: AgentMessage }).message.id === activeId,
+            (i as { kind: "agent"; message: AgentMessage }).message.id ===
+              activeId,
         );
         if (idx < 0) return base;
         const item = base[idx] as { kind: "agent"; message: AgentMessage };
         const next = [...base];
         next[idx] = {
           kind: "agent",
-          message: { ...item.message, content: item.message.content + delta, isStreaming: true },
+          message: {
+            ...item.message,
+            content: item.message.content + delta,
+            isStreaming: true,
+          },
         };
         return next;
       });
@@ -1605,7 +1632,8 @@ export function useStreamChat({
           filtered,
           (i) =>
             i.kind === "agent" &&
-            (i as { kind: "agent"; message: AgentMessage }).message.id === activeId,
+            (i as { kind: "agent"; message: AgentMessage }).message.id ===
+              activeId,
         );
         if (idx < 0) return filtered;
         const next = [...filtered];
@@ -1633,7 +1661,8 @@ export function useStreamChat({
 
     if (generateAction) {
       const ga = generateAction;
-      const pipelinePrefix = pipelineEventPrefix || getPipelinePrefixFromAction(ga);
+      const pipelinePrefix =
+        pipelineEventPrefix || getPipelinePrefixFromAction(ga);
 
       /**
        * Generation events are conversation-scoped.
@@ -1652,7 +1681,10 @@ export function useStreamChat({
             ) {
               return;
             }
-            if (data?.section_id !== undefined && data.section_id !== sectionId) {
+            if (
+              data?.section_id !== undefined &&
+              data.section_id !== sectionId
+            ) {
               return;
             }
           }
@@ -1686,7 +1718,10 @@ export function useStreamChat({
             ...IDLE_GENERATION_STATE,
             status: "running",
             jobId,
-            stages: stagesTemplate.map((s) => ({ ...s, sections: [...s.sections] })),
+            stages: stagesTemplate.map((s) => ({
+              ...s,
+              sections: [...s.sections],
+            })),
           },
         }));
         ensureGenerationCard(jobId);
@@ -1788,10 +1823,15 @@ export function useStreamChat({
               status: allDone ? ("completed" as StageStatus) : s.status,
             };
           });
-        } else if (data.stage === "planning" || data.stage === "validation_planning") {
+        } else if (
+          data.stage === "planning" ||
+          data.stage === "validation_planning"
+        ) {
           const paused = (data.questions_count ?? 0) > 0;
           const stageKey =
-            data.stage === "validation_planning" ? "validation_planning" : "planning";
+            data.stage === "validation_planning"
+              ? "validation_planning"
+              : "planning";
           updateGenStage(jobId, stageKey, (s) => ({
             ...s,
             status: (paused ? "warning" : "completed") as StageStatus,
@@ -2001,10 +2041,14 @@ export function useStreamChat({
     setOlderLoadError(null);
 
     try {
-      const page = await getProtocolConverstion(deliverableId, conversationId, {
-        limit: MESSAGE_PAGE_SIZE,
-        beforeTimestamp: oldestTimestamp,
-      });
+      const page = await getProtocolConversation(
+        deliverableId,
+        conversationId,
+        {
+          limit: MESSAGE_PAGE_SIZE,
+          beforeTimestamp: oldestTimestamp,
+        },
+      );
       const olderMessages = Array.isArray(page?.messages)
         ? (page.messages as InitialMessage[])
         : [];
@@ -2035,12 +2079,7 @@ export function useStreamChat({
       isLoadingOlderRef.current = false;
       setIsLoadingOlder(false);
     }
-  }, [
-    conversationId,
-    deliverableId,
-    hasMoreOlder,
-    oldestTimestamp,
-  ]);
+  }, [conversationId, deliverableId, hasMoreOlder, oldestTimestamp]);
 
   // ── Send chat message ───────────────────────────────────────────────────────
 

@@ -15,7 +15,6 @@ import type { BuiltItem, PaletteElementType } from "@/types/form-builder";
 import { uid } from "@/types/form-builder";
 
 import {
-  getSiteSelectionDetail,
   getFeasibilityFormOrg,
   listFeasibilityFormSent,
   type FeasibilityFormSentListItem,
@@ -93,34 +92,34 @@ export default function SiteFeasibilityPage() {
     const missing = ids.filter((id) => !siteSelectionInfoById[id]);
     if (missing.length === 0) return;
 
-    const results = await Promise.allSettled(
-      missing.map(async (site_selection_id) => {
-        const detail = await getSiteSelectionDetail({ site_selection_id });
-        return {
-          site_selection_id,
-          trial_id: (detail as any)?.trial_id,
-          trial_title: (detail as any)?.trial_title,
-          conditions: (detail as any)?.conditions,
-        } satisfies { site_selection_id: number } & SiteSelectionTrialInfo;
-      })
-    );
+    // const results = await Promise.allSettled(
+    //   missing.map(async (site_selection_id) => {
+    //     const detail = await getSiteSelectionDetail({ site_selection_id });
+    //     return {
+    //       site_selection_id,
+    //       trial_id: (detail as any)?.trial_id,
+    //       trial_title: (detail as any)?.trial_title,
+    //       conditions: (detail as any)?.conditions,
+    //     } satisfies { site_selection_id: number } & SiteSelectionTrialInfo;
+    //   })
+    // );
 
-    setSiteSelectionInfoById((prev) => {
-      const next = { ...prev };
-      results.forEach((r) => {
-        if (r.status === "fulfilled") {
-          const { site_selection_id, ...info } = r.value;
-          next[site_selection_id] = {
-            trial_id: info.trial_id,
-            trial_title: info.trial_title,
-            conditions: Array.isArray(info.conditions)
-              ? info.conditions
-              : undefined,
-          };
-        }
-      });
-      return next;
-    });
+    // setSiteSelectionInfoById((prev) => {
+    //   const next = { ...prev };
+    //   results.forEach((r) => {
+    //     if (r.status === "fulfilled") {
+    //       const { site_selection_id, ...info } = r.value;
+    //       next[site_selection_id] = {
+    //         trial_id: info.trial_id,
+    //         trial_title: info.trial_title,
+    //         conditions: Array.isArray(info.conditions)
+    //           ? info.conditions
+    //           : undefined,
+    //       };
+    //     }
+    //   });
+    //   return next;
+    // });
   };
 
   const fetchSentForms = async () => {
@@ -243,18 +242,18 @@ export default function SiteFeasibilityPage() {
           // Prefer that so getFeasibilityFormResponse can prefill reliably.
           const key = String(
             f?.question_id ||
-              f?.questionId ||
-              f?.key ||
-              f?.id ||
-              `${type}_${uid()}`
+            f?.questionId ||
+            f?.key ||
+            f?.id ||
+            `${type}_${uid()}`
           );
 
           const optionsRaw = f?.items ?? f?.options;
           const itemsList = Array.isArray(optionsRaw)
             ? optionsRaw.map((x: any) => String(x ?? "")).filter(Boolean)
             : Array.isArray(optionsRaw?.items)
-            ? optionsRaw.items.map((x: any) => String(x ?? "")).filter(Boolean)
-            : undefined;
+              ? optionsRaw.items.map((x: any) => String(x ?? "")).filter(Boolean)
+              : undefined;
 
           const requiredFromRules = Boolean(f?.validation_rules?.required);
 
@@ -265,9 +264,9 @@ export default function SiteFeasibilityPage() {
             inputType:
               type === "text_field"
                 ? toTextFieldInputType(
-                    f?.type ?? f?.field_type ?? f?.question_type,
-                    f
-                  )
+                  f?.type ?? f?.field_type ?? f?.question_type,
+                  f
+                )
                 : undefined,
             title: String(f?.title || f?.label || f?.question_text || key),
             label: String(f?.label || f?.title || f?.question_text || ""),
@@ -443,10 +442,10 @@ export default function SiteFeasibilityPage() {
           const statusKey = normalized || "not_started";
           const label = raw
             ? raw
-                .replace(/_/g, " ")
-                .replace(/\s+/g, " ")
-                .trim()
-                .replace(/\b\w/g, (c) => c.toUpperCase())
+              .replace(/_/g, " ")
+              .replace(/\s+/g, " ")
+              .trim()
+              .replace(/\b\w/g, (c) => c.toUpperCase())
             : "None";
 
           return <Chip status={statusKey} label={label} className="text-xs" />;
@@ -502,10 +501,10 @@ export default function SiteFeasibilityPage() {
           data={data}
           loading={loading}
           filters={[]}
-          onFilterChange={() => {}}
-          onApplyFilters={() => {}}
-          onResetFilters={() => {}}
-          onRemoveFilter={() => {}}
+          onFilterChange={() => { }}
+          onApplyFilters={() => { }}
+          onResetFilters={() => { }}
+          onRemoveFilter={() => { }}
           pagination={pagination}
           isBasicTable={false}
         />

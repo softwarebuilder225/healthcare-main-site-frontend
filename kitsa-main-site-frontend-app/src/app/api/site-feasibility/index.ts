@@ -47,7 +47,7 @@ export type FeasibilityFormResponseGetPayload = {
  * StandardResponse data: { responses: FeasibilityFormResponseGetPayload }
  */
 export const getFeasibilityFormResponse = async (
-  params: GetFeasibilityFormResponseParams
+  params: GetFeasibilityFormResponseParams,
 ): Promise<FeasibilityFormResponseGetPayload> => {
   try {
     const validated = await getFeasibilityFormResponseSchema.validate(params);
@@ -58,7 +58,7 @@ export const getFeasibilityFormResponse = async (
         params: {
           include_questions: validated.include_questions ?? false,
         },
-      }
+      },
     );
 
     const responseData = handleApiResponse(response, {
@@ -76,7 +76,10 @@ export const getFeasibilityFormResponse = async (
 
     return payload;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while fetching feasibility form responses");
+    handleApiError(
+      error,
+      "An unexpected error occurred while fetching feasibility form responses",
+    );
   }
 };
 
@@ -106,7 +109,7 @@ const addFeasibilityFormResponseSchema = Yup.object()
         .map((r: any) => String(r?.question_id ?? "").trim())
         .filter(Boolean);
       return new Set(ids).size === ids.length;
-    }
+    },
   );
 
 export type FeasibilityFormResponseInput = {
@@ -136,7 +139,7 @@ export type AddFeasibilityFormResponseResult = {
  * StandardResponse data: { sent_id, created_count, updated_count, updated_sent_fields }
  */
 export const addFeasibilityFormResponse = async (
-  payload: AddFeasibilityFormResponseParams
+  payload: AddFeasibilityFormResponseParams,
 ): Promise<AddFeasibilityFormResponseResult> => {
   try {
     const { trial_id, module_id, sent_id, ...params } =
@@ -144,7 +147,7 @@ export const addFeasibilityFormResponse = async (
 
     const response = await apbApiClient.post(
       `/site-selection/feasibility/form/response/${trial_id}/${module_id}/${sent_id}/add`,
-      params
+      params,
     );
 
     const responseData = handleApiResponse(response, {
@@ -161,121 +164,10 @@ export const addFeasibilityFormResponse = async (
 
     return result;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while saving feasibility form responses");
-  }
-};
-
-const feasibilityFormResponsePatchInputSchema = Yup.object()
-  .shape({
-    question_id: Yup.string().required().min(1).max(200).trim(),
-    response_data: Yup.mixed<any>().optional().nullable(),
-    notes: Yup.string().optional().nullable(),
-  })
-  .test(
-    "has-patch-fields",
-    "Each response must include at least one of response_data or notes",
-    (value) => {
-      if (!value) return false;
-      const hasResponseData = Object.prototype.hasOwnProperty.call(
-        value,
-        "response_data"
-      );
-      const hasNotes = Object.prototype.hasOwnProperty.call(value, "notes");
-      return hasResponseData || hasNotes;
-    }
-  );
-
-const updateFeasibilityFormResponseSchema = Yup.object()
-  .shape({
-    trial_id: Yup.number().integer().min(1).required(),
-    module_id: Yup.number().integer().min(1).required(),
-    sent_id: Yup.number().integer().min(1).required(),
-    // PATCH semantics: backend requires at least one response to update, and the key itself is required.
-    responses: Yup.array()
-      .of(feasibilityFormResponsePatchInputSchema)
-      .required()
-      .min(1),
-  })
-  .test(
-    "unique-question-ids",
-    "Duplicate question_id values in payload",
-    (value) => {
-      const items = value?.responses || [];
-      const ids = items
-        .map((r: any) => String(r?.question_id ?? "").trim())
-        .filter(Boolean);
-      return new Set(ids).size === ids.length;
-    }
-  );
-
-export type FeasibilityFormResponsePatchInput = {
-  question_id: string;
-  response_data?: any | null;
-  notes?: string | null;
-};
-
-export type UpdateFeasibilityFormResponseParams = {
-  trial_id: number;
-  module_id: number;
-  sent_id: number;
-  responses: FeasibilityFormResponsePatchInput[];
-};
-
-export type UpdateFeasibilityFormResponseResult = {
-  sent_id: number;
-  created_count: number;
-  updated_count: number;
-};
-
-/**
- * Backend: PATCH /site-selection/feasibility/form/response/{trial_id}/{module_id}/{sent_id}/update
- * Body: { responses: [{ question_id, response_data?, notes? }, ...] }
- * StandardResponse data: { sent_id, created_count, updated_count }
- */
-export const updateFeasibilityFormResponse = async (
-  payload: UpdateFeasibilityFormResponseParams
-): Promise<UpdateFeasibilityFormResponseResult> => {
-  try {
-    const { trial_id, module_id, sent_id, ...params } =
-      await updateFeasibilityFormResponseSchema.validate(payload);
-
-    // PATCH semantics: only include keys explicitly provided by the caller.
-    const body = {
-      responses: (params.responses || []).map((item: any) => {
-        const out: Record<string, any> = {
-          question_id: item.question_id,
-        };
-        if (Object.prototype.hasOwnProperty.call(item, "response_data")) {
-          out.response_data = item.response_data;
-        }
-        if (Object.prototype.hasOwnProperty.call(item, "notes")) {
-          out.notes = item.notes;
-        }
-        return out;
-      }),
-    };
-
-    const response = await apbApiClient.patch(
-      `/site-selection/feasibility/form/response/${trial_id}/${module_id}/${sent_id}/update`,
-      body
+    handleApiError(
+      error,
+      "An unexpected error occurred while saving feasibility form responses",
     );
-
-    const responseData = handleApiResponse(response, {
-      errorStatus: "error",
-      defaultErrorMessage: "Failed to update feasibility form responses",
-    });
-
-    const result = responseData?.data as
-      | UpdateFeasibilityFormResponseResult
-      | undefined;
-
-    if (!result) {
-      throw new Error("Feasibility form update result payload missing");
-    }
-
-    return result;
-  } catch (error) {
-    handleApiError(error, "An unexpected error occurred while updating feasibility form responses");
   }
 };
 
@@ -305,7 +197,7 @@ const editFeasibilityFormResponseSchema = Yup.object()
         .map((r: any) => String(r?.question_id ?? "").trim())
         .filter(Boolean);
       return new Set(ids).size === ids.length;
-    }
+    },
   );
 
 export type FeasibilityFormResponseEditInput = {
@@ -333,7 +225,7 @@ export type EditFeasibilityFormResponseResult = {
  * StandardResponse data: { sent_id, deleted_count, created_count }
  */
 export const editFeasibilityFormResponse = async (
-  payload: EditFeasibilityFormResponseParams
+  payload: EditFeasibilityFormResponseParams,
 ): Promise<EditFeasibilityFormResponseResult> => {
   try {
     const { trial_id, module_id, sent_id, ...params } =
@@ -341,7 +233,7 @@ export const editFeasibilityFormResponse = async (
 
     const response = await apbApiClient.put(
       `/site-selection/feasibility/form/response/${trial_id}/${module_id}/${sent_id}/edit`,
-      params
+      params,
     );
 
     const responseData = handleApiResponse(response, {
@@ -359,46 +251,9 @@ export const editFeasibilityFormResponse = async (
 
     return result;
   } catch (error) {
-    handleApiError(error, "An unexpected error occurred while editing feasibility form responses");
-  }
-};
-
-export type DeleteFeasibilityFormResponseResult = {
-  sent_id: number;
-  deleted_count: number;
-};
-
-/**
- * Backend: DELETE /site-selection/feasibility/form/response/delete/{sent_id}
- * StandardResponse data: { sent_id, deleted_count }
- */
-export const deleteFeasibilityFormResponse = async (
-  sent_id: number
-): Promise<DeleteFeasibilityFormResponseResult> => {
-  try {
-    if (!Number.isFinite(sent_id) || sent_id <= 0) {
-      throw new Error("sent_id must be a positive number");
-    }
-
-    const response = await apbApiClient.delete(
-      `/site-selection/feasibility/form/response/delete/${sent_id}`
+    handleApiError(
+      error,
+      "An unexpected error occurred while editing feasibility form responses",
     );
-
-    const responseData = handleApiResponse(response, {
-      errorStatus: "error",
-      defaultErrorMessage: "Failed to delete feasibility form responses",
-    });
-
-    const result = responseData?.data as
-      | DeleteFeasibilityFormResponseResult
-      | undefined;
-
-    if (!result) {
-      throw new Error("Feasibility form delete result payload missing");
-    }
-
-    return result;
-  } catch (error) {
-    handleApiError(error, "An unexpected error occurred while deleting feasibility form responses");
   }
 };
