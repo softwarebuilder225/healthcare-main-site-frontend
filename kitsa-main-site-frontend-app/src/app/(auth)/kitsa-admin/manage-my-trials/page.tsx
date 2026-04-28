@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
 import {
   DeleteOutlined,
   PlusOutlined,
@@ -317,16 +319,12 @@ export default function ManageMyTrialsPage() {
     },
   ];
 
+  const breadcrumbLinks = [{ title: "Manage My Trials" }];
+
   return (
-    <div className="w-full flex-1 min-h-0">
-      <div className="mb-2 md:mb-4">
-        <h1 className="text-xl font-medium text-[#262626]">
-          Manage My Trials
-        </h1>
-        <p className="text-sm text-gray-500">
-          View and manage your clinical trials.
-        </p>
-      </div>
+    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader label="Admin" title="Manage My Trials" />
       <div className="flex-1 min-h-0">
         <Table
           id={"my-trials-table"}

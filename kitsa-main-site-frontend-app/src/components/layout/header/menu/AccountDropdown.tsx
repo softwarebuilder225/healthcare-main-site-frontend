@@ -84,8 +84,8 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
   return (
     <div className="relative font-roboto" ref={accountMenuRef}>
       <div
-        className={`text-[#344545] flex items-center hover:cursor-pointer ${activeOrganization?.id
-          ? "px-3 py-2 gap-3 rounded-xl hover:bg-gray-50 transition-colors"
+        className={`text-slate-700 flex items-center hover:cursor-pointer ${activeOrganization?.id
+          ? "px-3 py-2 gap-3 rounded-xl hover:bg-slate-100 transition-colors"
           : "h-10 w-10 justify-center overflow-hidden rounded-full"
           }`}
         onClick={() => setAccountNavbarOpen(!accountNavbarOpen)}
@@ -93,7 +93,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
         {activeOrganization?.id ? (
           <>
             <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden ${activeOrganization.logo_url ? "border border-gray-200 bg-white" : "bg-gray-100"
+              className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden ${activeOrganization.logo_url ? "border border-slate-200 bg-white" : "bg-slate-100"
                 }`}
             >
               {activeOrganization.logo_url ? (
@@ -108,10 +108,10 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="font-semibold text-[#344545] text-sm truncate leading-tight">
+              <h3 className="font-semibold text-slate-900 text-sm truncate leading-tight">
                 {activeOrganization?.name}
               </h3>
-              <p className="text-xs text-[#344545] truncate leading-tight mt-0.5">
+              <p className="text-xs text-slate-500 truncate leading-tight mt-0.5">
                 {user?.name || user?.email || ""}
                 {activeOrganization?.role ? (
                   <> · {activeOrganization.role}</>
@@ -133,7 +133,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
 
       {accountNavbarOpen && (
         <div
-          className="absolute right-0 mt-2 top-full rounded-xl bg-white shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] focus:outline-none z-50 overflow-x-hidden"
+          className="absolute right-0 mt-2 top-full rounded-xl bg-white border border-slate-200 shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] focus:outline-none z-50 overflow-x-hidden"
           style={{
             width: dimensions.width,
             minHeight:
@@ -147,14 +147,14 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
               // Organization Switcher View
               <div className="py-3">
                 {/* Header with back button */}
-                <div className="flex items-center gap-2 px-4 pb-3 border-b border-gray-200">
+                <div className="flex items-center gap-2 px-4 pb-3 border-b border-slate-200">
                   <button
                     onClick={handleBackToMain}
-                    className="p-1 hover:bg-gray-100 rounded"
+                    className="p-1 hover:bg-slate-100 rounded"
                   >
-                    <ChevronLeft className="w-4 h-4 text-gray-500" />
+                    <ChevronLeft className="w-4 h-4 text-slate-500" />
                   </button>
-                  <span className="text-sm font-medium text-gray-700">
+                  <span className="text-sm font-medium text-slate-700">
                     Switch Organization
                   </span>
                 </div>

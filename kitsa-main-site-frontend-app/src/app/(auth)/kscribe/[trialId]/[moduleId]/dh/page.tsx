@@ -5,6 +5,7 @@ import { DeleteOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
@@ -265,18 +266,18 @@ export default function MyTrialDataHubPage({
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader
+        label="Data Hub"
+        title={
+          !trialDetails
+            ? "..."
+            : trialDetails.trial_title
+              ? `${trialDetails.trial_id || trialDetails?.trial_display_id}: ${trialDetails.trial_title}`
+              : trialDetails.trial_id || trialDetails?.trial_display_id || "..."
+        }
+      />
       <MainCard className="relative w-full p-[20px] flex-1" border={true}>
-        <Breadcrumbs
-          links={breadcrumbLinks}
-          heading={
-            !trialDetails
-              ? undefined
-              : trialDetails.trial_title
-                ? `${trialDetails.trial_id || trialDetails?.trial_display_id}: ${trialDetails.trial_title}`
-                : trialDetails.trial_id || trialDetails?.trial_display_id
-          }
-          subheading="Data Hub"
-        />
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <nav className="flex space-x-1 overflow-x-auto" aria-label="Tabs">

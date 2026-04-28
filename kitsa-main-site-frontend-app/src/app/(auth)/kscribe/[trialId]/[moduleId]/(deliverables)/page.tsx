@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { SaveOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
@@ -305,21 +306,21 @@ export default function MyTrialDeliverablesPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader
+        label="KScribe Design Studio"
+        title={
+          !trialDetails
+            ? "..."
+            : trialDetails.trial_title
+              ? `${trialDetails.trial_id || trialDetails?.trial_display_id}: ${trialDetails.trial_title}`
+              : trialDetails.trial_id || trialDetails?.trial_display_id || "..."
+        }
+      />
       <MainCard
         className="relative w-full p-[20px] flex-1"
         border={true}
       >
-        <Breadcrumbs
-          links={breadcrumbLinks}
-          heading={
-            !trialDetails
-              ? undefined
-              : trialDetails.trial_title
-                ? `${trialDetails.trial_id || trialDetails?.trial_display_id}: ${trialDetails.trial_title}`
-                : trialDetails.trial_id || trialDetails?.trial_display_id
-          }
-          subheading={"KScribe Design Studio"}
-        />
 
         {/* Trial Header */}
         <div className="grid grid-cols-12 gap-4 mb-6">

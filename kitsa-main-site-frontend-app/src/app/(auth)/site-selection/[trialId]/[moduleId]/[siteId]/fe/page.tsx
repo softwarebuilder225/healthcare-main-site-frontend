@@ -17,6 +17,7 @@ import {
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -760,18 +761,17 @@ export default function SiteFeasibilityPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader
+        label="Site Selection"
+        title={siteFeasibilityData ? siteFeasibilityData.name : "Site Feasibility"}
+        meta={subheadingComponent}
+        actions={breadcrumbActionsComponent}
+      />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs
-          links={breadcrumbLinks}
-          heading={
-            siteFeasibilityData ? siteFeasibilityData.name : "Site Feasibility"
-          }
-          subheading={subheadingComponent}
-          actions={breadcrumbActionsComponent}
-        />
 
         {/* Contacts (Public + Private in one grid) */}
         {(isTeamMembersLoading || combinedTeamMembers.length > 0) && (

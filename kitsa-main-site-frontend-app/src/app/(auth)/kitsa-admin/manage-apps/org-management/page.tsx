@@ -412,7 +412,7 @@ export default function ManageAppsListPage() {
   };
 
   return (
-    <div className="flex-1 min-h-0">
+    <>
       <Table
         id={"manage-apps-org-app-table"}
         columns={columns}
@@ -442,6 +442,6 @@ export default function ManageAppsListPage() {
         app={selectedApp}
         organizationName={selectedOrgName}
       />
-    </div>
+    </>
   );
 }

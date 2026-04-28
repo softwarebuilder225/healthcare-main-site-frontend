@@ -463,16 +463,7 @@ export default function LayerGroupCentricManagementPage() {
   };
 
   return (
-    <div className="flex-1 min-h-0">
-      <div className="mb-4 sm:mb-6 flex-shrink-0">
-        <h2 className="text-lg font-medium text-gray-800">
-          Layer Group Centric Management
-        </h2>
-        <p className="text-sm text-gray-600 mt-1">
-          Browse and manage layer groups in the system. View which organizations have
-          access to each layer group.
-        </p>
-      </div>
+    <>
       <div className="flex-1 min-h-0">
         <Table
           id={"management-layer-groups-table"}
@@ -506,6 +497,6 @@ export default function LayerGroupCentricManagementPage() {
         allOrgs={allOrgs}
         isSaving={isSaving}
       />
-    </div>
+    </>
   );
 }

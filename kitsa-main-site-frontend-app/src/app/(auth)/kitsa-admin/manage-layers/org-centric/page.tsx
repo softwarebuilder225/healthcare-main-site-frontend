@@ -531,16 +531,7 @@ export default function OrgCentricManagementPage() {
   };
 
   return (
-    <div className="flex-1 min-h-0">
-      <div className="mb-4 sm:mb-6 flex-shrink-0">
-        <h2 className="text-lg font-medium text-gray-800">
-          Organization Centric Management
-        </h2>
-        <p className="text-sm text-gray-600 mt-1">
-          Browse and manage organizations in the system. View which layer groups each
-          organization has access to.
-        </p>
-      </div>
+    <>
       <div className="flex-1 min-h-0">
         <Table
           id={"management-orgs-table"}
@@ -577,6 +568,6 @@ export default function OrgCentricManagementPage() {
         onOrgSelect={setSelectedOrgForAdd}
         isSaving={isSaving}
       />
-    </div>
+    </>
   );
 }

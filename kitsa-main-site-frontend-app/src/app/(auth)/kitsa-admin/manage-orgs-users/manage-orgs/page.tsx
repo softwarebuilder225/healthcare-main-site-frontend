@@ -850,7 +850,7 @@ export default function OrganizationManagementPage() {
   ];
 
   return (
-    <div className="flex-1 min-h-0">
+    <>
       <div className="flex-1 min-h-0">
         <Table
           id={"organization-management-table"}
@@ -898,6 +898,6 @@ export default function OrganizationManagementPage() {
         organizationName={organizationToDelete?.name || ""}
         loading={isDeleting}
       />
-    </div>
+    </>
   );
 }

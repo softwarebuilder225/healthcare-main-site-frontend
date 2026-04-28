@@ -6,6 +6,7 @@ import { MailOutlined, PhoneOutlined } from "@ant-design/icons";
 
 import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Table from "@/components/ui/table/Table";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
@@ -391,11 +392,12 @@ export default function SavedSitesPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={[{ title: "Saved Sites" }]} />
+      <PageHeader label="Saved Sites" title="Saved Sites" />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={[{ title: "Saved Sites", to: "/saved-sites" }, { title: "Dashboard" }]} />
         <Table
           id={"saved-sites-table"}
           columns={columns}

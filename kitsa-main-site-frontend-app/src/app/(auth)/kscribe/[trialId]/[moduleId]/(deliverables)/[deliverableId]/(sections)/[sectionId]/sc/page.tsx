@@ -9,6 +9,7 @@ import {
 } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
@@ -216,11 +217,12 @@ export default function SectionContextPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader label="KScribe" title="Section Context" />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={breadcrumbLinks} />
 
         {loading ? (
           <div className="flex justify-center items-center py-20">

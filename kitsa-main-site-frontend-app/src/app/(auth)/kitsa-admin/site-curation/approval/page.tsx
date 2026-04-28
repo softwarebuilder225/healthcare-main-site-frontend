@@ -483,7 +483,7 @@ export default function SiteCurationApprovalPage() {
   };
 
   return (
-    <div className="flex-1 min-h-0">
+    <>
       <Table
         id={"site-curation-approval-table"}
         columns={columns}
@@ -509,6 +509,6 @@ export default function SiteCurationApprovalPage() {
         approveLoading={approveLoading}
         rejectLoading={rejectLoading}
       />
-    </div>
+    </>
   );
 }

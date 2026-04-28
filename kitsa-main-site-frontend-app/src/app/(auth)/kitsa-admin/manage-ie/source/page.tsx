@@ -581,7 +581,7 @@ export default function ManageIESourceDashboard() {
   ];
 
   return (
-    <div className="w-full flex-1 min-h-0">
+    <>
       <div className="flex-1 min-h-0">
         <Table
           id={"my-trials-table"}
@@ -659,6 +659,6 @@ export default function ManageIESourceDashboard() {
           />
         </>
       )}
-    </div>
+    </>
   );
 }

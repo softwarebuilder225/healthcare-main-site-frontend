@@ -539,7 +539,7 @@ export default function KitsaAdminRegisterSitePage() {
   };
 
   return (
-    <div className="flex-1 min-h-0">
+    <>
       <Table
         id={"register-site-table"}
         columns={columns}
@@ -589,6 +589,6 @@ export default function KitsaAdminRegisterSitePage() {
           />
         </>
       )}
-    </div>
+    </>
   );
 }

@@ -9,6 +9,7 @@ import {
 } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
@@ -324,23 +325,21 @@ export default function MyTrialDeliverableSectionsPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader
+        label={currentDeliverable?.deliverable_name || currentDeliverable?.name || "KScribe"}
+        title={
+          !myTrialDetails
+            ? "..."
+            : myTrialDetails.trial_title
+              ? `${myTrialDetails.trial_id || myTrialDetails.trial_display_id || String(trialId)}: ${myTrialDetails.trial_title}`
+              : myTrialDetails.trial_id || myTrialDetails.trial_display_id || String(trialId)
+        }
+      />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs
-          links={breadcrumbLinks}
-          heading={
-            !myTrialDetails
-              ? undefined
-              : myTrialDetails.trial_title
-                ? `${myTrialDetails.trial_id || myTrialDetails.trial_display_id || String(trialId)}: ${myTrialDetails.trial_title}`
-                : myTrialDetails.trial_id || myTrialDetails.trial_display_id || String(trialId)
-          }
-          subheading={
-            currentDeliverable?.deliverable_name || currentDeliverable?.name || ""
-          }
-        />
 
         {/* Trial Header Section */}
         <div className="grid grid-cols-12 gap-4 mb-6">

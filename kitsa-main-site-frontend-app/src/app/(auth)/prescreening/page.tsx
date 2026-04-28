@@ -7,6 +7,7 @@ import { EditOutlined, EyeOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
@@ -371,11 +372,15 @@ export default function PreScreeningPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={[{ title: "My PreScreenings" }]} />
+      <PageHeader
+        label="Pre-Screening"
+        title="My Pre-Screenings"
+      />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={[{ title: "My PreScreenings", to: "/prescreening" }, { title: "Dashboard" }]} />
         <Table
           id={"pre-screening-table"}
           columns={columns}

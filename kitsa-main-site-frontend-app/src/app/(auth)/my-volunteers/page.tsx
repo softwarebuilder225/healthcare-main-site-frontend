@@ -2,6 +2,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
@@ -872,17 +873,17 @@ export default function MyVolunteersPage() {
   }, [queryData, generateAdvancedQueryString]);
 
   const breadcrumbLinks = [
-    { title: "My Volunteers", to: "/my-volunteers" },
-    { title: "Dashboard" },
+    { title: "My Volunteers" },
   ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader label="My Volunteers" title="My Volunteers" />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={breadcrumbLinks} />
         <Table
           id={"my-volunteers-table"}
           columns={columns}

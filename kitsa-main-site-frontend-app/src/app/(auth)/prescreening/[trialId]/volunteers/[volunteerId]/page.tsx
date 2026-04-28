@@ -15,6 +15,7 @@ import {
 // UI components
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Chip from "@/components/ui/Chip";
@@ -497,15 +498,7 @@ const SmartMatchDetailPage = ({
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
-        border={true}
-      >
-        <Breadcrumbs
-          heading={
-            volunteerDetails?.display_demographic_details.display_name ||
-            "Volunteer Details"
-          }
+      <Breadcrumbs
           links={[
             { title: "My PreScreenings", to: "/prescreening" },
             ...(preScreening
@@ -525,6 +518,14 @@ const SmartMatchDetailPage = ({
               : []),
           ]}
         />
+      <PageHeader
+        label="Pre-Screening"
+        title={volunteerDetails?.display_demographic_details.display_name || "Volunteer Details"}
+      />
+      <MainCard
+        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        border={true}
+      >
         <div className="min-w-[800px]">
           <div className="grid grid-cols-12 gap-4">
             {/* Header Section */}

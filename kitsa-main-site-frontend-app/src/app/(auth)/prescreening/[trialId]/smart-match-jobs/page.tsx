@@ -217,14 +217,12 @@ export default function SmartMatchJobsPage({
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader label="Pre-Screening" title={`Smart Match Jobs (${trialId})`} />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs
-          heading={`Smart Match Jobs (${trialId})`}
-          links={breadcrumbLinks}
-        />
 
         <Table
           id={"smart-match-jobs-table"}

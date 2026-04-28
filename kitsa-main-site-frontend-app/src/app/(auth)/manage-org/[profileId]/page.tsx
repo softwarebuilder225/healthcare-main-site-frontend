@@ -1,6 +1,8 @@
 "use client";
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
 import {
   EditOutlined,
   CameraOutlined,
@@ -915,7 +917,10 @@ export default function ManageOrgProfilePage() {
   const orgInitials = getInitials(orgDetails.name || "");
 
   return (
-    <div className="w-full">
+    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={[{ title: "Manage Organization" }]} />
+      <PageHeader label="Organization" title={orgDetails.name || "Organization Profile"} />
+      <div className="w-full">
       {/* Profile Header Card */}
       <ProfileCard className="px-5 pt-5 pb-4 mb-5">
         <div className="flex items-start gap-[18px]">
@@ -1473,6 +1478,7 @@ export default function ManageOrgProfilePage() {
           await Promise.all([fetchOrgDetails(), fetchOrgPhotos()]);
         }}
       />
+      </div>
     </div>
   );
 }

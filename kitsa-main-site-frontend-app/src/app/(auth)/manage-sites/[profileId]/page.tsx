@@ -11,6 +11,8 @@ import { Icon } from "@iconify/react";
 import { MapPin, Users, Lock, Map, LayoutList, Zap, Cpu, Info } from "lucide-react";
 
 import MainCard from "@/components/ui/MainCard";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
@@ -1403,7 +1405,10 @@ export default function SiteManagePage() {
   };
 
   return (
-    <div className="w-full">
+    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={[{ title: "Manage Sites", to: "/manage-sites" }, { title: siteName }]} />
+      <PageHeader label="Site Management" title={siteName} />
+      <div className="w-full">
       {/* <button
         onClick={() => router.back()}
         className="inline-flex items-center gap-2 mb-4 transition-colors hover:opacity-80"
@@ -2152,6 +2157,7 @@ export default function SiteManagePage() {
         currentData={editingMember}
         loading={modalLoading}
       />
+      </div>
     </div>
   );
 }

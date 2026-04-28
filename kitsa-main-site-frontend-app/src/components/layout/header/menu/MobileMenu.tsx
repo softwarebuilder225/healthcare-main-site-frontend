@@ -140,11 +140,11 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
         style={{ maxHeight: "100vh" }}
       >
         {/* Header */}
-        <div className="flex justify-between items-center p-4 border-b bg-white sticky top-0 z-10">
+        <div className="flex justify-between items-center p-4 border-b border-gray-200 bg-white sticky top-0 z-10">
           {isAuthenticated ? (
             <>
               {activeOrganization?.id ? (
-                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg w-full">
+                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg w-full border border-gray-200">
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-medium flex-shrink-0 ${
                       activeOrganization.logo_url ? "border border-gray-200" : "bg-blue-500"
@@ -166,10 +166,10 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h4 className="font-medium text-[#344545] text-sm truncate">
+                    <h4 className="font-medium text-slate-800 text-sm truncate">
                       {activeOrganization?.name}
                     </h4>
-                    <p className="text-xs text-gray-500 truncate">
+                    <p className="text-xs text-slate-500 truncate">
                       {activeOrganization?.role}
                     </p>
                   </div>
@@ -195,7 +195,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
           )}
           <button
             onClick={closeMenu}
-            className="p-2 rounded-full hover:bg-gray-200"
+            className="p-2 rounded-full hover:bg-slate-200"
             aria-label="Close menu"
           >
             <X size={20} />
@@ -388,7 +388,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                   <div className="space-y-1">
                     {availableOrganizations.length > 1 && (
                       <button
-                        className="flex font-medium text-sm items-center justify-between w-full p-3 text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
+                        className="flex font-medium text-sm items-center justify-between w-full p-3 text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
                         onClick={handleOrgSwitchClick}
                       >
                         <span>Switch Organization</span>

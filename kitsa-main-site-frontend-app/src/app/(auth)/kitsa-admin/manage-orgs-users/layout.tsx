@@ -5,6 +5,8 @@ import { usePathname, useParams } from "next/navigation";
 import { TeamOutlined, SettingOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
 
 const tabs = [
   {
@@ -30,39 +32,23 @@ export default function SettingsLayout({
   const params = useParams();
   const { orgId } = params;
 
+  // For dynamic [orgId] pages, let the page manage its own layout
+  if (orgId) {
+    return <>{children}</>;
+  }
+
+  const title = pathname?.endsWith("/manage-orgs-users/manage-orgs")
+    ? "Organization Management"
+    : "User Management";
+
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={[{ title }]} />
+      <PageHeader label="Admin" title={title} />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        {orgId ? (
-          <div className="mb-2 md:mb-4">
-            <h1 className="text-xl font-medium text-[#262626]">
-              Organization Details
-            </h1>
-            <p className="text-sm text-gray-500">
-              View and manage organization details.
-            </p>
-          </div>
-        ) : pathname.endsWith("/manage-orgs-users/manage-orgs") ? (
-          <div className="mb-2 md:mb-4">
-            <h1 className="text-xl font-medium text-[#262626]">
-              Organization Management
-            </h1>
-            <p className="text-sm text-gray-500">
-              Browse and manage organizations in the system.
-            </p>
-          </div>
-        ) : (
-          <div className="mb-2 md:mb-4">
-            <h1 className="text-xl font-medium text-[#262626]">
-              User Management
-            </h1>
-            <p className="text-sm text-gray-500">
-              Browse and manage all users across organizations in the system.
-            </p>
-          </div>)}
 
         {/* Only show tabs when activeOrganization exists */}
         {orgId ? null : (

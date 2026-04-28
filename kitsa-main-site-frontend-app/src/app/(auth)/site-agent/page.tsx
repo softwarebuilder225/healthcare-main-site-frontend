@@ -5,6 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import { TypeAnimation } from "react-type-animation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import {
   ChatMessage,
   ConversationStep,
@@ -771,11 +772,12 @@ export default function SiteAgentPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 font-roboto flex flex-col" style={{ height: "calc(100vh - 64px)" }}>
+      <Breadcrumbs links={[{ title: "Site Agent" }]} />
+      <PageHeader label="Site Agent" title="Site Agent" />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-hidden flex flex-col"
         border={true}
       >
-        <Breadcrumbs links={[{ title: "Site Agent", to: "/site-agent" }, { title: "Dashboard" }]} />
 
         <div className="flex-1 flex flex-col overflow-hidden mt-2">
           {/* Chat messages container */}

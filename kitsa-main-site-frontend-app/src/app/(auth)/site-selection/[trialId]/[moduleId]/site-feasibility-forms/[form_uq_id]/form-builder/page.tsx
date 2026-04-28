@@ -7,6 +7,7 @@ import SearchableDropdownField, {
   type SearchableDropdownFieldOption,
 } from "@/components/ui/SearchableDropdownField";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
 import Spin from "@/components/ui/Spin";
 import {
   closestCenter,
@@ -1668,6 +1669,7 @@ export default function SiteFeasibilityFormsBuilderPage({
   return (
     <div className="flex-1 min-h-0">
       <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader label="Site Selection" title={formTitle || "Form Builder"} />
       <QuestionBankModal
         isOpen={isQuestionBankOpen}
         onClose={() => setIsQuestionBankOpen(false)}

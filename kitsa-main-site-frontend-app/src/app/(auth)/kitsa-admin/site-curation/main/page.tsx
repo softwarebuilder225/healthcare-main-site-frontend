@@ -2451,7 +2451,7 @@ export default function SiteCurationMainPage() {
   ];
 
   return (
-    <div className="flex-1 min-h-0">
+    <>
       <div className="flex-1 min-h-0">
         <Table
           id={"site-curation-main-table"}
@@ -2657,6 +2657,6 @@ export default function SiteCurationMainPage() {
         onSave={handleCreateSite}
         loading={newSiteLoading}
       />
-    </div>
+    </>
   );
 }

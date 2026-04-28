@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 // UI Components
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import { showSuccessToast } from "@/components/ui/Toast";
 
@@ -469,18 +470,19 @@ const TrialEligibilityPage = ({
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader
+        label="Pre-Screening"
+        title={
+          preScreening
+            ? `${preScreening.trial_identifier}: Trial Eligibility`
+            : "Trial Eligibility"
+        }
+      />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs
-          heading={
-            preScreening
-              ? `${preScreening.trial_identifier}: Trial Eligibility`
-              : "Trial Eligibility"
-          }
-          links={breadcrumbLinks}
-        />
         <div className="space-y-6">
 
           {/* Query Builder card */}

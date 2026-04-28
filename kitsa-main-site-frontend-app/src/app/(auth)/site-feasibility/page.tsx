@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Table from "@/components/ui/table/Table";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
@@ -490,11 +491,12 @@ export default function SiteFeasibilityPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={[{ title: "Site Feasibility" }]} />
+      <PageHeader label="Site Feasibility" title="Site Feasibility" />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={[{ title: "Site Feasibility", to: "/site-feasibility" }, { title: "Dashboard" }]} />
         <Table
           id={"site-feasibility-sent-table"}
           columns={columns}

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { MailOutlined, PhoneOutlined, PlusOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
@@ -329,17 +330,20 @@ export default function ManageSitesPage() {
   ];
 
   const breadcrumbLinks = [
-    { title: "Manage Sites", to: "/manage-sites" },
-    { title: "Dashboard" },
+    { title: "Manage Sites" },
   ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader
+        label="Site Management"
+        title="Manage Sites"
+      />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={breadcrumbLinks} />
         <Table
           id={"manage-sites-table"}
           columns={columns}

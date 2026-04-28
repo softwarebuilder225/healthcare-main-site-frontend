@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 // project imports
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { TabPanel, a11yProps } from "@/components/ui/TabPanel";
@@ -96,11 +97,12 @@ const TrialDetail = () => {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader label="Trial Finder" title={id} />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs heading={id} links={breadcrumbLinks} />
 
         <div className="space-y-6">
           <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">

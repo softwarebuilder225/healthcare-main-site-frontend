@@ -432,7 +432,7 @@ export default function ManageAppsListPage() {
   ];
 
   return (
-    <div className="flex-1 min-h-0">
+    <>
       <Table
         id={"manage-apps-app-list-table"}
         columns={columns}
@@ -469,6 +469,6 @@ export default function ManageAppsListPage() {
         onSave={handleAddNewApp}
         loading={isAdding}
       />
-    </div>
+    </>
   );
 }

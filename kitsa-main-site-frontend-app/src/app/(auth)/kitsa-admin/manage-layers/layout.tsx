@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { Layers, Layers2 } from "lucide-react";
 
 import MainCard from "@/components/ui/MainCard";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
 
 const tabs = [
   {
@@ -28,21 +30,16 @@ export default function SettingsLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const title = pathname?.includes('/group-centric') ? "Layer Group Centric Management" : "Organization Centric Management";
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={[{ title }]} />
+      <PageHeader label="Admin" title={title} />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <div className="mb-2 md:mb-4">
-          <h1 className="text-xl font-medium text-[#262626]">
-            Management Layers
-          </h1>
-          <p className="text-sm text-gray-500">
-            Manage your layers and organizational preferences
-          </p>
-        </div>
 
         {/* Only show tabs when activeOrganization exists */}
         <div className="mb-2 md:mb-4">
