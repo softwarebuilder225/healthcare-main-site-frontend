@@ -569,8 +569,8 @@ export default function PrescreeningDetailsPage({
         {preScreening && (
           <div className="space-y-4">
             {/* Header Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-2">
+            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+              <div className="flex-1 min-w-0">
                 <div className="space-y-4">
                   <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
                     {/* {preScreening?.trial_source === "ctgov_data" && (
@@ -595,7 +595,7 @@ export default function PrescreeningDetailsPage({
                 </div>
               </div>
 
-              <div className="flex justify-start lg:justify-end items-center">
+              <div className="flex-shrink-0 flex items-center">
                 <Button
                   variant="secondary"
                   title="Trial Eligibility"

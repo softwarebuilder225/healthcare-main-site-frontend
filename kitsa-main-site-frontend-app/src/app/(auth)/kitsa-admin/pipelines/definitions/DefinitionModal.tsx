@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { CloseOutlined, PlusOutlined } from "@ant-design/icons";
+import { PlusOutlined, CloseOutlined } from "@ant-design/icons";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
+import { GitBranch } from "lucide-react";
 
-import MainCard from "@/components/ui/MainCard";
+import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import {
@@ -483,35 +484,48 @@ export default function PipelineDefinitionModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">{modalTitle}</h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={modalTitle}
+      headerIcon={<GitBranch className="h-5 w-5" />}
+      size="xl"
+      bodyClassName="p-6"
+      footer={
+        <>
+          <Button
+            title="Cancel"
+            variant="tertiary"
+            size="large"
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
             disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
+            className="rounded-full px-6"
+          />
+          <Button
+            title={loading ? loadingText : submitButtonText}
+            variant="secondary"
+            size="large"
+            onClick={handleSubmit(onSubmit, onFormError)}
+            disabled={loading || (!isDirty && mode === "edit")}
+            className="rounded-full px-6"
+          />
+        </>
+      }
+    >
+      <div className="space-y-6">
+        {/* Display message */}
+        {renderMessage()}
 
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
-          {/* Display message */}
-          {renderMessage()}
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Pipeline Information */}
-            <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
                 Pipeline Information
-              </div>
+              </h3>
 
               {mode === "add" && (
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
                     Pipeline Template
                   </label>
                   <Autocomplete
@@ -596,19 +610,19 @@ export default function PipelineDefinitionModal({
                   />
                 </div>
               </div>
-            </MainCard>
+            </div>
           </form>
 
           {parameters.length > 0 && (
-            <MainCard className="p-6 mt-3" border={true}>
-              <div className="text-lg font-semibold mb-6">
+            <div className="mt-6">
+              <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
                 Parameters
                 {mode === "edit" && (
-                  <h6 className="text-sm font-normal">
+                  <span className="block text-sm font-normal text-gray-500 mt-1">
                     Please edit the parameters in parameter settings
-                  </h6>
+                  </span>
                 )}
-              </div>
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {parameters.map((param, index) => (
                   <div className="col-span-1" key={index}>
@@ -632,12 +646,12 @@ export default function PipelineDefinitionModal({
                   </div>
                 ))}
               </div>
-            </MainCard>
+            </div>
           )}
 
-          <MainCard className="p-6 mt-3" border={true}>
-            <div className="flex items-center justify-between mb-6">
-              <div className="text-lg font-semibold">Stage definitions</div>
+          <div className="mt-6">
+            <div className="flex items-center justify-between border-b border-gray-200 pb-3 mb-4">
+              <h3 className="text-lg font-bold text-gray-900">Stage definitions</h3>
               <div className="text-sm text-gray-500">
                 {stages.length} stage{stages.length !== 1 ? "s" : ""}
               </div>
@@ -658,26 +672,7 @@ export default function PipelineDefinitionModal({
                 disabled={loading}
               /> */}
             </div>
-          </MainCard>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
-          <Button
-            title="Cancel"
-            variant="tertiary"
-            size="large"
-            onClick={handleClose}
-            disabled={loading}
-          />
-          <Button
-            title={loading ? loadingText : submitButtonText}
-            variant="secondary"
-            size="large"
-            onClick={handleSubmit(onSubmit, onFormError)}
-            disabled={loading || (!isDirty && mode === "edit")}
-          />
-        </div>
+          </div>
       </div>
 
       <StageModal
@@ -691,6 +686,6 @@ export default function PipelineDefinitionModal({
         existingStages={stages}
         parameterTemplates={selectedStage?.parameters}
       />
-    </div>
+    </Modal>
   );
 }

@@ -1,10 +1,9 @@
 import React, { useEffect, useState, useMemo } from "react";
-import { CloseOutlined } from "@ant-design/icons";
+import { UserCircle } from "lucide-react";
+import Modal from "@/components/ui/Modal";
 
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
-
-import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
@@ -484,58 +483,60 @@ export default function EditUserModal({
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div
-        className="bg-white rounded-lg max-w-4xl w-full overflow-hidden relative"
-        style={{ zIndex: 51 }}
-      >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Edit User Profile</h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Edit User Profile"
+      headerIcon={<UserCircle className="h-5 w-5" />}
+      size="xl"
+      bodyClassName="p-6"
+      disableBackdropClose={loading || fetchLoading}
+      disableEscapeClose={loading || fetchLoading}
+      footer={
+        <>
+          <Button
+            title="Cancel"
+            variant="tertiary"
+            size="large"
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
             disabled={loading || fetchLoading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
+            className="rounded-full px-6"
+          />
+          <Button
+            title="Save Changes"
+            variant="secondary"
+            size="large"
+            onClick={onSubmit}
+            disabled={loading || fetchLoading || !hasFormChanges()}
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
+            className="rounded-full px-6"
+          />
+        </>
+      }
+    >
+      {message && messageType && (
+        <InlineMessage
+          type={messageType}
+          message={message}
+          onClose={clearMessage}
+        />
+      )}
+
+      {fetchLoading ? (
+        <div className="flex justify-center items-center py-12">
+          <div className="text-center">
+            <Spin size="large" />
+            <p className="mt-4 text-gray-600">Loading user profile...</p>
+          </div>
         </div>
-
-        {/* Modal Content */}
-        <div
-          className="p-6 overflow-y-auto"
-          style={{
-            maxHeight: "calc(90vh - 140px)",
-            position: "relative",
-            zIndex: 1,
-          }}
-        >
-          {/* Message display */}
-          {message && messageType && (
-            <InlineMessage
-              type={messageType}
-              message={message}
-              onClose={clearMessage}
-            />
-          )}
-
-          {fetchLoading ? (
-            <div className="flex justify-center items-center py-12">
-              <div className="text-center">
-                <Spin size="large" />
-                <p className="mt-4 text-gray-600">Loading user profile...</p>
-              </div>
-            </div>
-          ) : (
+      ) : (
             <form onSubmit={onSubmit} className="space-y-6">
               {/* User Information */}
-              <MainCard className="p-6" border={true}>
-                <div className="text-lg font-semibold mb-6">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
                   Personal Information
-                </div>
+                </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <TextField
@@ -610,13 +611,13 @@ export default function EditUserModal({
                     }
                   />
                 </div>
-              </MainCard>
+              </div>
 
               {/* Address Information */}
-              <MainCard className="p-6" border={true}>
-                <div className="text-lg font-semibold mb-6">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
                   Address Information
-                </div>
+                </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="col-span-2">
@@ -729,30 +730,9 @@ export default function EditUserModal({
                     />
                   </div>
                 </div>
-              </MainCard>
+              </div>
             </form>
           )}
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t">
-          <Button
-            title="Cancel"
-            variant="tertiary"
-            size="large"
-            onClick={handleClose}
-            disabled={loading || fetchLoading}
-          />
-          <Button
-            title="Save"
-            variant="secondary"
-            size="large"
-            onClick={onSubmit}
-            disabled={loading || fetchLoading || !hasFormChanges()}
-            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
-          />
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

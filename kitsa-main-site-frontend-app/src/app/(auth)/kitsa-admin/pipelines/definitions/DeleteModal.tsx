@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { CloseOutlined } from "@ant-design/icons";
+import { Trash2 } from "lucide-react";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { PipelineDefinition } from "@/types/pipelines";
 
@@ -45,57 +46,22 @@ export const DeletePipelineConfirmModal = ({
   if (!isOpen || !definition) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-md w-full overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Delete Pipelien Definition</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        {/* Modal Content */}
-        <div className="p-6">
-          {/* Message display */}
-          {message && (
-            <InlineMessage
-              type={message.type}
-              message={message.text}
-              onClose={() => setMessage(null)}
-            />
-          )}
-
-          <div className="text-center">
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              Are you sure you want to delete this pipeline definition?
-            </h3>
-            <p className="text-sm text-gray-500 mb-4">
-              You are about to delete{" "}
-              <span className="font-semibold">"{definition.pipeline_id}"</span>.
-              This action cannot be undone and will permanently remove all the
-              stages linked to this pipeline from the system.
-            </p>
-            {loading && (
-              <div className="text-sm text-blue-600 mb-4">
-                Deleting pipeline, please wait...
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Delete Pipeline Definition"
+      headerIcon={<Trash2 className="h-5 w-5" />}
+      size="md"
+      bodyClassName="p-6"
+      footer={
+        <>
           <Button
             title="Cancel"
             variant="tertiary"
             size="large"
             onClick={onClose}
             disabled={loading}
+            className="rounded-full px-6"
           />
           <Button
             title={loading ? "Deleting..." : "Delete Pipeline"}
@@ -103,10 +69,35 @@ export const DeletePipelineConfirmModal = ({
             size="large"
             onClick={handleConfirm}
             disabled={loading}
-            className="bg-red-600 hover:bg-red-700 text-white"
+            className="rounded-full px-6 bg-red-600 hover:bg-red-700 text-white"
           />
-        </div>
+        </>
+      }
+    >
+      {message && (
+        <InlineMessage
+          type={message.type}
+          message={message.text}
+          onClose={() => setMessage(null)}
+        />
+      )}
+
+      <div className="text-center">
+        <h3 className="text-lg font-medium text-gray-900 mb-2">
+          Are you sure you want to delete this pipeline definition?
+        </h3>
+        <p className="text-sm text-gray-500 mb-4">
+          You are about to delete{" "}
+          <span className="font-semibold">"{definition.pipeline_id}"</span>.
+          This action cannot be undone and will permanently remove all the
+          stages linked to this pipeline from the system.
+        </p>
+        {loading && (
+          <div className="text-sm text-blue-600 mb-4">
+            Deleting pipeline, please wait...
+          </div>
+        )}
       </div>
-    </div>
+    </Modal>
   );
 };

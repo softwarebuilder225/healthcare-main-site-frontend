@@ -203,6 +203,7 @@ export default function ConfirmModal({
             disabled={loading}
             variant="tertiary"
             title={cancelText}
+            className="rounded-full px-6"
           />
           <Button
             type="button"
@@ -212,6 +213,7 @@ export default function ConfirmModal({
             title={confirmText}
             disabled={loading}
             onClick={handleConfirm}
+            className="rounded-full px-6"
           />
         </div>
       </div>

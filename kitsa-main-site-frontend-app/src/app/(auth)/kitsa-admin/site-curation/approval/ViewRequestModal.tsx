@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { CloseOutlined } from "@ant-design/icons";
+import { FileSearch } from "lucide-react";
 
+import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import TextField from "@/components/ui/TextField";
@@ -362,65 +363,23 @@ export const ViewRequestModal = ({
   if (!isOpen || !site) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden max-h-[90vh]">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">
-            View Request - {site.operation_type?.toUpperCase()}
-          </h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={approveLoading || rejectLoading}
-          >
-            <CloseOutlined className="text-lg" />
-          </button>
-        </div>
-
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
-          {/* Message display */}
-          {message && (
-            <div className="mb-4">
-              <InlineMessage
-                type={message.type}
-                message={message.text}
-                onClose={() => setMessage(null)}
-              />
-            </div>
-          )}
-
-          {/* Comparison Content */}
-          <div className="mb-6">{renderComparisonContent()}</div>
-
-          {/* Rejection Form */}
-          {showRejectForm && (
-            <div ref={rejectionFormRef} className="mb-6">
-              <h3 className="text-lg font-medium text-gray-900 mb-4">
-                Rejection Reason
-              </h3>
-              <TextField
-                label="Reason for rejection"
-                placeholder="Please provide a reason for rejecting this request"
-                value={rejectionReason}
-                onChange={(e) => setRejectionReason(e.target.value)}
-                disabled={rejectLoading}
-                className="w-full"
-                required
-              />
-            </div>
-          )}
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={`View Request - ${site.operation_type?.toUpperCase()}`}
+      headerIcon={<FileSearch className="h-5 w-5" />}
+      size="xl"
+      bodyClassName="p-6"
+      disableBackdropClose={approveLoading || rejectLoading}
+      footer={
+        <>
           <Button
             title="Cancel"
             variant="tertiary"
             size="large"
             onClick={onClose}
             disabled={approveLoading || rejectLoading}
+            className="rounded-full px-6"
           />
           {!showRejectForm ? (
             <>
@@ -430,12 +389,8 @@ export const ViewRequestModal = ({
                 size="large"
                 onClick={() => setShowRejectForm(true)}
                 disabled={rejectLoading}
-                className="bg-red-600 hover:bg-red-700 text-white disabled:bg-gray-400 disabled:cursor-not-allowed"
-                endIcon={
-                  rejectLoading ? (
-                    <Spin size="small" color="white" />
-                  ) : undefined
-                }
+                className="rounded-full px-6 bg-red-600 hover:bg-red-700 text-white"
+                endIcon={rejectLoading ? <Spin size="small" color="white" /> : undefined}
               />
               <Button
                 title="Approve"
@@ -443,11 +398,8 @@ export const ViewRequestModal = ({
                 size="large"
                 onClick={handleApprove}
                 disabled={approveLoading}
-                endIcon={
-                  approveLoading ? (
-                    <Spin size="small" color="white" />
-                  ) : undefined
-                }
+                className="rounded-full px-6"
+                endIcon={approveLoading ? <Spin size="small" color="white" /> : undefined}
               />
             </>
           ) : (
@@ -457,14 +409,44 @@ export const ViewRequestModal = ({
               size="large"
               onClick={handleReject}
               disabled={rejectLoading || !rejectionReason.trim()}
-              className="bg-red-600 hover:bg-red-700 text-white disabled:bg-gray-400 disabled:cursor-not-allowed"
-              endIcon={
-                rejectLoading ? <Spin size="small" color="white" /> : undefined
-              }
+              className="rounded-full px-6 bg-red-600 hover:bg-red-700 text-white"
+              endIcon={rejectLoading ? <Spin size="small" color="white" /> : undefined}
             />
           )}
-        </div>
+        </>
+      }
+    >
+      <div className="space-y-6">
+        {/* Message display */}
+        {message && (
+          <InlineMessage
+            type={message.type}
+            message={message.text}
+            onClose={() => setMessage(null)}
+          />
+        )}
+
+        {/* Comparison Content */}
+        <div>{renderComparisonContent()}</div>
+
+        {/* Rejection Form */}
+        {showRejectForm && (
+          <div ref={rejectionFormRef}>
+            <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+              Rejection Reason
+            </h3>
+            <TextField
+              label="Reason for rejection"
+              placeholder="Please provide a reason for rejecting this request"
+              value={rejectionReason}
+              onChange={(e) => setRejectionReason(e.target.value)}
+              disabled={rejectLoading}
+              className="w-full"
+              required
+            />
+          </div>
+        )}
       </div>
-    </div>
+    </Modal>
   );
 };

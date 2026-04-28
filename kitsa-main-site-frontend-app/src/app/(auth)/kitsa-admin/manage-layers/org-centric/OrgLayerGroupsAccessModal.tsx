@@ -7,6 +7,8 @@ import {
   RightOutlined,
 } from "@ant-design/icons";
 
+import { Building2 } from "lucide-react";
+import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import Select from "@/components/ui/Select";
@@ -202,58 +204,43 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
   };
 
   // Don't render if not open, or if in edit mode without organization
-  if (!isOpen || (!isAddMode && !organization)) return null;
+  if (!isAddMode && !organization) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black bg-opacity-50 transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Modal */}
-      <div className="relative bg-white rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
-        {/* Sticky Header */}
-        <div className="sticky top-0 z-10 bg-gray-50 rounded-t-lg border-b border-gray-200 flex items-center justify-between p-6">
-          <div>
-            <h3 className="text-lg font-semibold text-gray-900">
-              {isAddMode ? "Add Organization Layer Groups" : "Manage Organization Layer Groups"}
-            </h3>
-            {!isAddMode && organization && (
-              <p className="text-sm text-gray-600 mt-1">
-                {organization.org_name || `Organization ${organization.org_id}`} •{" "}
-                {organization.layer_group_count} layer groups
-              </p>
-            )}
-            {isAddMode && (
-              <p className="text-sm text-gray-600 mt-1">
-                Select an organization and assign layer groups
-              </p>
-            )}
-          </div>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={isAddMode ? "Add Organization Layer Groups" : "Manage Organization Layer Groups"}
+      subtitle={
+        !isAddMode && organization
+          ? `${organization.org_name || `Organization ${organization.org_id}`} • ${organization.layer_group_count} layer groups`
+          : isAddMode
+          ? "Select an organization and assign layer groups"
+          : undefined
+      }
+      headerIcon={<Building2 className="h-5 w-5" />}
+      size="xl"
+      bodyClassName="p-6"
+      footer={
+        <>
+          <Button
+            title="Cancel"
+            variant="tertiary"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+            className="rounded-full px-6"
+          />
+          <Button
+            title={isAddMode ? "Add Organization" : "Save Changes"}
+            onClick={handleSave}
+            variant="secondary"
+            disabled={isSaving || (!isAddMode && !isSelectionChanged()) || (isAddMode && !organization)}
+            className="rounded-full px-6"
+            endIcon={isSaving ? <Spin size="small" color="white" /> : undefined}
+          />
+        </>
+      }
+    >
+      <div className="space-y-6">
           {/* Organization Info */}
           <div className="bg-blue-50 p-4 rounded-lg mb-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -445,21 +432,8 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
               </div>
             </div>
           )}
-        </div>
-
-        {/* Sticky Footer */}
-        <div className="sticky bottom-0 z-10 bg-gray-50 rounded-b-lg border-t border-gray-200 px-6 py-4 flex justify-end gap-3">
-          <Button title="Cancel" onClick={onClose} variant="primary" />
-          <Button
-            title={isAddMode ? "Add Organization" : "Save Changes"}
-            onClick={handleSave}
-            variant="secondary"
-            disabled={isSaving || (!isAddMode && !isSelectionChanged()) || (isAddMode && !organization)}
-            endIcon={isSaving ? <Spin size="small" color="white" /> : undefined}
-          />
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 };
 

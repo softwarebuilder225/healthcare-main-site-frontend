@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { CloseOutlined } from "@ant-design/icons";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
@@ -153,38 +152,28 @@ export default function AddUserModal({ isOpen, trialId, onClose, onSuccess }: Pr
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      title="Add User to Trial"
       size="lg"
-      showHeader={true}
-      customHeader={
-        <div className="flex w-full items-center justify-between">
-          <h3 className="text-lg font-semibold text-gray-900">Add User to Trial</h3>
-          <button
-            onClick={onClose}
-            className="rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
-            aria-label="Close modal"
-          >
-            <CloseOutlined />
-          </button>
-        </div>
-      }
+      bodyClassName="p-6"
       footer={
-        <div className="flex justify-end gap-3">
-          <Button title="Cancel" onClick={onClose} variant="primary" disabled={isSaving} />
+        <>
+          <Button title="Cancel" onClick={onClose} variant="tertiary" disabled={isSaving} className="rounded-full px-6" />
           <Button
             title={isSaving ? "Adding..." : "Add User"}
             onClick={handleSubmit}
             variant="secondary"
             disabled={isSaving || !selected}
+            className="rounded-full px-6"
             endIcon={isSaving ? <Spin size="small" color="white" /> : undefined}
           />
-        </div>
+        </>
       }
     >
-      <div className="p-6 flex flex-col gap-5">
+      <div className="flex flex-col gap-5">
 
         {/* ── User autocomplete ────────────────────────────────────────── */}
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+          <label className="mb-1.5 block text-sm font-medium text-gray-900">
             Select User <span className="text-red-500">*</span>
           </label>
           <Autocomplete
@@ -228,7 +217,7 @@ export default function AddUserModal({ isOpen, trialId, onClose, onSuccess }: Pr
         {/* ── Role + Owner ─────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+            <label className="mb-1.5 block text-sm font-medium text-gray-900">
               Role
             </label>
             <TextField

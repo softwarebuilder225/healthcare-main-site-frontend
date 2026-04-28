@@ -606,19 +606,25 @@ export default function ManageIESourceDashboard() {
           loading={deletingRows.has(selectedSourceItem.trial_id)}
           title="Confirmation!"
           description={
-            <>
-              <h3>{`Are you sure to delete the trial - ${selectedSourceItem.trial_id}?`}</h3>
-              <label>
+            <div className="flex flex-col gap-4">
+              <p className="text-gray-800 text-sm">
+                Are you sure you want to delete the trial{" "}
+                <span className="font-semibold text-gray-900">{selectedSourceItem.trial_id}</span>?
+                <br />
+                <span className="text-gray-500 text-xs mt-1 block">This action cannot be undone.</span>
+              </p>
+              <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   id="delete-all-confirm"
                   type="checkbox"
+                  className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
                   onChange={(event) => {
                     setForceDelete(event.target.checked);
                   }}
                 />
-                Confirm to delete all the relating objects.
+                <span className="text-sm text-gray-700">Also delete all related objects.</span>
               </label>
-            </>
+            </div>
           }
           onConfirm={() => handleDeleteTrial(selectedSourceItem.id)}
         />

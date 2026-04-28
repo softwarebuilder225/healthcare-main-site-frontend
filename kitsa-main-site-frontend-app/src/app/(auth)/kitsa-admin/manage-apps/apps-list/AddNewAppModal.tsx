@@ -231,6 +231,7 @@ export default function AddNewAppModal({
       isOpen={isOpen}
       onClose={handleRequestClose}
       size="xl"
+      showCloseButton={false}
       disableBackdropClose={loading}
       disableEscapeClose={loading}
       customHeader={
