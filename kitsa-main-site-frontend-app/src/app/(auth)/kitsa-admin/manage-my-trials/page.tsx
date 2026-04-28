@@ -80,12 +80,12 @@ export default function ManageMyTrialsPage() {
         label: "Trial Title",
         accessor: "trial_title",
         sortable: true,
-        renderCell: (row: any) => row.trial_title || "—",
+        renderCell: (row: any) => row.trial_title || "",
       },
       {
         label: "Phase",
         accessor: "phase",
-        renderCell: (row: any) => row.phase || "—",
+        renderCell: (row: any) => row.phase || "",
         sortable: true,
         width: "180px",
       },
@@ -103,7 +103,7 @@ export default function ManageMyTrialsPage() {
               />
             </div>
           ) : (
-            "—"
+            null
           ),
         sortable: true,
       },
