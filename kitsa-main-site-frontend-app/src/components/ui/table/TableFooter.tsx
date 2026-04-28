@@ -1,8 +1,5 @@
 import React, { useState } from "react";
-import { DownOutlined, RightOutlined, LeftOutlined } from "@ant-design/icons";
-
-import TextField from "@/components/ui/TextField";
-import Button from "@/components/ui/Button";
+import { LeftOutlined, RightOutlined } from "@ant-design/icons";
 
 type TableFooterProps = {
   page: number;
@@ -32,114 +29,87 @@ export default function TableFooter({
   }
 
   return (
-    <div className="flex items-center justify-between mt-2 px-2 py-4">
-      {/* Left: Row per page and Go to */}
-      <div className="flex items-center gap-4">
-        <span className="text-sm text-black flex items-center h-[36px]">
-          Row per page
-        </span>
-        <div className="relative flex items-center h-[36px]">
-          <select
-            className="border border-gray-300 rounded-[48px] px-4 py-1 text-sm appearance-none pr-7 focus:outline-none h-[36px]"
-            value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            style={{ textAlignLast: "center" }}
-          >
-            {[5, 10, 25, 50, 100].map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
-          <span className="pointer-events-none absolute right-[20px] top-1/2 -translate-y-1/2 flex items-center">
-            <DownOutlined style={{ fontSize: 10, color: "#212121" }} />
-          </span>
-        </div>
-        <form onSubmit={handleGoto} className="flex items-center gap-2">
-          <span className="text-sm text-black flex items-center h-[36px]">
-            Go to
-          </span>
-          <TextField
-            variant="primary"
+    <div className="flex flex-wrap items-center justify-between gap-3 mt-4 rounded-xl border border-border bg-card px-4 py-2.5 text-xs text-muted-foreground shadow-sm">
+      {/* Left: Rows per page + Go to page */}
+      <div className="flex items-center gap-2">
+        <span className="font-medium text-foreground">Rows per page</span>
+        <select
+          className="h-8 w-[72px] cursor-pointer appearance-none rounded-md border border-border bg-background px-2 text-xs font-medium text-foreground shadow-sm hover:border-primary/40 focus:outline-none focus:border-primary/40"
+          value={pageSize}
+          onChange={(e) => onPageSizeChange(Number(e.target.value))}
+        >
+          {[5, 10, 25, 50, 100].map((size) => (
+            <option key={size} value={size}>
+              {size}
+            </option>
+          ))}
+        </select>
+
+        <form onSubmit={handleGoto} className="ml-2 flex items-center gap-2">
+          <span className="font-medium text-foreground">Go to page</span>
+          <input
             type="number"
             min={1}
             max={totalPages}
             value={goto}
             onChange={(e) => setGoto(Number(e.target.value))}
-            className="h-[36px] text-sm rounded-[48px] text-center no-spinner"
+            className="h-8 w-16 rounded-md border border-border bg-background text-center text-xs font-medium text-foreground shadow-sm hover:border-primary/40 focus:outline-none focus:border-primary/40 no-spinner"
           />
         </form>
       </div>
-      {/* Right: Pagination */}
+
+      {/* Right: Page navigation */}
       <div className="flex items-center gap-1">
-        <Button
-          variant="tertiary"
-          title=""
+        <button
+          type="button"
           onClick={() => onPageChange(Math.max(1, page - 1))}
           disabled={page === 1}
-          endIcon={
-            <LeftOutlined
-              style={{
-                fontSize: 14,
-                color: page === 1 ? "#A0A0A0" : "#212121",
-              }}
-            />
-          }
-          noleftborder
-          norightborder
-          noGap
-          className="px-[5px] h-[32px] border-none"
-        />
+          className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <LeftOutlined style={{ fontSize: 11 }} />
+        </button>
+
         {pageNumbers.map((num, idx) =>
           num === "..." ? (
             <span
               key={idx}
-              className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] select-none"
+              className="flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-xs text-muted-foreground select-none"
             >
-              ...
+              …
             </span>
           ) : num === page ? (
             <span
               key={idx}
-              className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] bg-[#E3E7F0] px-[5px]"
+              className="flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-xs font-medium bg-primary text-primary-foreground"
             >
               {num.toString()}
             </span>
           ) : (
             <button
               key={idx}
+              type="button"
               onClick={() => onPageChange(num as number)}
-              className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] hover:bg-[#F0F2F5] transition-colors px-[5px]"
-              style={{ cursor: "pointer" }}
+              className="flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {num.toString()}
             </button>
           )
         )}
-        <Button
-          variant="tertiary"
-          title=""
+
+        <button
+          type="button"
           onClick={() => onPageChange(Math.min(totalPages, page + 1))}
           disabled={page === totalPages}
-          endIcon={
-            <RightOutlined
-              style={{
-                fontSize: 14,
-                color: page === totalPages ? "#A0A0A0" : "#212121",
-              }}
-            />
-          }
-          noleftborder
-          norightborder
-          noGap
-          className="px-[5px] h-[32px] border-none"
-        />
+          className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <RightOutlined style={{ fontSize: 11 }} />
+        </button>
       </div>
     </div>
   );
 }
 
-// Custom pagination logic for your requirements
+// Custom pagination logic — unchanged
 function getCustomPageNumbers(current: number, total: number) {
   const pages: (number | string)[] = [];
 

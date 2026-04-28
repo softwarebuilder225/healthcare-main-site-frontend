@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import { format } from "date-fns";
 
@@ -71,24 +71,28 @@ export default function FilterChips({
       !(f.type === "date" && (!f.value || f.value === ""))
   );
 
-  return (
-    <div className="mb-2">
-      <div className="flex gap-4">
-        {/* Left: label + chips */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[#212121]">Filters added:</span>
+  // Only render when there is something to show
+  const hasContent =
+    activeFilters.length > 0 || staticChips.length > 0 || !!advancedFilterQuery;
 
-          {/* Default message when sticky and no filters */}
-          {activeFilters.length === 0 &&
-            !advancedFilterQuery && (
-              <span className="text-gray-400 text-sm">
-                No filters applied
-              </span>
-            )}
+  if (!hasContent && !sticky) {
+    return null;
+  }
+
+  return (
+    <div className="mb-3">
+      <div className="flex min-w-0 flex-1 items-start gap-2 pt-1.5">
+        {/* Label */}
+        <span className="shrink-0 pt-1 text-xs font-medium text-muted-foreground">
+          Filters Applied:
+        </span>
+
+        {/* Chips + action buttons */}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
           {activeFilters.map((f) => (
             <span
               key={f.key}
-              className="flex w-fit ml-1 bg-[#F6F6F6] text-[#212121] text-[0.75rem] rounded-[24px] px-[10px] py-[5px] hover:bg-[#F6F6F6] transition-colors items-center justify-center"
+              className="group inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary ring-1 ring-primary/20 hover:bg-primary/15"
             >
               {f.chipLabel}
               {f.showNot && f.not && f.value && typeof f.value === "string"
@@ -101,10 +105,6 @@ export default function FilterChips({
                 f.value.length > 0
                 ? " (NOT)"
                 : ""}
-              {/*********************************************** for string type ************************************************/}
-              {/* {f.value && typeof f.value === "string" && f.type === "text"
-              ? `: ${f.value}`
-              : ""} */}
               {/*********************************************** for select type ************************************************/}
               {f.value && f.type === "select"
                 ? `: ${f.options?.find((o) => o.value === f.value)?.label}`
@@ -214,96 +214,53 @@ export default function FilterChips({
                 : ""}
 
               <button
-                className="ml-2 text-gray-400 hover:text-red-500 focus:outline-none"
+                className="ml-1 opacity-60 group-hover:opacity-100 transition-opacity focus:outline-none"
                 onClick={() => onRemoveFilter(f.key)}
                 type="button"
                 aria-label="Remove filter"
               >
-                <CloseOutlined style={{ fontSize: "9px", color: "#212121" }} />
+                <CloseOutlined style={{ fontSize: "9px" }} />
               </button>
             </span>
           ))}
+
           {staticChips.map((chip) => (
             <span
               key={chip}
-              className="flex w-fit ml-1 bg-[#F6F6F6] text-[#212121] text-[0.75rem] rounded-[24px] px-[10px] py-[5px] hover:bg-[#F6F6F6] transition-colors items-center justify-center"
+              className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary ring-1 ring-primary/20"
             >
               {chip}
             </span>
           ))}
 
           {advancedFilterQuery && (
-            <span className="flex w-fit bg-[#ffa500] text-[#212121] text-[0.75rem] rounded-[24px] px-[10px] py-[8px] hover:bg-[#ffa500] transition-colors items-center justify-center">
+            <span className="group inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-700 ring-1 ring-amber-200 hover:bg-amber-100/80">
               Advanced Filter: {advancedFilterQuery}
               <button
-                className="ml-2 text-gray-400 hover:text-red-500 focus:outline-none"
+                className="ml-1 opacity-60 group-hover:opacity-100 transition-opacity focus:outline-none"
                 onClick={() => clearAdvancedFilterQuery?.()}
                 type="button"
                 aria-label="Remove filter"
               >
-                <CloseOutlined style={{ fontSize: "9px", color: "#212121" }} />
+                <CloseOutlined style={{ fontSize: "9px" }} />
               </button>
             </span>
           )}
-        </div>
 
-        {/* Right: action buttons */}
-        <div className="flex items-center gap-2">
-          {sticky ? (
-            <>
-              <button
-                className={
-                  sticky
-                    ? "text-[#6b7280] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#212121] transition-colors"
-                    : "text-link-50 font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
-                }
-                onClick={() => {
-                  onReset();
-                }}
-                type="button"
-              >
-                Clear
-              </button>
-              <button
-                className={
-                  sticky
-                    ? "bg-[#E96C2E] text-white font-medium text-[0.8125rem] px-4 py-2 rounded-full hover:bg-[#d85f26] transition-colors"
-                    : "text-[#1677FF] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
-                }
-                onClick={onApply}
-                type="button"
-              >
-                Apply
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                className={
-                  sticky
-                    ? "bg-[#E96C2E] text-white font-medium text-[0.8125rem] px-4 py-2 rounded-full hover:bg-[#d85f26] transition-colors"
-                    : "text-[#1677FF] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
-                }
-                onClick={onApply}
-                type="button"
-              >
-                Apply
-              </button>
-              <button
-                className={
-                  sticky
-                    ? "text-[#6b7280] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#212121] transition-colors"
-                    : "text-link-50 font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
-                }
-                onClick={() => {
-                  onReset();
-                }}
-                type="button"
-              >
-                Clear
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            onClick={onApply}
+            className="ml-1 text-xs font-medium text-primary transition-colors hover:text-primary/80 hover:underline"
+          >
+            Apply
+          </button>
+          <button
+            type="button"
+            onClick={() => onReset()}
+            className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline transition-colors"
+          >
+            Reset
+          </button>
         </div>
       </div>
     </div>

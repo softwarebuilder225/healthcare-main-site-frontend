@@ -384,9 +384,8 @@ const Signin: React.FC<SigninProps> = ({
           <button
             type="submit"
             disabled={loading}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
-              loading ? "opacity-70 cursor-not-allowed" : ""
-            }`}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary hover:bg-primary/80 ${loading ? "opacity-80 cursor-not-allowed" : ""
+              }`}
           >
             {loading ? <Loader /> : "Sign In"}
           </button>
@@ -402,7 +401,7 @@ const Signin: React.FC<SigninProps> = ({
       <p className="text-body text-secondary-900">
         Not a member yet?{" "}
         <button
-          className="text-[#0057c2] hover:underline"
+          className="text-primary font-medium hover:underline"
           onClick={() => {
             // Close SignIn modal and open SignUp modal
             if (typeof window !== "undefined") {

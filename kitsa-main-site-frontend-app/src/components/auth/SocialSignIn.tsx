@@ -96,8 +96,7 @@ const SocialSignIn: React.FC<SocialSignInProps> = ({ onMessage }) => {
       // Assuming the API returns a URL to redirect to
       if (response.ok && data.data?.authorization_url) {
         handleMessage(
-          `Redirecting to ${
-            provider.charAt(0).toUpperCase() + provider.slice(1)
+          `Redirecting to ${provider.charAt(0).toUpperCase() + provider.slice(1)
           }...`,
           "info"
         );
@@ -115,8 +114,7 @@ const SocialSignIn: React.FC<SocialSignInProps> = ({ onMessage }) => {
       } else {
         const errorMessage =
           data.message ||
-          `Failed to initiate ${
-            provider.charAt(0).toUpperCase() + provider.slice(1)
+          `Failed to initiate ${provider.charAt(0).toUpperCase() + provider.slice(1)
           } sign-in. Please try again.`;
         handleMessage(errorMessage, "error");
         setIsAuthenticating(false);
@@ -124,9 +122,8 @@ const SocialSignIn: React.FC<SocialSignInProps> = ({ onMessage }) => {
     } catch (error) {
       console.error(`Authentication error with ${provider}:`, error);
 
-      let errorMessage = `An error occurred during ${
-        provider.charAt(0).toUpperCase() + provider.slice(1)
-      } sign-in. Please try again.`;
+      let errorMessage = `An error occurred during ${provider.charAt(0).toUpperCase() + provider.slice(1)
+        } sign-in. Please try again.`;
 
       if (error instanceof Error) {
         if (error.message.toLowerCase().includes("network")) {
@@ -162,9 +159,8 @@ const SocialSignIn: React.FC<SocialSignInProps> = ({ onMessage }) => {
         <button
           onClick={() => handleSocialSignIn("google")}
           disabled={isAuthenticating || loading}
-          className={`flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 bg-primary hover:bg-primary/40 text-white transition-all duration-200 ${
-            isAuthenticating || loading ? "opacity-70 cursor-not-allowed" : ""
-          }`}
+          className={`flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 bg-primary hover:bg-primary/80 text-white transition-all duration-200 ${isAuthenticating || loading ? "opacity-80 cursor-not-allowed" : ""
+            }`}
         >
           {loading ? (
             <Loader />

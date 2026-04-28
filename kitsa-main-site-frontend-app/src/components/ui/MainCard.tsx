@@ -14,14 +14,12 @@ export default function MainCard({
   className = "",
   border = false,
   boxShadow = false,
-  bgColor = "bg-white",
-  rounded = "rounded-[20px]",
+  bgColor = "bg-transparent",
+  rounded = "rounded-xl",
 }: MainCardProps) {
   return (
     <div
-      className={`relative ${bgColor} ${rounded} ${
-        border ? "border border-[#DDDDDD]" : ""
-      } ${boxShadow ? "shadow-md" : ""} ${className}`}
+      className={`relative ${bgColor} ${rounded} ${boxShadow ? "shadow-md" : ""} ${className}`}
     >
       {children}
     </div>
