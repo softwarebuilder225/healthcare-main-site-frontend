@@ -1,7 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
-import { SettingOutlined } from "@ant-design/icons";
 
-import Button from "@/components/ui/Button";
 import Checkbox from "@/components/ui/Checkbox";
 
 type Column<T> = {
@@ -47,13 +45,13 @@ export default function ColumnVisibility<T extends object>({
 
   return (
     <div className="relative" ref={ref}>
-      <Button
-        variant="tertiary"
-        title="Show/Hide"
+      <button
+        type="button"
         onClick={() => setOpen((prev) => !prev)}
-        startIcon={<SettingOutlined />}
-        className="px-[20px] font-normal"
-      />
+        className="h-8 gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+      >
+        Show/Hide
+      </button>
 
       {open && (
         <div className="absolute right-0 bg-white border rounded z-50 px-4 py-2">

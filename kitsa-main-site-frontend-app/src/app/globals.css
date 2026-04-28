@@ -356,27 +356,6 @@ pre code.hljs {
   overflow-x: auto !important;
 }
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --destructive: #ef4444;
-  --muted-foreground: #6b7280;
-}
-
-/* Your other custom CSS */
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #171717;
-  }
-}
-
-body {
-  background-color: #fafafb;
-  color: var(--foreground);
-}
-
 /* Clean Flat Toast Styles */
 .toast-success-custom {
   background: #ffffff !important;

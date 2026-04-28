@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import { DownOutlined } from "@ant-design/icons";
+import { ChevronDown } from "lucide-react";
 import { twMerge } from "tailwind-merge";
-import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 
 export interface MenuItem {
@@ -85,84 +84,64 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
     menuItems?.filter((item) => item?.id !== selectedButton?.id) || [];
 
   return (
-    <div className={twMerge("flex flex-col items-end space-y-3 relative", className)}>
-      <div className="flex items-stretch">
+    <div className={twMerge("flex flex-col items-end relative", className)}>
+      {/* Split button */}
+      <div className="inline-flex h-8 overflow-hidden rounded-full bg-primary/10 text-primary shadow-none transition-colors hover:bg-primary/15">
         {selectedButton && (
-          <div ref={selectedButtonRef} className="flex">
-            <Button
-              variant={selectedButton.buttonType || "secondary"}
-              title={selectedButton.label}
-              onClick={() => selectedButton.onClick()}
-              disabled={
-                selectedButton.disabled ||
-                (isLoading && loadingButtonId === selectedButton.id)
-              }
-              className={className}
-              endIcon={
-                isLoading && loadingButtonId === selectedButton.id ? (
-                  <Spin
-                    size="small"
-                    color={`${
-                      selectedButton.buttonType === "primary"
-                        ? "#007BFF"
-                        : "#ffffff"
-                    }`}
-                  />
-                ) : null
-              }
-              startIcon={selectedButton.customIcon}
-              norightborder={true}
-            />
-          </div>
+          <button
+            type="button"
+            ref={selectedButtonRef as any}
+            onClick={() => selectedButton.onClick()}
+            disabled={
+              selectedButton.disabled ||
+              (isLoading && loadingButtonId === selectedButton.id)
+            }
+            className="inline-flex h-8 items-center gap-1.5 rounded-none border-0 bg-transparent px-4 text-xs font-medium text-primary shadow-none hover:bg-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            {selectedButton.customIcon}
+            {selectedButton.label}
+            {isLoading && loadingButtonId === selectedButton.id && (
+              <Spin size="small" color="#1677ff" className="ml-1" />
+            )}
+          </button>
         )}
 
         {filteredMenuItems.length > 0 && (
-          <Button
-            variant="primary"
+          <button
+            type="button"
             onClick={handleDropdownClick}
             disabled={isLoading && !loadingButtonId}
-            endIcon={<DownOutlined />}
-            noleftborder={true}
-            title=""
-            className="min-w-0 w-9 px-2"
-            noGap={true}
-          />
+            aria-label="More actions"
+            className="flex h-8 w-9 items-center justify-center border-l border-primary/15 text-primary transition-colors hover:bg-primary/10 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <ChevronDown className="h-3.5 w-3.5" />
+          </button>
         )}
       </div>
 
-      {/* Custom Popover */}
+      {/* Dropdown panel */}
       {anchorEl && (
         <div
           ref={dropdownRef}
-          className="absolute top-10 z-40 bg-white rounded-[10px] shadow-lg border border-gray-200 overflow-hidden"
-          style={{
-            // top: anchorEl.getBoundingClientRect().bottom + 4,
-            // right: window.innerWidth - anchorEl.getBoundingClientRect().right,
-            minWidth: minWidth,
-          }}
+          className="absolute top-10 right-0 z-40 min-w-[var(--radix-dropdown-menu-trigger-width,160px)] overflow-hidden rounded-md border border-border bg-white shadow-md"
+          style={{ minWidth: minWidth }}
         >
           <div className="py-1">
-            {filteredMenuItems.map((item, index) => (
-              <React.Fragment key={item.id}>
-                <button
-                  onClick={() => handleButtonClick(item)}
-                  disabled={
-                    item.disabled || (isLoading && loadingButtonId === item.id)
-                  }
-                  className={twMerge(
-                    "w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed",
-                    "flex justify-between items-center min-w-[150px]"
-                  )}
-                >
-                  <span>{item.label}</span>
-                  {isLoading && loadingButtonId === item.id && (
-                    <Spin size="small" color="#6b7280" className="ml-2" />
-                  )}
-                </button>
-                {index < filteredMenuItems.length - 1 && (
-                  <hr className="border-gray-200" />
+            {filteredMenuItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleButtonClick(item)}
+                disabled={
+                  item.disabled || (isLoading && loadingButtonId === item.id)
+                }
+                className="flex w-full items-center justify-between px-4 py-2 text-left text-sm text-foreground hover:bg-muted focus:bg-muted focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <span>{item.label}</span>
+                {isLoading && loadingButtonId === item.id && (
+                  <Spin size="small" color="#6b7280" className="ml-2" />
                 )}
-              </React.Fragment>
+              </button>
             ))}
           </div>
         </div>
