@@ -7,6 +7,7 @@ import { EditOutlined, EyeOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
@@ -374,6 +375,7 @@ export default function PreScreeningPage() {
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
+        <Breadcrumbs links={[{ title: "My PreScreenings", to: "/prescreening" }, { title: "Dashboard" }]} />
         <Table
           id={"pre-screening-table"}
           columns={columns}

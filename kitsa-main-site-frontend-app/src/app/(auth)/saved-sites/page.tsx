@@ -7,6 +7,7 @@ import { MailOutlined, PhoneOutlined } from "@ant-design/icons";
 import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import ChipItems from "@/components/ui/ChipItems";
@@ -394,6 +395,7 @@ export default function SavedSitesPage() {
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
+        <Breadcrumbs links={[{ title: "Saved Sites", to: "/saved-sites" }, { title: "Dashboard" }]} />
         <Table
           id={"saved-sites-table"}
           columns={columns}

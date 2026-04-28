@@ -3,6 +3,8 @@ import Image from "next/image";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { useState, useRef, useEffect } from "react";
 import { TypeAnimation } from "react-type-animation";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import MainCard from "@/components/ui/MainCard";
 import {
   ChatMessage,
   ConversationStep,
@@ -768,84 +770,79 @@ export default function SiteAgentPage() {
   };
 
   return (
-    <div
-      className="container mx-auto py-2 md:py-4 px-4 md:px-6 flex flex-col"
-      style={{ height: "calc(100vh - 64px)" }}
-    >
-      {/* Sticky header */}
-      <div className="sticky top-0 z-10 py-2">
-        <h1 className="text-xl md:text-h4 text-secondary-900 font-semibold">
-          Site Agent
-        </h1>
-      </div>
+    <div className="px-2 py-1 md:px-10 md:py-4 font-roboto flex flex-col" style={{ height: "calc(100vh - 64px)" }}>
+      <MainCard
+        className="relative w-full p-[20px] flex-1 overflow-hidden flex flex-col"
+        border={true}
+      >
+        <Breadcrumbs links={[{ title: "Site Agent", to: "/site-agent" }, { title: "Dashboard" }]} />
 
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Chat messages container */}
-        <div
-          ref={chatContainerRef}
-          className="flex-1 overflow-y-auto p-4 rounded-lg"
-          style={{
-            scrollbarWidth: "thin",
-            WebkitOverflowScrolling: "touch",
-            touchAction: "auto",
-            position: "relative",
-            zIndex: 1,
-          }}
-        >
-          <div className="space-y-4 pb-2">
-            {chatHistory.map((chat, chatIndex) => (
-              <div key={chatIndex} className="mb-4">
-                {chat.isUser ? (
-                  /* User message */
-                  <div className="flex justify-end mb-1">
-                    <div className="max-w-full">
-                      <div className="flex items-start justify-end">
-                        <div className="bg-blue-500 text-white p-3 rounded-l-2xl rounded-tr-2xl rounded-br-sm max-w-xs md:max-w-md">
-                          {chat.query}
-                        </div>
-                        <div className="ml-2 mt-1">
-                          <div className="h-8 w-8 overflow-hidden rounded-md bg-primary text-white flex items-center justify-center">
-                            {renderUserAvatar()}
+        <div className="flex-1 flex flex-col overflow-hidden mt-2">
+          {/* Chat messages container */}
+          <div
+            ref={chatContainerRef}
+            className="flex-1 overflow-y-auto p-4 rounded-lg"
+            style={{
+              scrollbarWidth: "thin",
+              WebkitOverflowScrolling: "touch",
+              touchAction: "auto",
+              position: "relative",
+              zIndex: 1,
+            }}
+          >
+            <div className="space-y-4 pb-2">
+              {chatHistory.map((chat, chatIndex) => (
+                <div key={chatIndex} className="mb-4">
+                  {chat.isUser ? (
+                    /* User message */
+                    <div className="flex justify-end mb-1">
+                      <div className="max-w-full">
+                        <div className="flex items-start justify-end">
+                          <div className="bg-blue-500 text-white p-3 rounded-l-2xl rounded-tr-2xl rounded-br-sm max-w-xs md:max-w-md">
+                            {chat.query}
+                          </div>
+                          <div className="ml-2 mt-1">
+                            <div className="h-10 w-10 overflow-hidden rounded-full border-2 border-blue-200 bg-primary text-white flex items-center justify-center">
+                              {renderUserAvatar()}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <div className="text-xs text-gray-500 text-right mt-1">
-                        {formatTimestamp(chat.timestamp)}
+                        <div className="text-xs text-gray-500 text-right mt-1">
+                          {formatTimestamp(chat.timestamp)}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ) : (
-                  /* Assistant message */
-                  <div className="flex justify-start mb-1">
-                    <div className="max-w-full">
-                      <div className="flex items-start">
-                        <div className="mr-2 mt-1">
-                          <div className="w-8 h-8 flex rounded-sm items-center justify-center overflow-hidden">
-                            <img
-                              src="/images/Logo/logo-small.png"
-                              alt="Kitsa Agent"
-                              className="w-full h-full object-cover"
-                            />
+                  ) : (
+                    /* Assistant message */
+                    <div className="flex justify-start mb-1">
+                      <div className="max-w-full">
+                        <div className="flex items-start">
+                          <div className="mr-2 mt-1">
+                            <div className="w-10 h-10 flex rounded-lg border-2 border-gray-200 items-center justify-center overflow-hidden">
+                              <img
+                                src="/images/Logo/logo-small.png"
+                                alt="Kitsa Agent"
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          </div>
+                          <div className="bg-gray-50 text-gray-800 p-3 rounded-r-2xl rounded-tl-2xl rounded-bl-sm shadow-sm max-w-2xl">
+                            {chat.response.map((item, index) =>
+                              renderResponseItem(item, index, chat, chatIndex)
+                            )}
                           </div>
                         </div>
-                        <div className="bg-gray-50 text-gray-800 p-3 rounded-r-2xl rounded-tl-2xl rounded-bl-sm shadow-sm max-w-2xl">
-                          {chat.response.map((item, index) =>
-                            renderResponseItem(item, index, chat, chatIndex)
-                          )}
+                        <div className="text-xs text-gray-500 ml-12 mt-1">
+                          {formatTimestamp(chat.timestamp)}
                         </div>
                       </div>
-                      <div className="text-xs text-gray-500 ml-10 mt-1">
-                        {formatTimestamp(chat.timestamp)}
-                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            ))}
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-
-        {/* Chat input container - fixed at bottom */}
         <div className="border border-gray-200 rounded-3xl shadow-sm bg-white flex-shrink-0">
           <div className="px-4 pt-3">
             <input
@@ -892,7 +889,7 @@ export default function SiteAgentPage() {
             </div>
           </div>
         </div>
-      </div>
+      </MainCard>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import CreatePostBox from "@/components/ui/trial-watch/compose/CreatePost";
 import GeneralPost from "@/components/ui/trial-watch/feed/GeneralPost";
 import NewPostsBanner from "@/components/ui/trial-watch/feed/NewPostsBanner";
 import { useFeedPosts } from "@/hooks/useFeedPosts";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 
 export default function TrialWatchPage() {
   const {
@@ -24,6 +25,7 @@ export default function TrialWatchPage() {
 
   return (
     <div className="px-2 py-1 max-w-7xl mx-auto md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={[{ title: "Trial Watch", to: "/trial-watch" }, { title: "Dashboard" }]} />
       <div className="flex flex-row gap-4">
         <div className="hidden sm:block sm:w-[20%]"></div>
         <div
