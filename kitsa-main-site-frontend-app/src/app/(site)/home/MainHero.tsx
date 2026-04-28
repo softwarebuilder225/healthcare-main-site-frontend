@@ -47,17 +47,17 @@ const MainHero = () => {
             style={{ padding: "5.82% 0" }}
           >
             {/* Updated these heading classes to center text */}
-            <h1 className="text-h2 font-semibold text-website-100 dark:text-white text-center hidden sm:block">
+            <h1 className="text-[40px] leading-[1.3] font-semibold text-kitsa-navy dark:text-white text-center hidden sm:block">
               Powering the Largest Network of Clinical Trial Sites
             </h1>
-            <h2 className="text-28 font-semibold text-website-100 dark:text-white text-center mb-5 block sm:hidden">
+            <h2 className="text-[28px] leading-[1.3] font-semibold text-kitsa-navy dark:text-white text-center mb-5 block sm:hidden">
               Powering the Largest Network of Clinical Trial Sites
             </h2>
             {/* Updated these paragraph classes to center text */}
-            <p className="text-body font-normal text-website-800 dark:text-white/50 mt-4 text-center hidden sm:block">
+            <p className="text-base font-normal text-foreground dark:text-white/50 mt-4 text-center hidden sm:block">
               Look Up Your Site – make sure your profile tells your story.
             </p>
-            <p className="text-body-sm font-normal text-website-800 dark:text-white/50 text-center block sm:hidden">
+            <p className="text-sm font-normal text-foreground dark:text-white/50 text-center block sm:hidden">
               Look Up Your Site – make sure your profile tells your story.
             </p>
 

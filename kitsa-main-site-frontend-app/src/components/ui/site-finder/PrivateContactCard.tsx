@@ -22,18 +22,18 @@ interface ContactRowProps {
 function ContactRow({ icon, label, value, href }: ContactRowProps) {
   return (
     <div className="flex items-start gap-3">
-      <span className="mt-0.5 shrink-0 text-gray-400">{icon}</span>
+      <span className="mt-0.5 shrink-0 text-muted-foreground">{icon}</span>
       <div className="min-w-0">
-        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-xs text-muted-foreground">{label}</p>
         {href ? (
           <a
             href={href}
-            className="text-sm font-medium text-blue-600 hover:underline truncate"
+            className="text-sm font-medium text-primary hover:underline truncate"
           >
             {value}
           </a>
         ) : (
-          <p className="text-sm font-medium text-gray-800 truncate">{value}</p>
+          <p className="text-sm font-medium text-foreground truncate">{value}</p>
         )}
       </div>
     </div>
@@ -59,19 +59,19 @@ export default function PrivateContactCard({
   const hasContactInfo = email || phone || mobile_phone;
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
       {/* Header */}
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/5 text-primary">
             <UserOutlined className="text-base" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-gray-900 leading-tight">
+            <h3 className="text-base font-semibold text-foreground leading-tight">
               {display_name}
             </h3>
             {(job_title || role) && (
-              <p className="text-sm text-gray-500">{job_title ?? role}</p>
+              <p className="text-sm text-muted-foreground">{job_title ?? role}</p>
             )}
           </div>
         </div>
@@ -81,7 +81,7 @@ export default function PrivateContactCard({
           className={`shrink-0 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
             is_active
               ? "bg-green-100 text-green-700"
-              : "bg-gray-100 text-gray-500"
+              : "bg-muted text-muted-foreground"
           }`}
         >
           {is_active ? "Active" : "Inactive"}
@@ -90,7 +90,7 @@ export default function PrivateContactCard({
 
       {/* Contact info */}
       {hasContactInfo && (
-        <div className="mb-4 space-y-2.5 border-t border-gray-100 pt-4">
+        <div className="mb-4 space-y-2.5 border-t border-border pt-4">
           {email && (
             <ContactRow
               icon={<MailOutlined />}
@@ -120,7 +120,7 @@ export default function PrivateContactCard({
 
       {/* Department / Role */}
       {(department || role) && (
-        <div className="mb-4 space-y-2.5 border-t border-gray-100 pt-4">
+        <div className="mb-4 space-y-2.5 border-t border-border pt-4">
           {department && (
             <ContactRow
               icon={<BankOutlined />}
@@ -136,13 +136,13 @@ export default function PrivateContactCard({
 
       {/* Tags */}
       {tags && tags.length > 0 && (
-        <div className="border-t border-gray-100 pt-4">
-          <p className="mb-2 text-xs text-gray-500">Tags</p>
+        <div className="border-t border-border pt-4">
+          <p className="mb-2 text-xs text-muted-foreground">Tags</p>
           <div className="flex flex-wrap gap-1.5">
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600"
+                className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
               >
                 {tag}
               </span>

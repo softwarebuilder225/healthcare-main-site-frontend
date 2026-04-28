@@ -227,15 +227,15 @@ export default function PipelineRunsPage() {
       case "failed":
         return "text-red-600 bg-red-100";
       case "running":
-        return "text-blue-600 bg-blue-100";
+        return "text-primary bg-primary/10";
       case "queued":
         return "text-yellow-600 bg-yellow-100";
       case "cancelled":
-        return "text-gray-600 bg-gray-100";
+        return "text-muted-foreground bg-muted";
       case "timeout":
         return "text-orange-600 bg-orange-100";
       default:
-        return "text-gray-600 bg-gray-100";
+        return "text-muted-foreground bg-muted";
     }
   };
 
@@ -271,7 +271,7 @@ export default function PipelineRunsPage() {
       renderCell: (row: PipelineRun) => (
         <div>
           <div className="font-medium">{row.pipeline_name}</div>
-          <div className="text-xs text-gray-500">{row.pipeline_id}</div>
+          <div className="text-xs text-muted-foreground">{row.pipeline_id}</div>
         </div>
       ),
     },
@@ -321,7 +321,7 @@ export default function PipelineRunsPage() {
         <ActionCell
           buttons={[
             {
-              icon: <EyeOutlined className="text-blue-500" />,
+              icon: <EyeOutlined className="text-primary" />,
               onClick: () => handleViewDetails(row),
               ariaLabel: "view-run-details",
             },

@@ -36,7 +36,7 @@ export function TagChipsForm({
 
   return (
     <div>
-      <label className="block text-xs font-semibold text-gray-600 mb-1">
+      <label className="block text-xs font-semibold text-muted-foreground mb-1">
         {definition.label}
         {definition.required && <span className="text-red-400"> *</span>}
       </label>
@@ -58,8 +58,8 @@ export function TagChipsForm({
 // ── Display ──────────────────────────────────────────────────────────────────
 
 const COLOR_MAP: Record<string, string> = {
-  gray: "bg-gray-100 text-gray-600 border-gray-200",
-  blue: "bg-blue-50 text-blue-600 border-blue-200",
+  gray: "bg-muted text-muted-foreground border-border",
+  blue: "bg-primary/5 text-primary border-primary/20",
   green: "bg-green-50 text-green-600 border-green-200",
   orange: "bg-orange-50 text-orange-600 border-orange-200",
   red: "bg-red-50 text-red-600 border-red-200",

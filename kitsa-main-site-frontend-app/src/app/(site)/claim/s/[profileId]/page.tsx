@@ -208,7 +208,7 @@ const ClaimSite = () => {
 
   if (!siteDetails) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-gray-50">
+      <div className="flex flex-col items-center justify-center h-screen bg-background">
         <h2 className="text-xl font-medium mb-2 border-red-200 text-red-800">
           Site Detail Not Found
         </h2>
@@ -391,13 +391,13 @@ const ClaimSite = () => {
                         </h3>
 
                         <div className="flex items-center gap-2 mb-3">
-                          <span className="text-lg font-mono font-bold text-gray-800 dark:text-gray-200">
+                          <span className="text-lg font-mono font-bold text-foreground dark:text-gray-200">
                             {captchaData.question}
                           </span>
                           <button
                             type="button"
                             onClick={refreshCaptcha}
-                            className="text-blue-600 hover:text-blue-800 text-sm flex items-center gap-1"
+                            className="text-primary hover:text-kitsa-navy text-sm flex items-center gap-1"
                           >
                             <span>↻</span>
                             <span>New</span>

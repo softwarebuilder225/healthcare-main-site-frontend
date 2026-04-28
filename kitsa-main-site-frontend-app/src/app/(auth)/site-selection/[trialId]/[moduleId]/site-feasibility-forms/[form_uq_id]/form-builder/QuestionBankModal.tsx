@@ -176,7 +176,7 @@ export default function QuestionBankModal({
         sortable: true,
         searchable_columns: ["id", "question_text", "question_type", "category", "tags"],
         renderCell: (_row: FeasibilityFormQuestionListItem, value: any) => (
-          <span className="text-gray-700">{String(value ?? "")}</span>
+          <span className="text-foreground">{String(value ?? "")}</span>
         ),
       },
       {
@@ -215,7 +215,7 @@ export default function QuestionBankModal({
             <Spin size="medium" />
           </div>
         ) : questions.length === 0 ? (
-          <div className="text-sm text-gray-600">No questions found.</div>
+          <div className="text-sm text-muted-foreground">No questions found.</div>
         ) : (
           <Table
             id="question-bank-table"

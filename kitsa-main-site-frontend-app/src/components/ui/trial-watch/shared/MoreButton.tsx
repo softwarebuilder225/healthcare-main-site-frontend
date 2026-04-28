@@ -121,7 +121,7 @@ const MoreButton = ({
       <button
         ref={moreButtonRef}
         onClick={() => setShowMoreMenu(!showMoreMenu)}
-        className="p-2 rounded-full transition-colors text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+        className="p-2 rounded-full transition-colors text-muted-foreground hover:text-muted-foreground hover:bg-muted"
         aria-label="More options"
       >
         <MoreVertical className="h-4 w-4" />
@@ -131,7 +131,7 @@ const MoreButton = ({
       {showMoreMenu && (
         <div
           ref={moreMenuRef}
-          className="absolute top-10 right-0 z-40 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden min-w-[180px]"
+          className="absolute top-10 right-0 z-40 bg-card rounded-lg shadow-lg border border-border overflow-hidden min-w-[180px]"
         >
           <div className="py-1">
             {isAuthor && (
@@ -139,7 +139,7 @@ const MoreButton = ({
                 {onEdit && (
                   <button
                     onClick={handleEdit}
-                    className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none flex items-center gap-2"
+                    className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-muted focus:bg-muted focus:outline-none flex items-center gap-2"
                   >
                     <Pencil className="h-4 w-4" />
                     <span>Edit post</span>
@@ -148,21 +148,21 @@ const MoreButton = ({
                 {onDelete && (
                   <button
                     onClick={handleDelete}
-                    className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none flex items-center gap-2"
+                    className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-muted focus:bg-muted focus:outline-none flex items-center gap-2"
                   >
                     <Trash2 className="h-4 w-4" />
                     <span>Delete post</span>
                   </button>
                 )}
                 {(onEdit || onDelete) && (
-                  <hr className="border-gray-200 my-1" />
+                  <hr className="border-border my-1" />
                 )}
               </>
             )}
             {onSave && (
               <button
                 onClick={handleSave}
-                className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none flex items-center gap-2"
+                className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-muted focus:bg-muted focus:outline-none flex items-center gap-2"
               >
                 {isBookmarking ? (
                   <LoadingOutlined
@@ -180,7 +180,7 @@ const MoreButton = ({
             {(onCopyLink || postUqId) && (
               <button
                 onClick={handleCopyLink}
-                className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none flex items-center gap-2"
+                className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-muted focus:bg-muted focus:outline-none flex items-center gap-2"
               >
                 <LinkIcon className="h-4 w-4" />
                 <span>Copy link to post</span>
@@ -189,7 +189,7 @@ const MoreButton = ({
             {onHide && (
               <button
                 onClick={handleHide}
-                className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none flex items-center gap-2"
+                className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-muted focus:bg-muted focus:outline-none flex items-center gap-2"
               >
                 <EyeOff className="h-4 w-4" />
                 <span>Hide post</span>
@@ -198,7 +198,7 @@ const MoreButton = ({
             {onReport && (
               <button
                 onClick={handleReport}
-                className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none flex items-center gap-2"
+                className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-muted focus:bg-muted focus:outline-none flex items-center gap-2"
               >
                 <Flag className="h-4 w-4" />
                 <span>Report post</span>

@@ -257,7 +257,7 @@ export default function SiteFeasibilityForms({
         return (
           <Link
             href={href}
-            className="font-medium text-[#212121] hover:text-primary-600 hover:underline transition-colors text-left truncate inline-block"
+            className="font-medium text-[#212121] hover:text-primary hover:underline transition-colors text-left truncate inline-block"
           >
             {value}
           </Link>
@@ -309,7 +309,7 @@ export default function SiteFeasibilityForms({
         <ActionCell
           buttons={[
             {
-              icon: <EyeOutlined className="text-gray-700" />,
+              icon: <EyeOutlined className="text-foreground" />,
               onClick: () => handlePreviewForm(row),
               ariaLabel: "preview-form",
               title: "Preview",
@@ -446,7 +446,7 @@ export default function SiteFeasibilityForms({
                 Are you sure you want to delete{" "}
                 <span className="font-semibold">{formToDelete.title}</span>?
               </div>
-              <div className="mt-2 text-sm text-gray-600">
+              <div className="mt-2 text-sm text-muted-foreground">
                 This action cannot be undone.
               </div>
             </div>
@@ -492,14 +492,14 @@ export default function SiteFeasibilityForms({
         }
       >
         <div className="p-6">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-foreground mb-2">
             Form Name
           </label>
           <input
             type="text"
             value={newFormName}
             onChange={(e) => setNewFormName(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             placeholder="Enter form name"
             autoFocus
             onKeyDown={(e) => {
@@ -512,10 +512,10 @@ export default function SiteFeasibilityForms({
         </div>
       </Modal>
       <div className="mb-4 sm:mb-6 flex-shrink-0">
-        <h2 className="text-lg font-medium text-gray-800">
+        <h2 className="text-lg font-medium text-foreground">
           Site Feasibility Forms
         </h2>
-        <p className="text-sm text-gray-600 mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           Create and manage feasibility questionnaires to assess site
           eligibility
         </p>
@@ -525,11 +525,11 @@ export default function SiteFeasibilityForms({
       <div className="grid grid-cols-12 gap-4 mb-6">
         <div className="col-span-12">
           <div className="grid grid-cols-4 gap-4 w-full">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-blue-600">
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-center">
+              <div className="text-2xl font-bold text-primary">
                 {stats.totalForms}
               </div>
-              <div className="text-sm text-blue-600 font-medium">
+              <div className="text-sm text-primary font-medium">
                 Total Forms
               </div>
             </div>
@@ -558,11 +558,11 @@ export default function SiteFeasibilityForms({
       </div>
 
       {/* Forms table */}
-      <div className="border border-gray-200 rounded-lg p-4">
+      <div className="border border-border rounded-lg p-4">
         <div className="flex justify-between items-center">
           <div className="flex-shrink-0">
-            <h2 className="text font-medium text-gray-800">Your Forms</h2>
-            <p className="text-xs text-gray-600 mt-1">
+            <h2 className="text font-medium text-foreground">Your Forms</h2>
+            <p className="text-xs text-muted-foreground mt-1">
               Click on a form to edit
             </p>
           </div>

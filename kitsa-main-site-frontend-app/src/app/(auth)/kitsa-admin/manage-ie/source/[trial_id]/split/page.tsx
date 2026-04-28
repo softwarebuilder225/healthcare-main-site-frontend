@@ -320,7 +320,7 @@ export default function IESplitDashboard({
 
     if (filteredData.length === 0) {
       return (
-        <div className="text-center py-12 text-gray-500 text-sm">
+        <div className="text-center py-12 text-muted-foreground text-sm">
           No split criteria available yet. Click &quot;Split Criteria&quot; to
           generate.
         </div>
@@ -329,7 +329,7 @@ export default function IESplitDashboard({
 
     return (
       <div className="space-y-3">
-        <div className="grid grid-cols-12 gap-3 text-xs font-semibold text-gray-700 pb-2 border-b border-gray-200">
+        <div className="grid grid-cols-12 gap-3 text-xs font-semibold text-foreground pb-2 border-b border-border">
           <div className="col-span-2">Weights</div>
           <div className="col-span-9">Criterion Text</div>
           <div className="col-span-1 text-center">Actions</div>
@@ -338,7 +338,7 @@ export default function IESplitDashboard({
         {filteredData.map((item, index) => (
           <div
             key={index}
-            className="grid grid-cols-12 gap-3 items-start py-2 border-b border-gray-100 hover:bg-gray-50 transition-colors"
+            className="grid grid-cols-12 gap-3 items-start py-2 border-b border-border hover:bg-background transition-colors"
           >
             <div className="col-span-2">
               <WeightSelector
@@ -357,7 +357,7 @@ export default function IESplitDashboard({
                 value={item.criteria_text || ""}
                 onChange={(e) => handleCriteriaTextChange(item, e.target.value)}
                 multiple
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent resize-none"
                 placeholder="Enter criterion text..."
               />
             </div>
@@ -405,7 +405,7 @@ export default function IESplitDashboard({
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
       </div>
     );
   }
@@ -451,15 +451,15 @@ export default function IESplitDashboard({
         <div className="grid grid-cols-2 gap-6">
           {/* Left Column - Source Criteria */}
           <div className="space-y-4">
-            <h2 className="text-sm font-semibold text-gray-900 mb-3">
+            <h2 className="text-sm font-semibold text-foreground mb-3">
               Source Criteria
             </h2>
 
             {/* Demographics - Age and Gender in same row */}
-            <div className="flex items-center gap-6 pb-4 border-b border-gray-200">
+            <div className="flex items-center gap-6 pb-4 border-b border-border">
               {/* Age inputs */}
               <div className="flex items-center gap-3">
-                <label className="text-xs font-medium text-gray-700 whitespace-nowrap">
+                <label className="text-xs font-medium text-foreground whitespace-nowrap">
                   Min Age:
                 </label>
                 <input
@@ -468,13 +468,13 @@ export default function IESplitDashboard({
                   onChange={(e) => setMinAge(parseInt(e.target.value))}
                   min={0}
                   max={maxAge || 120}
-                  className="w-16 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-16 px-2 py-1 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
                   disabled
                 />
               </div>
 
               <div className="flex items-center gap-3">
-                <label className="text-xs font-medium text-gray-700 whitespace-nowrap">
+                <label className="text-xs font-medium text-foreground whitespace-nowrap">
                   Max Age:
                 </label>
                 <input
@@ -483,7 +483,7 @@ export default function IESplitDashboard({
                   onChange={(e) => setMaxAge(parseInt(e.target.value))}
                   min={minAge || 0}
                   max={120}
-                  className="w-16 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-16 px-2 py-1 text-sm border border-border rounded focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
                   disabled
                 />
               </div>
@@ -507,7 +507,7 @@ export default function IESplitDashboard({
                           : "#d1d5db",
                       }}
                     />
-                    <span className="text-xs font-medium text-gray-700">
+                    <span className="text-xs font-medium text-foreground">
                       {item}
                     </span>
                   </label>
@@ -517,14 +517,14 @@ export default function IESplitDashboard({
 
             {/* Criteria Text */}
             <div className="pt-2">
-              <label className="block text-xs font-medium text-gray-700 mb-2">
+              <label className="block text-xs font-medium text-foreground mb-2">
                 Enter Criteria Text
               </label>
               <textarea
                 value={sourceCriteria}
                 onChange={(e) => setSourceCriteria(e.target.value)}
                 rows={18}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent resize-none"
                 placeholder="Enter eligibility criteria..."
               />
             </div>
@@ -533,12 +533,12 @@ export default function IESplitDashboard({
           {/* Right Column - Split Criteria */}
           <div className="space-y-4">
             <div className="flex justify-between items-center mb-3">
-              <h2 className="text-sm font-semibold text-gray-900">
+              <h2 className="text-sm font-semibold text-foreground">
                 Splitted Criteria
               </h2>
               <button
                 onClick={() => setShowAddModal(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-600 rounded hover:bg-blue-50 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-primary border border-primary rounded hover:bg-primary/5 transition-colors"
               >
                 <PlusOutlined className="text-xs" />
                 Add Criteria
@@ -546,21 +546,21 @@ export default function IESplitDashboard({
             </div>
 
             {/* Tabs */}
-            <div className="border-b border-gray-200">
+            <div className="border-b border-border">
               <div className="flex gap-1">
                 {tabs.map((tab) => (
                   <button
                     key={tab.value}
                     className={`relative px-4 py-2 text-sm font-medium transition-colors ${
                       activeTab === tab.value
-                        ? "text-blue-600"
-                        : "text-gray-600 hover:text-gray-900"
+                        ? "text-primary"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                     onClick={() => setActiveTab(tab.value)}
                   >
                     {tab.label} ({tab.count})
                     {activeTab === tab.value && (
-                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></span>
+                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"></span>
                     )}
                   </button>
                 ))}

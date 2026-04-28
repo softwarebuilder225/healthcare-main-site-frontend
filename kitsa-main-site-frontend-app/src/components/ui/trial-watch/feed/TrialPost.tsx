@@ -125,12 +125,12 @@ const TrialPost = ({
   };
 
   return (
-    <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
+    <Card className="bg-card border border-border shadow-sm overflow-hidden">
       <CardHeader className="pb-4">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             {/* Avatar */}
-            <div className="relative h-12 w-12 rounded-full overflow-hidden border border-gray-200 flex-shrink-0">
+            <div className="relative h-12 w-12 rounded-full overflow-hidden border border-border flex-shrink-0">
               {author.profile_photo_url ? (
                 <ProfileImage
                   src={author.profile_photo_url}
@@ -152,19 +152,19 @@ const TrialPost = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-gray-900">
+                <span className="font-semibold text-foreground">
                   <a
                     href={`/o/${author.username_or_slug}`}
-                    className="text-gray-900 hover:text-[#1677FF] hover:underline"
+                    className="text-foreground hover:text-primary hover:underline"
                   >
                     {author.name}
                   </a>
                 </span>
                 {author.verified && (
-                  <CheckCircle2 className="h-4 w-4 text-blue-500" />
+                  <CheckCircle2 className="h-4 w-4 text-primary" />
                 )}
               </div>
-              <p className="text-sm text-gray-500">{postedAt}</p>
+              <p className="text-sm text-muted-foreground">{postedAt}</p>
             </div>
           </div>
           <MoreButton
@@ -190,16 +190,16 @@ const TrialPost = ({
                 <Chip
                   key={index}
                   label={tag}
-                  className="bg-gray-100 text-gray-700 border-0 !mr-0 rounded-md"
+                  className="bg-muted text-foreground border-0 !mr-0 rounded-md"
                   status="tag"
                 />
               ))}
             </div>
           )}
-          <h2 className="font-semibold text-xl leading-tight mb-2 text-gray-900">
+          <h2 className="font-semibold text-xl leading-tight mb-2 text-foreground">
             {title}
           </h2>
-          <p className="text-gray-900">
+          <p className="text-foreground">
             <span className="font-medium">Indication:</span> {indication}
           </p>
         </div>
@@ -207,7 +207,7 @@ const TrialPost = ({
         {/* Description */}
         <div
           ref={contentRef}
-          className={`text-gray-900 leading-relaxed ${!expanded && needsTruncation ? "line-clamp-3" : ""
+          className={`text-foreground leading-relaxed ${!expanded && needsTruncation ? "line-clamp-3" : ""
             }`}
           dangerouslySetInnerHTML={{ __html: content }}
         />
@@ -215,51 +215,51 @@ const TrialPost = ({
         {/* Expanded Details */}
         {expanded && (
           <div className="space-y-4 animate-fade-in">
-            <div className="border-t border-gray-200"></div>
+            <div className="border-t border-border"></div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 border border-gray-200">
-                <div className="h-10 w-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                  <Users className="h-5 w-5 text-blue-600" />
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-background border border-border">
+                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <Users className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500">Target Enrollment</p>
-                  <p className="font-semibold text-gray-900">
+                  <p className="text-xs text-muted-foreground">Target Enrollment</p>
+                  <p className="font-semibold text-foreground">
                     {statistics.targetEnrollment.toLocaleString()}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 border border-gray-200">
-                <div className="h-10 w-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                  <Calendar className="h-5 w-5 text-blue-600" />
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-background border border-border">
+                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <Calendar className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500">Expected Start</p>
-                  <p className="font-semibold text-gray-900">
+                  <p className="text-xs text-muted-foreground">Expected Start</p>
+                  <p className="font-semibold text-foreground">
                     {statistics.startDate}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 border border-gray-200">
-                <div className="h-10 w-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                  <Clock className="h-5 w-5 text-blue-600" />
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-background border border-border">
+                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <Clock className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500">Study Duration</p>
-                  <p className="font-semibold text-gray-900">
+                  <p className="text-xs text-muted-foreground">Study Duration</p>
+                  <p className="font-semibold text-foreground">
                     {statistics.studyDuration}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 border border-gray-200">
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-background border border-border">
                 <div className="h-10 w-10 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0">
                   <DollarSign className="h-5 w-5 text-green-600" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500">Site Compensation</p>
+                  <p className="text-xs text-muted-foreground">Site Compensation</p>
                   <p className="font-semibold text-green-600">
                     {statistics.siteCompensation}
                   </p>
@@ -267,10 +267,10 @@ const TrialPost = ({
               </div>
             </div>
 
-            <div className="p-3 rounded-lg bg-gray-50 border border-gray-200">
+            <div className="p-3 rounded-lg bg-background border border-border">
               <div className="flex items-center gap-2 mb-2">
-                <MapPin className="h-4 w-4 text-blue-600" />
-                <p className="text-sm font-medium text-gray-900">
+                <MapPin className="h-4 w-4 text-primary" />
+                <p className="text-sm font-medium text-foreground">
                   Target Regions
                 </p>
               </div>
@@ -279,7 +279,7 @@ const TrialPost = ({
                   <Chip
                     key={region}
                     label={region}
-                    className="bg-white text-gray-700 border border-gray-300 !mr-0 rounded-md"
+                    className="bg-card text-foreground border border-border !mr-0 rounded-md"
                   />
                 ))}
               </div>
@@ -291,7 +291,7 @@ const TrialPost = ({
         {needsTruncation && !expanded && (
           <button
             onClick={() => setExpanded(true)}
-            className="text-gray-500 hover:underline mt-1"
+            className="text-muted-foreground hover:underline mt-1"
           >
             ... more
           </button>

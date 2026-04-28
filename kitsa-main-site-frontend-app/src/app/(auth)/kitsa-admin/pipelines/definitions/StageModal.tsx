@@ -237,7 +237,7 @@ export default function StageModal({
     const messageClasses = {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
+      info: "bg-primary/5 border-primary/20 text-kitsa-navy",
       "": "", // Add empty string case
     };
 
@@ -249,7 +249,7 @@ export default function StageModal({
         <button
           type="button"
           onClick={clearMessage}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
+          className="absolute top-3 right-3 text-current hover:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
           aria-label="Close message"
         >
           <X className="text-sm" />
@@ -302,7 +302,7 @@ export default function StageModal({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Stage Information */}
           <div>
-            <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+            <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
               Stage Information
             </h3>
 

@@ -242,10 +242,10 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
     >
       <div className="space-y-6">
           {/* Organization Info */}
-          <div className="bg-blue-50 p-4 rounded-lg mb-6">
+          <div className="bg-primary/5 p-4 rounded-lg mb-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-blue-900 mb-1">
+                <label className="block text-sm font-medium text-kitsa-navy mb-1">
                   Organization Name
                 </label>
                 {isAddMode ? (
@@ -258,7 +258,7 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
                     isClearable
                   />
                 ) : (
-                  <p className="text-blue-800">
+                  <p className="text-kitsa-navy">
                     {organization?.org_name || "N/A"}
                   </p>
                 )}
@@ -266,20 +266,20 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
               {!isAddMode && organization && (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-blue-900 mb-1">
+                    <label className="block text-sm font-medium text-kitsa-navy mb-1">
                       Organization ID
                     </label>
-                    <p className="text-blue-800">{organization.org_id}</p>
+                    <p className="text-kitsa-navy">{organization.org_id}</p>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-blue-900 mb-1">
+                    <label className="block text-sm font-medium text-kitsa-navy mb-1">
                       Type
                     </label>
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${organization.org_type === "kitsa"
                         ? "bg-orange-100 text-orange-800"
                         : organization.org_type === "company"
-                          ? "bg-blue-100 text-blue-800"
+                          ? "bg-primary/10 text-kitsa-navy"
                           : "bg-green-100 text-green-800"
                         }`}
                     >
@@ -291,20 +291,20 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
               {isAddMode && organization && (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-blue-900 mb-1">
+                    <label className="block text-sm font-medium text-kitsa-navy mb-1">
                       Organization ID
                     </label>
-                    <p className="text-blue-800">{organization?.id || organization?.org_id || organization?.org_uq_id}</p>
+                    <p className="text-kitsa-navy">{organization?.id || organization?.org_id || organization?.org_uq_id}</p>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-blue-900 mb-1">
+                    <label className="block text-sm font-medium text-kitsa-navy mb-1">
                       Type
                     </label>
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${organization.org_type === "kitsa"
                         ? "bg-orange-100 text-orange-800"
                         : organization.org_type === "company"
-                          ? "bg-blue-100 text-blue-800"
+                          ? "bg-primary/10 text-kitsa-navy"
                           : "bg-green-100 text-green-800"
                         }`}
                     >
@@ -324,29 +324,29 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
             <div className="flex gap-6">
               {/* Available Layer Groups */}
               <div className="flex-1">
-                <h4 className="font-medium text-gray-900 mb-3">
+                <h4 className="font-medium text-foreground mb-3">
                   Available Layer Groups ({availableLayerGroups.length})
                 </h4>
-                <div className="border border-gray-200 rounded-lg bg-white min-h-[300px] max-h-[400px] overflow-y-auto">
+                <div className="border border-border rounded-lg bg-card min-h-[300px] max-h-[400px] overflow-y-auto">
                   {availableLayerGroups.length === 0 ? (
-                    <div className="p-4 text-center text-gray-500">
+                    <div className="p-4 text-center text-muted-foreground">
                       <p>No available layer groups</p>
                     </div>
                   ) : (
                     availableLayerGroups.map((group, index) => (
                       <div
                         key={group.id}
-                        className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${selectedAvailableIndex === index
-                          ? "bg-blue-50 border-blue-200"
+                        className={`p-4 border-b border-border cursor-pointer hover:bg-background transition-colors ${selectedAvailableIndex === index
+                          ? "bg-primary/5 border-primary/20"
                           : ""
                           }`}
                         onClick={() => setSelectedAvailableIndex(index)}
                       >
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-gray-900">
+                          <span className="font-medium text-foreground">
                             {group.layer_group_name}
                           </span>
-                          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 min-w-[48px]">
+                          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-muted text-foreground min-w-[48px]">
                             ID: {group.id}
                           </span>
                         </div>
@@ -376,7 +376,7 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
                   noGap
                 />
 
-                <div className="border-t border-gray-300 my-2"></div>
+                <div className="border-t border-border my-2"></div>
 
                 <Button
                   variant="primary"
@@ -399,26 +399,26 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
 
               {/* Selected Layer Groups */}
               <div className="flex-1">
-                <h4 className="font-medium text-gray-900 mb-3">
+                <h4 className="font-medium text-foreground mb-3">
                   Selected Layer Groups ({selectedLayerGroups.length})
                 </h4>
-                <div className="border border-gray-200 rounded-lg bg-white min-h-[300px] max-h-[400px] overflow-y-auto">
+                <div className="border border-border rounded-lg bg-card min-h-[300px] max-h-[400px] overflow-y-auto">
                   {selectedLayerGroups.length === 0 ? (
-                    <div className="p-4 text-center text-gray-500">
+                    <div className="p-4 text-center text-muted-foreground">
                       <p>No selected layer groups</p>
                     </div>
                   ) : (
                     selectedLayerGroups.map((group, index) => (
                       <div
                         key={group.id}
-                        className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${selectedSelectedIndex === index
+                        className={`p-4 border-b border-border cursor-pointer hover:bg-background transition-colors ${selectedSelectedIndex === index
                           ? "bg-green-50 border-green-200"
                           : ""
                           }`}
                         onClick={() => setSelectedSelectedIndex(index)}
                       >
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-gray-900">
+                          <span className="font-medium text-foreground">
                             {group.layer_group_name}
                           </span>
                           <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 min-w-[48px]">

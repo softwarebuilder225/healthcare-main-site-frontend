@@ -138,14 +138,14 @@ const baseStyles = {
 
 const formatCreateLabel = (inputValue: string) => (
   <div className="flex items-center gap-2 py-1">
-    <div className="flex items-center justify-center w-6 h-6 bg-blue-50 rounded-full">
-      <PlusOutlined className="text-blue-600 text-xs" />
+    <div className="flex items-center justify-center w-6 h-6 bg-primary/5 rounded-full">
+      <PlusOutlined className="text-primary text-xs" />
     </div>
     <div className="flex flex-col">
-      <span className="text-sm font-medium text-gray-900">
+      <span className="text-sm font-medium text-foreground">
         Create "{inputValue}"
       </span>
-      <span className="text-xs text-gray-500">
+      <span className="text-xs text-muted-foreground">
         Add as a new activity type
       </span>
     </div>
@@ -157,7 +157,7 @@ const NoOptionsMessage = (props: any) => {
 
   if (!inputValue) {
     return (
-      <div className="px-3 py-4 text-center text-gray-500 text-sm">
+      <div className="px-3 py-4 text-center text-muted-foreground text-sm">
         Start typing to create a new activity type
       </div>
     );
@@ -199,7 +199,7 @@ const CreateEditableAutocomplete = forwardRef<any, CreateEditableAutocompletePro
     return (
       <div className={`${fullWidth ? "w-full" : ""}`}>
         {label && (
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-foreground mb-2">
             {label}
           </label>
         )}
@@ -268,14 +268,14 @@ const CreateEditableAutocomplete = forwardRef<any, CreateEditableAutocompletePro
         />
         {helperText && (
           <p
-            className={`mt-1.5 text-xs ${error ? "text-red-600" : "text-gray-500"
+            className={`mt-1.5 text-xs ${error ? "text-red-600" : "text-muted-foreground"
               }`}
           >
             {helperText}
           </p>
         )}
         {!helperText && !error && (
-          <p className="mt-1.5 text-xs text-gray-500">
+          <p className="mt-1.5 text-xs text-muted-foreground">
             Type to search, edit current value, or press Enter to create
           </p>
         )}

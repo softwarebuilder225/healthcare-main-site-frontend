@@ -359,7 +359,7 @@ export default function IESourceModal({
     const messageClasses = {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
+      info: "bg-primary/5 border-primary/20 text-kitsa-navy",
       "": "",
     };
 
@@ -371,7 +371,7 @@ export default function IESourceModal({
         <button
           type="button"
           onClick={clearMessage}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
+          className="absolute top-3 right-3 text-current hover:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
           aria-label="Close message"
         >
           <CloseOutlined className="text-sm" />
@@ -424,7 +424,7 @@ export default function IESourceModal({
           >
             {/* Trial Information */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+              <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
                 Trial Information
               </h3>
 
@@ -500,7 +500,7 @@ export default function IESourceModal({
                 </div>
 
                 <div className="col-span-1 md:col-span-3">
-                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                  <label className="block text-sm font-medium text-foreground mb-2">
                     Conditions
                   </label>
                   <Controller
@@ -528,7 +528,7 @@ export default function IESourceModal({
                 </div>
 
                 <div className="col-span-1 md:col-span-3">
-                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                  <label className="block text-sm font-medium text-foreground mb-2">
                     Sponsors
                   </label>
                   <Controller
@@ -556,7 +556,7 @@ export default function IESourceModal({
                 </div>
 
                 <div className="col-span-1 md:col-span-3">
-                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                  <label className="block text-sm font-medium text-foreground mb-2">
                     Tags
                   </label>
                   <Controller
@@ -603,12 +603,12 @@ export default function IESourceModal({
 
             {/* Basic Criteria */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">Basic Criteria</h3>
+              <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">Basic Criteria</h3>
 
               <div className="space-y-6">
                 {/* Age Range */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-900 mb-3">
+                  <label className="block text-sm font-medium text-foreground mb-3">
                     Age Range
                   </label>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -652,7 +652,7 @@ export default function IESourceModal({
 
                 {/* Gender */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-900 mb-3">
+                  <label className="block text-sm font-medium text-foreground mb-3">
                     Gender
                   </label>
                   <div className="flex flex-wrap gap-4">
@@ -666,7 +666,7 @@ export default function IESourceModal({
                           onChange={() => handleGenderChange(gender)}
                           disabled={loading || saving}
                         />
-                        <span className="text-sm text-gray-700">
+                        <span className="text-sm text-foreground">
                           {gender.charAt(0) + gender.slice(1).toLowerCase()}
                         </span>
                       </label>
@@ -678,7 +678,7 @@ export default function IESourceModal({
 
             {/* Eligibility Criteria */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+              <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
                 Eligibility Criteria
               </h3>
 

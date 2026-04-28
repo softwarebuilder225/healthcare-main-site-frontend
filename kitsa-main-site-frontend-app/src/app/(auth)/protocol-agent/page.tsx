@@ -477,12 +477,12 @@ export default function ProtocolWritingAgentPage() {
       case "scenario_options":
         return (
           <div key={index} className="mt-3 space-y-2">
-            <p className="text-sm font-medium text-gray-700">Options:</p>
+            <p className="text-sm font-medium text-foreground">Options:</p>
             {item.options.map((option, i) => (
               <button
                 key={i}
                 onClick={() => handleSuggestionClick(option)}
-                className="block w-full text-left bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-2 rounded-lg text-sm transition-colors border border-blue-200"
+                className="block w-full text-left bg-primary/5 hover:bg-primary/10 text-primary px-3 py-2 rounded-lg text-sm transition-colors border border-primary/20"
               >
                 {option}
               </button>
@@ -494,7 +494,7 @@ export default function ProtocolWritingAgentPage() {
         return (
           <div
             key={index}
-            className="mt-4 bg-gray-50 border border-gray-200 rounded-lg p-4"
+            className="mt-4 bg-background border border-border rounded-lg p-4"
           >
             <div className="space-y-4">
               <div>
@@ -577,7 +577,7 @@ export default function ProtocolWritingAgentPage() {
               <button
                 key={i}
                 onClick={() => handleSuggestionClick(suggestion)}
-                className="block w-full text-left bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-2 rounded-lg text-sm transition-colors border border-blue-200"
+                className="block w-full text-left bg-primary/5 hover:bg-primary/10 text-primary px-3 py-2 rounded-lg text-sm transition-colors border border-primary/20"
               >
                 {suggestion}
               </button>
@@ -589,17 +589,17 @@ export default function ProtocolWritingAgentPage() {
         return (
           <div key={index} className="mt-3 flex items-center gap-3">
             <div className="flex items-center space-x-1">
-              <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"></div>
+              <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
               <div
-                className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"
+                className="w-2 h-2 bg-primary rounded-full animate-bounce"
                 style={{ animationDelay: "0.1s" }}
               ></div>
               <div
-                className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"
+                className="w-2 h-2 bg-primary rounded-full animate-bounce"
                 style={{ animationDelay: "0.2s" }}
               ></div>
             </div>
-            <span className="text-gray-600 italic">{item.message}</span>
+            <span className="text-muted-foreground italic">{item.message}</span>
           </div>
         );
 
@@ -668,8 +668,8 @@ export default function ProtocolWritingAgentPage() {
       style={{ height: "calc(100vh - 64px)" }}
     >
       {/* Sticky header */}
-      <div className="sticky top-0 z-10 bg-white py-2">
-        <h1 className="text-xl md:text-h4 text-secondary-900 font-semibold">
+      <div className="sticky top-0 z-10 bg-card py-2">
+        <h1 className="text-xl md:text-2xl leading-[1.4] text-foreground font-semibold">
           Protocol Agent
         </h1>
       </div>
@@ -695,7 +695,7 @@ export default function ProtocolWritingAgentPage() {
                   <div className="flex justify-end mb-1">
                     <div className="max-w-full">
                       <div className="flex items-start justify-end">
-                        <div className="bg-blue-500 text-white p-3 rounded-l-2xl rounded-tr-2xl rounded-br-sm max-w-xs md:max-w-md">
+                        <div className="bg-primary text-white p-3 rounded-l-2xl rounded-tr-2xl rounded-br-sm max-w-xs md:max-w-md">
                           {chat.query}
                         </div>
                         <div className="ml-2 mt-1">
@@ -704,7 +704,7 @@ export default function ProtocolWritingAgentPage() {
                           </div>
                         </div>
                       </div>
-                      <div className="text-xs text-gray-500 text-right mt-1">
+                      <div className="text-xs text-muted-foreground text-right mt-1">
                         {formatTimestamp(chat.timestamp)}
                       </div>
                     </div>
@@ -723,13 +723,13 @@ export default function ProtocolWritingAgentPage() {
                             />
                           </div>
                         </div>
-                        <div className="bg-gray-50 text-gray-800 p-3 rounded-r-2xl rounded-tl-2xl rounded-bl-sm shadow-sm max-w-2xl">
+                        <div className="bg-background text-foreground p-3 rounded-r-2xl rounded-tl-2xl rounded-bl-sm shadow-sm max-w-2xl">
                           {chat.response.map((item, index) =>
                             renderResponseItem(item, index, chat, chatIndex)
                           )}
                         </div>
                       </div>
-                      <div className="text-xs text-gray-500 ml-10 mt-1">
+                      <div className="text-xs text-muted-foreground ml-10 mt-1">
                         {formatTimestamp(chat.timestamp)}
                       </div>
                     </div>
@@ -741,11 +741,11 @@ export default function ProtocolWritingAgentPage() {
         </div>
 
         {/* Chat input container - fixed at bottom */}
-        <div className="border border-gray-200 rounded-3xl shadow-sm bg-white flex-shrink-0">
+        <div className="border border-border rounded-3xl shadow-sm bg-card flex-shrink-0">
           <div className="px-4 pt-3">
             <input
               type="text"
-              className="w-full border-none outline-none text-sm text-gray-700 placeholder-gray-400"
+              className="w-full border-none outline-none text-sm text-foreground placeholder-muted-foreground"
               placeholder="Type your message..."
               value={query}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -761,8 +761,8 @@ export default function ProtocolWritingAgentPage() {
 
           <div className="flex items-center justify-between px-4 py-2">
             <div className="flex items-center overflow-x-auto">
-              <button className="text-gray-500 mr-3 text-xl">+</button>
-              <button className="text-gray-500">•••</button>
+              <button className="text-muted-foreground mr-3 text-xl">+</button>
+              <button className="text-muted-foreground">•••</button>
             </div>
 
             <div className="flex items-center flex-shrink-0 ml-2">

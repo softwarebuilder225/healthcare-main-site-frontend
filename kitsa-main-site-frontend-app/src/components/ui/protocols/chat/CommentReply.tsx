@@ -45,15 +45,15 @@ export default function CommentReply({
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <span className="font-medium text-gray-900 text-sm">
+            <span className="font-medium text-foreground text-sm">
               {reply.commenter_details.name}
             </span>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-muted-foreground">
               {formatRelativeTime(reply.updated_at)}
             </span>
           </div>
 
-          <p className="text-sm text-gray-700 leading-relaxed mb-2">
+          <p className="text-sm text-foreground leading-relaxed mb-2">
             {reply.comment_text}
           </p>
 
@@ -61,7 +61,7 @@ export default function CommentReply({
           <button
             onClick={() => setReplyToComment(reply.id)}
             disabled={saving}
-            className="text-xs text-blue-600 hover:text-blue-700 font-medium transition-colors duration-200"
+            className="text-xs text-primary hover:text-primary font-medium transition-colors duration-200"
           >
             Reply
           </button>
@@ -75,7 +75,7 @@ export default function CommentReply({
                   readOnly={saving}
                   onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Add your reply..."
-                  className="w-full h-20 p-3 border border-gray-300 rounded-lg resize-none text-sm placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  className="w-full h-20 p-3 border border-border rounded-lg resize-none text-sm placeholder-muted-foreground focus:ring-2 focus:ring-ring focus:border-primary transition-colors"
                 />
                 <div className="flex justify-end gap-2">
                   <Button
@@ -101,7 +101,7 @@ export default function CommentReply({
 
       {/* Nested Replies */}
       {reply.replies && reply.replies.length > 0 && (
-        <div className="ml-10 space-y-4 border-l-2 border-gray-100 pl-4">
+        <div className="ml-10 space-y-4 border-l-2 border-border pl-4">
           {reply.replies.map((nestedReply: SectionComment) => (
             <CommentReply
               key={nestedReply.id}

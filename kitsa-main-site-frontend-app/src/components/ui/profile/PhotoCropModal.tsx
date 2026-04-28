@@ -152,7 +152,7 @@ export default function PhotoCropModal({
   if (!imageSrc) {
     return (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div className="bg-white rounded-lg p-6">
+        <div className="bg-card rounded-lg p-6">
           <div className="flex items-center justify-center">
             <LoadingOutlined className="text-2xl" />
             <span className="ml-2">Loading image...</span>
@@ -176,18 +176,18 @@ export default function PhotoCropModal({
         }}
       />
       <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
-        <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] flex flex-col">
+        <div className="bg-card rounded-lg w-full max-w-2xl max-h-[90vh] flex flex-col">
           {/* Header */}
-          <div className="p-4 border-b border-gray-200">
+          <div className="p-4 border-b border-border">
             <h3 className="text-lg font-semibold">Crop Profile Photo</h3>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-muted-foreground">
               Drag to reposition and use the slider to zoom
             </p>
           </div>
 
           {/* Crop Area */}
           <div
-            className="relative bg-gray-100 overflow-hidden crop-container-wrapper"
+            className="relative bg-muted overflow-hidden crop-container-wrapper"
             style={{
               height: "400px",
               width: "100%",
@@ -219,10 +219,10 @@ export default function PhotoCropModal({
           </div>
 
           {/* Controls */}
-          <div className="p-4 border-t border-gray-200">
+          <div className="p-4 border-t border-border">
             {/* Zoom Slider */}
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Zoom
               </label>
               <input
@@ -232,7 +232,7 @@ export default function PhotoCropModal({
                 step={0.1}
                 value={zoom}
                 onChange={(e) => setZoom(Number(e.target.value))}
-                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer slider"
               />
             </div>
 

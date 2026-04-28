@@ -125,7 +125,7 @@ export default function ManageAppsListPage() {
             </div>
           )}
           {row.org_app_count === 0 && (
-            <span className="text-xs text-gray-500 mt-1">
+            <span className="text-xs text-muted-foreground mt-1">
               No apps accessible
             </span>
           )}

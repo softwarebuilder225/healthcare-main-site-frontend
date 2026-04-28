@@ -45,7 +45,7 @@ export default function PreScreeningForm({
       <div className="grid grid-cols-12 gap-6">
         {/* Trial Identifier */}
         <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
+          <label className="block text-sm font-medium text-foreground mb-2">
             Trial Identifier <span className="text-red-500">*</span>
           </label>
         </div>
@@ -62,7 +62,7 @@ export default function PreScreeningForm({
         {(isAddMode || !isAdmin) && (
           <>
             <div className="col-span-3">
-              <label className="block text-sm font-medium text-gray-900 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Trial Title
               </label>
             </div>
@@ -80,7 +80,7 @@ export default function PreScreeningForm({
 
         {/* Protocol Version Name */}
         <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
+          <label className="block text-sm font-medium text-foreground mb-2">
             Protocol Version Name
           </label>
         </div>
@@ -96,7 +96,7 @@ export default function PreScreeningForm({
 
         {/* Conditions */}
         <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
+          <label className="block text-sm font-medium text-foreground mb-2">
             Conditions
           </label>
         </div>
@@ -118,7 +118,7 @@ export default function PreScreeningForm({
 
         {/* Sponsors */}
         <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
+          <label className="block text-sm font-medium text-foreground mb-2">
             Sponsors
           </label>
         </div>
@@ -142,7 +142,7 @@ export default function PreScreeningForm({
           <>
             {/* Upload Trial Documents */}
             {/* <div className="col-span-3">
-              <label className="block text-sm font-medium text-gray-900 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Upload Trial Documents
               </label>
             </div>
@@ -160,7 +160,7 @@ export default function PreScreeningForm({
                           types={["PDF", "DOC", "DOCX"]}
                           className="flex-1"
                         />
-                        <span className="text-sm text-gray-600 whitespace-nowrap">
+                        <span className="text-sm text-muted-foreground whitespace-nowrap">
                           {file.name
                             ? `File name: ${file.name}`
                             : "no files uploaded yet"}
@@ -185,7 +185,7 @@ export default function PreScreeningForm({
 
             {/* Status */}
             <div className="col-span-3">
-              <label className="block text-sm font-medium text-gray-900 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Status
               </label>
             </div>
@@ -204,7 +204,7 @@ export default function PreScreeningForm({
 
         {/* Tags */}
         <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
+          <label className="block text-sm font-medium text-foreground mb-2">
             Tags
           </label>
         </div>
@@ -228,7 +228,7 @@ export default function PreScreeningForm({
 
         {/* Notes */}
         <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
+          <label className="block text-sm font-medium text-foreground mb-2">
             Notes
           </label>
         </div>

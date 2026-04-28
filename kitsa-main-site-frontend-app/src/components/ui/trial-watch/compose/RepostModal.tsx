@@ -105,7 +105,7 @@ const RepostModal = ({ isOpen, onClose, post, onRepost, isEditMode = false, init
             variant="tertiary"
             title="Cancel"
             size="default"
-            className="!border-none !rounded-full px-5 text-gray-600 hover:bg-gray-100"
+            className="!border-none !rounded-full px-5 text-muted-foreground hover:bg-muted"
             onClick={handleClose}
             disabled={isSubmitting}
           />
@@ -126,7 +126,7 @@ const RepostModal = ({ isOpen, onClose, post, onRepost, isEditMode = false, init
       <div className="p-4 space-y-4">
         {/* Current user identity row */}
         <div className="flex items-center gap-3">
-          <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-500 flex items-center justify-center text-sm font-semibold text-white overflow-hidden">
+          <div className="flex-shrink-0 h-10 w-10 rounded-full bg-primary flex items-center justify-center text-sm font-semibold text-white overflow-hidden">
             {user?.image ? (
               <img
                 src={user.image}
@@ -144,10 +144,10 @@ const RepostModal = ({ isOpen, onClose, post, onRepost, isEditMode = false, init
             )}
           </div>
           <div>
-            <p className="text-sm font-semibold text-gray-900">
+            <p className="text-sm font-semibold text-foreground">
               {activeOrganization?.name || user?.name || "You"}
             </p>
-            <p className="text-xs text-gray-500">Post to Anyone</p>
+            <p className="text-xs text-muted-foreground">Post to Anyone</p>
           </div>
         </div>
 
@@ -161,10 +161,10 @@ const RepostModal = ({ isOpen, onClose, post, onRepost, isEditMode = false, init
         />
 
         {/* Embedded original post preview */}
-        <div className="border border-gray-300 rounded-xl overflow-hidden">
+        <div className="border border-border rounded-xl overflow-hidden">
           {/* Author row */}
           <div className="flex items-center gap-2.5 px-3 pt-3 pb-2">
-            <div className="h-9 w-9 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 overflow-hidden flex-shrink-0">
+            <div className="h-9 w-9 rounded-full bg-muted flex items-center justify-center text-xs font-semibold text-muted-foreground overflow-hidden flex-shrink-0">
               {post.author.profile_photo_url ? (
                 <img
                   src={post.author.profile_photo_url}
@@ -176,10 +176,10 @@ const RepostModal = ({ isOpen, onClose, post, onRepost, isEditMode = false, init
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-gray-900 truncate">
+              <p className="text-sm font-semibold text-foreground truncate">
                 {post.author.name}
               </p>
-              <p className="text-xs text-gray-500 truncate">
+              <p className="text-xs text-muted-foreground truncate">
                 @{post.author.username_or_slug} · {postedAt}
               </p>
             </div>
@@ -195,7 +195,7 @@ const RepostModal = ({ isOpen, onClose, post, onRepost, isEditMode = false, init
           ) : (
             <div className="px-3 pb-3">
               <div
-                className="post-content text-sm text-gray-800 leading-relaxed line-clamp-4"
+                className="post-content text-sm text-foreground leading-relaxed line-clamp-4"
                 dangerouslySetInnerHTML={{ __html: post.content ?? "" }}
               />
             </div>

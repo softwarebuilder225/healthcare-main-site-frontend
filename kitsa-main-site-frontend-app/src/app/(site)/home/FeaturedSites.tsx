@@ -125,16 +125,16 @@ const FeaturedSites = () => {
       <div className="container mx-auto px-4">
         <div className="mb-10 flex justify-between items-center">
           <div>
-            <h2 className="text-h2 font-semibold text-website-100 dark:text-white hidden sm:block">
+            <h2 className="text-[40px] leading-[1.3] font-semibold text-kitsa-navy dark:text-white hidden sm:block">
               Featured Sites
             </h2>
-            <h3 className="text-28 font-semibold text-website-100 dark:text-white mb-5 block sm:hidden">
+            <h3 className="text-[28px] leading-[1.3] font-semibold text-kitsa-navy dark:text-white mb-5 block sm:hidden">
               Featured Sites
             </h3>
-            <p className="text-body font-normal text-website-800 dark:text-white/50 mt-4 text-center hidden sm:block">
+            <p className="text-base font-normal text-foreground dark:text-white/50 mt-4 text-center hidden sm:block">
               Discover top-performing research facilities in your area
             </p>
-            <p className="text-body-sm font-normal text-website-800 dark:text-white/50 block sm:hidden">
+            <p className="text-sm font-normal text-foreground dark:text-white/50 block sm:hidden">
               Discover top-performing research facilities in your area
             </p>
           </div>
@@ -143,7 +143,7 @@ const FeaturedSites = () => {
           <div className="flex space-x-2">
             <button
               onClick={goToPrevious}
-              className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-100"
+              className="w-10 h-10 rounded-full border border-border flex items-center justify-center hover:bg-muted"
               aria-label="Previous slide"
             >
               <Icon
@@ -154,7 +154,7 @@ const FeaturedSites = () => {
             </button>
             <button
               onClick={goToNext}
-              className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-100"
+              className="w-10 h-10 rounded-full border border-border flex items-center justify-center hover:bg-muted"
               aria-label="Next slide"
             >
               <Icon
@@ -175,7 +175,7 @@ const FeaturedSites = () => {
             {sites.map((site) => (
               <div key={site.id} className="h-full">
                 <Link href={site.link} className="block h-full pb-2">
-                  <div className="bg-white overflow-hidden border border-[#F5F5F5] rounded-[12px] shadow-sm transition-shadow duration-300 cursor-pointer h-full flex flex-col mx-1 p-2">
+                  <div className="bg-card overflow-hidden border border-border/50 rounded-[12px] shadow-sm transition-shadow duration-300 cursor-pointer h-full flex flex-col mx-1 p-2">
                     <div
                       className="relative w-full"
                       style={{ height: "170px" }}
@@ -189,18 +189,18 @@ const FeaturedSites = () => {
                     </div>
                     <div className="p-2 flex flex-col flex-grow justify-between">
                       <div>
-                        <h3 className="text-lg font-semibold text-website-100 mb-1">
+                        <h3 className="text-lg font-semibold text-kitsa-navy mb-1">
                           {site.name}
                         </h3>
                         <div className="flex items-start mb-2">
-                          <p className="text-xs text-website-800 line-clamp-2">
+                          <p className="text-xs text-foreground line-clamp-2">
                             {site.address}
                           </p>
                         </div>
                       </div>
                       <div className="mt-1 flex flex-col gap-2">
                         {/* Stats section with divider lines between items */}
-                        <div className="flex items-center justify-between py-2 pl-2 pr-3 bg-[#F6F6F6] rounded-[8px]">
+                        <div className="flex items-center justify-between py-2 pl-2 pr-3 bg-muted rounded-[8px]">
                           <div className="flex items-center">
                             <div
                               className="mr-2"
@@ -217,16 +217,16 @@ const FeaturedSites = () => {
                                 height={24}
                               />
                             </div>
-                            <span className="text-sm text-website-800">
+                            <span className="text-sm text-foreground">
                               Currently Recruiting
                             </span>
                           </div>
-                          <span className="text-md font-semibold text-website-100">
+                          <span className="text-md font-semibold text-kitsa-navy">
                             {site.stats.currentlyRecruiting}
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-between py-2 pl-2 pr-3 bg-[#F6F6F6] rounded-[8px]">
+                        <div className="flex items-center justify-between py-2 pl-2 pr-3 bg-muted rounded-[8px]">
                           <div className="flex items-center">
                             <div
                               className="mr-2"
@@ -243,16 +243,16 @@ const FeaturedSites = () => {
                                 height={24}
                               />
                             </div>
-                            <span className="text-sm text-website-800">
+                            <span className="text-sm text-foreground">
                               Sponsor Relationships
                             </span>
                           </div>
-                          <span className="text-md font-semibold text-website-100">
+                          <span className="text-md font-semibold text-kitsa-navy">
                             {site.stats.sponsorRelationships}
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-between py-2 pl-2 pr-3 bg-[#F6F6F6] rounded-[8px]">
+                        <div className="flex items-center justify-between py-2 pl-2 pr-3 bg-muted rounded-[8px]">
                           <div className="flex items-center">
                             <div
                               className="mr-2"
@@ -269,16 +269,16 @@ const FeaturedSites = () => {
                                 height={24}
                               />
                             </div>
-                            <span className="text-sm text-website-800">
+                            <span className="text-sm text-foreground">
                               Conditions
                             </span>
                           </div>
-                          <span className="text-md font-semibold text-website-100">
+                          <span className="text-md font-semibold text-kitsa-navy">
                             {site.stats.conditions}
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-between py-2 pl-2 pr-3 bg-[#F6F6F6] rounded-[8px]">
+                        <div className="flex items-center justify-between py-2 pl-2 pr-3 bg-muted rounded-[8px]">
                           <div className="flex items-center">
                             <div
                               className="mr-2"
@@ -295,11 +295,11 @@ const FeaturedSites = () => {
                                 height={24}
                               />
                             </div>
-                            <span className="text-sm text-website-800">
+                            <span className="text-sm text-foreground">
                               Total Trials
                             </span>
                           </div>
-                          <span className="text-md font-semibold text-website-100">
+                          <span className="text-md font-semibold text-kitsa-navy">
                             {site.stats.totalTrials}
                           </span>
                         </div>

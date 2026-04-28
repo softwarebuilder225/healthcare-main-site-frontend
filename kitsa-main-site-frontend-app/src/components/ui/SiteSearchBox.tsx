@@ -188,28 +188,28 @@ export default function SiteSearchBox({
         onClick={() => handleResultSelect(result)}
         className={`flex items-center px-3 py-2 cursor-pointer transition-colors ${
           index === selectedIndex
-            ? "bg-blue-50 border-l-4 border-blue-500"
-            : "hover:bg-gray-50"
+            ? "bg-primary/5 border-l-4 border-primary"
+            : "hover:bg-background"
         }`}
       >
         {result.isRegister && (
-          <Plus size={14} className="text-blue-600 mr-2 flex-shrink-0" />
+          <Plus size={14} className="text-primary mr-2 flex-shrink-0" />
         )}
         <div className="flex-1 min-w-0">
           {result.isRegister && (
-            <div className="text-xs text-gray-500 break-words leading-tight text-start flex">
+            <div className="text-xs text-muted-foreground break-words leading-tight text-start flex">
               Can't find your site?
             </div>
           )}
           <div
             className={`font-medium flex text-start ${
-              result.isRegister ? "text-blue-600" : "text-gray-900"
+              result.isRegister ? "text-primary" : "text-foreground"
             }`}
           >
             {result.name}
           </div>
           {result.address && (
-            <div className="text-xs text-gray-500 break-words leading-tight text-start flex">
+            <div className="text-xs text-muted-foreground break-words leading-tight text-start flex">
               {result.address}
             </div>
           )}
@@ -353,7 +353,7 @@ export default function SiteSearchBox({
             {query && !isLoading && (
               <button
                 onClick={clearSearch}
-                className="mr-2 p-1 hover:bg-white hover:bg-opacity-20 rounded-full transition-colors"
+                className="mr-2 p-1 hover:bg-card hover:bg-opacity-20 rounded-full transition-colors"
                 type="button"
               >
                 <X size={14} color="#4B679F" />
@@ -374,7 +374,7 @@ export default function SiteSearchBox({
         {isOpen && results.length > 0 && (
           <div
             ref={resultsRef}
-            className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg max-h-80 overflow-y-auto z-50"
+            className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-2xl shadow-lg max-h-80 overflow-y-auto z-50"
           >
             {results.map((result, index) => renderResultItem(result, index))}
           </div>
@@ -386,8 +386,8 @@ export default function SiteSearchBox({
           results.length === 0 &&
           !isLoading &&
           !error && (
-            <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg z-50">
-              <div className="text-gray-400 font-normal py-4">
+            <div className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-2xl shadow-lg z-50">
+              <div className="text-muted-foreground font-normal py-4">
                 No results found
               </div>
             </div>

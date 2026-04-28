@@ -59,13 +59,13 @@ export default function CriteriaOrganizationsUpdateModal({
     const messageClasses = {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
+      info: "bg-primary/5 border-primary/20 text-kitsa-navy",
       "": "",
     };
     return (
       <div className={`mb-4 p-3 rounded-md border text-sm ${messageClasses[messageType]} relative`}>
         <div className="pr-6">{message}</div>
-        <button type="button" onClick={() => { setMessage(""); setMessageType(""); }} className="absolute top-2 right-2 text-current hover:text-gray-600 rounded-sm" aria-label="Close message">✕</button>
+        <button type="button" onClick={() => { setMessage(""); setMessageType(""); }} className="absolute top-2 right-2 text-current hover:text-muted-foreground rounded-sm" aria-label="Close message">✕</button>
       </div>
     );
   };
@@ -112,7 +112,7 @@ export default function CriteriaOrganizationsUpdateModal({
 
           {/* Org picker */}
           <div className="mb-6">
-            <p className="text-sm text-gray-600 mb-3">
+            <p className="text-sm text-muted-foreground mb-3">
               Please choose the organizations you want to assign to this criteria.
             </p>
             <Autocomplete
@@ -127,27 +127,27 @@ export default function CriteriaOrganizationsUpdateModal({
 
           {/* Current organizations */}
           <div>
-            <h3 className="text-base font-semibold text-gray-900 border-b border-gray-100 pb-3 mb-3">
+            <h3 className="text-base font-semibold text-foreground border-b border-border pb-3 mb-3">
               Organizations with access
             </h3>
-            <table className="min-w-full divide-y divide-gray-200">
+            <table className="min-w-full divide-y divide-border">
               <thead>
-                <tr className="bg-gray-50">
-                  <th className="px-4 py-2 text-left text-sm text-gray-700 font-semibold">ID</th>
-                  <th className="px-4 py-2 text-left text-sm text-gray-700 font-semibold">Name</th>
+                <tr className="bg-background">
+                  <th className="px-4 py-2 text-left text-sm text-foreground font-semibold">ID</th>
+                  <th className="px-4 py-2 text-left text-sm text-foreground font-semibold">Name</th>
                 </tr>
               </thead>
               <tbody className="text-sm">
                 {sourceItem.org_ids && sourceItem.org_ids.length > 0 ? (
                   sourceItem.org_ids.map((item, idx) => (
-                    <tr key={idx} className="hover:bg-gray-50 border-b border-gray-100">
-                      <td className="px-4 py-2 text-gray-600">{item.id}</td>
-                      <td className="px-4 py-2 text-gray-900">{item.name}</td>
+                    <tr key={idx} className="hover:bg-background border-b border-border">
+                      <td className="px-4 py-2 text-muted-foreground">{item.id}</td>
+                      <td className="px-4 py-2 text-foreground">{item.name}</td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={2} className="px-4 py-3 text-sm text-gray-500">
+                    <td colSpan={2} className="px-4 py-3 text-sm text-muted-foreground">
                       No organization has access to this trial.
                     </td>
                   </tr>

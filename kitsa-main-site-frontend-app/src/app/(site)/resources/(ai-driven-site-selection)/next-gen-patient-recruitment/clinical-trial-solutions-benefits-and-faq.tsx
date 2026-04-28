@@ -49,10 +49,10 @@ const ClinicalTrialSolutionsBenefitsAndFaq = () => {
   return (
     <>
       {/* Benefits cards section */}
-      <section id="clinical-trial-solution-benefits" className="py-8 bg-white">
+      <section id="clinical-trial-solution-benefits" className="py-8 bg-card">
         <div className="mx-auto md:w-[90%] px-6">
           <div className="text-start mb-4 md:mb-8 px-6">
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white">
               Benefits for Clinical Research Organizations Using Kitsa
             </h2>
           </div>
@@ -67,7 +67,7 @@ const ClinicalTrialSolutionsBenefitsAndFaq = () => {
                 className={`relative h-full transition-all duration-300 ease-in-out ${hoveredBenefitCardIndex === index ? "z-10" : ""}`}
               >
                 <div
-                  className={`relative rounded-xl p-5 h-full flex flex-col justify-center border border-[#D5E2F5] bg-white shadow-sm transition-all duration-300 ease-in-out ${hoveredBenefitCardIndex === index ? "shadow-md scale-[1.03]" : ""}`}
+                  className={`relative rounded-xl p-5 h-full flex flex-col justify-center border border-[#D5E2F5] bg-card shadow-sm transition-all duration-300 ease-in-out ${hoveredBenefitCardIndex === index ? "shadow-md scale-[1.03]" : ""}`}
                 >
                   <span
                     className="absolute -top-px right-0 bg-[#0B6EF3] text-white text-sm font-semibold px-3 py-1 rounded-bl-lg rounded-tr-lg shadow-sm"
@@ -75,7 +75,7 @@ const ClinicalTrialSolutionsBenefitsAndFaq = () => {
                   >
                     {index + 1}
                   </span>
-                  <p className="text-sm md:text-base text-website-100 font-medium leading-snug text-center px-2">
+                  <p className="text-sm md:text-base text-kitsa-navy font-medium leading-snug text-center px-2">
                     {card.description}
                   </p>
                 </div>
@@ -114,10 +114,10 @@ const ClinicalTrialSolutionsBenefitsAndFaq = () => {
       <section id="clinical-trial-solution-testimonial" className="py-8 bg-[#EDF6FE]">
         <div className="container mx-auto p-2">
           <div className="text-center mb-2 md:mb-4 mx-auto px-6">
-            <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white">
+            <h3 className="text-xl md:text-2xl font-bold text-kitsa-navy dark:text-white">
               Real Stories from Our Clients
             </h3>
-            <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+            <p className="text-base md:text-lg text-kitsa-navy dark:text-border mt-1 md:mt-2">
               "Kitsa transformed our patient recruitment model. We saw immediate multi-<br />million-dollar revenue potential and dramatically cut screening failures."
               <br /><span className="font-bold">- Clinical Research Philadelphia</span>
             </p>
@@ -133,10 +133,10 @@ const ClinicalTrialSolutionsBenefitsAndFaq = () => {
       </section>
 
       {/* Revenue CTA */}
-      <section id="clinical-trial-solution-revenue-cta" className="py-8 bg-[#F6F6F6]">
+      <section id="clinical-trial-solution-revenue-cta" className="py-8 bg-muted">
         <div className="container mx-auto p-2">
           <div className="text-center mb-4 md:mb-8 mx-auto px-6">
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white mx-auto w-full sm:max-w-[80%] md:max-w-[60%]">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white mx-auto w-full sm:max-w-[80%] md:max-w-[60%]">
               Drive trial participation and revenue with advanced clinical trial management software.
             </h2>
           </div>
@@ -156,30 +156,30 @@ const ClinicalTrialSolutionsBenefitsAndFaq = () => {
       <section id="clinical-trial-solution-faq" className="py-8">
         <div className="container mx-auto p-2">
           <div className="text-center mb-4 md:mb-8 mx-auto px-6">
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white">FAQs</h2>
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white">FAQs</h2>
           </div>
           <div className="max-w-4xl mx-auto px-6">
             {clinicalTrialSolutionFaqs.map((faq, index) => (
               <div key={index} className="mb-4">
                 <div
-                  className="border-b border-gray-300 pb-4 cursor-pointer"
+                  className="border-b border-border pb-4 cursor-pointer"
                   onClick={() => setOpenFaqIndex(openFaqIndex === index ? null : index)}
                 >
                   <div className="flex justify-between items-start">
-                    <h3 className="text-lg md:text-xl font-semibold text-website-100 pr-4 flex-1">
+                    <h3 className="text-lg md:text-xl font-semibold text-kitsa-navy pr-4 flex-1">
                       {faq.question}
                     </h3>
                     <button
                       type="button"
                       aria-label={openFaqIndex === index ? "Collapse FAQ" : "Expand FAQ"}
-                      className="flex-shrink-0 ml-4 text-xl md:text-2xl text-website-100 font-light select-none"
+                      className="flex-shrink-0 ml-4 text-xl md:text-2xl text-kitsa-navy font-light select-none"
                     >
                       {openFaqIndex === index ? "-" : "+"}
                     </button>
                   </div>
                   {openFaqIndex === index && (
                     <div className="mt-3 pt-3">
-                      <p className="text-gray-700 text-sm md:text-base leading-relaxed">{faq.answer}</p>
+                      <p className="text-foreground text-sm md:text-base leading-relaxed">{faq.answer}</p>
                     </div>
                   )}
                 </div>

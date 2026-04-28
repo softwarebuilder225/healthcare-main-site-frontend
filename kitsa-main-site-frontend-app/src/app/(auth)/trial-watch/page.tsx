@@ -38,7 +38,7 @@ export default function TrialWatchPage() {
 
           {/* Subtle refresh indicator */}
           {isRefreshing && (
-            <div className="text-center py-1 text-xs text-gray-400 animate-pulse">
+            <div className="text-center py-1 text-xs text-muted-foreground animate-pulse">
               Refreshing…
             </div>
           )}
@@ -47,12 +47,12 @@ export default function TrialWatchPage() {
 
           {/* Feed Posts */}
           {loading && (
-            <div className="text-center py-8 text-gray-500">
+            <div className="text-center py-8 text-muted-foreground">
               Loading posts...
             </div>
           )}
           {!loading && feedPosts.length === 0 && (
-            <div className="text-center py-8 text-gray-500">
+            <div className="text-center py-8 text-muted-foreground">
               No posts yet. Please post something to get started!
             </div>
           )}
@@ -63,7 +63,7 @@ export default function TrialWatchPage() {
                 id={`post-${post.post_uq_id}`}
                 className={`rounded-xl transition-shadow duration-700 ${
                   highlightPostId === post.post_uq_id
-                    ? "ring-2 ring-blue-400 shadow-lg shadow-blue-100"
+                    ? "ring-2 ring-ring shadow-lg shadow-blue-100"
                     : ""
                 }`}
               >
@@ -97,7 +97,7 @@ export default function TrialWatchPage() {
 
           {/* Infinite Scroll Loader */}
           {loadingMore && (
-            <div className="text-center py-8 text-gray-500">
+            <div className="text-center py-8 text-muted-foreground">
               Loading more posts...
             </div>
           )}

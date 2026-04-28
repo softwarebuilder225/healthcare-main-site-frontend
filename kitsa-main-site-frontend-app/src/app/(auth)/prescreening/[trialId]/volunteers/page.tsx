@@ -610,7 +610,7 @@ export default function PrescreeningDetailsPage({
             </div>
 
             {/* Divider */}
-            <hr className="border-gray-300 my-6" />
+            <hr className="border-border my-6" />
 
             {/* Content Section */}
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">

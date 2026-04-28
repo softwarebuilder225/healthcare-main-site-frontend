@@ -457,7 +457,7 @@ export default function EditOverviewModal({
       {/* Affiliated Groups */}
       {onSaveAffiliatedGroups && (
         <div className="mb-6">
-          <h3 className="text-sm font-semibold text-gray-700 mb-2">
+          <h3 className="text-sm font-semibold text-foreground mb-2">
             Affiliated Groups
           </h3>
           <CreatableAutocomplete
@@ -483,7 +483,7 @@ export default function EditOverviewModal({
       {/* Associated Organizations */}
       {associatedOrganizations.length > 0 && (
         <div className="mb-6">
-          <h3 className="text-sm font-semibold text-gray-700 mb-3">
+          <h3 className="text-sm font-semibold text-foreground mb-3">
             Associated Organizations
           </h3>
           <div className="space-y-2">
@@ -492,13 +492,13 @@ export default function EditOverviewModal({
               return (
                 <div
                   key={org.org_id}
-                  className="flex items-center justify-between px-4 py-3 bg-white rounded-xl border border-gray-200 shadow-sm"
+                  className="flex items-center justify-between px-4 py-3 bg-card rounded-xl border border-border shadow-sm"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-800 truncate">{org.name}</p>
+                    <p className="text-sm font-medium text-foreground truncate">{org.name}</p>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0 ml-4">
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-muted-foreground">
                       {isVisible ? "Public" : "Private"}
                     </span>
                     <ToggleSwitch

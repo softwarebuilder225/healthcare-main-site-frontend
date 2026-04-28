@@ -197,7 +197,7 @@ const StatusCell: React.FC<StatusCellProps> = ({
       status={status || defaultValue}
       label={currentStatus?.label || defaultValue}
       className={
-        !status ? "bg-gray-100 text-gray-500 border border-gray-200" : ""
+        !status ? "bg-muted text-muted-foreground border border-border" : ""
       }
     />
   );
@@ -211,9 +211,9 @@ const StatusCell: React.FC<StatusCellProps> = ({
       <button
         ref={buttonRef}
         type="button"
-        className={`w-full flex items-center justify-between px-2 py-1 rounded-lg focus:ring-2 focus:ring-blue-400 focus:outline-none transition min-h-[38px] ${
-          open ? "ring-2 ring-blue-400" : ""
-        } ${readonly ? "bg-transparent" : "bg-white"}`}
+        className={`w-full flex items-center justify-between px-2 py-1 rounded-lg focus:ring-2 focus:ring-ring focus:outline-none transition min-h-[38px] ${
+          open ? "ring-2 ring-ring" : ""
+        } ${readonly ? "bg-transparent" : "bg-card"}`}
         onClick={() => {
           if (!saving && !readonly) setOpen((v) => !v);
         }}
@@ -238,7 +238,7 @@ const StatusCell: React.FC<StatusCellProps> = ({
         createPortal(
           <div
             ref={menuRef}
-            className="bg-white border border-gray-200 rounded-lg shadow-lg py-2 overflow-auto animate-fade-in"
+            className="bg-card border border-border rounded-lg shadow-lg py-2 overflow-auto animate-fade-in"
             style={{
               position: "fixed",
               zIndex: 9999,
@@ -253,8 +253,8 @@ const StatusCell: React.FC<StatusCellProps> = ({
               <button
                 key={s.value}
                 type="button"
-                className={`w-full flex items-center px-3 py-1.5 hover:bg-gray-50 focus:bg-gray-100 transition text-left ${
-                  status === s.value ? "bg-blue-50" : ""
+                className={`w-full flex items-center px-3 py-1.5 hover:bg-background focus:bg-muted transition text-left ${
+                  status === s.value ? "bg-primary/5" : ""
                 }`}
                 onClick={() => handleSelect(s.value)}
                 tabIndex={0}
@@ -264,7 +264,7 @@ const StatusCell: React.FC<StatusCellProps> = ({
                   label={s.label || "Draft"}
                   className={
                     !s.value
-                      ? "bg-gray-100 text-gray-500 border border-gray-200"
+                      ? "bg-muted text-muted-foreground border border-border"
                       : ""
                   }
                 />

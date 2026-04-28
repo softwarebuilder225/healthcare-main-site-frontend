@@ -25,12 +25,12 @@ import { Filter } from "lucide-react";
 const Mapbox = dynamic(() => import("./Mapbox"), {
   loading: () => (
     <div
-      className="bg-gray-200 dark:bg-gray-700 fixed inset-0 z-30 flex items-center justify-center"
+      className="bg-muted dark:bg-gray-700 fixed inset-0 z-30 flex items-center justify-center"
       style={{ height: "100vh" }}
     >
       <div className="flex flex-col items-center justify-center">
         <Loader />
-        <p className="mt-4 text-[#525866] dark:text-gray-300">Loading map...</p>
+        <p className="mt-4 text-[#525866] dark:text-border">Loading map...</p>
       </div>
     </div>
   ),
@@ -565,11 +565,11 @@ export default function SiteFinder() {
               onClick={() => {
                 window.dispatchEvent(new CustomEvent("toggle-filter-sidebar"));
               }}
-              className="absolute top-[10px] left-4 z-10 bg-white rounded-full hover:bg-gray-50 transition-colors border h-10 px-[14px] gap-2 flex items-center"
+              className="absolute top-[10px] left-4 z-10 bg-card rounded-full hover:bg-background transition-colors border h-10 px-[14px] gap-2 flex items-center"
               aria-label="Open filters"
             >
-              <Filter className="h-4 w-4 text-gray-700" />
-              <span className="text-sm font-normal text-[#3E3E3E]">Filters</span>
+              <Filter className="h-4 w-4 text-foreground" />
+              <span className="text-sm font-normal text-foreground">Filters</span>
             </button>
           )}
 
@@ -585,7 +585,7 @@ export default function SiteFinder() {
                       : "0px",
                   background: "transparent"
                 }}
-                className={`absolute left-0 top-0 bottom-0 z-30 bg-white transition-all duration-300 overflow-hidden ${isMobile && isMobileFiltersOpen
+                className={`absolute left-0 top-0 bottom-0 z-30 bg-card transition-all duration-300 overflow-hidden ${isMobile && isMobileFiltersOpen
                   ? "opacity-0 pointer-events-none" // Hidden on mobile when filters are open
                   : isSiteListExpanded
                     ? ""
@@ -605,7 +605,7 @@ export default function SiteFinder() {
               {!isMobile && (
                 <button
                   onClick={() => setIsSiteListExpanded(!isSiteListExpanded)}
-                  className="absolute top-1/2 -translate-y-1/2 z-40 bg-white border border-gray-300 rounded-lg p-2 shadow-md hover:bg-gray-50 transition-colors"
+                  className="absolute top-1/2 -translate-y-1/2 z-40 bg-card border border-border rounded-lg p-2 shadow-md hover:bg-background transition-colors"
                   style={{
                     left: isSiteListExpanded ? "350px" : "0px",
                     transition: "left 0.3s ease-in-out",
@@ -623,7 +623,7 @@ export default function SiteFinder() {
                       strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      className="text-gray-700"
+                      className="text-foreground"
                     >
                       <path d="m15 18-6-6 6-6" />
                     </svg>
@@ -638,7 +638,7 @@ export default function SiteFinder() {
                       strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      className="text-gray-700"
+                      className="text-foreground"
                     >
                       <path d="m9 18 6-6-6-6" />
                     </svg>

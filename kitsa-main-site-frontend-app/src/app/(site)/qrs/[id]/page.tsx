@@ -47,7 +47,7 @@ export default function SiteQRRedirectPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen">
         <Spin size="large" />
-        <p className="mt-4 text-gray-600">Redirecting...</p>
+        <p className="mt-4 text-muted-foreground">Redirecting...</p>
       </div>
     );
   }
@@ -56,10 +56,10 @@ export default function SiteQRRedirectPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen">
         <div className="text-center">
-          <h1 className="text-2xl font-semibold text-gray-800 mb-2">
+          <h1 className="text-2xl font-semibold text-foreground mb-2">
             Redirect Failed
           </h1>
-          <p className="text-gray-600">{error}</p>
+          <p className="text-muted-foreground">{error}</p>
         </div>
       </div>
     );

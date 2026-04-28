@@ -92,10 +92,10 @@ export const DeleteOrgUserModal = ({
       )}
 
       <div className="text-center">
-        <h3 className="text-lg font-medium text-gray-900 mb-2">
+        <h3 className="text-lg font-medium text-foreground mb-2">
           Are you sure you want to remove this user from the organization?
         </h3>
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           You are about to remove{" "}
           <span className="font-semibold">"{userEmail}"</span>. This action
           cannot be undone and will remove the user from the organization.
@@ -113,7 +113,7 @@ export const DeleteOrgUserModal = ({
         </div>
 
         {loading && (
-          <div className="text-sm text-blue-600 mb-4">
+          <div className="text-sm text-primary mb-4">
             Removing user from the organization, please wait...
           </div>
         )}

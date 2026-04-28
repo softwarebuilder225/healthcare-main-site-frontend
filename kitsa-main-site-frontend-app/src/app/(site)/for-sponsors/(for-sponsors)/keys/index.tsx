@@ -35,12 +35,12 @@ const Keys = () => {
       <div className="container mx-auto px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Left Card - Key Features */}
-          <div className="overflow-hidden rounded-3xl border border-gray-200">
+          <div className="overflow-hidden rounded-3xl border border-border">
             {/* Top blue border that spans the full width */}
-            <div className="w-full h-1 bg-blue-500"></div>
+            <div className="w-full h-1 bg-primary"></div>
 
             <div className="p-8">
-              <h4 className="text-h4 font-semibold text-[#0057c2] mb-6">
+              <h4 className="text-2xl leading-[1.4] font-semibold text-[#0057c2] mb-6">
                 Key Features
               </h4>
 
@@ -49,8 +49,8 @@ const Keys = () => {
                   <li key={index} className="flex items-start">
                     {/* Updated bullet point with blue center and light blue halo */}
                     <div className="flex-shrink-0 h-[18px] w-[18px] relative mr-3">
-                      <div className="absolute inset-0 bg-blue-100 rounded-full"></div>
-                      <div className="absolute inset-[4px] bg-blue-600 rounded-full"></div>
+                      <div className="absolute inset-0 bg-primary/10 rounded-full"></div>
+                      <div className="absolute inset-[4px] bg-primary rounded-full"></div>
                     </div>
                     <span className="text-label text-primary font-medium">
                       {feature}
@@ -59,7 +59,7 @@ const Keys = () => {
                 ))}
               </ul>
 
-              <h5 className="text-body-lg font-bold text-[#0057c2] mb-4">
+              <h5 className="text-lg font-bold text-[#0057c2] mb-4">
                 Additional Tools
               </h5>
 
@@ -67,10 +67,10 @@ const Keys = () => {
                 {additionalTools.map((tool, index) => (
                   <div
                     key={index}
-                    className="flex items-center bg-blue-50 rounded-lg px-4 py-3"
+                    className="flex items-center bg-primary/5 rounded-lg px-4 py-3"
                   >
                     <svg
-                      className="h-5 w-5 text-blue-600 mr-2"
+                      className="h-5 w-5 text-primary mr-2"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -92,12 +92,12 @@ const Keys = () => {
           </div>
 
           {/* Right Card - Key Benefits */}
-          <div className="overflow-hidden rounded-3xl border border-gray-200">
+          <div className="overflow-hidden rounded-3xl border border-border">
             {/* Top blue border that spans the full width */}
-            <div className="w-full h-1 bg-blue-500"></div>
+            <div className="w-full h-1 bg-primary"></div>
 
             <div className="p-8 flex flex-col h-[calc(100%-1px)]">
-              <h4 className="text-h4 font-semibold text-[#0057c2] mb-6">
+              <h4 className="text-2xl leading-[1.4] font-semibold text-[#0057c2] mb-6">
                 Key Benefits
               </h4>
 
@@ -106,8 +106,8 @@ const Keys = () => {
                   <li key={index} className="flex items-start">
                     {/* Updated bullet point with blue center and light blue halo */}
                     <div className="flex-shrink-0 h-[18px] w-[18px] relative mr-3">
-                      <div className="absolute inset-0 bg-blue-100 rounded-full"></div>
-                      <div className="absolute inset-[4px] bg-blue-600 rounded-full"></div>
+                      <div className="absolute inset-0 bg-primary/10 rounded-full"></div>
+                      <div className="absolute inset-[4px] bg-primary rounded-full"></div>
                     </div>
                     <span className="text-label text-primary font-medium">
                       {benefit}

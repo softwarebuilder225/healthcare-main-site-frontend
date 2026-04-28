@@ -65,7 +65,7 @@ export default function PostTemplatesPage() {
   return (
     <>
       <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted-foreground">
           {templates.length} template{templates.length !== 1 ? "s" : ""}
         </p>
         <Button
@@ -83,29 +83,29 @@ export default function PostTemplatesPage() {
           return (
             <div
               key={tmpl.template_uq_id}
-              className="flex items-center gap-4 p-4 rounded-xl border border-gray-200 bg-white hover:border-gray-300 transition-colors"
+              className="flex items-center gap-4 p-4 rounded-xl border border-border bg-card hover:border-border transition-colors"
             >
               {/* Icon */}
-              <div className="flex-shrink-0 h-10 w-10 rounded-lg bg-blue-50 flex items-center justify-center">
-                <Icon className="w-5 h-5 text-blue-500" />
+              <div className="flex-shrink-0 h-10 w-10 rounded-lg bg-primary/5 flex items-center justify-center">
+                <Icon className="w-5 h-5 text-primary" />
               </div>
 
               {/* Info */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-semibold text-gray-900 truncate">
+                  <p className="text-sm font-semibold text-foreground truncate">
                     {tmpl.name}
                   </p>
                   <span
                     className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${(tmpl.is_public ?? tmpl.is_active)
                       ? "text-green-600 bg-green-50"
-                      : "text-gray-400 bg-gray-100"
+                      : "text-muted-foreground bg-muted"
                       }`}
                   >
                     {(tmpl.is_public ?? tmpl.is_active) ? "Public" : "Private"}
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 truncate">
+                <p className="text-xs text-muted-foreground truncate">
                   {tmpl.template_uq_id} &middot; {tmpl.blocks.length} block
                   {tmpl.blocks.length !== 1 ? "s" : ""}
                   {tmpl.description ? ` — ${tmpl.description}` : ""}
@@ -117,7 +117,7 @@ export default function PostTemplatesPage() {
                 {/* Edit — always available */}
                 <button
                   type="button"
-                  className="p-2 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors"
+                  className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/5 transition-colors"
                   onClick={() =>
                     router.push(
                       `/kitsa-admin/post-templates/${tmpl.template_uq_id}`
@@ -129,7 +129,7 @@ export default function PostTemplatesPage() {
                 </button>
                 <button
                   type="button"
-                  className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                  className="p-2 rounded-lg text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors"
                   onClick={() => setDeleteTarget(tmpl)}
                   title="Delete template"
                 >
@@ -141,7 +141,7 @@ export default function PostTemplatesPage() {
         })}
 
         {templates.length === 0 && (
-          <div className="text-center py-12 text-gray-400 text-sm">
+          <div className="text-center py-12 text-muted-foreground text-sm">
             No templates yet. Create one to get started.
           </div>
         )}

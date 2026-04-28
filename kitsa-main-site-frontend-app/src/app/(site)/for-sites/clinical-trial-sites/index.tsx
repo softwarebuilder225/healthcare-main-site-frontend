@@ -10,13 +10,13 @@ const ClinicalTrialSites = () => {
       <section className="main-section" id="site-management">
         <div className="container mx-auto px-8 md:px-16 flex flex-col items-center">
           <div className="text-center mb-14 w-full max-w-5xl pt-14">
-            <h2 className="text-h2 font-bold text-website-100 dark:text-white hidden sm:block">
+            <h2 className="text-[40px] leading-[1.3] font-bold text-kitsa-navy dark:text-white hidden sm:block">
               Empowering Clinical Trial Sites
             </h2>
-            <h3 className="text-28 font-semibold text-website-100 dark:text-white block sm:hidden">
+            <h3 className="text-[28px] leading-[1.3] font-semibold text-kitsa-navy dark:text-white block sm:hidden">
               Empowering Clinical Trial Sites
             </h3>
-            <p className="text-body font-normal text-website-400 dark:text-gray/300 mt-4 hidden sm:block">
+            <p className="text-base font-normal text-muted-foreground dark:text-gray/300 mt-4 hidden sm:block">
               <span>
                 Kitsa enables healthcare providers of all sizes to integrate
                 clinical trials into their standard of care. Through our{" "}
@@ -30,7 +30,7 @@ const ClinicalTrialSites = () => {
                 with minimal disruption to your workflow.
               </span>
             </p>
-            <p className="text-body-sm font-normal text-website-400 dark:text-gray/300 mt-4 block sm:hidden">
+            <p className="text-sm font-normal text-muted-foreground dark:text-gray/300 mt-4 block sm:hidden">
               Kitsa enables healthcare providers of all sizes to seamlessly
               integrate clinical trials into their standard of care. Through our
               marketplace model, sites can easily share their capabilities and

@@ -299,7 +299,7 @@ export default function AddUserModal({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-4">
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-900">
+              <label className="block text-sm font-medium text-foreground">
                 Organization <span className="text-red-500">*</span>
               </label>
               <Select
@@ -336,7 +336,7 @@ export default function AddUserModal({
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-900">
+              <label className="block text-sm font-medium text-foreground">
                 Email Address <span className="text-red-500">*</span>
               </label>
               <div className="flex gap-2">
@@ -411,7 +411,7 @@ export default function AddUserModal({
             />
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-900">
+              <label className="block text-sm font-medium text-foreground">
                 Role <span className="text-red-500">*</span>
               </label>
               <Select
@@ -449,7 +449,7 @@ export default function AddUserModal({
               )}
             </div>
 
-            <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-[10px]">
+            <div className="text-sm text-muted-foreground bg-primary/5 p-3 rounded-[10px]">
               <strong>Note:</strong> Only superadmin or admin can add a
               user to an organization.
             </div>

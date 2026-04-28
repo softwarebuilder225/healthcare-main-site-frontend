@@ -398,7 +398,7 @@ export default function ProfileInfoModal({
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             {/* Basic Info Section */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
+              <h3 className="text-lg font-semibold text-foreground border-b pb-2">
                 Basic Information
               </h3>
               <TextField
@@ -421,7 +421,7 @@ export default function ProfileInfoModal({
 
             {/* Address Section */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
+              <h3 className="text-lg font-semibold text-foreground border-b pb-2">
                 Address
               </h3>
 
@@ -551,7 +551,7 @@ export default function ProfileInfoModal({
                   {watch("city") && watch("postal_code") && watch("country") && (
                     <div className="bg-[#f0f9ff] border border-[#bae6fd] p-3 rounded-lg">
                       <div className="flex flex-col gap-1">
-                        <span className="text-[12px] font-semibold text-[#133882] uppercase tracking-wide">
+                        <span className="text-[12px] font-semibold text-kitsa-navy uppercase tracking-wide">
                           Verify Complete Address
                         </span>
                         <span className="text-[14px] font-medium text-[#0f1a2e]">
@@ -576,7 +576,7 @@ export default function ProfileInfoModal({
               <div className="flex flex-col gap-4">
                 <div>
                   <div className="flex items-center mb-2">
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label className="block text-sm font-medium text-foreground">
                       Click on map to select coordinates
                     </label>
                   </div>
@@ -586,7 +586,7 @@ export default function ProfileInfoModal({
                     siteName={watch("name") || ""}
                     onMapClick={handleMapClick}
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Click anywhere on the map to set new coordinates, or enter
                     them manually below
                   </p>
@@ -680,7 +680,7 @@ export default function ProfileInfoModal({
 
             {/* Contact Section */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
+              <h3 className="text-lg font-semibold text-foreground border-b pb-2">
                 Contact Information
               </h3>
               <TextField
@@ -736,7 +736,7 @@ export default function ProfileInfoModal({
 
             {/* Social Profiles Section */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">
+              <h3 className="text-lg font-semibold text-foreground border-b pb-2">
                 Social Profiles
               </h3>
               {socialFields.map((field) => (

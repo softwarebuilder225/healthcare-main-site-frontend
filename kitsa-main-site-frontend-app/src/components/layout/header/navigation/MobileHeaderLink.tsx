@@ -63,7 +63,7 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
         )}
       </div>
       {item.submenu && submenuOpen && (
-        <div className="pl-4 border-l border-gray-200 mt-1 mb-2 ml-2">
+        <div className="pl-4 border-l border-border mt-1 mb-2 ml-2">
           {item.submenu.map((subItem, index) => (
             <Link
               key={index}

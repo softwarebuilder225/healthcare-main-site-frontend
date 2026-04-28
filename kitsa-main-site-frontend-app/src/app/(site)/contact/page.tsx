@@ -377,7 +377,7 @@ const Contact = () => {
     const messageClasses = {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
+      info: "bg-primary/5 border-primary/20 text-kitsa-navy",
       "": "", // Add empty string case
     };
 
@@ -399,16 +399,16 @@ const Contact = () => {
     <section className="relative pb-0 pt-14">
       <div className="container mx-auto lg:max-w-screen-lg md:max-w-screen-md mt-0 sm:mt-10 mb-10 px-4">
         <div className="text-center mb-10">
-          <h2 className="text-h2 font-bold text-website-100 dark:text-white lg:max-w-60% mx-auto hidden sm:block">
+          <h2 className="text-[40px] leading-[1.3] font-bold text-kitsa-navy dark:text-white lg:max-w-60% mx-auto hidden sm:block">
             Get In Touch
           </h2>
-          <h3 className="text-28 font-semibold text-website-100 dark:text-white lg:max-w-60% mx-auto block sm:hidden">
+          <h3 className="text-[28px] leading-[1.3] font-semibold text-kitsa-navy dark:text-white lg:max-w-60% mx-auto block sm:hidden">
             Get In Touch
           </h3>
-          <p className="text-body-lg font-normal text-website-400 dark:text-white mt-4 hidden sm:block">
+          <p className="text-lg font-normal text-muted-foreground dark:text-white mt-4 hidden sm:block">
             We'd love to talk about how we can help you
           </p>
-          <p className="text-body font-normal text-website-400 dark:text-white mt-4 block sm:hidden">
+          <p className="text-base font-normal text-muted-foreground dark:text-white mt-4 block sm:hidden">
             We'd love to talk about how we can help you
           </p>
         </div>
@@ -418,7 +418,7 @@ const Contact = () => {
 
         <form onSubmit={handleSubmit}>
           {/* Mobile layout (visible only on small screens) */}
-          <div className="md:hidden grid grid-cols-1 gap-5 rounded-lg shadow-sm p-4 border border-gray-100 dark:border-gray-700">
+          <div className="md:hidden grid grid-cols-1 gap-5 rounded-lg shadow-sm p-4 border border-border dark:border-gray-700">
             {/* First Name and Last Name */}
             <div className="grid grid-cols-1 gap-4">
               <TextField
@@ -477,7 +477,7 @@ const Contact = () => {
 
             {/* Role Dropdown */}
             <div className="mb-4">
-              <label className="block text-label text-gray-600 dark:text-gray-400 mb-1">
+              <label className="block text-label text-muted-foreground dark:text-muted-foreground mb-1">
                 Role <span className="text-[#be123c]">*</span>
               </label>
               <Select
@@ -546,7 +546,7 @@ const Contact = () => {
 
           {/* Contact Information Card for mobile */}
           <div className="md:hidden mt-5 w-full bg-primary/90 dark:bg-primary rounded-lg shadow-md p-8">
-            <h4 className="text-h4 font-semibold mt-4 text-white dark:text-white">
+            <h4 className="text-2xl leading-[1.4] font-semibold mt-4 text-white dark:text-white">
               Contact Information
             </h4>
 
@@ -572,7 +572,7 @@ const Contact = () => {
                 <div>
                   <a
                     href="mailto:contact@kitsa.com"
-                    className="text-body-sm text-white dark:text-white hover:no-underline"
+                    className="text-sm text-white dark:text-white hover:no-underline"
                   >
                     contact@kitsa.com
                   </a>
@@ -602,7 +602,7 @@ const Contact = () => {
                     href="tel:+19082802100"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-body-sm text-white dark:text-white hover:no-underline"
+                    className="text-sm text-white dark:text-white hover:no-underline"
                   >
                     +1 908 280 2100
                   </a>
@@ -638,7 +638,7 @@ const Contact = () => {
                     href="https://maps.app.goo.gl/752mDY39Dk1tiNx67"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-body-sm text-white dark:text-white hover:no-underline"
+                    className="text-sm text-white dark:text-white hover:no-underline"
                   >
                     200 Connell Dr, Suite 1000, Berkeley
                     <br />
@@ -650,11 +650,11 @@ const Contact = () => {
           </div>
 
           {/* Desktop layout for md and lg screens */}
-          <div className="hidden md:grid grid-cols-12 gap-5 rounded-lg shadow-sm p-4 border border-gray-100 dark:border-gray-700">
+          <div className="hidden md:grid grid-cols-12 gap-5 rounded-lg shadow-sm p-4 border border-border dark:border-gray-700">
             <div className="col-span-5 flex justify-start">
               {/* Contact Information Card */}
               <div className="w-full h-full bg-primary/90 dark:bg-primary rounded-lg shadow-md p-8 flex flex-col">
-                <h3 className="text-h3 font-semibold mt-4 text-white dark:text-white">
+                <h3 className="text-[32px] leading-[1.3] font-semibold mt-4 text-white dark:text-white">
                   Contact Information
                 </h3>
 
@@ -680,7 +680,7 @@ const Contact = () => {
                     <div>
                       <a
                         href="mailto:contact@kitsa.com"
-                        className="text-body text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-base text-white dark:text-white mt-1 hover:no-underline"
                       >
                         contact@kitsa.com
                       </a>
@@ -710,7 +710,7 @@ const Contact = () => {
                         href="tel:+19082802100"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-body text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-base text-white dark:text-white mt-1 hover:no-underline"
                       >
                         +1 908 280 2100
                       </a>
@@ -746,7 +746,7 @@ const Contact = () => {
                         href="https://maps.app.goo.gl/752mDY39Dk1tiNx67"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-body text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-base text-white dark:text-white mt-1 hover:no-underline"
                       >
                         200 Connell Dr, Suite 1000, Berkeley
                         <br />
@@ -828,7 +828,7 @@ const Contact = () => {
 
               {/* Role Dropdown */}
               <div className="mb-[22px]">
-                <label className="block text-label text-gray-600 dark:text-gray-400 mb-1">
+                <label className="block text-label text-muted-foreground dark:text-muted-foreground mb-1">
                   Role <span className="text-[#be123c]">*</span>
                 </label>
                 <Select

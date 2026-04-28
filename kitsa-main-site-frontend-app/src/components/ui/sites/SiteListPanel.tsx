@@ -162,43 +162,43 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
 
   // Skeleton components
   const HeaderSkeleton = () => (
-    <div className="mb-3 px-4 py-3 bg-white rounded-lg shadow-sm h-[60px] flex items-center">
-      <div className="h-4 w-32 bg-gray-200 rounded animate-pulse" />
+    <div className="mb-3 px-4 py-3 bg-card rounded-lg shadow-sm h-[60px] flex items-center">
+      <div className="h-4 w-32 bg-muted rounded animate-pulse" />
     </div>
   );
 
   const ListItemSkeleton = () => (
-    <div className="mb-3 px-4 py-3 bg-white rounded-lg shadow-sm">
+    <div className="mb-3 px-4 py-3 bg-card rounded-lg shadow-sm">
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0 space-y-2">
-          <div className="h-4 w-3/4 bg-gray-200 rounded animate-pulse" />
-          <div className="h-3 w-1/2 bg-gray-200 rounded animate-pulse" />
+          <div className="h-4 w-3/4 bg-muted rounded animate-pulse" />
+          <div className="h-3 w-1/2 bg-muted rounded animate-pulse" />
           <div className="flex items-center gap-4 mt-2">
-            <div className="h-3 w-24 bg-gray-200 rounded animate-pulse" />
-            <div className="h-3 w-24 bg-gray-200 rounded animate-pulse" />
+            <div className="h-3 w-24 bg-muted rounded animate-pulse" />
+            <div className="h-3 w-24 bg-muted rounded animate-pulse" />
           </div>
         </div>
         <div className="flex items-center gap-1 flex-shrink-0">
-          <div className="w-5 h-5 bg-gray-200 rounded animate-pulse" />
-          <div className="w-5 h-5 bg-gray-200 rounded animate-pulse" />
+          <div className="w-5 h-5 bg-muted rounded animate-pulse" />
+          <div className="w-5 h-5 bg-muted rounded animate-pulse" />
         </div>
       </div>
     </div>
   );
 
   const PaginationSkeleton = () => (
-    <div className="mt-3 px-4 py-3 bg-white rounded-lg shadow-sm">
+    <div className="mt-3 px-4 py-3 bg-card rounded-lg shadow-sm">
       <div className="flex items-center justify-between">
-        <div className="h-8 w-20 bg-gray-200 rounded animate-pulse" />
+        <div className="h-8 w-20 bg-muted rounded animate-pulse" />
         <div className="flex items-center gap-2">
           {[1, 2, 3, 4, 5].map((i) => (
             <div
               key={i}
-              className="h-8 w-8 bg-gray-200 rounded animate-pulse"
+              className="h-8 w-8 bg-muted rounded animate-pulse"
             />
           ))}
         </div>
-        <div className="h-8 w-16 bg-gray-200 rounded animate-pulse" />
+        <div className="h-8 w-16 bg-muted rounded animate-pulse" />
       </div>
     </div>
   );
@@ -209,8 +209,8 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
       {loading && !isPaginationLoading ? (
         <HeaderSkeleton />
       ) : (
-        <div className="mb-3 px-4 py-3 bg-white border-b border-gray-200 h-[60px] flex items-center">
-          <div className="text-sm font-medium text-gray-700">
+        <div className="mb-3 px-4 py-3 bg-card border-b border-border h-[60px] flex items-center">
+          <div className="text-sm font-medium text-foreground">
             {pagination.total > 100000 ? (
               <>
                 Showing <span className="font-semibold">100,000+</span>{" "}
@@ -235,7 +235,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
             ))}
           </div>
         ) : sites.length === 0 ? (
-          <div className="flex items-center justify-center h-64 text-gray-500 bg-white rounded-lg shadow-sm">
+          <div className="flex items-center justify-center h-64 text-muted-foreground bg-card rounded-lg shadow-sm">
             No sites found
           </div>
         ) : (
@@ -243,7 +243,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
             {sites.map((site) => (
               <div
                 key={site.id}
-                className="mb-3 px-4 py-3 bg-white rounded-lg shadow-sm transition-all duration-20 hover:shadow-lg hover:shadow-grey-200/50"
+                className="mb-3 px-4 py-3 bg-card rounded-lg shadow-sm transition-all duration-20 hover:shadow-lg hover:shadow-grey-200/50"
                 onClick={(e) => handleSiteClick(site, e)}
                 onMouseEnter={() => {
                   // Highlight the corresponding marker on the map
@@ -268,27 +268,27 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                   <div className="flex-1 min-w-0">
                     {/* Site Name or Profile ID */}
                     <div
-                      className="text-sm font-semibold text-gray-900 truncate"
+                      className="text-sm font-semibold text-foreground truncate"
                       title={site.name || site.profile_id}
                     >
                       {site.name || site.profile_id}
                     </div>
                     {/* Address */}
-                    <div className="flex items-center gap-1 text-xs text-gray-600 mt-1">
-                      <EnvironmentOutlined className="h-3 w-3 text-gray-500 flex-shrink-0" />
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                      <EnvironmentOutlined className="h-3 w-3 text-muted-foreground flex-shrink-0" />
                       <span>{formatAddress(site)}</span>
                     </div>
                     {/* Trial Counts */}
                     <div className="flex items-center gap-4 mt-2">
-                      <div className="text-xs text-gray-600">
+                      <div className="text-xs text-muted-foreground">
                         <span className="font-medium">Total Trials:</span>{" "}
-                        <span className="text-[#1677FF] font-medium">
+                        <span className="text-primary font-medium">
                           {site.total_trials_count || 0}
                         </span>
                       </div>
-                      <div className="text-xs text-gray-600">
+                      <div className="text-xs text-muted-foreground">
                         <span className="font-medium">Active Trials:</span>{" "}
-                        <span className="text-[#1677FF] font-medium">
+                        <span className="text-primary font-medium">
                           {site.recruiting_trials_count || 0}
                         </span>
                       </div>
@@ -300,7 +300,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                       onClick={(e) =>
                         toggleFavorite(site, site.is_saved || false, e)
                       }
-                      className="hover:bg-gray-100 rounded transition-colors cursor-pointer p-1"
+                      className="hover:bg-muted rounded transition-colors cursor-pointer p-1"
                       aria-label={
                         site.is_saved ? "Remove favorite" : "Add favorite"
                       }
@@ -325,7 +325,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                       href={`/s/${site.profile_id}`}
                       rel="noopener noreferrer"
                       onClick={(e) => handleArrowClick(site, e)}
-                      className="hover:bg-gray-100 rounded transition-colors cursor-pointer"
+                      className="hover:bg-muted rounded transition-colors cursor-pointer"
                       aria-label="View site details"
                     >
                       <Icon
@@ -348,7 +348,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
         <PaginationSkeleton />
       ) : (
         totalPages > 1 && (
-          <div className="mt-3 px-4 py-3 bg-white rounded-lg shadow-sm">
+          <div className="mt-3 px-4 py-3 bg-card rounded-lg shadow-sm">
             <div className="flex items-center justify-between">
               <button
                 onClick={() =>
@@ -358,7 +358,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                   }))
                 }
                 disabled={pagination.page === 1 || loading}
-                className="px-1 py-1 text-sm text-gray-700 hover:bg-gray-100 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-1 py-1 text-sm text-foreground hover:bg-muted rounded disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Previous
               </button>
@@ -382,8 +382,8 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                       }
                       disabled={loading}
                       className={`px-3 py-1 text-sm rounded ${pagination.page === pageNum
-                        ? "bg-blue-500 text-white"
-                        : "text-gray-700 hover:bg-gray-100"
+                        ? "bg-primary text-white"
+                        : "text-foreground hover:bg-muted"
                         } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                       {pageNum}
@@ -399,7 +399,7 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                   }))
                 }
                 disabled={pagination.page >= totalPages || loading}
-                className="px-1 py-1 text-sm text-gray-700 hover:bg-gray-100 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-1 py-1 text-sm text-foreground hover:bg-muted rounded disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next
               </button>

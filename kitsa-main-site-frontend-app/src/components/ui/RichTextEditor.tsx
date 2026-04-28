@@ -43,7 +43,7 @@ const RichTextEditor = ({
       Link.configure({
         openOnClick: false,
         HTMLAttributes: {
-          class: "text-blue-600 underline cursor-pointer",
+          class: "text-primary underline cursor-pointer",
         },
       }),
     ],
@@ -90,21 +90,21 @@ const RichTextEditor = ({
 
   return (
     <div
-      className="tiptap-editor relative rounded-lg border-2 border-[#E2E2E2] hover:border-gray-400 transition-colors"
+      className="tiptap-editor relative rounded-lg border-2 border-border hover:border-foreground/30 transition-colors"
       style={{ backgroundColor: disabled ? "#e5e7eb" : backgroundColor }}
     >
       {/* Editor Content */}
       <div className="relative">
         <EditorContent editor={editor} />
         {!value && (
-          <div className="absolute top-2 left-3 text-gray-400 pointer-events-none text-sm">
+          <div className="absolute top-2 left-3 text-muted-foreground pointer-events-none text-sm">
             {placeholder}
           </div>
         )}
       </div>
       {/* Character counter */}
       {showCounter && maxLength !== undefined && (
-        <div className={`absolute bottom-1.5 right-3 text-xs pointer-events-none ${isOverLimit ? "text-red-500" : "text-gray-400"}`}>
+        <div className={`absolute bottom-1.5 right-3 text-xs pointer-events-none ${isOverLimit ? "text-red-500" : "text-muted-foreground"}`}>
           {charCount}/{maxLength}
         </div>
       )}

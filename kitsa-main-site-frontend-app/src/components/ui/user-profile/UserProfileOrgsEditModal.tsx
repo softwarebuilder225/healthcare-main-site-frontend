@@ -95,12 +95,12 @@ export default function UserProfileOrgsEditModal({
     >
       <div className="flex flex-col gap-3">
         {orgs.length === 0 ? (
-          <p className="text-sm text-gray-400 italic text-center py-6">
+          <p className="text-sm text-muted-foreground italic text-center py-6">
             You are not associated with any organizations.
           </p>
         ) : (
           <>
-            <p className="text-sm text-gray-500 mb-1">
+            <p className="text-sm text-muted-foreground mb-1">
               Control which organization affiliations are visible on your public
               profile.
             </p>
@@ -113,22 +113,22 @@ export default function UserProfileOrgsEditModal({
                   key={org.id}
                   className={`flex items-center justify-between gap-4 rounded-xl px-4 py-3 border transition-colors ${
                     isPublic
-                      ? "bg-blue-50/60 border-blue-200"
-                      : "bg-gray-50 border-gray-200"
+                      ? "bg-primary/5/60 border-primary/20"
+                      : "bg-background border-border"
                   }`}
                 >
                   {/* Org avatar + info */}
                   <div className="flex items-center gap-3 min-w-0">
                     <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 text-sm font-bold ${
-                      isPublic ? "bg-blue-100 text-blue-600" : "bg-gray-200 text-gray-500"
+                      isPublic ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
                     }`}>
                       {org.name?.charAt(0)?.toUpperCase() || "O"}
                     </div>
                     <div className="flex flex-col min-w-0">
-                      <span className="text-sm font-semibold text-gray-800 truncate">
+                      <span className="text-sm font-semibold text-foreground truncate">
                         {org.name}
                       </span>
-                      <span className="text-xs text-gray-400 truncate">
+                      <span className="text-xs text-muted-foreground truncate">
                         {org.role}
                         {org.department ? ` · ${org.department}` : ""}
                       </span>
@@ -137,7 +137,7 @@ export default function UserProfileOrgsEditModal({
 
                   {/* Visibility toggle */}
                   <div className="flex items-center gap-2 flex-shrink-0">
-                    <span className={`text-xs font-medium ${isPublic ? "text-green-600" : "text-gray-400"}`}>
+                    <span className={`text-xs font-medium ${isPublic ? "text-green-600" : "text-muted-foreground"}`}>
                       {isPublic ? "Public" : "Private"}
                     </span>
                     {isToggling ? (

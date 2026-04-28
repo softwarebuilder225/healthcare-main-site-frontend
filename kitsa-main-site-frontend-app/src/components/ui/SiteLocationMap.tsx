@@ -223,17 +223,17 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
   if (!webGLSupported) {
     return (
       <div
-        className={`w-full ${heightClass} bg-gray-100 rounded-lg flex flex-col items-center justify-center relative group gap-1 ${className}`}
+        className={`w-full ${heightClass} bg-muted rounded-lg flex flex-col items-center justify-center relative group gap-1 ${className}`}
       >
-        <p className="text-gray-500 text-sm font-medium">Map unavailable</p>
-        <p className="text-gray-400 text-xs text-center px-4">
+        <p className="text-muted-foreground text-sm font-medium">Map unavailable</p>
+        <p className="text-muted-foreground text-xs text-center px-4">
           Your browser or environment does not support WebGL, which is required
           to display the map.
         </p>
         {onEdit && !removeButtons && (
           <button
             onClick={onEdit}
-            className="absolute top-2 left-2 p-1 bg-white rounded-[5px] shadow-md hover:bg-gray-50 transition-colors"
+            className="absolute top-2 left-2 p-1 bg-card rounded-[5px] shadow-md hover:bg-background transition-colors"
             title="Edit coordinates"
           >
             <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
@@ -247,9 +247,9 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
   if (!validLatitude || !validLongitude) {
     return (
       <div
-        className={`w-full ${heightClass} bg-gray-100 rounded-lg flex items-center justify-center relative group ${className}`}
+        className={`w-full ${heightClass} bg-muted rounded-lg flex items-center justify-center relative group ${className}`}
       >
-        <p className="text-gray-500 text-sm">
+        <p className="text-muted-foreground text-sm">
           {latitude !== undefined && longitude !== undefined
             ? "Invalid coordinates - please check latitude and longitude values"
             : "Location not available"}
@@ -257,7 +257,7 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
         {onEdit && !removeButtons && (
           <button
             onClick={onEdit}
-            className="absolute top-2 left-2 p-1 bg-white rounded-[5px] shadow-md hover:bg-gray-50 transition-colors"
+            className="absolute top-2 left-2 p-1 bg-card rounded-[5px] shadow-md hover:bg-background transition-colors"
             title="Edit coordinates"
           >
             <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
@@ -270,7 +270,7 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
   return (
     <div className={`w-full ${className}`}>
       {title && (
-        <h4 className="font-semibold text-gray-900 mb-2 text-center">
+        <h4 className="font-semibold text-foreground mb-2 text-center">
           {title}
         </h4>
       )}
@@ -285,7 +285,7 @@ export const SiteLocationMap: React.FC<SiteLocationMapProps> = ({
         {onEdit && !removeButtons && (
           <button
             onClick={onEdit}
-            className="absolute top-2 left-2 p-1 bg-white rounded-[5px] shadow-md hover:bg-gray-50 transition-colors z-10"
+            className="absolute top-2 left-2 p-1 bg-card rounded-[5px] shadow-md hover:bg-background transition-colors z-10"
             title="Edit coordinates"
           >
             <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />

@@ -20,25 +20,25 @@ function MarkdownContent({ content, className = "" }: Props) {
         rehypePlugins={[rehypeHighlight]}
         components={{
           h1: ({ node, ...props }) => (
-            <h1 {...props} className="text-xl font-bold mt-6 mb-3 first:mt-0 text-gray-900" />
+            <h1 {...props} className="text-xl font-bold mt-6 mb-3 first:mt-0 text-foreground" />
           ),
           h2: ({ node, ...props }) => (
-            <h2 {...props} className="text-lg font-bold mt-5 mb-2 first:mt-0 text-gray-900" />
+            <h2 {...props} className="text-lg font-bold mt-5 mb-2 first:mt-0 text-foreground" />
           ),
           h3: ({ node, ...props }) => (
-            <h3 {...props} className="text-base font-semibold mt-4 mb-2 first:mt-0 text-gray-900" />
+            <h3 {...props} className="text-base font-semibold mt-4 mb-2 first:mt-0 text-foreground" />
           ),
           h4: ({ node, ...props }) => (
-            <h4 {...props} className="text-sm font-semibold mt-3 mb-1 first:mt-0 text-gray-900" />
+            <h4 {...props} className="text-sm font-semibold mt-3 mb-1 first:mt-0 text-foreground" />
           ),
           p: ({ node, ...props }) => (
-            <p {...props} className="mb-3 leading-relaxed text-gray-800 last:mb-0" />
+            <p {...props} className="mb-3 leading-relaxed text-foreground last:mb-0" />
           ),
           ul: ({ node, ...props }) => (
-            <ul {...props} className="my-3 ml-5 list-disc space-y-1 text-gray-800" />
+            <ul {...props} className="my-3 ml-5 list-disc space-y-1 text-foreground" />
           ),
           ol: ({ node, ...props }) => (
-            <ol {...props} className="my-3 ml-5 list-decimal space-y-1 text-gray-800" />
+            <ol {...props} className="my-3 ml-5 list-decimal space-y-1 text-foreground" />
           ),
           li: ({ node, ...props }) => <li {...props} className="leading-relaxed pl-1" />,
           a: ({ node, ...props }) => (
@@ -46,7 +46,7 @@ function MarkdownContent({ content, className = "" }: Props) {
               {...props}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-600 underline hover:text-blue-800"
+              className="text-primary underline hover:text-kitsa-navy"
             >
               {props.children}
             </a>
@@ -55,29 +55,29 @@ function MarkdownContent({ content, className = "" }: Props) {
             <div className="my-4 overflow-x-auto max-w-full">
               <table
                 {...props}
-                className="min-w-full border-collapse border border-gray-300"
+                className="min-w-full border-collapse border border-border"
                 style={{ tableLayout: "auto" }}
               />
             </div>
           ),
-          thead: ({ node, ...props }) => <thead {...props} className="bg-gray-50" />,
+          thead: ({ node, ...props }) => <thead {...props} className="bg-background" />,
           tbody: ({ node, ...props }) => <tbody {...props} />,
           tr: ({ node, ...props }) => (
-            <tr {...props} className="border-b border-gray-300" />
+            <tr {...props} className="border-b border-border" />
           ),
           th: ({ node, ...props }) => (
             <th
               {...props}
-              className="border border-gray-300 px-4 py-2 text-left font-semibold text-gray-900 bg-gray-50"
+              className="border border-border px-4 py-2 text-left font-semibold text-foreground bg-background"
             />
           ),
           td: ({ node, ...props }) => (
-            <td {...props} className="border border-gray-300 px-4 py-2 text-gray-800" />
+            <td {...props} className="border border-border px-4 py-2 text-foreground" />
           ),
           blockquote: ({ node, ...props }) => (
             <blockquote
               {...props}
-              className="border-l-4 border-gray-300 pl-4 my-4 italic text-gray-700"
+              className="border-l-4 border-border pl-4 my-4 italic text-foreground"
             />
           ),
           code: ({ node, className, children, ...props }: any) => {
@@ -107,10 +107,10 @@ function MarkdownContent({ content, className = "" }: Props) {
             </pre>
           ),
           hr: ({ node, ...props }) => (
-            <hr {...props} className="my-6 border-t border-gray-300" />
+            <hr {...props} className="my-6 border-t border-border" />
           ),
           strong: ({ node, ...props }) => (
-            <strong {...props} className="font-semibold text-gray-900" />
+            <strong {...props} className="font-semibold text-foreground" />
           ),
           em: ({ node, ...props }) => <em {...props} className="italic" />,
           input: ({ node, ...props }) => {

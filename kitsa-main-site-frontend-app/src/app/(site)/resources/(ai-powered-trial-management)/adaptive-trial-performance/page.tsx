@@ -28,10 +28,10 @@ const SiteSelectionDelaysCost = () => {
           {/* Left Content */}
           <div className="space-y-8">
             <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-website-100 mb-4">
+              <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy mb-4">
                 Why Site Selection Delays Are a Hidden Cost in Clinical Trial Services
               </h2>
-              <p className="text-sm md:text-base text-gray-700 font-medium">
+              <p className="text-sm md:text-base text-foreground font-medium">
                 The longer it takes to find and onboard the right site, the more timelines stretch and budgets balloon. Unfortunately, clinical trial site selection is still driven by outdated networks, incomplete data, and lack of transparency.
               </p>
             </div>
@@ -49,8 +49,8 @@ const SiteSelectionDelaysCost = () => {
                       className="object-contain"
                     />
                   </div>
-                  <div className="border-b border-gray-300 w-full">
-                    <p className="text-sm md:text-base text-gray-700 p-2 pb-4">
+                  <div className="border-b border-border w-full">
+                    <p className="text-sm md:text-base text-foreground p-2 pb-4">
                       {impact.text}
                     </p>
                   </div>
@@ -69,7 +69,7 @@ const SiteSelectionDelaysCost = () => {
                 height={350}
                 className="rounded-2xl w-full"
               />
-              <p className="text-sm md:text-base text-website-100 dark:text-gray-300 mt-2 md:mt-4 mx-auto md:mx-0">The longer it takes to find and onboard the right site, the more timelines stretch and budgets balloon. Unfortunately, clinical trial site selection is still driven by outdated networks, incomplete data, and lack of transparency.</p>
+              <p className="text-sm md:text-base text-kitsa-navy dark:text-border mt-2 md:mt-4 mx-auto md:mx-0">The longer it takes to find and onboard the right site, the more timelines stretch and budgets balloon. Unfortunately, clinical trial site selection is still driven by outdated networks, incomplete data, and lack of transparency.</p>
             </div>
           </div>
         </div>
@@ -83,14 +83,14 @@ const FasterClinicalTrialSiteSelectionPage = () => {
 
   return (
     <>
-      <section id="sub-topics-4-title" className="bg-white">
+      <section id="sub-topics-4-title" className="bg-card">
         <div className="mx-auto p-4 md:p-6 mt-12 md:mt-14">
           <div className="flex flex-col md:flex-row justify-between items-center md:items-center px-0 md:px-6 gap-6 md:gap-0">
             <div className="w-full md:w-auto text-center md:text-left">
-              <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white mx-auto md:mx-0">
+              <h3 className="text-xl md:text-2xl font-bold text-kitsa-navy dark:text-white mx-auto md:mx-0">
                 Accelerate Clinical Trial Site Selection Timelines by 50% with Smarter Coordination
               </h3>
-              <p className="text-sm md:text-base text-website-100 dark:text-gray-300 mt-1 md:mt-2 mx-auto md:mx-0">
+              <p className="text-sm md:text-base text-kitsa-navy dark:text-border mt-1 md:mt-2 mx-auto md:mx-0">
                 Kitsa helps streamline clinical trial site selection by connecting sponsors with high-performing trial sites.
               </p>
             </div>

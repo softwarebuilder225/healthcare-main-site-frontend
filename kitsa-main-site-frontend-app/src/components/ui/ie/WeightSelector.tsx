@@ -17,9 +17,9 @@ export default function WeightSelector({
       case "medium":
         return "bg-yellow-500 text-white border-yellow-500";
       case "low":
-        return "bg-blue-500 text-white border-blue-500";
+        return "bg-primary text-white border-primary";
       default:
-        return "bg-white text-gray-700 border-gray-300";
+        return "bg-card text-foreground border-border";
     }
   };
 
@@ -42,7 +42,7 @@ export default function WeightSelector({
     <select
       value={value || ""}
       onChange={(e) => onChange(e.target.value)}
-      className={`w-full px-3 py-1.5 text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer ${getWeightStyle(
+      className={`w-full px-3 py-1.5 text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-ring appearance-none cursor-pointer ${getWeightStyle(
         value
       )}`}
       style={{

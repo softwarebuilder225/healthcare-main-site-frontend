@@ -57,7 +57,7 @@ const TermsAndConditions = () => {
             </div>
 
             <div className="sm:col-span-6 flex flex-col justify-center items-center">
-              <h2 className="text-3xl lg:text-5xl font-semibold text-[#030405] dark:text-white">
+              <h2 className="text-3xl lg:text-5xl font-semibold text-foreground dark:text-white">
                 Terms and <span className="text-[#0057c2]">Conditions</span>
               </h2>
             </div>
@@ -78,9 +78,9 @@ const TermsAndConditions = () => {
       </section>
       <section className="relative p-0">
         <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mb-16">
-          <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-sm text-website-400">
+          <div className="bg-card dark:bg-gray-800 p-8 rounded-lg shadow-sm text-muted-foreground">
             <div className="prose prose-lg max-w-none dark:prose-invert">
-              <h3 className="text-xl font-semibold text-website-100 mb-4 mt-4">
+              <h3 className="text-xl font-semibold text-kitsa-navy mb-4 mt-4">
                 1. Introduction
               </h3>
               <p>
@@ -93,7 +93,7 @@ const TermsAndConditions = () => {
                 please do not use our website or services.
               </p>
 
-              <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              <h3 className="text-xl font-semibold text-kitsa-navy mb-4 mt-8">
                 2. Eligibility
               </h3>
               <p>
@@ -104,10 +104,10 @@ const TermsAndConditions = () => {
                 have the authority to bind that organization to these Terms.
               </p>
 
-              <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              <h3 className="text-xl font-semibold text-kitsa-navy mb-4 mt-8">
                 3. Use of Our Services
               </h3>
-              <h4 className="text-lg font-medium text-website-100 mb-2">
+              <h4 className="text-lg font-medium text-kitsa-navy mb-2">
                 3.1 Permitted Use
               </h4>
               <p>
@@ -131,7 +131,7 @@ const TermsAndConditions = () => {
                 </li>
               </ol>
 
-              <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              <h3 className="text-xl font-semibold text-kitsa-navy mb-4 mt-8">
                 4. Privacy
               </h3>
               <p>
@@ -142,10 +142,10 @@ const TermsAndConditions = () => {
                 about you.
               </p>
 
-              <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              <h3 className="text-xl font-semibold text-kitsa-navy mb-4 mt-8">
                 5. Intellectual Property
               </h3>
-              <h4 className="text-lg font-medium text-website-100 mb-2">
+              <h4 className="text-lg font-medium text-kitsa-navy mb-2">
                 5.1 Ownership
               </h4>
               <p>
@@ -158,7 +158,7 @@ const TermsAndConditions = () => {
                 or proprietary rights laws.
               </p>
 
-              <h4 className="text-lg font-medium text-website-100 mb-2 mt-6">
+              <h4 className="text-lg font-medium text-kitsa-navy mb-2 mt-6">
                 5.2 Limited License
               </h4>
               <p>
@@ -182,10 +182,10 @@ const TermsAndConditions = () => {
                 </li>
               </ol>
 
-              <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              <h3 className="text-xl font-semibold text-kitsa-navy mb-4 mt-8">
                 6. Disclaimers
               </h3>
-              <h4 className="text-lg font-medium text-website-100 mb-2">
+              <h4 className="text-lg font-medium text-kitsa-navy mb-2">
                 6.1 General Disclaimer
               </h4>
               <p>
@@ -197,7 +197,7 @@ const TermsAndConditions = () => {
                 our website and services is at your sole risk.
               </p>
 
-              <h4 className="text-lg font-medium text-website-100 mb-2 mt-6">
+              <h4 className="text-lg font-medium text-kitsa-navy mb-2 mt-6">
                 6.2 Clinical Trial Information
               </h4>
               <p>
@@ -209,7 +209,7 @@ const TermsAndConditions = () => {
                 regarding a medical condition or clinical trial.
               </p>
 
-              <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              <h3 className="text-xl font-semibold text-kitsa-navy mb-4 mt-8">
                 7. Limitation of Liability
               </h3>
               <p>
@@ -234,7 +234,7 @@ const TermsAndConditions = () => {
                 </li>
               </ol>
 
-              <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              <h3 className="text-xl font-semibold text-kitsa-navy mb-4 mt-8">
                 8. Indemnification
               </h3>
               <p>
@@ -258,7 +258,7 @@ const TermsAndConditions = () => {
                 </li>
               </ol>
 
-              <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              <h3 className="text-xl font-semibold text-kitsa-navy mb-4 mt-8">
                 9. Modifications to the Services and Terms
               </h3>
               <p>
@@ -273,7 +273,7 @@ const TermsAndConditions = () => {
                 periodically for any updates or changes.
               </p>
 
-              <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              <h3 className="text-xl font-semibold text-kitsa-navy mb-4 mt-8">
                 10. Termination
               </h3>
               <p>
@@ -283,7 +283,7 @@ const TermsAndConditions = () => {
                 right to use the website and services will immediately cease.
               </p>
 
-              <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              <h3 className="text-xl font-semibold text-kitsa-navy mb-4 mt-8">
                 11. Governing Law and Jurisdiction
               </h3>
               <p>
@@ -296,7 +296,7 @@ const TermsAndConditions = () => {
                 disputes.
               </p>
 
-              <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              <h3 className="text-xl font-semibold text-kitsa-navy mb-4 mt-8">
                 12. Severability
               </h3>
               <p>
@@ -307,7 +307,7 @@ const TermsAndConditions = () => {
                 continue in full force and effect.
               </p>
 
-              <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              <h3 className="text-xl font-semibold text-kitsa-navy mb-4 mt-8">
                 13. Entire Agreement
               </h3>
               <p>
@@ -318,7 +318,7 @@ const TermsAndConditions = () => {
                 you and Kitsa regarding the same.
               </p>
 
-              <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              <h3 className="text-xl font-semibold text-kitsa-navy mb-4 mt-8">
                 14. Contact Information
               </h3>
               <p>

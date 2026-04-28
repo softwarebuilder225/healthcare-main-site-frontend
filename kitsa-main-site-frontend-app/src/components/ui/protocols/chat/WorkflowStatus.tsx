@@ -33,15 +33,15 @@ export default function WorkflowStatus({
     }
   };
   return (
-    <div className="p-1 rounded-xl bg-gray-50">
+    <div className="p-1 rounded-xl bg-background">
       <div className="flex items-center gap-1">
         {workflowStages.map((stage, idx) => (
           <React.Fragment key={idx}>
             <div
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5 ${
                 stage.is_current
-                  ? "bg-white text-blue-500"
-                  : "bg-gray-100 text-gray-600"
+                  ? "bg-card text-primary"
+                  : "bg-muted text-muted-foreground"
               }`}
             >
               {getStageIcon(stage.stage_type)}

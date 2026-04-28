@@ -176,8 +176,8 @@ function MessageItem({
           >
             <div
               className={`px-3 py-2 rounded-lg text-sm max-w-full min-w-0 overflow-hidden ${message.role === "user"
-                ? "bg-blue-500 text-white rounded-br-sm"
-                : "bg-gray-100 text-gray-800 rounded-bl-sm"
+                ? "bg-primary text-white rounded-br-sm"
+                : "bg-muted text-foreground rounded-bl-sm"
                 } ${message.role !== "user" ? "relative group" : ""}`}
             >
               {/* Copy button for agent messages (top-right) */}
@@ -185,7 +185,7 @@ function MessageItem({
                 <button
                   type="button"
                   onClick={() => handleCopy(message.content as string)}
-                  className="absolute top-1.5 right-1.5 p-1 rounded hover:bg-gray-200 text-gray-500 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                  className="absolute top-1.5 right-1.5 p-1 rounded hover:bg-muted text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
                   aria-label={copied ? "Copied" : "Copy message"}
                   title={copied ? "Copied!" : "Copy"}
                 >
@@ -219,7 +219,7 @@ function MessageItem({
                 {message.role === "user" ? (
                   <span className="break-words overflow-wrap-anywhere">{message.content}</span>
                 ) : isWaiting ? (
-                  <span className="italic text-gray-500 inline-flex items-center gap-1 align-middle leading-none">
+                  <span className="italic text-muted-foreground inline-flex items-center gap-1 align-middle leading-none">
                     <span className="align-middle">{waitingLabel}</span>
                     <DotEllipsis className="relative top-[1px]" />
                   </span>
@@ -234,13 +234,13 @@ function MessageItem({
                           h1: ({ node, ...props }) => (
                             <h1
                               {...props}
-                              className="text-xl font-bold mt-6 mb-3 first:mt-0 text-gray-900"
+                              className="text-xl font-bold mt-6 mb-3 first:mt-0 text-foreground"
                             />
                           ),
                           h2: ({ node, ...props }) => (
                             <h2
                               {...props}
-                              className="text-lg font-bold mt-6 mb-3 first:mt-0 text-gray-900"
+                              className="text-lg font-bold mt-6 mb-3 first:mt-0 text-foreground"
                             />
                           ),
                           h3: ({ node, ...props }) => {
@@ -258,8 +258,8 @@ function MessageItem({
                             return (
                               <h3
                                 {...props}
-                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${hasHighlight
-                                  ? "bg-gray-100 px-2 py-1 rounded inline-block"
+                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-foreground ${hasHighlight
+                                  ? "bg-muted px-2 py-1 rounded inline-block"
                                   : ""
                                   }`}
                               />
@@ -268,39 +268,39 @@ function MessageItem({
                           h4: ({ node, ...props }) => (
                             <h4
                               {...props}
-                              className="text-sm font-semibold mt-4 mb-2 first:mt-0 text-gray-900"
+                              className="text-sm font-semibold mt-4 mb-2 first:mt-0 text-foreground"
                             />
                           ),
                           h5: ({ node, ...props }) => (
                             <h5
                               {...props}
-                              className="text-sm font-semibold mt-3 mb-2 first:mt-0 text-gray-900"
+                              className="text-sm font-semibold mt-3 mb-2 first:mt-0 text-foreground"
                             />
                           ),
                           h6: ({ node, ...props }) => (
                             <h6
                               {...props}
-                              className="text-xs font-semibold mt-3 mb-2 first:mt-0 text-gray-900"
+                              className="text-xs font-semibold mt-3 mb-2 first:mt-0 text-foreground"
                             />
                           ),
                           // Paragraphs
                           p: ({ node, ...props }) => (
                             <p
                               {...props}
-                              className="mb-3 leading-relaxed text-gray-800 last:mb-0"
+                              className="mb-3 leading-relaxed text-foreground last:mb-0"
                             />
                           ),
                           // Lists
                           ul: ({ node, ...props }) => (
                             <ul
                               {...props}
-                              className="my-3 ml-6 list-disc space-y-1.5 text-gray-800"
+                              className="my-3 ml-6 list-disc space-y-1.5 text-foreground"
                             />
                           ),
                           ol: ({ node, ...props }) => (
                             <ol
                               {...props}
-                              className="my-3 ml-6 list-decimal space-y-1.5 text-gray-800"
+                              className="my-3 ml-6 list-decimal space-y-1.5 text-foreground"
                             />
                           ),
                           li: ({ node, ...props }) => (
@@ -326,7 +326,7 @@ function MessageItem({
                               {...props}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-blue-600 underline hover:text-blue-800"
+                              className="text-primary underline hover:text-kitsa-navy"
                             >
                               {props.children}
                             </a>
@@ -336,38 +336,38 @@ function MessageItem({
                             <div className="my-4 overflow-x-auto max-w-full">
                               <table
                                 {...props}
-                                className="min-w-full border-collapse border border-gray-300"
+                                className="min-w-full border-collapse border border-border"
                                 style={{ tableLayout: "auto" }}
                               />
                             </div>
                           ),
                           thead: ({ node, ...props }) => (
-                            <thead {...props} className="bg-gray-50" />
+                            <thead {...props} className="bg-background" />
                           ),
                           tbody: ({ node, ...props }) => <tbody {...props} />,
                           tr: ({ node, ...props }) => (
                             <tr
                               {...props}
-                              className="border-b border-gray-300"
+                              className="border-b border-border"
                             />
                           ),
                           th: ({ node, ...props }) => (
                             <th
                               {...props}
-                              className="border border-gray-300 px-4 py-2 text-left font-semibold text-gray-900 bg-gray-50"
+                              className="border border-border px-4 py-2 text-left font-semibold text-foreground bg-background"
                             />
                           ),
                           td: ({ node, ...props }) => (
                             <td
                               {...props}
-                              className="border border-gray-300 px-4 py-2 text-gray-800"
+                              className="border border-border px-4 py-2 text-foreground"
                             />
                           ),
                           // Blockquotes
                           blockquote: ({ node, ...props }) => (
                             <blockquote
                               {...props}
-                              className="border-l-4 border-gray-300 pl-4 my-4 italic text-gray-700"
+                              className="border-l-4 border-border pl-4 my-4 italic text-foreground"
                             />
                           ),
                           // Code
@@ -438,14 +438,14 @@ function MessageItem({
                           hr: ({ node, ...props }) => (
                             <hr
                               {...props}
-                              className="my-6 border-t border-gray-300"
+                              className="my-6 border-t border-border"
                             />
                           ),
                           // Strong/Bold
                           strong: ({ node, ...props }) => (
                             <strong
                               {...props}
-                              className="font-semibold text-gray-900"
+                              className="font-semibold text-foreground"
                             />
                           ),
                           // Emphasis/Italic
@@ -459,10 +459,10 @@ function MessageItem({
                     </div>
                     {hasRefs && (
                       <div className="lg:flex-1 text-xs mt-4">
-                        <div className="text-xs font-medium text-gray-700 mb-1">
+                        <div className="text-xs font-medium text-foreground mb-1">
                           References
                         </div>
-                        <ul className="list-disc list-inside space-y-2 text-xs text-gray-700">
+                        <ul className="list-disc list-inside space-y-2 text-xs text-foreground">
                           {metadata!.references_list!.map((ref, idx) => (
                             <li key={idx} className="leading-snug">
                               <ReactMarkdown
@@ -478,7 +478,7 @@ function MessageItem({
                                       {...props}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="text-blue-600 underline hover:text-blue-800"
+                                      className="text-primary underline hover:text-kitsa-navy"
                                     >
                                       {props.children}
                                     </a>
@@ -498,7 +498,7 @@ function MessageItem({
                         <button
                           type="button"
                           onClick={() => handleCopy(message.content as string)}
-                          className="inline-flex items-center gap-1 text-[11px] text-gray-600 hover:text-gray-800"
+                          className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
                           aria-label={copied ? "Copied" : "Copy message"}
                           title={copied ? "Copied!" : "Copy"}
                         >
@@ -538,9 +538,9 @@ function MessageItem({
 
           {message.role !== "user" && isWaiting && hasProgress && (
             <div
-              className={`px-3 py-2 mt-1 rounded-lg text-sm max-w-full bg-gray-100 text-gray-800 rounded-bl-sm`}
+              className={`px-3 py-2 mt-1 rounded-lg text-sm max-w-full bg-muted text-foreground rounded-bl-sm`}
             >
-              <div className="mt-2 text-[11px] text-gray-500 space-y-1">
+              <div className="mt-2 text-[11px] text-muted-foreground space-y-1">
                 {metadata!.progress_updates!.map((p, i) => (
                   <div key={i} className="flex items-start gap-2">
                     <span className="mt-1 inline-block w-1.5 h-1.5 rounded-full bg-gray-400" />
@@ -552,7 +552,7 @@ function MessageItem({
           )}
           {hasFUs && (
             <div className="lg:flex-1 text-xs mt-4">
-              <div className="text-xs font-medium text-gray-700 mb-1">
+              <div className="text-xs font-medium text-foreground mb-1">
                 Follow-up questions
               </div>
               <div className="flex flex-wrap gap-2">
@@ -563,7 +563,7 @@ function MessageItem({
                     onClick={() => onFollowUpClick?.(q)}
                     className={`text-xs text-start px-2 py-1 rounded border ${message.role === "user"
                       ? "border-white/60 bg-blue-400/30 hover:bg-blue-400/40 text-white"
-                      : "border-gray-200 bg-blue-50 hover:bg-blue-100 text-blue-700"
+                      : "border-border bg-primary/5 hover:bg-primary/10 text-primary"
                       } transition-colors`}
                     title={q}
                   >
@@ -575,7 +575,7 @@ function MessageItem({
           )}
           {timestampText && (
             <div
-              className={`text-xs text-gray-500 mt-1 ${message.role === "user" ? "text-right" : "text-left"
+              className={`text-xs text-muted-foreground mt-1 ${message.role === "user" ? "text-right" : "text-left"
                 }`}
             >
               {timestampText}
@@ -583,7 +583,7 @@ function MessageItem({
           )}
         </div>
         {message.role === "user" && (
-          <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
+          <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
             <UserAvatar isAuthenticated={isAuthenticated} user={user} />
           </div>
         )}
@@ -609,8 +609,8 @@ function MessageItem({
         >
           <div
             className={`px-3 py-2 max-w-full min-w-0 w-fit rounded-2xl shadow-none border-none overflow-hidden ${message.role === "user"
-              ? "bg-blue-500 text-white rounded-br-sm"
-              : "bg-gray-100 text-gray-800 rounded-bl-sm"
+              ? "bg-primary text-white rounded-br-sm"
+              : "bg-muted text-foreground rounded-bl-sm"
               } ${message.role !== "user" ? "relative group" : ""}`}
           >
             {/* Copy button for agent messages (top-right) */}
@@ -618,7 +618,7 @@ function MessageItem({
               <button
                 type="button"
                 onClick={() => handleCopy(message.content as string)}
-                className="absolute top-1.5 right-1.5 p-1 rounded hover:bg-gray-200 text-gray-500 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                className="absolute top-1.5 right-1.5 p-1 rounded hover:bg-muted text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
                 aria-label={copied ? "Copied" : "Copy message"}
                 title={copied ? "Copied!" : "Copy"}
               >
@@ -653,7 +653,7 @@ function MessageItem({
                 {message.role === "user" ? (
                   <span className="break-words overflow-wrap-anywhere">{message.content}</span>
                 ) : isWaiting ? (
-                  <span className="italic text-gray-500 inline-flex items-center gap-1 align-middle leading-none">
+                  <span className="italic text-muted-foreground inline-flex items-center gap-1 align-middle leading-none">
                     <span className="align-middle">{waitingLabel}</span>
                     <DotEllipsis className="relative top-[1px]" />
                   </span>
@@ -668,13 +668,13 @@ function MessageItem({
                           h1: ({ node, ...props }) => (
                             <h1
                               {...props}
-                              className="text-xl font-bold mt-6 mb-3 first:mt-0 text-gray-900"
+                              className="text-xl font-bold mt-6 mb-3 first:mt-0 text-foreground"
                             />
                           ),
                           h2: ({ node, ...props }) => (
                             <h2
                               {...props}
-                              className="text-lg font-bold mt-6 mb-3 first:mt-0 text-gray-900"
+                              className="text-lg font-bold mt-6 mb-3 first:mt-0 text-foreground"
                             />
                           ),
                           h3: ({ node, ...props }) => {
@@ -692,8 +692,8 @@ function MessageItem({
                             return (
                               <h3
                                 {...props}
-                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-gray-900 ${hasHighlight
-                                  ? "bg-gray-100 px-2 py-1 rounded inline-block"
+                                className={`text-base font-semibold mt-5 mb-2 first:mt-0 text-foreground ${hasHighlight
+                                  ? "bg-muted px-2 py-1 rounded inline-block"
                                   : ""
                                   }`}
                               />
@@ -702,39 +702,39 @@ function MessageItem({
                           h4: ({ node, ...props }) => (
                             <h4
                               {...props}
-                              className="text-sm font-semibold mt-4 mb-2 first:mt-0 text-gray-900"
+                              className="text-sm font-semibold mt-4 mb-2 first:mt-0 text-foreground"
                             />
                           ),
                           h5: ({ node, ...props }) => (
                             <h5
                               {...props}
-                              className="text-sm font-semibold mt-3 mb-2 first:mt-0 text-gray-900"
+                              className="text-sm font-semibold mt-3 mb-2 first:mt-0 text-foreground"
                             />
                           ),
                           h6: ({ node, ...props }) => (
                             <h6
                               {...props}
-                              className="text-xs font-semibold mt-3 mb-2 first:mt-0 text-gray-900"
+                              className="text-xs font-semibold mt-3 mb-2 first:mt-0 text-foreground"
                             />
                           ),
                           // Paragraphs
                           p: ({ node, ...props }) => (
                             <p
                               {...props}
-                              className="mb-3 leading-relaxed text-gray-800 last:mb-0"
+                              className="mb-3 leading-relaxed text-foreground last:mb-0"
                             />
                           ),
                           // Lists
                           ul: ({ node, ...props }) => (
                             <ul
                               {...props}
-                              className="my-3 ml-6 list-disc space-y-1.5 text-gray-800"
+                              className="my-3 ml-6 list-disc space-y-1.5 text-foreground"
                             />
                           ),
                           ol: ({ node, ...props }) => (
                             <ol
                               {...props}
-                              className="my-3 ml-6 list-decimal space-y-1.5 text-gray-800"
+                              className="my-3 ml-6 list-decimal space-y-1.5 text-foreground"
                             />
                           ),
                           li: ({ node, ...props }) => (
@@ -760,7 +760,7 @@ function MessageItem({
                               {...props}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-blue-600 underline hover:text-blue-800"
+                              className="text-primary underline hover:text-kitsa-navy"
                             >
                               {props.children}
                             </a>
@@ -770,38 +770,38 @@ function MessageItem({
                             <div className="my-4 overflow-x-auto max-w-full">
                               <table
                                 {...props}
-                                className="min-w-full border-collapse border border-gray-300"
+                                className="min-w-full border-collapse border border-border"
                                 style={{ tableLayout: "auto" }}
                               />
                             </div>
                           ),
                           thead: ({ node, ...props }) => (
-                            <thead {...props} className="bg-gray-50" />
+                            <thead {...props} className="bg-background" />
                           ),
                           tbody: ({ node, ...props }) => <tbody {...props} />,
                           tr: ({ node, ...props }) => (
                             <tr
                               {...props}
-                              className="border-b border-gray-300"
+                              className="border-b border-border"
                             />
                           ),
                           th: ({ node, ...props }) => (
                             <th
                               {...props}
-                              className="border border-gray-300 px-4 py-2 text-left font-semibold text-gray-900 bg-gray-50"
+                              className="border border-border px-4 py-2 text-left font-semibold text-foreground bg-background"
                             />
                           ),
                           td: ({ node, ...props }) => (
                             <td
                               {...props}
-                              className="border border-gray-300 px-4 py-2 text-gray-800"
+                              className="border border-border px-4 py-2 text-foreground"
                             />
                           ),
                           // Blockquotes
                           blockquote: ({ node, ...props }) => (
                             <blockquote
                               {...props}
-                              className="border-l-4 border-gray-300 pl-4 my-4 italic text-gray-700"
+                              className="border-l-4 border-border pl-4 my-4 italic text-foreground"
                             />
                           ),
                           // Code
@@ -832,7 +832,7 @@ function MessageItem({
                               <code
                                 {...props}
                                 className={`${className || ""
-                                  } block bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto text-sm font-mono max-w-full break-words border border-gray-200`}
+                                  } block bg-[#1F2937] text-[#F9FAFB] p-3 rounded my-3 overflow-x-auto text-sm font-mono max-w-full break-words border border-border`}
                                 style={{ wordBreak: "break-word", overflowWrap: "anywhere" }}
                               >
                                 {children}
@@ -853,7 +853,7 @@ function MessageItem({
                               return (
                                 <pre
                                   {...props}
-                                  className="bg-[#1F2937] text-[#F9FAFB] rounded my-3 overflow-x-auto border border-gray-200"
+                                  className="bg-[#1F2937] text-[#F9FAFB] rounded my-3 overflow-x-auto border border-border"
                                 >
                                   {children}
                                 </pre>
@@ -872,14 +872,14 @@ function MessageItem({
                           hr: ({ node, ...props }) => (
                             <hr
                               {...props}
-                              className="my-6 border-t border-gray-300"
+                              className="my-6 border-t border-border"
                             />
                           ),
                           // Strong/Bold
                           strong: ({ node, ...props }) => (
                             <strong
                               {...props}
-                              className="font-semibold text-gray-900"
+                              className="font-semibold text-foreground"
                             />
                           ),
                           // Emphasis/Italic
@@ -893,10 +893,10 @@ function MessageItem({
                     </div>
                     {hasRefs && (
                       <div className="lg:flex-1 text-xs mt-4">
-                        <div className="font-medium text-gray-700 mb-1">
+                        <div className="font-medium text-foreground mb-1">
                           References
                         </div>
-                        <ul className="list-disc list-inside space-y-1 text-gray-700">
+                        <ul className="list-disc list-inside space-y-1 text-foreground">
                           {metadata!.references_list!.map((ref, idx) => (
                             <li key={idx} className="leading-snug">
                               <ReactMarkdown
@@ -907,7 +907,7 @@ function MessageItem({
                                       {...props}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="text-blue-600 underline hover:text-blue-800"
+                                      className="text-primary underline hover:text-kitsa-navy"
                                     >
                                       {props.children}
                                     </a>
@@ -927,7 +927,7 @@ function MessageItem({
                         <button
                           type="button"
                           onClick={() => handleCopy(message.content as string)}
-                          className="inline-flex items-center gap-1 text-[11px] text-gray-600 hover:text-gray-800"
+                          className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
                           aria-label={copied ? "Copied" : "Copy message"}
                           title={copied ? "Copied!" : "Copy"}
                         >
@@ -964,7 +964,7 @@ function MessageItem({
               </div>
 
               {isWaiting && hasProgress && (
-                <div className="mt-2 text-xs text-gray-500 space-y-1">
+                <div className="mt-2 text-xs text-muted-foreground space-y-1">
                   {metadata!.progress_updates!.map((p, i) => (
                     <div key={i} className="flex items-start gap-2">
                       <span className="mt-1 inline-block w-1.5 h-1.5 rounded-full bg-gray-400" />
@@ -976,7 +976,7 @@ function MessageItem({
 
               {hasFUs && (
                 <div className="lg:flex-1 text-xs mt-4">
-                  <div className="font-medium text-gray-700 mb-1">
+                  <div className="font-medium text-foreground mb-1">
                     Follow-up questions
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -985,7 +985,7 @@ function MessageItem({
                         key={idx}
                         type="button"
                         onClick={() => onFollowUpClick?.(q)}
-                        className="text-xs px-2 py-1 rounded border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 transition-colors"
+                        className="text-xs px-2 py-1 rounded border border-border bg-card hover:bg-background text-foreground transition-colors"
                         title={q}
                       >
                         {q}
@@ -1000,7 +1000,7 @@ function MessageItem({
 
         {timestampText && (
           <div
-            className={`text-xs text-gray-500 mt-1 ${message.role === "user" ? "text-right" : "text-left"
+            className={`text-xs text-muted-foreground mt-1 ${message.role === "user" ? "text-right" : "text-left"
               }`}
           >
             {timestampText}
@@ -1009,7 +1009,7 @@ function MessageItem({
       </div>
 
       {message.role === "user" && (
-        <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-medium">
+        <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-sm font-medium">
           <UserAvatar isAuthenticated={isAuthenticated} user={user} />
         </div>
       )}

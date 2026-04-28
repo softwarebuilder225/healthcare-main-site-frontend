@@ -388,7 +388,7 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
     <>
       <div className="flex flex-row space-x-3 overflow-hidden">
         <div className="relative">
-          <SearchOutlined className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 z-10" />
+          <SearchOutlined className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground z-10" />
           <TextField
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}

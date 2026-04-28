@@ -78,7 +78,7 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
         : String(safeValue);
 
       return (
-        <td key={idx} className="p-2 border-b border-gray-200">
+        <td key={idx} className="p-2 border-b border-border">
           <HighlightTableCell text={textValue} searchText={searchText} />
         </td>
       );
@@ -86,9 +86,9 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
       const cellContent = render ? render(safeValue, record) : safeValue;
 
       return (
-        <td key={idx} className="p-2 border-b border-gray-200">
+        <td key={idx} className="p-2 border-b border-border">
           {cellContent === "" ? (
-            <span className="text-gray-400">—</span>
+            <span className="text-muted-foreground">—</span>
           ) : (
             cellContent
           )}
@@ -102,15 +102,15 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
   }
 
   return (
-    <div className="relative max-w-full h-[400px] overflow-hidden rounded-[20px] border border-gray-300">
+    <div className="relative max-w-full h-[400px] overflow-hidden rounded-[20px] border border-border">
       <div className="max-h-full overflow-auto rounded-[20px]">
         <table className="w-full min-w-[800px] border-collapse border-spacing-0">
-          <thead className="sticky top-0 z-10 bg-gray-100">
+          <thead className="sticky top-0 z-10 bg-muted">
             <tr>
               {columns.map(({ name, accessor }, idx) => (
                 <th
                   key={idx}
-                  className="relative text-sm p-2 bg-gray-100 text-left cursor-pointer border-b-2 border-gray-200 hover:bg-gray-150"
+                  className="relative text-sm p-2 bg-muted text-left cursor-pointer border-b-2 border-border hover:bg-gray-150"
                   onClick={() => handleSort(accessor)}
                 >
                   <div className="flex items-center">
@@ -139,8 +139,8 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
                         </div>
                       ) : (
                         <div className="inline-flex flex-col">
-                          <CaretUpOutlined className="text-[10px] text-gray-300" />
-                          <CaretDownOutlined className="text-[10px] text-gray-300" />
+                          <CaretUpOutlined className="text-[10px] text-border" />
+                          <CaretDownOutlined className="text-[10px] text-border" />
                         </div>
                       )}
                     </div>
@@ -153,7 +153,7 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
           </thead>
           <tbody>
             {sortedData.map((record, idx) => (
-              <tr key={idx} className="hover:bg-gray-50 transition-colors">
+              <tr key={idx} className="hover:bg-background transition-colors">
                 {columns.map(({ accessor, render, highlight }, colIdx) =>
                   renderRecord(
                     render,

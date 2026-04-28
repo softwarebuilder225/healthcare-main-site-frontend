@@ -1215,43 +1215,43 @@ export default function SiteManagePage() {
     return (
       <div className="w-full animate-pulse space-y-6">
         {/* Header card skeleton */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
+        <div className="bg-card border border-border rounded-lg p-6">
           <div className="flex flex-col sm:flex-row gap-6">
-            <div className="w-full sm:w-[45%] h-56 bg-gray-200 rounded-lg" />
+            <div className="w-full sm:w-[45%] h-56 bg-muted rounded-lg" />
             <div className="w-full sm:w-[55%] space-y-3 pt-2">
-              <div className="h-6 bg-gray-200 rounded w-2/3" />
-              <div className="h-4 bg-gray-200 rounded w-1/2" />
-              <div className="h-4 bg-gray-200 rounded w-1/3" />
-              <div className="h-4 bg-gray-200 rounded w-2/5" />
+              <div className="h-6 bg-muted rounded w-2/3" />
+              <div className="h-4 bg-muted rounded w-1/2" />
+              <div className="h-4 bg-muted rounded w-1/3" />
+              <div className="h-4 bg-muted rounded w-2/5" />
               <div className="flex gap-2 mt-4">
-                <div className="h-8 bg-gray-200 rounded-full w-24" />
-                <div className="h-8 bg-gray-200 rounded-full w-24" />
+                <div className="h-8 bg-muted rounded-full w-24" />
+                <div className="h-8 bg-muted rounded-full w-24" />
               </div>
             </div>
           </div>
         </div>
         {/* Google Maps skeleton */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
+        <div className="bg-card border border-border rounded-lg p-6">
           <div className="flex gap-4">
-            <div className="flex-1 h-10 bg-gray-200 rounded-lg" />
-            <div className="h-10 w-36 bg-gray-200 rounded-full" />
+            <div className="flex-1 h-10 bg-muted rounded-lg" />
+            <div className="h-10 w-36 bg-muted rounded-full" />
           </div>
         </div>
         {/* Tab bar skeleton */}
-        <div className="flex gap-2 bg-white border border-gray-200 rounded-xl p-1">
-          <div className="h-9 w-28 bg-gray-200 rounded-lg" />
-          <div className="h-9 w-20 bg-gray-200 rounded-lg" />
-          <div className="h-9 w-20 bg-gray-200 rounded-lg" />
+        <div className="flex gap-2 bg-card border border-border rounded-xl p-1">
+          <div className="h-9 w-28 bg-muted rounded-lg" />
+          <div className="h-9 w-20 bg-muted rounded-lg" />
+          <div className="h-9 w-20 bg-muted rounded-lg" />
         </div>
         {/* Content skeleton */}
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-white border border-gray-200 rounded-lg p-6">
-              <div className="h-5 bg-gray-200 rounded w-40 mb-4" />
+            <div key={i} className="bg-card border border-border rounded-lg p-6">
+              <div className="h-5 bg-muted rounded w-40 mb-4" />
               <div className="space-y-2">
-                <div className="h-4 bg-gray-200 rounded w-full" />
-                <div className="h-4 bg-gray-200 rounded w-5/6" />
-                <div className="h-4 bg-gray-200 rounded w-4/6" />
+                <div className="h-4 bg-muted rounded w-full" />
+                <div className="h-4 bg-muted rounded w-5/6" />
+                <div className="h-4 bg-muted rounded w-4/6" />
               </div>
             </div>
           ))}
@@ -1414,7 +1414,7 @@ export default function SiteManagePage() {
         className="inline-flex items-center gap-2 mb-4 transition-colors hover:opacity-80"
       >
         <ArrowLeftOutlined style={{ fontSize: "12px", color: "#4A5565" }} />
-        <span className="text-sm text-gray-600 hover:underline hover:text-gray-600">
+        <span className="text-sm text-muted-foreground hover:underline hover:text-muted-foreground">
           Back
         </span>
       </button> */}
@@ -1473,13 +1473,13 @@ export default function SiteManagePage() {
         boxShadow={true}
         rounded="rounded-lg"
       >
-        <div className="px-6 pt-4 pb-3 flex items-center gap-2 border-b border-gray-100">
+        <div className="px-6 pt-4 pb-3 flex items-center gap-2 border-b border-border">
           <div className="w-7 h-7 rounded-lg bg-green-50 flex items-center justify-center flex-shrink-0">
             <Icon icon="tabler:map-pin" className="w-4 h-4 text-green-600" />
           </div>
           <div>
-            <h2 className="text-[14px] font-semibold text-gray-800">Google Maps</h2>
-            <p className="text-xs text-gray-400">Fetch and sync site info from Google Maps</p>
+            <h2 className="text-[14px] font-semibold text-foreground">Google Maps</h2>
+            <p className="text-xs text-muted-foreground">Fetch and sync site info from Google Maps</p>
           </div>
         </div>
         <div className="p-6">
@@ -1512,12 +1512,12 @@ export default function SiteManagePage() {
       </MainCard>
 
       {/* Tabs */}
-      <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
+      <div className="inline-flex items-center text-muted-foreground bg-card border border-border rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
         <button
           onClick={() => setActiveTab("site-details")}
           className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "site-details"
-            ? "text-blue-600 bg-blue-50 shadow-sm"
-            : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+            ? "text-primary bg-primary/5 shadow-sm"
+            : "text-muted-foreground hover:text-foreground hover:bg-background"
             }`}
         >
           <Icon icon="tabler:building-hospital" className="w-4 h-4" />
@@ -1526,8 +1526,8 @@ export default function SiteManagePage() {
         <button
           onClick={() => setActiveTab("trials")}
           className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "trials"
-            ? "text-blue-600 bg-blue-50 shadow-sm"
-            : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+            ? "text-primary bg-primary/5 shadow-sm"
+            : "text-muted-foreground hover:text-foreground hover:bg-background"
             }`}
         >
           <Icon icon="tabler:clipboard-list" className="w-4 h-4" />
@@ -1536,8 +1536,8 @@ export default function SiteManagePage() {
         <button
           onClick={() => setActiveTab("private")}
           className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "private"
-            ? "text-blue-600 bg-blue-50 shadow-sm"
-            : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+            ? "text-primary bg-primary/5 shadow-sm"
+            : "text-muted-foreground hover:text-foreground hover:bg-background"
             }`}
         >
           <Icon icon="tabler:lock" className="w-4 h-4" />
@@ -1564,16 +1564,16 @@ export default function SiteManagePage() {
             boxShadow={true}
             rounded="rounded-lg"
           >
-            <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-gray-100">
+            <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-border">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center flex-shrink-0">
                   <Icon icon="tabler:users" className="w-4 h-4" />
                 </div>
-                <h2 className="text-[14px] font-semibold text-gray-800">Key Contacts</h2>
+                <h2 className="text-[14px] font-semibold text-foreground">Key Contacts</h2>
               </div>
               <button
                 onClick={() => setIsPrimaryContactModalOpen(true)}
-                className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-1.5 text-muted-foreground hover:text-muted-foreground hover:bg-muted rounded-lg transition-colors"
                 title="Edit key contacts"
               >
                 <EditOutlined style={{ fontSize: "14px" }} />
@@ -1593,14 +1593,14 @@ export default function SiteManagePage() {
                 if (allContacts.length === 0) {
                   return (
                     <div className="flex flex-col items-center justify-center py-8 text-center">
-                      <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mb-3">
-                        <Icon icon="tabler:users" className="w-5 h-5 text-gray-400" />
+                      <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center mb-3">
+                        <Icon icon="tabler:users" className="w-5 h-5 text-muted-foreground" />
                       </div>
-                      <p className="text-sm font-medium text-gray-500">No contacts added yet</p>
-                      <p className="text-xs text-gray-400 mt-1">Add primary and secondary contacts for this site</p>
+                      <p className="text-sm font-medium text-muted-foreground">No contacts added yet</p>
+                      <p className="text-xs text-muted-foreground mt-1">Add primary and secondary contacts for this site</p>
                       <button
                         onClick={() => setIsPrimaryContactModalOpen(true)}
-                        className="mt-3 text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
+                        className="mt-3 text-xs text-primary hover:text-primary font-medium transition-colors"
                       >
                         + Add contact
                       </button>
@@ -1612,25 +1612,25 @@ export default function SiteManagePage() {
                     {allContacts.map((contact, index) => (
                       <div
                         key={index}
-                        className="flex items-center gap-3 p-3 bg-white border border-gray-200 shadow-sm rounded-xl"
+                        className="flex items-center gap-3 p-3 bg-card border border-border shadow-sm rounded-xl"
                       >
                         <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-semibold bg-indigo-500 flex-shrink-0 text-xs">
                           {getInitials(contact.name || "?")}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-gray-800 truncate">
+                            <span className="text-sm font-medium text-foreground truncate">
                               {contact.name || "—"}
                             </span>
                             <span className={`px-2 py-0.5 text-[11px] font-medium rounded-full flex-shrink-0 ${contact.type === "Primary"
-                              ? "bg-blue-50 text-blue-600"
-                              : "bg-gray-100 text-gray-500"
+                              ? "bg-primary/5 text-primary"
+                              : "bg-muted text-muted-foreground"
                               }`}>
                               {contact.type}
                             </span>
                           </div>
                           {contact.role && (
-                            <p className="text-xs text-gray-400 truncate mt-0.5">{contact.role}</p>
+                            <p className="text-xs text-muted-foreground truncate mt-0.5">{contact.role}</p>
                           )}
                         </div>
                       </div>
@@ -1710,14 +1710,14 @@ export default function SiteManagePage() {
             boxShadow={true}
             rounded="rounded-lg"
           >
-            <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-gray-100">
+            <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-border">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-purple-50 flex items-center justify-center flex-shrink-0">
                   <Icon icon="tabler:lock" className="w-4 h-4 text-purple-600" />
                 </div>
                 <div>
-                  <h2 className="text-[14px] font-semibold text-gray-800">Private Team Members</h2>
-                  <p className="text-xs text-gray-400">Only visible to your organization</p>
+                  <h2 className="text-[14px] font-semibold text-foreground">Private Team Members</h2>
+                  <p className="text-xs text-muted-foreground">Only visible to your organization</p>
                 </div>
               </div>
               <Button
@@ -1745,7 +1745,7 @@ export default function SiteManagePage() {
                         <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold bg-indigo-500 flex-shrink-0 text-xs">
                           {getInitials(row.full_name || "?")}
                         </div>
-                        <span className="font-medium text-gray-800 text-sm">
+                        <span className="font-medium text-foreground text-sm">
                           {row.display_name || row.full_name || "—"}
                         </span>
                       </div>
@@ -1756,7 +1756,7 @@ export default function SiteManagePage() {
                     accessor: "department",
                     sortable: true,
                     renderCell: (row: PrivateContact) => (
-                      <span className="text-sm text-gray-600">
+                      <span className="text-sm text-muted-foreground">
                         {row.department || "—"}
                       </span>
                     ),
@@ -1766,7 +1766,7 @@ export default function SiteManagePage() {
                     accessor: "role",
                     sortable: true,
                     renderCell: (row: PrivateContact) => (
-                      <span className="text-sm text-gray-600">
+                      <span className="text-sm text-muted-foreground">
                         {row.role || "—"}
                       </span>
                     ),
@@ -1776,7 +1776,7 @@ export default function SiteManagePage() {
                     accessor: "email",
                     sortable: true,
                     renderCell: (row: PrivateContact) => (
-                      <span className="text-sm text-gray-600">
+                      <span className="text-sm text-muted-foreground">
                         {row.email || "—"}
                       </span>
                     ),
@@ -1786,7 +1786,7 @@ export default function SiteManagePage() {
                     accessor: "phone",
                     sortable: false,
                     renderCell: (row: PrivateContact) => (
-                      <span className="text-sm text-gray-600">
+                      <span className="text-sm text-muted-foreground">
                         {row.phone || row.mobile_phone || "—"}
                       </span>
                     ),

@@ -116,8 +116,8 @@ function StreamChatInput({
 
   return (
     <div
-      className={`relative flex-shrink-0 border-t border-gray-200 bg-white px-4 py-2 transition-colors duration-150
-        ${isDragOver ? "ring-2 ring-inset ring-blue-400 bg-blue-50/30" : ""}`}
+      className={`relative flex-shrink-0 border-t border-border bg-card px-4 py-2 transition-colors duration-150
+        ${isDragOver ? "ring-2 ring-inset ring-ring bg-primary/5/30" : ""}`}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
@@ -126,7 +126,7 @@ function StreamChatInput({
       {/* Drag overlay hint */}
       {isDragOver && (
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-10">
-          <div className="bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 opacity-90">
+          <div className="bg-primary text-white text-sm font-medium px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 opacity-90">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
             </svg>
@@ -141,19 +141,19 @@ function StreamChatInput({
           {attachedResources.map((res) => (
             <span
               key={`${res.resourceType}-${res.id}`}
-              className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 bg-blue-50 border border-blue-200 rounded-md text-xs text-blue-700 max-w-[180px]"
+              className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 bg-primary/5 border border-primary/20 rounded-md text-xs text-primary max-w-[180px]"
             >
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="flex-shrink-0">
                 <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
               </svg>
               <span className="truncate">{res.title}</span>
-              <span className="flex-shrink-0 text-[9px] text-blue-400 mr-0.5">
+              <span className="flex-shrink-0 text-[9px] text-primary mr-0.5">
                 {RESOURCE_TYPE_LABEL[res.resourceType] ?? res.resourceType}
               </span>
               <button
                 type="button"
                 onClick={() => onRemoveResource?.(res.id, res.resourceType)}
-                className="flex-shrink-0 p-0.5 rounded hover:bg-blue-200 text-blue-500 hover:text-blue-700 transition-colors"
+                className="flex-shrink-0 p-0.5 rounded hover:bg-primary/20 text-primary hover:text-primary transition-colors"
                 title="Remove attachment"
               >
                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
@@ -167,7 +167,7 @@ function StreamChatInput({
       )}
 
       {/* Text input row */}
-      <div className="flex items-end gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-1 focus-within:border-blue-400 focus-within:ring-1 focus-within:ring-blue-200 transition-all">
+      <div className="flex items-end gap-2 rounded-xl border border-border bg-background px-3 py-1 focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-blue-200 transition-all">
         <textarea
           ref={textareaRef}
           value={value}
@@ -182,7 +182,7 @@ function StreamChatInput({
                 : placeholder
           }
           rows={1}
-          className="flex-1 bg-transparent resize-none outline-none text-sm text-gray-800 placeholder-gray-400 leading-relaxed disabled:opacity-50"
+          className="flex-1 bg-transparent resize-none outline-none text-sm text-foreground placeholder-muted-foreground leading-relaxed disabled:opacity-50"
           style={{ maxHeight: "160px", minHeight: "24px" }}
         />
         <button
@@ -191,7 +191,7 @@ function StreamChatInput({
           disabled={!canSend}
           className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-colors
             disabled:opacity-40 disabled:cursor-not-allowed
-            bg-blue-500 hover:bg-blue-600 text-white"
+            bg-primary hover:bg-primary text-white"
           aria-label="Send message"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
@@ -200,7 +200,7 @@ function StreamChatInput({
           </svg>
         </button>
       </div>
-      <p className="text-[10px] text-gray-400 mt-1 text-center">
+      <p className="text-[10px] text-muted-foreground mt-1 text-center">
         Enter to send · Shift+Enter for newline
         {onDropResource && " · Drag resources to attach"}
       </p>

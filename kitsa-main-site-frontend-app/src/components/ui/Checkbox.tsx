@@ -22,7 +22,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
               id={checkboxId}
               type="checkbox"
               ref={ref}
-              className="peer appearance-none h-4 w-4 border border-[#DDDDDD] rounded-[4px] checked:bg-[#FF5722] checked:border-[#FF5722] transition-colors duration-200 focus:outline-none"
+              className="peer appearance-none h-4 w-4 border border-border rounded-[4px] checked:bg-[#FF5722] checked:border-[#FF5722] transition-colors duration-200 focus:outline-none"
               {...otherProps}
             />
             <svg
@@ -43,7 +43,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             </svg>
           </span>
           {label && (
-            <span className="ml-2 text-[0.875rem] text-[#333333]">{label}</span>
+            <span className="ml-2 text-[0.875rem] text-foreground">{label}</span>
           )}
         </label>
       </div>

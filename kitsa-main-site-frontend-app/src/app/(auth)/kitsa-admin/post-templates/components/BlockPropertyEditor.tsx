@@ -40,7 +40,7 @@ const Field = ({
   label: React.ReactNode;
   children: React.ReactNode;
 }) => (
-  <label className="block text-xs text-gray-600 mb-2">
+  <label className="block text-xs text-muted-foreground mb-2">
     <span className="font-medium">{label}</span>
     <div className="mt-1">{children}</div>
   </label>
@@ -60,7 +60,7 @@ const TextInput = ({
     value={value}
     onChange={(e) => onChange(e.target.value)}
     placeholder={placeholder}
-    className="w-full px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs focus:outline-none focus:border-blue-400"
+    className="w-full px-2.5 py-1.5 border border-border rounded-lg text-xs focus:outline-none focus:border-ring"
   />
 );
 
@@ -83,7 +83,7 @@ const NumberInput = ({
     }
     min={min}
     max={max}
-    className="w-full px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs focus:outline-none focus:border-blue-400"
+    className="w-full px-2.5 py-1.5 border border-border rounded-lg text-xs focus:outline-none focus:border-ring"
   />
 );
 
@@ -99,7 +99,7 @@ const SelectInput = ({
   <select
     value={value}
     onChange={(e) => onChange(e.target.value)}
-    className="w-full px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs focus:outline-none focus:border-blue-400 bg-white"
+    className="w-full px-2.5 py-1.5 border border-border rounded-lg text-xs focus:outline-none focus:border-ring bg-card"
   >
     {options.map((o) => (
       <option key={o.value} value={o.value}>
@@ -118,7 +118,7 @@ const Toggle = ({
   onChange: (v: boolean) => void;
   label: string;
 }) => (
-  <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
+  <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
     <input
       type="checkbox"
       checked={checked}
@@ -159,12 +159,12 @@ const TagListEditor = ({
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
           placeholder={placeholder ?? "Add and press Enter"}
-          className="flex-1 px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs focus:outline-none focus:border-blue-400"
+          className="flex-1 px-2.5 py-1.5 border border-border rounded-lg text-xs focus:outline-none focus:border-ring"
         />
         <button
           type="button"
           onClick={addTag}
-          className="px-2 py-1.5 text-xs bg-blue-50 text-blue-500 rounded-lg hover:bg-blue-100"
+          className="px-2 py-1.5 text-xs bg-primary/5 text-primary rounded-lg hover:bg-primary/10"
         >
           <Plus className="w-3 h-3" />
         </button>
@@ -174,13 +174,13 @@ const TagListEditor = ({
           {tags.map((t) => (
             <span
               key={t}
-              className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px]"
+              className="inline-flex items-center gap-1 px-2 py-0.5 bg-muted text-muted-foreground rounded text-[10px]"
             >
               {t}
               <button
                 type="button"
                 onClick={() => onChange(tags.filter((x) => x !== t))}
-                className="text-gray-400 hover:text-red-400"
+                className="text-muted-foreground hover:text-red-400"
               >
                 <X className="w-2.5 h-2.5" />
               </button>
@@ -237,20 +237,20 @@ const IconPickerButton = ({
         ref={btnRef}
         type="button"
         onClick={() => open ? setOpen(false) : openDropdown()}
-        className={`flex items-center gap-1.5 px-2 py-0.5 border border-gray-200 rounded text-xs bg-white text-gray-600 hover:border-blue-400 focus:outline-none focus:border-blue-400 ${showLabel ? "w-full justify-between" : "w-[52px] justify-center"
+        className={`flex items-center gap-1.5 px-2 py-0.5 border border-border rounded text-xs bg-card text-muted-foreground hover:border-primary/50 focus:outline-none focus:border-ring ${showLabel ? "w-full justify-between" : "w-[52px] justify-center"
           }`}
       >
         <span className="flex items-center gap-1.5">
           {SelectedIcon ? (
             <SelectedIcon className="w-3.5 h-3.5 shrink-0" />
           ) : (
-            <span className="text-gray-400 text-[10px]">—</span>
+            <span className="text-muted-foreground text-[10px]">—</span>
           )}
           {showLabel && (
             <span className="capitalize">{value ?? "No icon"}</span>
           )}
         </span>
-        <ChevronDown className="w-3 h-3 shrink-0 text-gray-400" />
+        <ChevronDown className="w-3 h-3 shrink-0 text-muted-foreground" />
       </button>
 
       {open && typeof window !== "undefined" && createPortal(
@@ -263,12 +263,12 @@ const IconPickerButton = ({
             transform: "translateY(-100%)",
             zIndex: 9999,
           }}
-          className="w-[220px] bg-white border border-gray-200 rounded-lg shadow-xl p-2"
+          className="w-[220px] bg-card border border-border rounded-lg shadow-xl p-2"
         >
           <button
             type="button"
             onClick={() => { onChange(undefined); setOpen(false); }}
-            className="w-full text-left px-2 py-1 text-[10px] text-gray-400 hover:bg-gray-50 rounded mb-1"
+            className="w-full text-left px-2 py-1 text-[10px] text-muted-foreground hover:bg-background rounded mb-1"
           >
             — No icon —
           </button>
@@ -282,7 +282,7 @@ const IconPickerButton = ({
                   type="button"
                   title={name}
                   onClick={() => { onChange(name); setOpen(false); }}
-                  className={`flex flex-col items-center gap-0.5 p-1.5 rounded hover:bg-blue-50 ${isSelected ? "bg-blue-100 text-blue-600" : "text-gray-600"
+                  className={`flex flex-col items-center gap-0.5 p-1.5 rounded hover:bg-primary/5 ${isSelected ? "bg-primary/10 text-primary" : "text-muted-foreground"
                     }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -300,7 +300,7 @@ const IconPickerButton = ({
 
 const PRESET_COLORS = [
   { name: "gray", dot: "bg-gray-400" },
-  { name: "blue", dot: "bg-blue-500" },
+  { name: "blue", dot: "bg-primary" },
   { name: "green", dot: "bg-green-500" },
   { name: "orange", dot: "bg-orange-400" },
   { name: "red", dot: "bg-red-400" },
@@ -337,30 +337,30 @@ const ColorPickerButton = ({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className={`flex items-center gap-1.5 px-2 py-0.5 border border-gray-200 rounded text-xs bg-white text-gray-600 hover:border-blue-400 focus:outline-none focus:border-blue-400 ${showLabel ? "w-full justify-between" : "w-[44px] justify-center"
+        className={`flex items-center gap-1.5 px-2 py-0.5 border border-border rounded text-xs bg-card text-muted-foreground hover:border-primary/50 focus:outline-none focus:border-ring ${showLabel ? "w-full justify-between" : "w-[44px] justify-center"
           }`}
       >
         <span className="flex items-center gap-1.5">
           {selected ? (
             <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${selected.dot}`} />
           ) : (
-            <span className="w-2.5 h-2.5 rounded-full border border-gray-300 bg-white shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full border border-border bg-card shrink-0" />
           )}
           {showLabel && (
             <span className="capitalize">{selected ? selected.name : "Default"}</span>
           )}
         </span>
-        <ChevronDown className="w-3 h-3 shrink-0 text-gray-400" />
+        <ChevronDown className="w-3 h-3 shrink-0 text-muted-foreground" />
       </button>
 
       {open && (
-        <div className="absolute z-50 bottom-full mb-0.5 right-0 w-[130px] bg-white border border-gray-200 rounded-lg shadow-lg py-1">
+        <div className="absolute z-50 bottom-full mb-0.5 right-0 w-[130px] bg-card border border-border rounded-lg shadow-lg py-1">
           <button
             type="button"
             onClick={() => { onChange(undefined); setOpen(false); }}
-            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-50"
+            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-muted-foreground hover:bg-background"
           >
-            <span className="w-2.5 h-2.5 rounded-full border border-gray-300 bg-white shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full border border-border bg-card shrink-0" />
             None
           </button>
           {PRESET_COLORS.map((c) => (
@@ -368,12 +368,12 @@ const ColorPickerButton = ({
               key={c.name}
               type="button"
               onClick={() => { onChange(c.name); setOpen(false); }}
-              className={`w-full flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-gray-50 ${value === c.name ? "font-semibold text-gray-800" : "text-gray-600"
+              className={`w-full flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-background ${value === c.name ? "font-semibold text-foreground" : "text-muted-foreground"
                 }`}
             >
               <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${c.dot}`} />
               <span className="capitalize">{c.name}</span>
-              {value === c.name && <span className="ml-auto text-blue-500">✓</span>}
+              {value === c.name && <span className="ml-auto text-primary">✓</span>}
             </button>
           ))}
         </div>
@@ -383,8 +383,8 @@ const ColorPickerButton = ({
 };
 
 const BG_PRESET_COLORS = [
-  { name: "gray", bg: "bg-gray-50", border: "border-gray-200", label: "text-gray-700" },
-  { name: "blue", bg: "bg-blue-50", border: "border-blue-100", label: "text-blue-900" },
+  { name: "gray", bg: "bg-background", border: "border-border", label: "text-foreground" },
+  { name: "blue", bg: "bg-primary/5", border: "border-primary/20", label: "text-kitsa-navy" },
   { name: "green", bg: "bg-green-50", border: "border-green-100", label: "text-green-900" },
   { name: "orange", bg: "bg-orange-50", border: "border-orange-100", label: "text-orange-900" },
   { name: "red", bg: "bg-red-50", border: "border-red-100", label: "text-red-900" },
@@ -422,7 +422,7 @@ const BgColorPickerButton = ({
         onClick={() => setOpen((o) => !o)}
         className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 border rounded text-xs focus:outline-none ${selected
             ? `${selected.bg} ${selected.border} ${selected.label}`
-            : "bg-white border-gray-200 text-gray-600"
+            : "bg-card border-border text-muted-foreground"
           } hover:brightness-95`}
       >
         <span className="capitalize font-medium">{selected ? selected.name : "Default (white)"}</span>
@@ -431,16 +431,16 @@ const BgColorPickerButton = ({
 
       {/* Dropdown */}
       {open && (
-        <div className="absolute z-50 bottom-full mb-0.5 left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg py-1 overflow-hidden">
+        <div className="absolute z-50 bottom-full mb-0.5 left-0 right-0 bg-card border border-border rounded-lg shadow-lg py-1 overflow-hidden">
           {/* Default option */}
           <button
             type="button"
             onClick={() => { onChange(undefined); setOpen(false); }}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs bg-white text-gray-500 hover:bg-gray-50 ${!value ? "font-semibold" : ""
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs bg-card text-muted-foreground hover:bg-background ${!value ? "font-semibold" : ""
               }`}
           >
             <span>Default (white)</span>
-            {!value && <span className="text-blue-500">✓</span>}
+            {!value && <span className="text-primary">✓</span>}
           </button>
           {BG_PRESET_COLORS.map((c) => (
             <button
@@ -451,7 +451,7 @@ const BgColorPickerButton = ({
                 }`}
             >
               <span className="capitalize">{c.name}</span>
-              {value === c.name && <span className="text-blue-500">✓</span>}
+              {value === c.name && <span className="text-primary">✓</span>}
             </button>
           ))}
         </div>
@@ -493,12 +493,12 @@ const PresetOptionListEditor = ({
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())}
           placeholder={placeholder ?? "Add and press Enter"}
-          className="flex-1 px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs focus:outline-none focus:border-blue-400"
+          className="flex-1 px-2.5 py-1.5 border border-border rounded-lg text-xs focus:outline-none focus:border-ring"
         />
         <button
           type="button"
           onClick={add}
-          className="px-2 py-1.5 text-xs bg-blue-50 text-blue-500 rounded-lg hover:bg-blue-100"
+          className="px-2 py-1.5 text-xs bg-primary/5 text-primary rounded-lg hover:bg-primary/10"
         >
           <Plus className="w-3 h-3" />
         </button>
@@ -508,9 +508,9 @@ const PresetOptionListEditor = ({
           {options.map((opt, i) => (
             <div
               key={i}
-              className="flex items-center gap-1.5 px-2 py-1.5 bg-gray-50 rounded-lg border border-gray-200"
+              className="flex items-center gap-1.5 px-2 py-1.5 bg-background rounded-lg border border-border"
             >
-              <span className="flex-1 min-w-0 px-2 py-0.5 text-xs text-gray-700 truncate">
+              <span className="flex-1 min-w-0 px-2 py-0.5 text-xs text-foreground truncate">
                 {opt.label}
               </span>
               <IconPickerButton
@@ -524,7 +524,7 @@ const PresetOptionListEditor = ({
               <button
                 type="button"
                 onClick={() => remove(i)}
-                className="text-gray-400 hover:text-red-400 shrink-0"
+                className="text-muted-foreground hover:text-red-400 shrink-0"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -793,17 +793,17 @@ const StatGridEditor = ({
         />
       </Field>
       <div className="space-y-2 mt-2">
-        <p className="text-[10px] font-semibold text-gray-500 uppercase">
+        <p className="text-[10px] font-semibold text-muted-foreground uppercase">
           Stats ({stats.length})
         </p>
         {stats.map((stat, i) => (
-          <div key={i} className="p-2 bg-gray-50 rounded-lg space-y-1.5">
+          <div key={i} className="p-2 bg-background rounded-lg space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-gray-400">Stat {i + 1}</span>
+              <span className="text-[10px] text-muted-foreground">Stat {i + 1}</span>
               <button
                 type="button"
                 onClick={() => removeStat(i)}
-                className="text-gray-300 hover:text-red-400"
+                className="text-border hover:text-red-400"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -826,7 +826,7 @@ const StatGridEditor = ({
             <TextInput
               value={stat.iconColor ?? ""}
               onChange={(v) => updateStat(i, { iconColor: v || undefined })}
-              placeholder="Icon color (e.g. text-blue-500)"
+              placeholder="Icon color (e.g. text-primary)"
             />
             <TextInput
               value={stat.placeholder ?? ""}
@@ -838,7 +838,7 @@ const StatGridEditor = ({
         <button
           type="button"
           onClick={addStat}
-          className="flex items-center gap-1 text-xs text-blue-500 hover:text-blue-600"
+          className="flex items-center gap-1 text-xs text-primary hover:text-primary"
         >
           <Plus className="w-3 h-3" /> Add Stat
         </button>
@@ -947,17 +947,17 @@ const MetricRowEditor = ({
 
   return (
     <div className="space-y-2">
-      <p className="text-[10px] font-semibold text-gray-500 uppercase">
+      <p className="text-[10px] font-semibold text-muted-foreground uppercase">
         Metrics ({metrics.length})
       </p>
       {metrics.map((m, i) => (
-        <div key={i} className="p-2 bg-gray-50 rounded-lg space-y-1.5">
+        <div key={i} className="p-2 bg-background rounded-lg space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-gray-400">Metric {i + 1}</span>
+            <span className="text-[10px] text-muted-foreground">Metric {i + 1}</span>
             <button
               type="button"
               onClick={() => removeMetric(i)}
-              className="text-gray-300 hover:text-red-400"
+              className="text-border hover:text-red-400"
             >
               <X className="w-3 h-3" />
             </button>
@@ -973,7 +973,7 @@ const MetricRowEditor = ({
             placeholder="Label"
           />
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] text-gray-400 shrink-0">Value color</span>
+            <span className="text-[10px] text-muted-foreground shrink-0">Value color</span>
             <ColorPickerButton
               showLabel
               value={m.valueColor}
@@ -981,7 +981,7 @@ const MetricRowEditor = ({
             />
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] text-gray-400 shrink-0">Background</span>
+            <span className="text-[10px] text-muted-foreground shrink-0">Background</span>
             <BgColorPickerButton
               value={m.bgColor}
               onChange={(v) => updateMetric(i, { bgColor: v || undefined })}
@@ -992,7 +992,7 @@ const MetricRowEditor = ({
       <button
         type="button"
         onClick={addMetric}
-        className="flex items-center gap-1 text-xs text-blue-500 hover:text-blue-600"
+        className="flex items-center gap-1 text-xs text-primary hover:text-primary"
       >
         <Plus className="w-3 h-3" /> Add Metric
       </button>
@@ -1384,7 +1384,7 @@ const CONFIG_EDITORS: Record<
   cta_button: CtaButtonEditor,
   cta_section: CtaSectionEditor,
   divider: () => (
-    <p className="text-xs text-gray-400 italic">
+    <p className="text-xs text-muted-foreground italic">
       No configuration needed for dividers.
     </p>
   ),
@@ -1398,7 +1398,7 @@ const BlockPropertyEditor = ({ block, onChange }: BlockPropertyEditorProps) => {
 
   return (
     <div className="space-y-3">
-      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
         Block Properties
       </p>
 
@@ -1420,10 +1420,10 @@ const BlockPropertyEditor = ({ block, onChange }: BlockPropertyEditorProps) => {
       )}
 
       {/* Divider */}
-      <hr className="border-gray-100" />
+      <hr className="border-border" />
 
       {/* Type-specific config */}
-      <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+      <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
         {block.type.replace(/_/g, " ")} Config
       </p>
       {ConfigEditor && <ConfigEditor block={block} onChange={onChange} />}

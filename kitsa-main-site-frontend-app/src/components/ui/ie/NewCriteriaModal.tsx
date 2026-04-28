@@ -35,13 +35,13 @@ export default function NewCriteriaModal({
     const messageClasses = {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
+      info: "bg-primary/5 border-primary/20 text-kitsa-navy",
       "": "",
     };
     return (
       <div className={`mb-4 p-3 rounded-md border text-sm ${messageClasses[messageType]} relative`}>
         <div className="pr-6">{message}</div>
-        <button type="button" onClick={() => { setMessage(""); setMessageType(""); }} className="absolute top-2 right-2 text-current hover:text-gray-600 rounded-sm" aria-label="Close message">✕</button>
+        <button type="button" onClick={() => { setMessage(""); setMessageType(""); }} className="absolute top-2 right-2 text-current hover:text-muted-foreground rounded-sm" aria-label="Close message">✕</button>
       </div>
     );
   };
@@ -87,7 +87,7 @@ export default function NewCriteriaModal({
             {/* Type and Weight */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-900 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Criteria Type
                 </label>
                 <Autocomplete
@@ -102,7 +102,7 @@ export default function NewCriteriaModal({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-900 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Criteria Weight
                 </label>
                 <Autocomplete
@@ -120,11 +120,11 @@ export default function NewCriteriaModal({
 
             {/* Criteria Text */}
             <div className="flex flex-col" style={{ minHeight: "220px" }}>
-              <label className="block text-sm font-medium text-gray-900 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Criteria Text
               </label>
               <textarea
-                className="flex-1 w-full p-3 rounded-lg border-2 border-[#E2E2E2] hover:border-gray-400 focus:border-[#3395FF] focus:ring-4 focus:ring-[#3395FF]/15 focus:outline-none transition-colors resize-none text-sm"
+                className="flex-1 w-full p-3 rounded-lg border-2 border-border hover:border-foreground/30 focus:border-primary focus:ring-4 focus:ring-ring/15 focus:outline-none transition-colors resize-none text-sm"
                 value={criteriaText}
                 onChange={(e) => setCriteriaText(e.target.value)}
                 placeholder="Enter criteria text..."

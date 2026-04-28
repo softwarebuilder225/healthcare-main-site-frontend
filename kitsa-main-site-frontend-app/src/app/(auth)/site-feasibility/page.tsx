@@ -376,7 +376,7 @@ export default function SiteFeasibilityPage() {
               : left
             : right || "—";
 
-          return <span className="text-sm text-gray-800">{text}</span>;
+          return <span className="text-sm text-foreground">{text}</span>;
         },
         width: "320px",
       },
@@ -393,10 +393,10 @@ export default function SiteFeasibilityPage() {
               <span>{sponsors[0]}</span>
               {sponsors.length > 1 && (
                 <>
-                  <span className="text-gray-500 ml-1">
+                  <span className="text-muted-foreground ml-1">
                     +{sponsors.length - 1} more
                   </span>
-                  <div className="absolute bottom-full left-0 mb-2 px-3 py-2 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10 max-w-xs">
+                  <div className="absolute bottom-full left-0 mb-2 px-3 py-2 text-xs text-background bg-foreground rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10 max-w-xs">
                     {sponsors.join(", ")}
                   </div>
                 </>
@@ -412,13 +412,13 @@ export default function SiteFeasibilityPage() {
         sortable: true,
         renderCell: (row: FeasibilitySentRow) => {
           const raw = (row as any).sent_at || (row as any).created_at;
-          if (!raw) return <span className="text-sm text-gray-700">—</span>;
+          if (!raw) return <span className="text-sm text-foreground">—</span>;
           const d = new Date(raw);
           if (Number.isNaN(d.getTime())) {
-            return <span className="text-sm text-gray-700">—</span>;
+            return <span className="text-sm text-foreground">—</span>;
           }
           return (
-            <span className="text-sm text-gray-700">
+            <span className="text-sm text-foreground">
               {d.toLocaleDateString("en-US", {
                 year: "numeric",
                 month: "short",

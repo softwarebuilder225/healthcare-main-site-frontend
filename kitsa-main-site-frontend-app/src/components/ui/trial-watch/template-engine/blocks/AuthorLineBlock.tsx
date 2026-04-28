@@ -6,7 +6,7 @@ import type {
 } from "@/types/post-template";
 
 const inputCls =
-  "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:bg-gray-50";
+  "w-full border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent disabled:opacity-50 disabled:bg-background";
 
 // ── Form ─────────────────────────────────────────────────────────────────────
 
@@ -25,12 +25,12 @@ export function AuthorLineForm({
 }: AuthorLineFormProps) {
   return (
     <div>
-      <label className="block text-xs font-semibold text-gray-600 mb-1">
+      <label className="block text-xs font-semibold text-muted-foreground mb-1">
         {definition.label}
       </label>
       <div className="grid grid-cols-3 gap-3">
         <div className="col-span-2">
-          <label className="text-xs text-gray-500 mb-1 block">Authors</label>
+          <label className="text-xs text-muted-foreground mb-1 block">Authors</label>
           <input
             type="text"
             disabled={disabled}
@@ -44,7 +44,7 @@ export function AuthorLineForm({
           />
         </div>
         <div>
-          <label className="text-xs text-gray-500 mb-1 block">Date</label>
+          <label className="text-xs text-muted-foreground mb-1 block">Date</label>
           <input
             type="text"
             disabled={disabled}
@@ -68,11 +68,11 @@ interface AuthorLineDisplayProps {
 export function AuthorLineDisplay({ value }: AuthorLineDisplayProps) {
   if (!value.authors) return null;
   return (
-    <p className="text-sm text-gray-500 flex items-center gap-2">
+    <p className="text-sm text-muted-foreground flex items-center gap-2">
       <span>{value.authors}</span>
       {value.date && (
         <>
-          <span className="text-gray-300">|</span>
+          <span className="text-border">|</span>
           <span>{value.date}</span>
         </>
       )}

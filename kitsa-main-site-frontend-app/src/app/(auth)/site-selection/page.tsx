@@ -84,13 +84,13 @@ export default function SiteSelectionPage() {
         const label = row.trial_display_id || row.trial_uq_id || row.id;
 
         if (!moduleId) {
-          return <span className="text-gray-500">{label}</span>;
+          return <span className="text-muted-foreground">{label}</span>;
         }
 
         return (
           <Link
             href={`/site-selection/${row.id}/${moduleId}/dashboard`}
-            className="text-[#1677FF] hover:underline cursor-pointer font-normal"
+            className="text-primary hover:underline cursor-pointer font-normal"
           >
             {label}
           </Link>

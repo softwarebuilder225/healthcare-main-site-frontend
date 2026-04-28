@@ -7,7 +7,7 @@ import type {
 } from "@/types/post-template";
 
 const inputCls =
-  "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:bg-gray-50";
+  "w-full border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent disabled:opacity-50 disabled:bg-background";
 
 // ── Form ─────────────────────────────────────────────────────────────────────
 
@@ -27,7 +27,7 @@ export function CtaButtonForm({
   const cfg = definition.config;
   return (
     <div>
-      <label className="block text-xs font-semibold text-gray-600 mb-1">
+      <label className="block text-xs font-semibold text-muted-foreground mb-1">
         {definition.label}
       </label>
       <div className="space-y-2">
@@ -71,8 +71,8 @@ export function CtaButtonDisplay({
 
   const variantCls =
     cfg.variant === "secondary"
-      ? "border-2 border-blue-600 text-blue-600 hover:bg-blue-50"
-      : "bg-blue-600 text-white hover:bg-blue-700";
+      ? "border-2 border-primary text-primary hover:bg-primary/5"
+      : "bg-primary text-white hover:bg-primary";
 
   const widthCls =
     cfg.width === "half" ? "w-1/2" :

@@ -54,7 +54,7 @@ export default function ColumnVisibility<T extends object>({
       </button>
 
       {open && (
-        <div className="absolute right-0 bg-white border rounded z-50 px-4 py-2">
+        <div className="absolute right-0 bg-card border rounded z-50 px-4 py-2">
           <div className="flex flex-col gap-2 max-h-64 overflow-y-auto w-max">
             {columns.map((col) => (
               <label

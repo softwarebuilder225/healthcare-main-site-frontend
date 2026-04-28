@@ -90,10 +90,10 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
   }) => (
     <>
       <div className="col-span-4 sm:col-span-2">
-        <h6 className="text-lg font-semibold text-gray-900">{title}:</h6>
+        <h6 className="text-lg font-semibold text-foreground">{title}:</h6>
       </div>
       <div className="col-span-8 sm:col-span-10">
-        <h6 className="text-lg font-medium text-gray-800 ml-1">
+        <h6 className="text-lg font-medium text-foreground ml-1">
           {value || "___"}
         </h6>
       </div>
@@ -109,25 +109,25 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
     <div key={index} className="mt-2 space-y-2">
       <div className="grid grid-cols-12 gap-2">
         <div className="col-span-4 sm:col-span-2">
-          <h6 className="text-sm text-gray-900">Outcome Measure:</h6>
+          <h6 className="text-sm text-foreground">Outcome Measure:</h6>
         </div>
         <div className="col-span-8 sm:col-span-10">
-          <h6 className="text-sm text-gray-800 ml-1">{item.measure}</h6>
+          <h6 className="text-sm text-foreground ml-1">{item.measure}</h6>
         </div>
         <div className="col-span-4 sm:col-span-2">
-          <h6 className="text-sm text-gray-900">Measure Description:</h6>
+          <h6 className="text-sm text-foreground">Measure Description:</h6>
         </div>
         <div className="col-span-8 sm:col-span-10">
-          <h6 className="text-sm text-gray-800 ml-1">{item.description}</h6>
+          <h6 className="text-sm text-foreground ml-1">{item.description}</h6>
         </div>
         <div className="col-span-4 sm:col-span-2">
-          <h6 className="text-sm text-gray-900">Time Frame:</h6>
+          <h6 className="text-sm text-foreground">Time Frame:</h6>
         </div>
         <div className="col-span-8 sm:col-span-10">
-          <h6 className="text-sm text-gray-800 ml-1">{item.time_frame}</h6>
+          <h6 className="text-sm text-foreground ml-1">{item.time_frame}</h6>
         </div>
       </div>
-      {index !== length - 1 && <hr className="border-[#F0F0F0] my-2" />}
+      {index !== length - 1 && <hr className="border-border my-2" />}
     </div>
   );
 
@@ -138,7 +138,7 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
     if (!Array.isArray(interventions) || interventions.length === 0) {
       return (
         <div className="mt-2">
-          <p className="text-gray-600 text-sm">No provided information</p>
+          <p className="text-muted-foreground text-sm">No provided information</p>
         </div>
       );
     }
@@ -147,10 +147,10 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
       <div className="space-y-4">
         {groupExist && interventionExist && (
           <>
-            <h5 className="text-xl font-semibold text-gray-900">
+            <h5 className="text-xl font-semibold text-foreground">
               Cohort and Interventions
             </h5>
-            <hr className="border-[#F0F0F0] mb-4" />
+            <hr className="border-border mb-4" />
           </>
         )}
         <div className="space-y-4">
@@ -160,7 +160,7 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
                 <div className="space-y-2">
                   <div className="grid grid-cols-12 gap-2">
                     <div className="col-span-12">
-                      <h6 className="text-lg font-medium text-gray-900">
+                      <h6 className="text-lg font-medium text-foreground">
                         Group {index}:
                       </h6>
                     </div>
@@ -183,7 +183,7 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
                 <div className="space-y-2">
                   <div className="grid grid-cols-12 gap-2">
                     <div className="col-span-12">
-                      <h6 className="text-lg font-medium text-gray-900">
+                      <h6 className="text-lg font-medium text-foreground">
                         Intervention/Treatment:
                       </h6>
                     </div>
@@ -209,7 +209,7 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
                 </div>
               )}
               {index !== interventions.length - 1 && (
-                <hr className="border-[#F0F0F0] my-2" />
+                <hr className="border-border my-2" />
               )}
             </div>
           ))}
@@ -224,10 +224,10 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
       <div className="space-y-6">
         {primaryItem.length > 0 && (
           <div className="space-y-4">
-            <h5 className="text-sm font-medium text-gray-900">
+            <h5 className="text-sm font-medium text-foreground">
               Primary Outcome
             </h5>
-            <hr className="border-[#F0F0F0] my-2" />
+            <hr className="border-border my-2" />
             {primaryItem.map((item, index) => (
               <OutcomeItem
                 key={index}
@@ -240,10 +240,10 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
         )}
         {secondaryItem.length > 0 && (
           <div className="space-y-4">
-            <h5 className="text-sm font-medium text-gray-900">
+            <h5 className="text-sm font-medium text-foreground">
               Secondary Outcome
             </h5>
-            <hr className="border-[#F0F0F0] my-2" />
+            <hr className="border-border my-2" />
             {secondaryItem.map((item, index) => (
               <OutcomeItem
                 key={index}
@@ -256,8 +256,8 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
         )}
         {otherItem.length > 0 && (
           <div className="space-y-4">
-            <h5 className="text-sm font-medium text-gray-900">Other Outcome</h5>
-            <hr className="border-[#F0F0F0] my-2" />
+            <h5 className="text-sm font-medium text-foreground">Other Outcome</h5>
+            <hr className="border-border my-2" />
             {otherItem.map((item, index) => (
               <OutcomeItem
                 key={index}
@@ -276,8 +276,8 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
     <div className="mt-3 px-4 space-y-8">
       {/* Design Details Section */}
       <div className="space-y-2">
-        <h5 className="text-sm font-medium text-gray-900">Design Details</h5>
-        <hr className="border-[#F0F0F0] my-2" />
+        <h5 className="text-sm font-medium text-foreground">Design Details</h5>
+        <hr className="border-border my-2" />
         {data.design_details &&
           Array.isArray(data.design_details) &&
           data.design_details.length > 0 && (
@@ -287,12 +287,12 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
                   return (
                     <React.Fragment key={index}>
                       <div className="col-span-4 sm:col-span-2">
-                        <h6 className="text-sm text-gray-900">
+                        <h6 className="text-sm text-foreground">
                           {formatKey(key)}:
                         </h6>
                       </div>
                       <div className="col-span-8 sm:col-span-10">
-                        <h6 className="text-sm text-gray-800 ml-1">
+                        <h6 className="text-sm text-foreground ml-1">
                           {data.design_details![0][key]}
                         </h6>
                       </div>

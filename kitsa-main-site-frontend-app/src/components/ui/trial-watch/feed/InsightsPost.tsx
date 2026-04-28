@@ -73,7 +73,7 @@ const InsightsPost = ({
   };
 
   return (
-    <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
+    <Card className="bg-card border border-border shadow-sm overflow-hidden">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
@@ -89,22 +89,22 @@ const InsightsPost = ({
                   fallbackSrc=""
                 />
               ) : (
-                <BarChart3 className="w-5 h-5 text-blue-600" />
+                <BarChart3 className="w-5 h-5 text-primary" />
               )}
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-semibold text-gray-900">
+                <span className="font-semibold text-foreground">
                   {source.name}
                 </span>
                 {source.verified && (
                   <Chip
                     label="Insights"
-                    className="bg-blue-100 text-blue-700 border-0 !mr-0 rounded-md text-xs"
+                    className="bg-primary/10 text-primary border-0 !mr-0 rounded-md text-xs"
                   />
                 )}
               </div>
-              <p className="text-xs text-gray-500 mt-1">{postedAt}</p>
+              <p className="text-xs text-muted-foreground mt-1">{postedAt}</p>
             </div>
           </div>
           <MoreButton bookmarked={isSaved} onSave={handleBookmarkButton} />
@@ -115,15 +115,15 @@ const InsightsPost = ({
         <div>
           <Chip
             label={insight.category}
-            className="bg-white text-gray-700 border border-gray-300 !mr-0 rounded-md text-xs mb-2"
+            className="bg-card text-foreground border border-border !mr-0 rounded-md text-xs mb-2"
           />
-          <h3 className="font-semibold text-lg leading-tight text-gray-900">
+          <h3 className="font-semibold text-lg leading-tight text-foreground">
             {insight.title}
           </h3>
-          <p className="text-base mt-1 text-gray-600">{insight.subtitle}</p>
+          <p className="text-base mt-1 text-muted-foreground">{insight.subtitle}</p>
         </div>
 
-        <p className="text-base text-gray-900">{insight.description}</p>
+        <p className="text-base text-foreground">{insight.description}</p>
 
         {/* Region Cards */}
         <div className="grid grid-cols-2 gap-3">
@@ -131,27 +131,27 @@ const InsightsPost = ({
             <div
               key={region.region}
               className={`p-3 rounded-lg border ${index === 0
-                  ? "bg-blue-50 border-blue-200"
-                  : "bg-gray-50 border-gray-200"
+                  ? "bg-primary/5 border-primary/20"
+                  : "bg-background border-border"
                 }`}
             >
               <div className="flex items-center gap-1.5 mb-2">
-                <MapPin className="w-3.5 h-3.5 text-blue-600" />
-                <span className="font-medium text-sm text-gray-900">
+                <MapPin className="w-3.5 h-3.5 text-primary" />
+                <span className="font-medium text-sm text-foreground">
                   {region.region}
                 </span>
               </div>
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-gray-500 flex items-center gap-1">
+                  <span className="text-muted-foreground flex items-center gap-1">
                     <Users className="w-3 h-3" /> Population
                   </span>
-                  <span className="font-medium text-gray-900">
+                  <span className="font-medium text-foreground">
                     {region.population}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-gray-500 flex items-center gap-1">
+                  <span className="text-muted-foreground flex items-center gap-1">
                     <TrendingUp className="w-3 h-3" /> Growth
                   </span>
                   <span className="font-medium text-green-600">
@@ -159,8 +159,8 @@ const InsightsPost = ({
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-gray-500">Sites</span>
-                  <span className="font-medium text-gray-900">
+                  <span className="text-muted-foreground">Sites</span>
+                  <span className="font-medium text-foreground">
                     {region.sitesAvailable}
                   </span>
                 </div>
@@ -170,17 +170,17 @@ const InsightsPost = ({
         </div>
 
         {/* Key Takeaway */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-          <p className="text-xs font-medium text-blue-600 mb-1">Key Takeaway</p>
-          <p className="text-sm text-gray-900">{insight.keyTakeaway}</p>
+        <div className="bg-primary/5 border border-primary/20 rounded-lg p-3">
+          <p className="text-xs font-medium text-primary mb-1">Key Takeaway</p>
+          <p className="text-sm text-foreground">{insight.keyTakeaway}</p>
         </div>
 
-        <div className="border-t border-gray-200"></div>
+        <div className="border-t border-border"></div>
       </CardContent>
 
       <CardFooter className="flex flex-col gap-3 pt-0 pb-3">
         {/* Engagement Stats */}
-        <div className="flex flex-wrap sm:justify-center items-center text-sm text-gray-500 w-full gap-1">
+        <div className="flex flex-wrap sm:justify-center items-center text-sm text-muted-foreground w-full gap-1">
           <span className="flex items-center gap-2 px-[10px] py-[3px]">
             <ThumbsUp className="h-4 w-4" />
             {engagement.likes} likes
@@ -199,7 +199,7 @@ const InsightsPost = ({
           </span>
         </div>
 
-        <div className="border-t border-gray-200 w-full"></div>
+        <div className="border-t border-border w-full"></div>
 
         {/* Action Buttons */}
         <div className="flex flex-wrap sm:flex-nowrap sm:justify-center w-full gap-1">

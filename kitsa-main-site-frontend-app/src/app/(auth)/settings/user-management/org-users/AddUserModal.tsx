@@ -263,7 +263,7 @@ export default function AddUserModal({
           />
 
           <div className="space-y-2">
-            <label className="block text-sm font-normal text-[#595959]">
+            <label className="block text-sm font-normal text-muted-foreground">
               Role <span className="text-red-500">*</span>
             </label>
             <Controller
@@ -324,7 +324,7 @@ export default function AddUserModal({
             )}
           </div>
 
-          <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-[10px]">
+          <div className="text-sm text-muted-foreground bg-primary/5 p-3 rounded-[10px]">
             <strong>Note:</strong> Only superadmin or admin can add a
             user to an organization.
           </div>

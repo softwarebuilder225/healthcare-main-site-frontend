@@ -23,28 +23,28 @@ const TabStudyDetails: React.FC<TabStudyDetailsProps> = ({ data }) => {
     <div className="mt-3 px-4 space-y-6">
       {/* Official Title Section */}
       <div className="space-y-2">
-        <h5 className="text-sm font-medium text-gray-900">Official Title</h5>
-        <hr className="border-[#F0F0F0] my-2" />
-        <h6 className="text-sm text-gray-800">
+        <h5 className="text-sm font-medium text-foreground">Official Title</h5>
+        <hr className="border-border my-2" />
+        <h6 className="text-sm text-foreground">
           {data?.official_title || "No information provided"}
         </h6>
       </div>
 
       {/* Brief Summary Section */}
       <div className="space-y-2">
-        <h5 className="text-sm font-medium text-gray-900">Brief Summary</h5>
-        <hr className="border-[#F0F0F0] my-2" />
-        <h6 className="text-sm text-gray-800">
+        <h5 className="text-sm font-medium text-foreground">Brief Summary</h5>
+        <hr className="border-border my-2" />
+        <h6 className="text-sm text-foreground">
           {data?.brief_summaries || "No information provided"}
         </h6>
       </div>
 
       {/* Interventions / Treatment Section */}
       <div className="space-y-2">
-        <h5 className="text-sm font-medium text-gray-900">
+        <h5 className="text-sm font-medium text-foreground">
           Interventions / Treatment
         </h5>
-        <hr className="border-[#F0F0F0] my-2" />
+        <hr className="border-border my-2" />
 
         {data.interventions &&
         data.interventions.length > 0 &&
@@ -58,12 +58,12 @@ const TabStudyDetails: React.FC<TabStudyDetailsProps> = ({ data }) => {
                       <div key={i} className="flex">
                         <div className="grid grid-cols-12 gap-2 w-full">
                           <div className="col-span-4 sm:col-span-2">
-                            <h6 className="text-sm text-gray-900">
+                            <h6 className="text-sm text-foreground">
                               {formatKey(key)}:
                             </h6>
                           </div>
                           <div className="col-span-8 sm:col-span-10">
-                            <h6 className="text-sm text-gray-800 ml-1">
+                            <h6 className="text-sm text-foreground ml-1">
                               {item[key]}
                             </h6>
                           </div>
@@ -74,12 +74,12 @@ const TabStudyDetails: React.FC<TabStudyDetailsProps> = ({ data }) => {
                     return null;
                   }
                 })}
-                <hr className="border-[#F0F0F0] my-2" />
+                <hr className="border-border my-2" />
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-gray-600 text-sm">No provided information</p>
+          <p className="text-muted-foreground text-sm">No provided information</p>
         )}
       </div>
     </div>

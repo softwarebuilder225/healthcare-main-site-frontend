@@ -107,14 +107,14 @@ const TrialDetail = () => {
         <div className="space-y-6">
           <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
             <div className="space-y-4">
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-2xl font-bold text-foreground">
                 {data?.brief_title}
               </h1>
               <div className="space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                  <span className="text-sm text-gray-700">Sponsor:</span>
+                  <span className="text-sm text-foreground">Sponsor:</span>
                   {data?.sponsors && Array.isArray(data.sponsors) && (
-                    <span className="text-sm font-medium text-gray-900">
+                    <span className="text-sm font-medium text-foreground">
                       {data.sponsors.map((item, i) => (
                         <React.Fragment key={i}>
                           {i > 0 && ", "}
@@ -125,9 +125,9 @@ const TrialDetail = () => {
                   )}
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                  <span className="text-sm text-gray-700">Conditions:</span>
+                  <span className="text-sm text-foreground">Conditions:</span>
                   {data?.conditions && Array.isArray(data.conditions) ? (
-                    <span className="text-sm font-medium text-gray-900">
+                    <span className="text-sm font-medium text-foreground">
                       {data.conditions.map((item, i) => (
                         <React.Fragment key={i}>
                           {i > 0 && ", "}
@@ -136,7 +136,7 @@ const TrialDetail = () => {
                       ))}
                     </span>
                   ) : (
-                    <span className="text-dm font-medium text-[#262626]">
+                    <span className="text-dm font-medium text-foreground">
                       {data.conditions
                         ? data.conditions
                         : "No available conditions."}
@@ -155,7 +155,7 @@ const TrialDetail = () => {
           </div>
 
           <MainCard className="pt-4">
-            <div className="border-b border-gray-200">
+            <div className="border-b border-border">
               <nav className="flex verflow-x-auto">
                 {[
                   { label: "Study Details", index: 0 },
@@ -168,8 +168,8 @@ const TrialDetail = () => {
                     onClick={(e) => handleTabChange(e, tab.index)}
                     className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
                       value === tab.index
-                        ? "border-blue-500 text-blue-600"
-                        : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
+                        ? "border-primary text-primary"
+                        : "border-transparent text-[#212121] hover:text-foreground hover:border-border"
                     }`}
                     {...a11yProps(tab.index)}
                   >

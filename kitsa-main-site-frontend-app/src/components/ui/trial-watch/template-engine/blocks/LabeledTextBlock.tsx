@@ -6,7 +6,7 @@ import type {
 } from "@/types/post-template";
 
 const inputCls =
-  "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:bg-gray-50";
+  "w-full border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent disabled:opacity-50 disabled:bg-background";
 
 // ── Form ─────────────────────────────────────────────────────────────────────
 
@@ -26,7 +26,7 @@ export function LabeledTextForm({
   const cfg = definition.config;
   return (
     <div>
-      <label className="block text-xs font-semibold text-gray-600 mb-1">
+      <label className="block text-xs font-semibold text-muted-foreground mb-1">
         {cfg.fieldLabel}
         {definition.required && <span className="text-red-400"> *</span>}
       </label>
@@ -56,7 +56,7 @@ export function LabeledTextDisplay({
 }: LabeledTextDisplayProps) {
   if (!value) return null;
   return (
-    <p className="text-sm text-gray-800">
+    <p className="text-sm text-foreground">
       <span className="font-semibold">{definition.config.fieldLabel}:</span>{" "}
       {value}
     </p>

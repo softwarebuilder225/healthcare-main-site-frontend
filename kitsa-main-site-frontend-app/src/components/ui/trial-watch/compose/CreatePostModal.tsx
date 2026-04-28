@@ -52,7 +52,7 @@ const DocxPreview = ({ file }: { file: File }) => {
       ignoreWidth: true,
     }).catch((e) => console.error("[CreatePostModal] docx-preview:", e));
   }, [file]);
-  return <div ref={ref} className="w-full h-full overflow-auto bg-white" />;
+  return <div ref={ref} className="w-full h-full overflow-auto bg-card" />;
 };
 
 const PdfPreview = ({ file }: { file: File }) => {
@@ -96,13 +96,13 @@ const MediaThumbnail = ({ file, preview }: { file: File; preview: string }) => {
     file.type.includes("wordprocessingml") ||
     file.type.includes("msword");
 
-  const bg = isPdf ? "bg-red-500" : isWord ? "bg-blue-600" : "bg-slate-500";
+  const bg = isPdf ? "bg-red-500" : isWord ? "bg-primary" : "bg-slate-500";
   const nameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
 
   return (
     <div className={`w-full h-full ${bg} flex flex-col items-center justify-center gap-1.5 p-2`}>
       <FileText className="w-7 h-7 text-white/90 flex-shrink-0" />
-      <span className="text-[10px] font-bold tracking-widest text-white bg-white/20 px-1.5 py-0.5 rounded">
+      <span className="text-[10px] font-bold tracking-widest text-white bg-card/20 px-1.5 py-0.5 rounded">
         {ext}
       </span>
       <span className="text-[9px] text-white/75 text-center leading-tight line-clamp-2 w-full">
@@ -552,7 +552,7 @@ const CreatePostModal = ({
                     title="Photo"
                     onClick={openMediaStep}
                     disabled={isSubmitting || mediaFiles.length >= 10}
-                    className="flex items-center gap-1.5 px-2 py-1.5 rounded-full text-gray-500 hover:bg-gray-100 hover:text-blue-600 transition-colors disabled:opacity-40 text-sm"
+                    className="flex items-center gap-1.5 px-2 py-1.5 rounded-full text-muted-foreground hover:bg-muted hover:text-primary transition-colors disabled:opacity-40 text-sm"
                   >
                     <ImageIcon className="w-4 h-4" />
                     <span>Photo</span>
@@ -562,7 +562,7 @@ const CreatePostModal = ({
                     title="Video"
                     onClick={openMediaStep}
                     disabled={isSubmitting || mediaFiles.length >= 10}
-                    className="flex items-center gap-1.5 px-2 py-1.5 rounded-full text-gray-500 hover:bg-gray-100 hover:text-blue-600 transition-colors disabled:opacity-40 text-sm"
+                    className="flex items-center gap-1.5 px-2 py-1.5 rounded-full text-muted-foreground hover:bg-muted hover:text-primary transition-colors disabled:opacity-40 text-sm"
                   >
                     <Video className="w-4 h-4" />
                     <span>Video</span>
@@ -572,7 +572,7 @@ const CreatePostModal = ({
                     title="Document"
                     onClick={openMediaStep}
                     disabled={isSubmitting || mediaFiles.length >= 10}
-                    className="flex items-center gap-1.5 px-2 py-1.5 rounded-full text-gray-500 hover:bg-gray-100 hover:text-blue-600 transition-colors disabled:opacity-40 text-sm"
+                    className="flex items-center gap-1.5 px-2 py-1.5 rounded-full text-muted-foreground hover:bg-muted hover:text-primary transition-colors disabled:opacity-40 text-sm"
                   >
                     <FileText className="w-4 h-4" />
                     <span>Document</span>
@@ -587,7 +587,7 @@ const CreatePostModal = ({
                 variant="tertiary"
                 title="Cancel"
                 size="default"
-                className="!border-none !rounded-full px-5 text-gray-600 hover:bg-gray-100"
+                className="!border-none !rounded-full px-5 text-muted-foreground hover:bg-muted"
                 onClick={handleClose}
                 disabled={isSubmitting}
               />
@@ -608,11 +608,11 @@ const CreatePostModal = ({
       >
         <div className="p-4">
           {/* ── Edit / Preview tabs ── */}
-          <div className="flex rounded-lg border border-gray-200 overflow-hidden text-sm mb-4">
+          <div className="flex rounded-lg border border-border overflow-hidden text-sm mb-4">
             <button
               type="button"
               onClick={() => setShowPreview(false)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2 font-medium transition-colors ${!showPreview ? "bg-blue-50 text-blue-700" : "text-gray-500 hover:bg-gray-50"
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 font-medium transition-colors ${!showPreview ? "bg-primary/5 text-primary" : "text-muted-foreground hover:bg-background"
                 }`}
             >
               <Edit2 className="w-3.5 h-3.5" />
@@ -621,7 +621,7 @@ const CreatePostModal = ({
             <button
               type="button"
               onClick={() => setShowPreview(true)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2 font-medium border-l border-gray-200 transition-colors ${showPreview ? "bg-blue-50 text-blue-700" : "text-gray-500 hover:bg-gray-50"
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 font-medium border-l border-border transition-colors ${showPreview ? "bg-primary/5 text-primary" : "text-muted-foreground hover:bg-background"
                 }`}
             >
               <Eye className="w-3.5 h-3.5" />
@@ -687,7 +687,7 @@ const CreatePostModal = ({
                     {mediaPreviews.map((preview, i) => (
                       <div
                         key={i}
-                        className="relative w-20 h-20 rounded-lg border border-gray-200 overflow-hidden flex-shrink-0"
+                        className="relative w-20 h-20 rounded-lg border border-border overflow-hidden flex-shrink-0"
                       >
                         <MediaThumbnail file={mediaFiles[i]!} preview={preview} />
                         {i === 3 && mediaFiles.length > 4 && (
@@ -705,10 +705,10 @@ const CreatePostModal = ({
 
           {/* ── Preview mode ── */}
           {showPreview && (
-            <div className="border border-gray-200 rounded-xl overflow-hidden bg-white">
+            <div className="border border-border rounded-xl overflow-hidden bg-card">
               {/* Author row */}
               <div className="flex items-center gap-2.5 px-4 pt-4 pb-2">
-                <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-sm font-semibold text-blue-700 flex-shrink-0 overflow-hidden">
+                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-sm font-semibold text-primary flex-shrink-0 overflow-hidden">
                   {user?.image ? (
                     <img src={user.image} alt={user.name ?? ""} className="w-full h-full object-cover" />
                   ) : (
@@ -720,8 +720,8 @@ const CreatePostModal = ({
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm text-gray-900 truncate">{user?.name ?? "You"}</p>
-                  <p className="text-xs text-gray-400">Just now</p>
+                  <p className="font-semibold text-sm text-foreground truncate">{user?.name ?? "You"}</p>
+                  <p className="text-xs text-muted-foreground">Just now</p>
                 </div>
                 <span className="flex-shrink-0 text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-medium">
                   Preview
@@ -732,11 +732,11 @@ const CreatePostModal = ({
                 {isGeneral ? (
                   getPlainText(content).trim() ? (
                     <div
-                      className="post-content text-sm text-gray-900 leading-relaxed"
+                      className="post-content text-sm text-foreground leading-relaxed"
                       dangerouslySetInnerHTML={{ __html: content }}
                     />
                   ) : (
-                    <p className="text-sm text-gray-400 italic text-center py-6">Start writing to see a preview…</p>
+                    <p className="text-sm text-muted-foreground italic text-center py-6">Start writing to see a preview…</p>
                   )
                 ) : selectedTemplate ? (
                   <DynamicPostCard
@@ -744,7 +744,7 @@ const CreatePostModal = ({
                     blockValues={blockValues}
                   />
                 ) : (
-                  <p className="text-sm text-gray-400 italic text-center py-6">Select a post type to see a preview…</p>
+                  <p className="text-sm text-muted-foreground italic text-center py-6">Select a post type to see a preview…</p>
                 )}
               </div>
               {/* Attached media */}
@@ -783,7 +783,7 @@ const CreatePostModal = ({
               variant="tertiary"
               title="Back"
               size="default"
-              className="!rounded-full px-6 border border-gray-300 text-gray-700 hover:bg-gray-100"
+              className="!rounded-full px-6 border border-border text-foreground hover:bg-muted"
               onClick={handleMediaBack}
             />
             <Button
@@ -799,7 +799,7 @@ const CreatePostModal = ({
       >
         <div className="flex h-[60vh] min-h-[400px]">
           {/* ── Left: preview area ── */}
-          <div className="flex-1 bg-[#f3f2ee] flex flex-col items-center justify-center overflow-hidden relative">
+          <div className="flex-1 bg-muted flex flex-col items-center justify-center overflow-hidden relative">
             {stagedFiles.length === 0 ? (
               <div className="flex flex-col items-center gap-4 p-8 text-center">
                 <div className="w-32 h-32 opacity-80">
@@ -815,13 +815,13 @@ const CreatePostModal = ({
                   </svg>
                 </div>
                 <div>
-                  <p className="text-lg font-semibold text-gray-800 mb-1">Select files to begin</p>
-                  <p className="text-sm text-gray-500">Share images, videos, or documents in your post.</p>
+                  <p className="text-lg font-semibold text-foreground mb-1">Select files to begin</p>
+                  <p className="text-sm text-muted-foreground">Share images, videos, or documents in your post.</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="mt-2 px-6 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-full hover:bg-blue-700 transition-colors"
+                  className="mt-2 px-6 py-2.5 bg-primary text-white text-sm font-semibold rounded-full hover:bg-primary transition-colors"
                 >
                   Upload from computer
                 </button>
@@ -856,8 +856,8 @@ const CreatePostModal = ({
                 if (isDocx && file) return <DocxPreview key={selectedMediaIndex} file={file} />;
 
                 return (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-gray-500">
-                    <FileText className="w-16 h-16 text-gray-300" />
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-muted-foreground">
+                    <FileText className="w-16 h-16 text-border" />
                     <span className="text-sm font-medium">{file?.name}</span>
                   </div>
                 );
@@ -867,8 +867,8 @@ const CreatePostModal = ({
 
           {/* ── Right: thumbnail strip + controls ── */}
           {stagedFiles.length > 0 && (
-            <div className="w-48 flex-shrink-0 border-l border-gray-200 bg-white flex flex-col">
-              <div className="px-3 pt-3 pb-2 text-xs text-gray-500 font-medium">
+            <div className="w-48 flex-shrink-0 border-l border-border bg-card flex flex-col">
+              <div className="px-3 pt-3 pb-2 text-xs text-muted-foreground font-medium">
                 {selectedMediaIndex + 1} of {stagedFiles.length}
               </div>
 
@@ -880,7 +880,7 @@ const CreatePostModal = ({
                     onClick={() => setSelectedMediaIndex(i)}
                     className={`relative w-full aspect-square rounded-lg overflow-hidden border-2 transition-colors ${i === selectedMediaIndex
                       ? "border-green-600"
-                      : "border-transparent hover:border-gray-300"
+                      : "border-transparent hover:border-border"
                       }`}
                   >
                     <MediaThumbnail file={stagedFiles[i]} preview={preview} />
@@ -891,13 +891,13 @@ const CreatePostModal = ({
                 ))}
               </div>
 
-              <div className="px-3 py-3 border-t border-gray-100 flex items-center justify-between">
+              <div className="px-3 py-3 border-t border-border flex items-center justify-between">
                 <button
                   type="button"
                   title="Duplicate"
                   onClick={() => duplicateStagedMedia(selectedMediaIndex)}
                   disabled={stagedFiles.length >= 10}
-                  className="p-1.5 rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-800 disabled:opacity-30 transition-colors"
+                  className="p-1.5 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 transition-colors"
                 >
                   <Copy className="w-4 h-4" />
                 </button>
@@ -905,7 +905,7 @@ const CreatePostModal = ({
                   type="button"
                   title="Delete"
                   onClick={() => removeStagedMedia(selectedMediaIndex)}
-                  className="p-1.5 rounded-md text-gray-500 hover:bg-gray-100 hover:text-red-600 transition-colors"
+                  className="p-1.5 rounded-md text-muted-foreground hover:bg-muted hover:text-red-600 transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -914,7 +914,7 @@ const CreatePostModal = ({
                   title="Add more"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={stagedFiles.length >= 10}
-                  className="p-1.5 rounded-full border-2 border-gray-400 text-gray-500 hover:border-gray-600 hover:text-gray-800 disabled:opacity-30 transition-colors"
+                  className="p-1.5 rounded-full border-2 border-border text-muted-foreground hover:border-foreground/60 hover:text-foreground disabled:opacity-30 transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                 </button>

@@ -5,8 +5,8 @@
 export function DividerForm() {
   return (
     <div className="py-1">
-      <hr className="border-gray-200" />
-      <p className="text-[10px] text-gray-400 mt-1">Divider (no input needed)</p>
+      <hr className="border-border" />
+      <p className="text-[10px] text-muted-foreground mt-1">Divider (no input needed)</p>
     </div>
   );
 }
@@ -14,5 +14,5 @@ export function DividerForm() {
 // ── Display ──────────────────────────────────────────────────────────────────
 
 export function DividerDisplay() {
-  return <hr className="border-gray-200 my-1" />;
+  return <hr className="border-border my-1" />;
 }

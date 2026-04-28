@@ -66,7 +66,7 @@ const ResearchPost = ({
   };
 
   return (
-    <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
+    <Card className="bg-card border border-border shadow-sm overflow-hidden">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
@@ -74,19 +74,19 @@ const ResearchPost = ({
               className="w-10 h-10 rounded-lg flex items-center justify-center"
               style={{ backgroundColor: source.color }}
             >
-              <BookOpen className="w-5 h-5 text-blue-600" />
+              <BookOpen className="w-5 h-5 text-primary" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-semibold text-gray-900">
+                <span className="font-semibold text-foreground">
                   {source.name}
                 </span>
                 <Chip
                   label={source.type}
-                  className="bg-gray-100 text-gray-700 border border-gray-300 !mr-0 rounded-md text-xs"
+                  className="bg-muted text-foreground border border-border !mr-0 rounded-md text-xs"
                 />
               </div>
-              <p className="text-xs text-gray-500 mt-1">{postedAt}</p>
+              <p className="text-xs text-muted-foreground mt-1">{postedAt}</p>
             </div>
           </div>
           <MoreButton bookmarked={isSaved} onSave={handleBookmarkButton} />
@@ -106,11 +106,11 @@ const ResearchPost = ({
         )}
 
         <div>
-          <h3 className="font-semibold text-lg leading-tight mb-2 text-gray-900">
+          <h3 className="font-semibold text-lg leading-tight mb-2 text-foreground">
             {article.title}
           </h3>
 
-          <div className="flex items-center gap-4 text-sm mb-3 text-gray-600 flex-wrap">
+          <div className="flex items-center gap-4 text-sm mb-3 text-muted-foreground flex-wrap">
             <span className="flex items-center gap-1">
               <User className="w-3 h-3" />
               {article.authors.slice(0, 2).join(", ")}
@@ -122,7 +122,7 @@ const ResearchPost = ({
             </span>
           </div>
 
-          <p className="text-base leading-relaxed line-clamp-3 text-gray-900">
+          <p className="text-base leading-relaxed line-clamp-3 text-foreground">
             {article.abstract}
           </p>
         </div>
@@ -132,27 +132,27 @@ const ResearchPost = ({
             <Chip
               key={tag}
               label={tag}
-              className="bg-gray-100 text-gray-700 border-0 !mr-0 rounded-md text-xs"
+              className="bg-muted text-foreground border-0 !mr-0 rounded-md text-xs"
             />
           ))}
         </div>
 
         <div className="flex items-center justify-between pt-2 flex-wrap gap-2">
-          <span className="text-xs text-gray-500 font-medium">
+          <span className="text-xs text-muted-foreground font-medium">
             {article.journal}
           </span>
-          <button className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+          <button className="text-primary hover:text-primary text-sm font-medium flex items-center gap-1">
             <ExternalLink className="w-3 h-3" />
             View Full Article
           </button>
         </div>
 
-        <div className="border-t border-gray-200"></div>
+        <div className="border-t border-border"></div>
       </CardContent>
 
       <CardFooter className="flex flex-col gap-3 pt-0 pb-3">
         {/* Engagement Stats */}
-        <div className="flex flex-wrap sm:justify-center items-center text-sm text-gray-500 w-full gap-1">
+        <div className="flex flex-wrap sm:justify-center items-center text-sm text-muted-foreground w-full gap-1">
           <span className="flex items-center gap-2 px-[10px] py-[3px]">
             <ThumbsUp className="h-4 w-4" />
             {engagement.likes} likes
@@ -171,7 +171,7 @@ const ResearchPost = ({
           </span>
         </div>
 
-        <div className="border-t border-gray-200 w-full"></div>
+        <div className="border-t border-border w-full"></div>
 
         {/* Action Buttons */}
         <div className="flex flex-wrap sm:flex-nowrap sm:justify-center w-full gap-1">

@@ -44,7 +44,7 @@ export default function ContentVersionModal({
       tabIndex={-1}
     >
       <div
-        className="bg-white rounded-2xl max-w-4xl w-full max-h-[85vh] overflow-hidden shadow-2xl transform transition-all duration-200 scale-100 flex flex-col"
+        className="bg-card rounded-2xl max-w-4xl w-full max-h-[85vh] overflow-hidden shadow-2xl transform transition-all duration-200 scale-100 flex flex-col"
         role="dialog"
         aria-modal="true"
         aria-labelledby="content-version-title"
@@ -52,21 +52,21 @@ export default function ContentVersionModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-              <MessageOutlined className="text-blue-600 text-lg" />
+            <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+              <MessageOutlined className="text-primary text-lg" />
             </div>
             <h2
               id="content-version-title"
-              className="text-xl font-semibold text-gray-900"
+              className="text-xl font-semibold text-foreground"
             >
               Content Version Details
             </h2>
           </div>
           <button
             onClick={handleCancel}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-2 rounded-lg hover:bg-gray-100"
+            className="text-muted-foreground hover:text-muted-foreground transition-colors p-2 rounded-lg hover:bg-muted"
             disabled={loading}
             aria-label="Close modal"
           >
@@ -76,7 +76,7 @@ export default function ContentVersionModal({
 
         {/* Modal Content */}
         <div className="flex-1 overflow-y-auto min-h-0">
-          <div className="px-6 py-6 bg-gray-50">
+          <div className="px-6 py-6 bg-background">
             {loading || !contentVersion ? (
               <Loading />
             ) : (

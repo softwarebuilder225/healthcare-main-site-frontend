@@ -47,12 +47,12 @@ const PermissionCheck = ({
   <button
     type="button"
     onClick={onClick}
-    className={`flex h-4 w-4 items-center justify-center rounded border transition-colors ${checked ? colorClass : "border-gray-300"
+    className={`flex h-4 w-4 items-center justify-center rounded border transition-colors ${checked ? colorClass : "border-border"
       }`}
     aria-pressed={checked}
   >
     {checked ? (
-      <CheckOutlined className={`text-[8px] ${iconClass ?? "text-blue-600"}`} />
+      <CheckOutlined className={`text-[8px] ${iconClass ?? "text-primary"}`} />
     ) : null}
   </button>
 );
@@ -356,9 +356,9 @@ export default function AccessTab() {
     <>
       <div className="flex flex-col lg:flex-row gap-4">
         {/* ── Left panel ──────────────────────────────────────────────────── */}
-        <div className="w-full lg:w-[360px] rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="w-full lg:w-[360px] rounded-2xl border border-border bg-card p-4 shadow-sm">
           {/* Tab switcher */}
-          <div className="flex items-center gap-2 rounded-lg bg-gray-50 p-1">
+          <div className="flex items-center gap-2 rounded-lg bg-background p-1">
             <button
               type="button"
               onClick={() => {
@@ -369,8 +369,8 @@ export default function AccessTab() {
                 setPendingComponents([]);
               }}
               className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors ${activeTab === "users"
-                ? "bg-white text-blue-600 shadow-sm"
-                : "text-gray-700"
+                ? "bg-card text-primary shadow-sm"
+                : "text-foreground"
                 }`}
             >
               <UserOutlined className="mr-2" /> Users
@@ -385,8 +385,8 @@ export default function AccessTab() {
                 setPendingComponents([]);
               }}
               className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors ${activeTab === "teams"
-                ? "bg-white text-blue-600 shadow-sm"
-                : "text-gray-700"
+                ? "bg-card text-primary shadow-sm"
+                : "text-foreground"
                 }`}
             >
               <TeamOutlined className="mr-2" /> Teams
@@ -429,11 +429,11 @@ export default function AccessTab() {
         </div>
 
         {/* ── Right panel – Permissions ────────────────────────────────────── */}
-        <div className="flex-1 rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <div className="flex-1 rounded-2xl border border-border bg-card shadow-sm">
           {selectedUser || selectedTeam ? (
             <div className="flex h-full flex-col">
               {/* Header */}
-              <div className="border-b border-gray-200 p-4">
+              <div className="border-b border-border p-4">
                 <div className="flex items-center gap-3">
                   {selectedUser ? (
                     <UserAvatar
@@ -450,12 +450,12 @@ export default function AccessTab() {
                     </div>
                   )}
                   <div>
-                    <div className="text-sm font-semibold text-gray-900">
+                    <div className="text-sm font-semibold text-foreground">
                       {selectedUser
                         ? selectedUser.name || selectedUser.full_name || `User ${selectedUser.user_id}`
                         : selectedTeam?.name}
                     </div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-muted-foreground">
                       {selectedUser
                         ? [selectedUser.role, selectedUser.email, selectedUser.org_name]
                           .filter(Boolean)
@@ -469,7 +469,7 @@ export default function AccessTab() {
 
               {/* Permissions table */}
               <div className="flex-1 overflow-auto p-4">
-                <div className="text-sm font-semibold text-gray-900 mb-3">
+                <div className="text-sm font-semibold text-foreground mb-3">
                   Permissions by Scope
                 </div>
 
@@ -478,19 +478,19 @@ export default function AccessTab() {
                     <Spin size="large" />
                   </div>
                 ) : pendingComponents.length === 0 ? (
-                  <div className="py-8 text-center text-sm text-gray-400">
+                  <div className="py-8 text-center text-sm text-muted-foreground">
                     No components found for this trial
                   </div>
                 ) : (
-                  <div className="overflow-hidden rounded-lg border border-gray-200">
-                    <div className="grid grid-cols-[1fr_repeat(4,80px)] items-center bg-gray-50 px-4 py-2 text-xs font-semibold text-gray-700">
+                  <div className="overflow-hidden rounded-lg border border-border">
+                    <div className="grid grid-cols-[1fr_repeat(4,80px)] items-center bg-background px-4 py-2 text-xs font-semibold text-foreground">
                       <div>ELEMENT</div>
                       <div className="text-center">VIEW</div>
                       <div className="text-center">MEMBER</div>
                       <div className="text-center">ADMIN</div>
                       <div className="text-center text-red-500">DENY</div>
                     </div>
-                    <div className="divide-y divide-gray-200">
+                    <div className="divide-y divide-border">
                       {pendingComponents.map((scope) => (
                         <div
                           key={`${scope.component_type}:${scope.component_id}`}
@@ -505,7 +505,7 @@ export default function AccessTab() {
                             style={{ paddingLeft: `${scope.depth * 20}px` }}
                           >
                             {scope.component_type === "trial" ? (
-                              <FileTextOutlined className="text-gray-500" />
+                              <FileTextOutlined className="text-muted-foreground" />
                             ) : null}
                             <span>{scope.component_name}</span>
                           </div>
@@ -517,10 +517,10 @@ export default function AccessTab() {
                                   colorClass={
                                     level === "deny"
                                       ? "border-red-400 bg-red-50"
-                                      : "border-blue-500 bg-blue-50"
+                                      : "border-primary bg-primary/5"
                                   }
                                   iconClass={
-                                    level === "deny" ? "text-red-500" : "text-blue-600"
+                                    level === "deny" ? "text-red-500" : "text-primary"
                                   }
                                   onClick={() =>
                                     updatePermission(scope.component_type, scope.component_id, level)
@@ -537,7 +537,7 @@ export default function AccessTab() {
               </div>
 
               {/* Footer */}
-              <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-4 py-3">
+              <div className="flex items-center justify-end gap-3 border-t border-border px-4 py-3">
                 <Button
                   title="Cancel"
                   variant="primary"
@@ -558,7 +558,7 @@ export default function AccessTab() {
               </div>
             </div>
           ) : (
-            <div className="flex h-full items-center justify-center p-8 text-sm text-gray-500">
+            <div className="flex h-full items-center justify-center p-8 text-sm text-muted-foreground">
               Select a user or team to manage permissions
             </div>
           )}

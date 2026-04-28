@@ -133,12 +133,12 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
             href={`https://clinicaltrials.gov/study/${row.nct_id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#1677FF] hover:underline font-normal"
+            className="text-primary hover:underline font-normal"
           >
             {row.nct_id}
           </a>
         ) : (
-          <span className="text-gray-400">—</span>
+          <span className="text-muted-foreground">—</span>
         ),
       width: "140px",
     },
@@ -152,7 +152,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
             href={row.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
+            className="text-primary hover:text-kitsa-navy hover:underline no-underline"
           >
             {row.title}
           </a>

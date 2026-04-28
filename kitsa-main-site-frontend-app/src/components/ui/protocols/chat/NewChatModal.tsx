@@ -48,7 +48,7 @@ export default function NewChatModal({
       tabIndex={-1}
     >
       <div
-        className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl transform transition-all duration-200 scale-100"
+        className="bg-card rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl transform transition-all duration-200 scale-100"
         role="dialog"
         aria-modal="true"
         aria-labelledby="new-chat-modal-title"
@@ -56,21 +56,21 @@ export default function NewChatModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-              <MessageOutlined className="text-blue-600 text-lg" />
+            <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+              <MessageOutlined className="text-primary text-lg" />
             </div>
             <h2
               id="new-chat-modal-title"
-              className="text-xl font-semibold text-gray-900"
+              className="text-xl font-semibold text-foreground"
             >
               Start New Conversation
             </h2>
           </div>
           <button
             onClick={handleCancel}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-2 rounded-lg hover:bg-gray-100"
+            className="text-muted-foreground hover:text-muted-foreground transition-colors p-2 rounded-lg hover:bg-muted"
             disabled={loading}
             aria-label="Close modal"
           >
@@ -84,12 +84,12 @@ export default function NewChatModal({
             <div className="mb-4">
               <p
                 id="new-chat-modal-description"
-                className="text-gray-600 text-base leading-relaxed mb-2"
+                className="text-muted-foreground text-base leading-relaxed mb-2"
               >
                 Ready to start a new conversation? This will create a fresh chat
                 session where you can explore new topics and ideas.
               </p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 Your current conversation will remain accessible in the chat
                 history.
               </p>
@@ -98,7 +98,7 @@ export default function NewChatModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 bg-gray-50 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 bg-background border-t border-border">
           <Button
             type="button"
             onClick={handleCancel}

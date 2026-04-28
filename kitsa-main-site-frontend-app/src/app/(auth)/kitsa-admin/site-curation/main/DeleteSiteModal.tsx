@@ -136,10 +136,10 @@ export const DeleteSiteModal = ({
           </div>
         )}
 
-        <h3 className="text-lg font-medium text-gray-900 mb-2">
+        <h3 className="text-lg font-medium text-foreground mb-2">
           Are you sure you want to {getActionText()}?
         </h3>
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           You are about to delete {getSiteDisplayText()}. This action cannot be
           undone and will delete the {isSingleSite ? "site " : "sites "}permanently.
         </p>

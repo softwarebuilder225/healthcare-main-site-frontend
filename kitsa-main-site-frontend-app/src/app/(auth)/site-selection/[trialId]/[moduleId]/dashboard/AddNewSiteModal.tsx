@@ -417,7 +417,7 @@ export default function AddNewSiteModal({
         renderCell: (row: any) => (
           <Link
             href={`/manage-sites/${row?.profile_id}`}
-            className="text-[#1677FF] hover:underline cursor-pointer"
+            className="text-primary hover:underline cursor-pointer"
             target="_blank"
           >
             {row?.kitsa_id}
@@ -479,10 +479,10 @@ export default function AddNewSiteModal({
       headerIcon={<MapPin className="h-5 w-5" />}
     >
       <div className="px-6 py-5 space-y-4">
-        <div className="border border-gray-200 rounded-xl p-5 bg-gradient-to-br from-gray-50 to-gray-100 shadow-sm">
+        <div className="border border-border rounded-xl p-5 bg-gradient-to-br from-gray-50 to-gray-100 shadow-sm">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 pb-4">
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">
+              <label className="block text-xs font-semibold text-muted-foreground mb-2">
                 SITE NAME
               </label>
               <TextField
@@ -498,7 +498,7 @@ export default function AddNewSiteModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">
+              <label className="block text-xs font-semibold text-muted-foreground mb-2">
                 PROFILE ID
               </label>
               <TextField
@@ -514,7 +514,7 @@ export default function AddNewSiteModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">
+              <label className="block text-xs font-semibold text-muted-foreground mb-2">
                 COUNTRY
               </label>
               <Select
@@ -605,7 +605,7 @@ export default function AddNewSiteModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">
+              <label className="block text-xs font-semibold text-muted-foreground mb-2">
                 CITY
               </label>
               <TextField
@@ -621,7 +621,7 @@ export default function AddNewSiteModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">
+              <label className="block text-xs font-semibold text-muted-foreground mb-2">
                 ZIP
               </label>
               <TextField
@@ -637,7 +637,7 @@ export default function AddNewSiteModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">
+              <label className="block text-xs font-semibold text-muted-foreground mb-2">
                 KITSA ID
               </label>
               <TextField
@@ -653,7 +653,7 @@ export default function AddNewSiteModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">
+              <label className="block text-xs font-semibold text-muted-foreground mb-2">
                 CONDITIONS
               </label>
               <TextField
@@ -669,7 +669,7 @@ export default function AddNewSiteModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">
+              <label className="block text-xs font-semibold text-muted-foreground mb-2">
                 SPONSORS
               </label>
               <TextField
@@ -685,7 +685,7 @@ export default function AddNewSiteModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">
+              <label className="block text-xs font-semibold text-muted-foreground mb-2">
                 NCT ID
               </label>
               <TextField
@@ -700,7 +700,7 @@ export default function AddNewSiteModal({
               />
             </div>
           </div>
-          <div className="border-t border-gray-200 h-0" />
+          <div className="border-t border-border h-0" />
           {/* Use FilterChips for the “Filters added …” line */}
           <div className="pt-4">
             <FilterChips
@@ -741,13 +741,13 @@ export default function AddNewSiteModal({
               <div className="grid grid-cols-12 gap-3 text-sm">
                 <div className="col-span-12 md:col-span-1"></div>
                 <div className="col-span-12 md:col-span-3">
-                  <div className="text-xs font-semibold text-gray-500">
+                  <div className="text-xs font-semibold text-muted-foreground">
                     PROFILE ID
                   </div>
-                  <div className="text-gray-900">{row.profile_id ?? "-"}</div>
+                  <div className="text-foreground">{row.profile_id ?? "-"}</div>
                 </div>
                 <div className="col-span-12 md:col-span-2">
-                  <div className="text-xs font-semibold text-gray-500">
+                  <div className="text-xs font-semibold text-muted-foreground">
                     VERIFIED
                   </div>
                   <Chip
@@ -757,7 +757,7 @@ export default function AddNewSiteModal({
                   />
                 </div>
                 <div className="col-span-12 md:col-span-2">
-                  <div className="text-xs font-semibold text-gray-500">
+                  <div className="text-xs font-semibold text-muted-foreground">
                     EHR CONNECTED
                   </div>
                   <Chip

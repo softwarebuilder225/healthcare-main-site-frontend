@@ -202,7 +202,7 @@ export default function SiteFeasibilityPage() {
         renderCell: (row: any, value: any) => {
           const date = new Date(value);
           return (
-            <span className="text-sm font-semibold text-gray-700">
+            <span className="text-sm font-semibold text-foreground">
               {date.toLocaleDateString("en-US", {
                 year: "numeric",
                 month: "short",
@@ -235,7 +235,7 @@ export default function SiteFeasibilityPage() {
             <div className="flex flex-col gap-2">
               {activityDate && (
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-medium text-gray-500">
+                  <span className="text-xs font-medium text-muted-foreground">
                     Activity Date:
                   </span>
                   <Chip
@@ -249,7 +249,7 @@ export default function SiteFeasibilityPage() {
                   />
                 </div>
               )}
-              <div className="text-sm text-gray-900 whitespace-pre-wrap break-words">
+              <div className="text-sm text-foreground whitespace-pre-wrap break-words">
                 {value}
               </div>
               {documents.length > 0 && (
@@ -258,7 +258,7 @@ export default function SiteFeasibilityPage() {
                     <button
                       key={doc.document_id || index}
                       onClick={() => handleDocumentClick(doc)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-md text-xs font-medium transition-colors"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-primary/5 hover:bg-primary/10 text-primary rounded-md text-xs font-medium transition-colors"
                       title={doc.file_name}
                     >
                       <FileOutlined className="text-xs" />
@@ -306,7 +306,7 @@ export default function SiteFeasibilityPage() {
             <ActionCell
               buttons={[
                 {
-                  icon: <EditOutlined className="text-blue-500" />,
+                  icon: <EditOutlined className="text-primary" />,
                   onClick: () => handleEditActivity(row),
                   ariaLabel: "activity-edit",
                 },
@@ -777,11 +777,11 @@ export default function SiteFeasibilityPage() {
         {(isTeamMembersLoading || combinedTeamMembers.length > 0) && (
           <div className="mb-6 mt-6">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-base font-semibold text-gray-900">
+              <h2 className="text-base font-semibold text-foreground">
                 Contacts
               </h2>
               {!isTeamMembersLoading && combinedTeamMembers.length > 0 && (
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-muted-foreground">
                   {combinedTeamMembers.length} contact
                   {combinedTeamMembers.length !== 1 ? "s" : ""}
                 </span>
@@ -789,9 +789,9 @@ export default function SiteFeasibilityPage() {
             </div>
 
             {isTeamMembersLoading ? (
-              <div className="flex items-center justify-center py-8 bg-gray-50 rounded-lg border border-gray-200">
-                <LoadingOutlined className="text-xl text-blue-500 animate-spin" />
-                <span className="ml-2 text-sm text-gray-600">
+              <div className="flex items-center justify-center py-8 bg-background rounded-lg border border-border">
+                <LoadingOutlined className="text-xl text-primary animate-spin" />
+                <span className="ml-2 text-sm text-muted-foreground">
                   Loading contacts...
                 </span>
               </div>
@@ -800,7 +800,7 @@ export default function SiteFeasibilityPage() {
                 {combinedTeamMembers.map((member: any) => (
                   <div
                     key={member.id}
-                    className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg hover:border-blue-300 hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
+                    className="bg-card rounded-lg border border-border p-3 hover:shadow-lg hover:border-primary/30 hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
                     onClick={() =>
                       member.__private
                         ? handleViewPrivateTeamMember(member)
@@ -814,13 +814,13 @@ export default function SiteFeasibilityPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <h3
-                            className="font-semibold text-gray-900 text-sm truncate group-hover:text-blue-600 transition-colors"
+                            className="font-semibold text-foreground text-sm truncate group-hover:text-primary transition-colors"
                             title={member.display_name || member.full_name}
                           >
                             {member.display_name || member.full_name}
                           </h3>
                           {member.__private && (
-                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-gray-200 text-gray-700 font-semibold uppercase">
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-muted text-foreground font-semibold uppercase">
                               Private
                             </span>
                           )}
@@ -841,7 +841,7 @@ export default function SiteFeasibilityPage() {
                             )}
                             {member.job_title && (
                               <span
-                                className="text-[10px] text-gray-500 font-semibold truncate"
+                                className="text-[10px] text-muted-foreground font-semibold truncate"
                                 title={member.job_title}
                               >
                                 {member.job_title}
@@ -869,7 +869,7 @@ export default function SiteFeasibilityPage() {
                               e.stopPropagation();
                               handleEditPrivateTeamMember(member);
                             }}
-                            className="text-blue-500 p-0.5 rounded hover:bg-blue-50 leading-none"
+                            className="text-primary p-0.5 rounded hover:bg-primary/5 leading-none"
                             title="Edit"
                           >
                             <EditOutlined className="text-[11px]" />
@@ -901,8 +901,8 @@ export default function SiteFeasibilityPage() {
 
                     <div className="space-y-2 text-xs">
                       {member.email && (
-                        <div className="flex items-center gap-2 text-gray-600 group/item hover:text-blue-600 transition-colors">
-                          <MailOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-blue-500" />
+                        <div className="flex items-center gap-2 text-muted-foreground group/item hover:text-primary transition-colors">
+                          <MailOutlined className="text-muted-foreground flex-shrink-0 text-[10px] group-hover/item:text-primary" />
                           <a
                             href={`mailto:${member.email}`}
                             onClick={(e) => e.stopPropagation()}
@@ -915,10 +915,10 @@ export default function SiteFeasibilityPage() {
                       )}
 
                       {(member.phone || member.mobile_phone) && (
-                        <div className="flex items-center gap-4 text-gray-600">
+                        <div className="flex items-center gap-4 text-muted-foreground">
                           {member.phone && (
                             <div className="flex items-center gap-2 group/item hover:text-green-600 transition-colors">
-                              <PhoneOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-green-500" />
+                              <PhoneOutlined className="text-muted-foreground flex-shrink-0 text-[10px] group-hover/item:text-green-500" />
                               <a
                                 href={`tel:${member.phone}`}
                                 onClick={(e) => e.stopPropagation()}
@@ -931,7 +931,7 @@ export default function SiteFeasibilityPage() {
                           )}
                           {member.mobile_phone && (
                             <div className="flex items-center gap-2 group/item hover:text-purple-600 transition-colors">
-                              <MobileOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-purple-500" />
+                              <MobileOutlined className="text-muted-foreground flex-shrink-0 text-[10px] group-hover/item:text-purple-500" />
                               <a
                                 href={`tel:${member.mobile_phone}`}
                                 onClick={(e) => e.stopPropagation()}
@@ -946,9 +946,9 @@ export default function SiteFeasibilityPage() {
                       )}
 
                       {member.notes && (
-                        <div className="mt-2 pt-2 border-t border-gray-100">
+                        <div className="mt-2 pt-2 border-t border-border">
                           <p
-                            className="text-[10px] text-gray-500 line-clamp-2 italic"
+                            className="text-[10px] text-muted-foreground line-clamp-2 italic"
                             title={member.notes}
                           >
                             <span className="font-bold">Notes: </span>
@@ -961,7 +961,7 @@ export default function SiteFeasibilityPage() {
                 ))}
               </div>
             ) : (
-              <div className="py-8 rounded-lg border border-dashed border-gray-200 text-center text-sm text-gray-500">
+              <div className="py-8 rounded-lg border border-dashed border-border text-center text-sm text-muted-foreground">
                 No contacts found.
               </div>
             )}

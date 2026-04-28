@@ -45,17 +45,17 @@ const ResetPasswordPage: React.FC = () => {
         <div className="max-w-md w-full text-center space-y-6">
           {/* Error Message */}
           <div>
-            <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+            <h2 className="text-2xl font-semibold text-foreground mb-2">
               Invalid Reset Link
             </h2>
-            <p className="text-gray-600 mb-6">{error}</p>
+            <p className="text-muted-foreground mb-6">{error}</p>
           </div>
 
           {/* Action Buttons */}
           <div className="space-y-4">
             <button
               onClick={() => router.push("/")}
-              className="w-full bg-primary hover:bg-primary-600 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+              className="w-full bg-primary hover:bg-primary text-white font-medium py-3 px-4 rounded-lg transition-colors"
             >
               Go to Home
             </button>
@@ -69,7 +69,7 @@ const ResetPasswordPage: React.FC = () => {
                   window.dispatchEvent(openForgotPasswordModal);
                 }, 100);
               }}
-              className="w-full border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium py-3 px-4 rounded-lg transition-colors"
+              className="w-full border border-border hover:bg-background text-foreground font-medium py-3 px-4 rounded-lg transition-colors"
             >
               Request New Reset Link
             </button>

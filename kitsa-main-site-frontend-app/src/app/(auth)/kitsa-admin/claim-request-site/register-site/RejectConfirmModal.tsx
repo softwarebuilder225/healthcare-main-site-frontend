@@ -47,7 +47,7 @@ export default function RejectRequestModal({
     <div>
       <h2 className="text-xl font-semibold">Site Registration Rejection Confirmation</h2>
       <div className="flex items-center mt-2 space-x-4">
-        <span className="text-sm text-gray-600">
+        <span className="text-sm text-muted-foreground">
           Request ID: <span className="font-mono">{requestId}</span>
         </span>
       </div>

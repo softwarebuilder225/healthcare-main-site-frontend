@@ -79,7 +79,7 @@ const SortablePhotoItem: React.FC<SortablePhotoItemProps> = ({
     <div
       ref={setNodeRef}
       style={style}
-      className={`relative group flex-shrink-0 w-36 h-36 rounded-lg overflow-hidden border-2 border-gray-200 ${isDragDisabled
+      className={`relative group flex-shrink-0 w-36 h-36 rounded-lg overflow-hidden border-2 border-border ${isDragDisabled
         ? "cursor-not-allowed"
         : "cursor-grab active:cursor-grabbing"
         }`}
@@ -98,7 +98,7 @@ const SortablePhotoItem: React.FC<SortablePhotoItemProps> = ({
 
       {/* Primary badge — primary photo only */}
       {photo.is_primary ? (
-        <div className="absolute top-1 left-1 bg-blue-600 text-white text-xs px-1.5 py-0.5 rounded pointer-events-none z-10">
+        <div className="absolute top-1 left-1 bg-primary text-white text-xs px-1.5 py-0.5 rounded pointer-events-none z-10">
           Primary
         </div>
       ) : (
@@ -146,8 +146,8 @@ const AddPhotoButton: React.FC<AddPhotoButtonProps> = ({ disabled, uploadLabel, 
       htmlFor="photo-upload-inline"
       className={`w-full h-full flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed text-sm transition-colors
         ${disabled
-          ? "border-gray-200 text-gray-300 cursor-not-allowed"
-          : "border-blue-300 text-blue-500 cursor-pointer hover:border-blue-500 hover:bg-blue-50"
+          ? "border-border text-border cursor-not-allowed"
+          : "border-primary/30 text-primary cursor-pointer hover:border-primary hover:bg-primary/5"
         }`}
     >
       <PlusOutlined style={{ fontSize: 20 }} />
@@ -173,7 +173,7 @@ const PendingPhotoItem: React.FC<PendingPhotoItemProps> = ({ file, index, onRemo
   }, [file]);
 
   return (
-    <div className="relative group flex-shrink-0 w-36 h-36 rounded-lg overflow-hidden border-2 border-dashed border-blue-300">
+    <div className="relative group flex-shrink-0 w-36 h-36 rounded-lg overflow-hidden border-2 border-dashed border-primary/30">
       {previewUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={previewUrl} alt={`Preview ${index + 1}`} className="w-full h-full object-cover" />
@@ -181,7 +181,7 @@ const PendingPhotoItem: React.FC<PendingPhotoItemProps> = ({ file, index, onRemo
       {/* Hover overlay */}
       <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
       {/* New badge */}
-      <div className="absolute top-1 left-1 bg-blue-500 text-white text-xs px-1.5 py-0.5 rounded pointer-events-none z-10">
+      <div className="absolute top-1 left-1 bg-primary text-white text-xs px-1.5 py-0.5 rounded pointer-events-none z-10">
         New
       </div>
       {/* Remove button */}
@@ -288,12 +288,12 @@ export const PhotoManagement: React.FC<PhotoManagementProps> = ({
     <div className="w-full">
       {/* Header */}
       <div className="flex justify-between items-center mb-4 gap-2">
-        <span className="text-sm text-gray-500">
+        <span className="text-sm text-muted-foreground">
           {totalDisplayCount} of {maxPhotos} photos
         </span>
         <div className="flex items-center gap-2">
           {isUploading && (
-            <span className="flex items-center gap-1.5 text-xs text-gray-400">
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Spin size="small" />
               Uploading...
             </span>

@@ -44,17 +44,17 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
       <div className="flex items-center justify-center min-h-screen p-4">
         {/* Background overlay */}
         <div
-          className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+          className="fixed inset-0 bg-foreground/50 transition-opacity"
           onClick={handleClose}
         />
 
         {/* Modal panel */}
-        <div className="relative z-10 inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl">
+        <div className="relative z-10 inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-card shadow-xl rounded-2xl">
           <div className="relative">
             {/* Close button */}
             <button
               onClick={handleClose}
-              className="absolute right-[-20px] top-[-20px] p-2 text-gray-400 hover:text-gray-600 transition-colors"
+              className="absolute right-[-20px] top-[-20px] p-2 text-muted-foreground hover:text-muted-foreground transition-colors"
               aria-label="Close"
             >
               <CloseOutlined className="w-5 h-5" />
@@ -69,7 +69,7 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
               </div>
 
               {/* Divider */}
-              <div className="border-t border-gray-200 my-3" />
+              <div className="border-t border-border my-3" />
 
               {/* Content */}
               <div className="space-y-4">

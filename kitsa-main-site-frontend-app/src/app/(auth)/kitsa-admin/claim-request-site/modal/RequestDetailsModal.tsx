@@ -44,15 +44,15 @@ const InfoField = ({
   isLink?: boolean;
 }) => (
   <div className={`${className}`}>
-    <dt className="text-sm font-medium text-gray-500 mb-1">{label}</dt>
-    <dd className="text-sm text-gray-900 break-words flex items-start gap-2">
-      {icon && <span className="text-gray-400 flex-shrink-0">{icon}</span>}
+    <dt className="text-sm font-medium text-muted-foreground mb-1">{label}</dt>
+    <dd className="text-sm text-foreground break-words flex items-start gap-2">
+      {icon && <span className="text-muted-foreground flex-shrink-0">{icon}</span>}
       {isLink ? (
         <a
           href={value as string}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 hover:text-blue-800 underline hover:no-underline transition-colors"
+          className="text-primary hover:text-kitsa-navy underline hover:no-underline transition-colors"
         >
           {value || "Not provided"}
         </a>
@@ -177,8 +177,8 @@ export default function RequestDetailsModal({
           <div className="space-y-6">
             {/* Site Details Section */}
             <MainCard className="p-0" border={true}>
-              <div className="px-6 py-4 border-b bg-gray-50 rounded-t-[20px]">
-                <h3 className="text-lg font-semibold text-gray-900">
+              <div className="px-6 py-4 border-b bg-background rounded-t-[20px]">
+                <h3 className="text-lg font-semibold text-foreground">
                   Site Details
                 </h3>
               </div>
@@ -207,8 +207,8 @@ export default function RequestDetailsModal({
 
             {/* Requester Details Section */}
             <MainCard className="p-0" border={true}>
-              <div className="px-6 py-4 border-b bg-gray-50 rounded-t-[20px]">
-                <h3 className="text-lg font-semibold text-gray-900">
+              <div className="px-6 py-4 border-b bg-background rounded-t-[20px]">
+                <h3 className="text-lg font-semibold text-foreground">
                   Requester Details
                 </h3>
               </div>
@@ -238,8 +238,8 @@ export default function RequestDetailsModal({
                 {/* Comment */}
                 {claimData?.comment && (
                   <div>
-                    <dt className="text-sm font-medium text-gray-500 mb-2">Comment</dt>
-                    <dd className="text-sm text-gray-900 p-4 bg-gray-50 rounded-lg border leading-relaxed">
+                    <dt className="text-sm font-medium text-muted-foreground mb-2">Comment</dt>
+                    <dd className="text-sm text-foreground p-4 bg-background rounded-lg border leading-relaxed">
                       {claimData.comment}
                     </dd>
                   </div>
@@ -249,8 +249,8 @@ export default function RequestDetailsModal({
 
             {/* Approval/Rejection Section */}
             {/* <MainCard className="p-0" border={true}>
-              <div className="px-6 py-4 border-b bg-gray-50 rounded-t-[20px]">
-                <h3 className="text-lg font-semibold text-gray-900">
+              <div className="px-6 py-4 border-b bg-background rounded-t-[20px]">
+                <h3 className="text-lg font-semibold text-foreground">
                   Approval/Rejection
                 </h3>
               </div>
@@ -259,7 +259,7 @@ export default function RequestDetailsModal({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                     <div>
                       <div className="flex mb-1">
-                        <label className="block text-sm font-medium text-gray-700">
+                        <label className="block text-sm font-medium text-foreground">
                           Organization
                         </label>
                         <span className="text-red-600 ml-1" aria-label="required">

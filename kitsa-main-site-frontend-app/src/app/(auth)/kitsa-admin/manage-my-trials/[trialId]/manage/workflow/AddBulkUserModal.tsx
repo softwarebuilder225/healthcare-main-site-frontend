@@ -140,7 +140,7 @@ export function AddBulkUserModal({
             />
           </div>
         )}
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           You are about to add users to the selected workflow stages.
         </p>
         <div className="mb-4">

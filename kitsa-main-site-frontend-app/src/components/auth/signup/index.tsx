@@ -407,7 +407,7 @@ const SignUp = () => {
         />
 
         <span className="z-1 relative my-8 block text-center before:content-[''] before:absolute before:h-px before:w-40% before:bg-dark_border before:bg-opacity-60 before:left-0 before:top-3 after:content-[''] after:absolute after:h-px after:w-40% after:bg-dark_border before:bg-opacity-60 after:top-3 after:right-0">
-          <span className="text-body-secondary relative z-10 inline-block px-3 text-base text-[#2b303b]">
+          <span className="text-base-secondary relative z-10 inline-block px-3 text-base text-[#2b303b]">
             OR
           </span>
         </span>
@@ -475,7 +475,7 @@ const SignUp = () => {
           {/* Password Requirements - Only show when focused or has content */}
           {(isPasswordFocused || formData.password) && (
             <div className="flex flex-col w-full lg:max-w-sm">
-              <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full animate-in fade-in duration-200">
+              <div className="bg-background rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-muted-foreground w-full animate-in fade-in duration-200">
                 <ul className="space-y-3">
                   <li className="flex items-center gap-2">
                     {passwordLength ? (
@@ -556,8 +556,8 @@ const SignUp = () => {
             disabled={loading}
             className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white ${
               loading
-                ? "bg-primary-400 cursor-not-allowed opacity-70"
-                : "bg-primary-500 hover:bg-primary-600 active:bg-primary-700"
+                ? "bg-primary/70 cursor-not-allowed opacity-70"
+                : "bg-primary/80 hover:bg-primary active:bg-kitsa-navy"
             }`}
           >
             {loading ? <Loader /> : "Sign Up"}
@@ -565,7 +565,7 @@ const SignUp = () => {
         </div>
       </form>
 
-      <p className="text-body-secondary mb-4 text-mid text-base">
+      <p className="text-base-secondary mb-4 text-mid text-base">
         By creating an account you agree with our{" "}
         <a
           href="/terms-and-conditions"
@@ -586,7 +586,7 @@ const SignUp = () => {
         </a>
       </p>
 
-      <p className="text-body-secondary text-[#2b303b] text-base">
+      <p className="text-base-secondary text-[#2b303b] text-base">
         Already have an account?{" "}
         <button
           className="text-[#0057c2] hover:underline"

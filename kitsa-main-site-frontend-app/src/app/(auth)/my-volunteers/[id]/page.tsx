@@ -134,7 +134,7 @@ export default function VolunteerDetailPage({
           border={true}
         >
           <div className="flex items-center justify-center h-64">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
           </div>
         </MainCard>
       </div>
@@ -232,7 +232,7 @@ export default function VolunteerDetailPage({
           </div>
         </div>
 
-        <hr className="border-[#F0F0F0] my-4" />
+        <hr className="border-border my-4" />
 
         {/* Patient Details Section */}
         <div className="space-y-4 mb-6">

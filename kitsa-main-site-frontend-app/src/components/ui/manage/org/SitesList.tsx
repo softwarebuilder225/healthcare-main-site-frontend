@@ -129,7 +129,7 @@ export default function SitesList({
   if (sites.length === 0) {
     return (
       <MainCard className="p-6" border={true}>
-        <p className="text-sm text-gray-500 text-center py-8">No sites found</p>
+        <p className="text-sm text-muted-foreground text-center py-8">No sites found</p>
       </MainCard>
     );
   }
@@ -138,7 +138,7 @@ export default function SitesList({
     <MainCard className={`p-6 ${className}`} border={true}>
       <div className="mb-4">
         <h2 className="text-lg font-medium text-[#212121]">Associated Sites</h2>
-        <p className="text-sm text-gray-500 mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           {sites.length} site{sites.length !== 1 ? "s" : ""} in network
         </p>
       </div>
@@ -174,37 +174,37 @@ export default function SitesList({
                 e.preventDefault();
                 router.push(getSiteHref(site.profile_id));
               }}
-              className="relative flex items-center gap-4 py-4 px-2 hover:bg-gray-50 transition-colors rounded-xl cursor-pointer"
+              className="relative flex items-center gap-4 py-4 px-2 hover:bg-background transition-colors rounded-xl cursor-pointer"
             >
               <div className="flex-shrink-0">
-                <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
-                  <Building2 size={20} className="text-blue-600" />
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <Building2 size={20} className="text-primary" />
                 </div>
               </div>
 
               {/* Site Name */}
               <div className="flex-1 min-w-0">
-                <p className="text-base font-medium text-gray-800">
+                <p className="text-base font-medium text-foreground">
                   {siteName}
                 </p>
                 {/* Location */}
                 {address ? (
-                  <p className="text-sm text-gray-500">
-                    <EnvironmentOutlined className="text-gray-500 pr-2" />
+                  <p className="text-sm text-muted-foreground">
+                    <EnvironmentOutlined className="text-muted-foreground pr-2" />
                     {address}
                   </p>
                 ) : (
-                  <p className="text-sm text-gray-500">No location</p>
+                  <p className="text-sm text-muted-foreground">No location</p>
                 )}
               </div>
 
               {/* Trial Count */}
-              <div className="flex flex-col items-end gap-0.5 flex-shrink-0 text-sm text-gray-500">
+              <div className="flex flex-col items-end gap-0.5 flex-shrink-0 text-sm text-muted-foreground">
                 <span>
                   {totalTrialsCount} total trial{totalTrialsCount !== 1 ? "s" : ""}
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className={`w-2 h-2 rounded-full ${recruitingTrialsCount > 0 ? "bg-green-500" : "bg-gray-300"}`}></span>
+                  <span className={`w-2 h-2 rounded-full ${recruitingTrialsCount > 0 ? "bg-green-500" : "bg-muted-foreground/30"}`}></span>
                   {recruitingTrialsCount} active
                 </span>
               </div>

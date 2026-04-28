@@ -62,7 +62,7 @@ const ClinicalTrialLanding = () => {
           <div
             className="text-center mb-4 md:mb-8 mx-auto px-6"
           >
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Boost Your Patient Recruitment by 30%
             </h2>
           </div>
@@ -79,12 +79,12 @@ const ClinicalTrialLanding = () => {
         </div>
       </section>
 
-      <section id="sub-topics-1-site-management-shortcomings" className="py-8 bg-white">
+      <section id="sub-topics-1-site-management-shortcomings" className="py-8 bg-card">
         <div className="mx-auto md:w-[90%] px-6">
           <div
             className="text-start mb-4 md:mb-8 lg:max-w-[70%] px-6"
           >
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Transform Results with Clinical Trial Software Built for Speed, Scale, and Accuracy
             </h2>
           </div>
@@ -100,18 +100,18 @@ const ClinicalTrialLanding = () => {
                   }`}
               >
                 <div
-                  className={`border border-website-100 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredTransformResultCard === index
-                    ? "shadow-lg transform scale-105 bg-white"
-                    : "bg-white"
+                  className={`border border-kitsa-navy rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredTransformResultCard === index
+                    ? "shadow-lg transform scale-105 bg-card"
+                    : "bg-card"
                     }`}
                   style={{
                     transformOrigin: "50% 50% 0px",
                   }}
                 >
                   <div className="mb-4">
-                    <h3 className="text-xl md:text-2xl text-website-100 font-bold">{card.title}</h3>
+                    <h3 className="text-xl md:text-2xl text-kitsa-navy font-bold">{card.title}</h3>
                   </div>
-                  <p className="text-base text-gray-700 mt-auto">
+                  <p className="text-base text-foreground mt-auto">
                     {card.description}
                   </p>
                 </div>
@@ -126,10 +126,10 @@ const ClinicalTrialLanding = () => {
           <div
             className="text-center mb-2 md:mb-4 mx-auto px-6"
           >
-            <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h3 className="text-xl md:text-2xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Real Stories from Our Clients
             </h3>
-            <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+            <p className="text-base md:text-lg text-kitsa-navy dark:text-border mt-1 md:mt-2">
               "Kitsa transformed our patient recruitment model. We saw an immediate increase<br /> in revenue of $2.25M and quickly reduced our screening failures."
               <br />
               -Clinical Research Philadelphia
@@ -149,12 +149,12 @@ const ClinicalTrialLanding = () => {
         </div>
       </section>
 
-      <section id="sub-topics-1-clinical-trial-revenue" className="py-8 bg-[#F6F6F6]">
+      <section id="sub-topics-1-clinical-trial-revenue" className="py-8 bg-muted">
         <div className="container mx-auto p-2">
           <div
             className="text-center mb-4 md:mb-8 mx-auto px-6"
           >
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Increase Your Clinical Trial Revenue by Up to $4M!
             </h2>
           </div>
@@ -176,7 +176,7 @@ const ClinicalTrialLanding = () => {
           <div
             className="text-center mb-4 md:mb-8 mx-auto px-6"
           >
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               FAQs:
             </h2>
           </div>
@@ -185,22 +185,22 @@ const ClinicalTrialLanding = () => {
             {faqData.map((faq, index) => (
               <div key={index} className="mb-4">
                 <div
-                  className="border-b border-gray-300 pb-4 cursor-pointer"
+                  className="border-b border-border pb-4 cursor-pointer"
                   onClick={() => setOpenFaq(openFaq === index ? null : index)}
                 >
                   <div className="flex justify-between items-start">
-                    <h3 className="text-lg md:text-xl font-semibold text-website-100 pr-4 flex-1">
+                    <h3 className="text-lg md:text-xl font-semibold text-kitsa-navy pr-4 flex-1">
                       {faq.question}
                     </h3>
                     <div className="flex-shrink-0 ml-4">
-                      <span className="text-xl md:text-2xl text-website-100 font-light">
+                      <span className="text-xl md:text-2xl text-kitsa-navy font-light">
                         {openFaq === index ? '-' : '+'}
                       </span>
                     </div>
                   </div>
                   {openFaq === index && (
                     <div className="mt-3 pt-3">
-                      <p className="text-gray-700 text-sm md:text-base leading-relaxed">
+                      <p className="text-foreground text-sm md:text-base leading-relaxed">
                         {faq.answer}
                       </p>
                     </div>

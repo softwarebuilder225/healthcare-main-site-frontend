@@ -465,15 +465,15 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
         onClick={() => handleResultSelect(result)}
         className={`flex items-center px-3 py-2 cursor-pointer transition-colors ${
           index === selectedIndex
-            ? "bg-blue-50 border-l-4 border-blue-500"
-            : "hover:bg-gray-50"
+            ? "bg-primary/5 border-l-4 border-primary"
+            : "hover:bg-background"
         }`}
       >
         <div className="flex-1 min-w-0">
-          <div className="font-medium text-gray-900 truncate flex items-center">
+          <div className="font-medium text-foreground truncate flex items-center">
             {displayName}
           </div>
-          <div className="text-xs text-gray-500 break-words leading-tight">
+          <div className="text-xs text-muted-foreground break-words leading-tight">
             {result.properties.full_address}
             {zipcode && `, ${zipcode}`}
           </div>
@@ -538,7 +538,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
           {query && !isLoading ? (
             <button
               onClick={clearSearch}
-              className="p-1 hover:bg-white hover:bg-opacity-20 rounded-full transition-colors"
+              className="p-1 hover:bg-card hover:bg-opacity-20 rounded-full transition-colors"
               type="button"
             >
               <X size={14} color="#4B679F" />
@@ -560,7 +560,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
       {isOpen && results.length > 0 && (
         <div
           ref={resultsRef}
-          className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg max-h-120 overflow-y-auto z-50"
+          className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-2xl shadow-lg max-h-120 overflow-y-auto z-50"
         >
           {results.map((result, index) => renderResultItem(result, index))}
         </div>
@@ -572,7 +572,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
         results.length === 0 &&
         !isLoading &&
         !error && (
-          <div className="absolute top-full left-0 right-0 mt-1 p-3 bg-white border border-gray-200 rounded-lg shadow-lg text-gray-500 text-sm z-50">
+          <div className="absolute top-full left-0 right-0 mt-1 p-3 bg-card border border-border rounded-lg shadow-lg text-muted-foreground text-sm z-50">
             No locations found for "{query}"
           </div>
         )}

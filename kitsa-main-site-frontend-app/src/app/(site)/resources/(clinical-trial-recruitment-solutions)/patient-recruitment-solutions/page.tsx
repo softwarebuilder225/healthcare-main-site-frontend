@@ -40,10 +40,10 @@ const ClinicalTrialSolutionsForPatientRecruitmentPage = () => {
         <div className="mx-auto p-4 md:p-6 mt-10 md:mt-14">
           <div className="flex flex-col md:flex-row justify-between items-center md:items-center px-0 md:px-6 gap-6 md:gap-0">
             <div className="w-full md:w-auto text-center md:text-left">
-              <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white mx-auto md:mx-0">
+              <h3 className="text-xl md:text-2xl font-bold text-kitsa-navy dark:text-white mx-auto md:mx-0">
                 Reduce screening failures by 80% with AI-powered Clinical Trial Solution
               </h3>
-              <p className="text-sm md:text-base text-website-100 dark:text-gray-300 mt-1 md:mt-2 mx-auto md:mx-0">
+              <p className="text-sm md:text-base text-kitsa-navy dark:text-border mt-1 md:mt-2 mx-auto md:mx-0">
                 Say no to slow, costly, and error-prone clinical trial patient enrollment and unlock revenue up to $4M with Kitsa's clinical trial solution.
               </p>
             </div>
@@ -68,15 +68,15 @@ const ClinicalTrialSolutionsForPatientRecruitmentPage = () => {
         </div>
       </section>
 
-      <section id="sub-topics-1-chronic-inefficiencies" className="py-8 bg-white">
+      <section id="sub-topics-1-chronic-inefficiencies" className="py-8 bg-card">
         <div className="mx-auto md:w-[90%] px-6">
           <div
             className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[80%] px-6"
           >
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Is Chronic inefficiencies in patient screening costing you?
             </h2>
-            <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+            <p className="text-base md:text-lg text-kitsa-navy dark:text-border mt-1 md:mt-2">
               Chronic inefficiencies in patient screening come at a steep price:
             </p>
           </div>
@@ -92,9 +92,9 @@ const ClinicalTrialSolutionsForPatientRecruitmentPage = () => {
                   }`}
               >
                 <div
-                  className={`border border-gray-200 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredChronicInefficienceCard === index
-                    ? "shadow-lg transform scale-105 bg-white"
-                    : "bg-white"
+                  className={`border border-border rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredChronicInefficienceCard === index
+                    ? "shadow-lg transform scale-105 bg-card"
+                    : "bg-card"
                     }`}
                   style={{
                     transformOrigin: "50% 50% 0px",
@@ -109,7 +109,7 @@ const ClinicalTrialSolutionsForPatientRecruitmentPage = () => {
                       className="object-contain w-12 h-12"
                     />
                   </div>
-                  <p className="text-base text-gray-800 mt-auto">
+                  <p className="text-base text-foreground mt-auto">
                     {typeof item.description.bold === "string" && item.description.bold !== "" && (
                       <span className="font-bold">{item.description.bold}</span>
                     )}

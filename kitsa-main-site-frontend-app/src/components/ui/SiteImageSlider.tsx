@@ -97,7 +97,7 @@ export const SiteImageSlider: React.FC<SiteImageSliderProps> = ({
       : "h-[250px]";
     return (
       <div className={`relative w-full ${heightClass} ${className}`}>
-        <div className="w-full h-full bg-gray-100 rounded-[8px]" />
+        <div className="w-full h-full bg-muted rounded-[8px]" />
       </div>
     );
   }
@@ -112,7 +112,7 @@ export const SiteImageSlider: React.FC<SiteImageSliderProps> = ({
   // Determine container class based on props
   const containerClass = useFullHeight
     ? `relative w-full h-full group ${className}`
-    : `relative w-full ${heightClass} rounded-lg overflow-hidden border border-gray-200 group ${className}`;
+    : `relative w-full ${heightClass} rounded-lg overflow-hidden border border-border group ${className}`;
 
   return (
     <div
@@ -151,7 +151,7 @@ export const SiteImageSlider: React.FC<SiteImageSliderProps> = ({
             <button
               type="button"
               onClick={prevSlide}
-              className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+              className="absolute left-2 top-1/2 -translate-y-1/2 bg-card/80 hover:bg-card text-foreground rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
               aria-label="Previous image"
             >
               <Icon icon="tabler:chevron-left" className="w-4 h-4" />
@@ -159,7 +159,7 @@ export const SiteImageSlider: React.FC<SiteImageSliderProps> = ({
             <button
               type="button"
               onClick={nextSlide}
-              className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+              className="absolute right-2 top-1/2 -translate-y-1/2 bg-card/80 hover:bg-card text-foreground rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
               aria-label="Next image"
             >
               <Icon icon="tabler:chevron-right" className="w-4 h-4" />
@@ -171,7 +171,7 @@ export const SiteImageSlider: React.FC<SiteImageSliderProps> = ({
         {photos.length > 1 && (
           <button
             onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-            className="absolute top-2 right-2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+            className="absolute top-2 right-2 bg-card/80 hover:bg-card text-foreground rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
             aria-label={isAutoPlaying ? "Pause slideshow" : "Play slideshow"}
           >
             <Icon
@@ -193,8 +193,8 @@ export const SiteImageSlider: React.FC<SiteImageSliderProps> = ({
               onClick={() => goToSlide(index)}
               className={`w-2 h-2 rounded-full transition-all duration-200 ${
                 index === currentIndex
-                  ? "bg-white scale-125"
-                  : "bg-white/50 hover:bg-white/75"
+                  ? "bg-card scale-125"
+                  : "bg-card/50 hover:bg-card/75"
               }`}
               aria-label={`Go to slide ${index + 1}`}
             />

@@ -585,7 +585,7 @@ export default function SiteAgentPage() {
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
+              className="bg-primary hover:bg-primary text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
             >
               <svg
                 className="w-4 h-4"
@@ -612,7 +612,7 @@ export default function SiteAgentPage() {
               <button
                 key={i}
                 onClick={() => handleSuggestionClick(suggestion)}
-                className="block w-full text-left bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-2 rounded-lg text-sm transition-colors border border-gray-200"
+                className="block w-full text-left bg-primary/5 hover:bg-primary/10 text-primary px-3 py-2 rounded-lg text-sm transition-colors border border-border"
               >
                 {suggestion}
               </button>
@@ -624,17 +624,17 @@ export default function SiteAgentPage() {
         return (
           <div key={index} className="mt-3 flex items-center gap-3">
             <div className="flex items-center space-x-1">
-              <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"></div>
+              <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
               <div
-                className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"
+                className="w-2 h-2 bg-primary rounded-full animate-bounce"
                 style={{ animationDelay: "0.1s" }}
               ></div>
               <div
-                className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"
+                className="w-2 h-2 bg-primary rounded-full animate-bounce"
                 style={{ animationDelay: "0.2s" }}
               ></div>
             </div>
-            <span className="text-gray-600 italic">{item.message}</span>
+            <span className="text-muted-foreground italic">{item.message}</span>
           </div>
         );
 
@@ -704,10 +704,10 @@ export default function SiteAgentPage() {
                 className="block transition-shadow hover:shadow-md"
                 style={{ textDecoration: "none" }}
               >
-                <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                <div className="bg-card border border-border rounded-lg p-4 shadow-sm">
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-3">
-                      <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
                         <img
                           src="/images/mock-default.png"
                           alt="Site"
@@ -721,10 +721,10 @@ export default function SiteAgentPage() {
                         />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-gray-900">
+                        <h3 className="font-semibold text-foreground">
                           {site.name}
                         </h3>
-                        <p className="text-sm text-gray-600 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           {site.address}
                         </p>
                       </div>
@@ -732,18 +732,18 @@ export default function SiteAgentPage() {
                     <div className="text-right">
                       <div className="flex gap-4">
                         <div className="text-center">
-                          <div className="text-2xl font-bold text-blue-600">
+                          <div className="text-2xl font-bold text-primary">
                             {site.activeTrials}
                           </div>
-                          <div className="text-xs text-gray-500">
+                          <div className="text-xs text-muted-foreground">
                             Active Trials
                           </div>
                         </div>
                         <div className="text-center">
-                          <div className="text-2xl font-bold text-gray-600">
+                          <div className="text-2xl font-bold text-muted-foreground">
                             {site.pastTrials}
                           </div>
-                          <div className="text-xs text-gray-500">
+                          <div className="text-xs text-muted-foreground">
                             Past Trials
                           </div>
                         </div>
@@ -761,7 +761,7 @@ export default function SiteAgentPage() {
           <ol key={index} className="list-decimal pl-6 my-3 space-y-3">
             {item.items.map((listItem, i) => (
               <li key={i} className="leading-relaxed">
-                <a href="#" className="text-blue-600 font-medium">
+                <a href="#" className="text-primary font-medium">
                   {listItem.name}
                 </a>
                 {" – " + listItem.description}
@@ -782,7 +782,7 @@ export default function SiteAgentPage() {
     >
       {/* Sticky header */}
       <div className="sticky top-0 z-10 py-2">
-        <h1 className="text-xl md:text-h4 text-secondary-900 font-semibold">
+        <h1 className="text-xl md:text-2xl leading-[1.4] text-foreground font-semibold">
           Site Agent
         </h1>
       </div>
@@ -808,7 +808,7 @@ export default function SiteAgentPage() {
                   <div className="flex justify-end mb-1">
                     <div className="max-w-full">
                       <div className="flex items-start justify-end">
-                        <div className="bg-blue-500 text-white p-3 rounded-l-2xl rounded-tr-2xl rounded-br-sm max-w-xs md:max-w-md">
+                        <div className="bg-primary text-white p-3 rounded-l-2xl rounded-tr-2xl rounded-br-sm max-w-xs md:max-w-md">
                           {chat.query}
                         </div>
                         <div className="ml-2 mt-1">
@@ -817,7 +817,7 @@ export default function SiteAgentPage() {
                           </div>
                         </div>
                       </div>
-                      <div className="text-xs text-gray-500 text-right mt-1">
+                      <div className="text-xs text-muted-foreground text-right mt-1">
                         {formatTimestamp(chat.timestamp)}
                       </div>
                     </div>
@@ -836,13 +836,13 @@ export default function SiteAgentPage() {
                             />
                           </div>
                         </div>
-                        <div className="bg-gray-50 text-gray-800 p-3 rounded-r-2xl rounded-tl-2xl rounded-bl-sm shadow-sm max-w-2xl">
+                        <div className="bg-background text-foreground p-3 rounded-r-2xl rounded-tl-2xl rounded-bl-sm shadow-sm max-w-2xl">
                           {chat.response.map((item, index) =>
                             renderResponseItem(item, index, chat, chatIndex)
                           )}
                         </div>
                       </div>
-                      <div className="text-xs text-gray-500 ml-10 mt-1">
+                      <div className="text-xs text-muted-foreground ml-10 mt-1">
                         {formatTimestamp(chat.timestamp)}
                       </div>
                     </div>
@@ -854,11 +854,11 @@ export default function SiteAgentPage() {
         </div>
 
         {/* Chat input container - fixed at bottom */}
-        <div className="border border-gray-200 rounded-3xl shadow-sm bg-white flex-shrink-0">
+        <div className="border border-border rounded-3xl shadow-sm bg-card flex-shrink-0">
           <div className="px-4 pt-3">
             <input
               type="text"
-              className="w-full border-none outline-none text-sm text-gray-700 placeholder-gray-400"
+              className="w-full border-none outline-none text-sm text-foreground placeholder-muted-foreground"
               placeholder="Type your message..."
               value={query}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -874,8 +874,8 @@ export default function SiteAgentPage() {
 
           <div className="flex items-center justify-between px-4 py-2">
             <div className="flex items-center overflow-x-auto">
-              <button className="text-gray-500 mr-3 text-xl">+</button>
-              <button className="text-gray-500">•••</button>
+              <button className="text-muted-foreground mr-3 text-xl">+</button>
+              <button className="text-muted-foreground">•••</button>
             </div>
 
             <div className="flex items-center flex-shrink-0 ml-2">

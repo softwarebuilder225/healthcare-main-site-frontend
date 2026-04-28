@@ -111,17 +111,17 @@ export const RemoveBulkTeamMembersModal = ({
             />
           </div>
         )}
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           You are about to remove team members from selected sites.
         </p>
 
         <div className="mb-6">
-          <h4 className="font-medium text-gray-900 mb-3">
+          <h4 className="font-medium text-foreground mb-3">
             Available Team Members ({availableLabels.filter((l) => !removedLabels.includes(l)).length})
           </h4>
-          <div className="bg-gray-50 p-4 rounded-lg min-h-[64px]">
+          <div className="bg-background p-4 rounded-lg min-h-[64px]">
             {availableLabels.filter((l) => !removedLabels.includes(l)).length === 0 ? (
-              <p className="text-gray-500 text-sm">No available team members</p>
+              <p className="text-muted-foreground text-sm">No available team members</p>
             ) : (
               <ChipItems
                 items={availableLabels.filter((l) => !removedLabels.includes(l))}
@@ -139,12 +139,12 @@ export const RemoveBulkTeamMembersModal = ({
         </div>
 
         <div className="mb-2">
-          <h4 className="font-medium text-gray-900 mb-3">
+          <h4 className="font-medium text-foreground mb-3">
             Removed Team Members ({removedLabels.length})
           </h4>
-          <div className="bg-gray-50 p-4 rounded-lg min-h-[64px]">
+          <div className="bg-background p-4 rounded-lg min-h-[64px]">
             {removedLabels.length === 0 ? (
-              <p className="text-gray-500 text-sm">No removed team members</p>
+              <p className="text-muted-foreground text-sm">No removed team members</p>
             ) : (
               <ChipItems
                 items={removedLabels}

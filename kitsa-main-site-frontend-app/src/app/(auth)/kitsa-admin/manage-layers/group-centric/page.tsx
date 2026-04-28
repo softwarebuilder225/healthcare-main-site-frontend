@@ -100,7 +100,7 @@ export default function LayerGroupCentricManagementPage() {
       sortable: true,
       renderCell: (row: GroupWithOrgsResponse) => (
         <div className="flex items-center gap-2">
-          <span className="font-medium text-gray-900">
+          <span className="font-medium text-foreground">
             {row.layer_group_name}
           </span>
         </div>

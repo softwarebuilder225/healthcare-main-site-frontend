@@ -28,10 +28,10 @@ const PatientScreeningFailures = () => {
           {/* Left Content */}
           <div className="space-y-8">
             <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-website-100 mb-4">
+              <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy mb-4">
                 Why Patient Screening Failures Are Costing Clinical Trial Sites Millions
               </h2>
-              <p className="text-sm md:text-base text-gray-700 font-medium">
+              <p className="text-sm md:text-base text-foreground font-medium">
                 Every failed screen wastes time, drains staff, and reduces site revenue.
               </p>
             </div>
@@ -49,8 +49,8 @@ const PatientScreeningFailures = () => {
                       className="object-contain"
                     />
                   </div>
-                  <div className="border-b border-gray-300 w-full">
-                    <p className="text-sm md:text-base text-gray-700 p-2 pb-4">
+                  <div className="border-b border-border w-full">
+                    <p className="text-sm md:text-base text-foreground p-2 pb-4">
                       {impact.text}
                     </p>
                   </div>
@@ -80,14 +80,14 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
 
   return (
     <>
-      <section id="sub-topics-3-title" className="bg-white">
+      <section id="sub-topics-3-title" className="bg-card">
         <div className="mx-auto p-4 md:p-6 mt-10 md:mt-14">
           <div className="flex flex-col md:flex-row justify-between items-center md:items-center px-0 md:px-6 gap-6 md:gap-0">
             <div className="w-full md:w-auto text-center md:text-left">
-              <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white mx-auto md:mx-0">
+              <h3 className="text-xl md:text-2xl font-bold text-kitsa-navy dark:text-white mx-auto md:mx-0">
                 Reduce Patient Screening Failures by 80% with Intuitive Clinical Trial Software
               </h3>
-              <p className="text-sm md:text-base text-website-100 dark:text-gray-300 mt-1 md:mt-2 mx-auto md:mx-0">
+              <p className="text-sm md:text-base text-kitsa-navy dark:text-border mt-1 md:mt-2 mx-auto md:mx-0">
                 Kitsa's intuitive clinical trial recruitment software helps sites screen with precision, reducing failure rates, accelerating enrollment and improving patient outcomes.
               </p>
             </div>

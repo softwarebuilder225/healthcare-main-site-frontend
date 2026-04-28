@@ -28,7 +28,7 @@ export default function UserPublicProfileLayout({
 
   return (
     <main
-      className="bg-gray-50 dark:bg-secondary-900"
+      className="bg-background dark:bg-foreground"
       style={{
         minHeight: `calc(100dvh - ${headerHeight}px)`,
         marginTop: `${headerHeight}px`,

@@ -26,7 +26,7 @@ const AboutCard: React.FC<AboutCardProps> = ({
   showEditIcon = false,
 }) => {
   const baseStyles =
-    "flex flex-col gap-4 pb-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
+    "flex flex-col gap-4 pb-4 rounded-[12px] bg-card relative border border-solid border-border shadow-md";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
@@ -97,19 +97,19 @@ const AboutCard: React.FC<AboutCardProps> = ({
       className={`${baseStyles} ${interactiveStyles} ${className}`}
       onClick={onClick}
     >
-      <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-gray-100">
+      <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-border">
         <div className="flex items-center gap-2">
           {icon && (
-            <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center flex-shrink-0">
               {icon}
             </div>
           )}
-          <h3 className="text-[14px] font-semibold text-gray-800">{title}</h3>
+          <h3 className="text-[14px] font-semibold text-foreground">{title}</h3>
         </div>
         {showEditIcon && onEditClick && (
           <button
             onClick={(e) => { e.stopPropagation(); onEditClick(); }}
-            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-1.5 text-muted-foreground hover:text-muted-foreground hover:bg-muted rounded-lg transition-colors"
             title={`Edit ${title}`}
           >
             <EditOutlined style={{ fontSize: "14px" }} />
@@ -118,7 +118,7 @@ const AboutCard: React.FC<AboutCardProps> = ({
       </div>
       {hasData && amenitiesArray.length > 0 && (
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
-          <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
+          <h3 className="text-sm px-4 font-medium text-foreground w-full sm:w-[25%] flex">
             <div className="pl-0 sm:pl-[22px]">Amenities</div>
           </h3>
           <div className="flex items-center flex-1 text-left px-4 sm:px-0">
@@ -128,7 +128,7 @@ const AboutCard: React.FC<AboutCardProps> = ({
       )}
       {hasData && accessibilityFeaturesArray.length > 0 && (
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
-          <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
+          <h3 className="text-sm px-4 font-medium text-foreground w-full sm:w-[25%] flex">
             <div className="pl-0 sm:pl-[22px]">Accessibility Features</div>
           </h3>
           <div className="flex items-center flex-1 text-left px-4 sm:px-0">
@@ -138,7 +138,7 @@ const AboutCard: React.FC<AboutCardProps> = ({
       )}
       {hasData && parkingOptionsArray.length > 0 && (
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
-          <h3 className="text-sm px-4 font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
+          <h3 className="text-sm px-4 font-medium text-foreground w-full sm:w-[25%] flex">
             <div className="pl-0 sm:pl-[22px]">Parking Options</div>
           </h3>
           <div className="flex items-center flex-1 text-left px-4 sm:px-0">

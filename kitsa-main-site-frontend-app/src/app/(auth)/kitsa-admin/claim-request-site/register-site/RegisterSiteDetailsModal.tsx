@@ -64,9 +64,9 @@ const InfoField = ({
   icon?: React.ReactNode;
 }) => (
   <div className={`${className}`}>
-    <dt className="text-sm font-medium text-gray-500 mb-1">{label}</dt>
-    <dd className="text-sm text-gray-900 break-words flex items-start gap-2">
-      {icon && <span className="text-gray-400 flex-shrink-0">{icon}</span>}
+    <dt className="text-sm font-medium text-muted-foreground mb-1">{label}</dt>
+    <dd className="text-sm text-foreground break-words flex items-start gap-2">
+      {icon && <span className="text-muted-foreground flex-shrink-0">{icon}</span>}
       <span>{value || "Not provided"}</span>
     </dd>
   </div>
@@ -178,11 +178,11 @@ export default function RegisterSiteDetailsModal({
   const customHeader = (
     <div className="flex items-center justify-between w-full">
       <div>
-        <h2 className="text-xl font-semibold text-gray-900">
+        <h2 className="text-xl font-semibold text-foreground">
           Site Registration Request Details
         </h2>
         <div className="flex items-center mt-2 space-x-4">
-          <span className="text-sm text-gray-600">
+          <span className="text-sm text-muted-foreground">
             Request ID:{" "}
             <span className="font-mono font-medium">{request.id}</span>
           </span>
@@ -194,7 +194,7 @@ export default function RegisterSiteDetailsModal({
                 ? "bg-red-100 text-red-800"
                 : request.status === "in_review"
                 ? "bg-yellow-100 text-yellow-800"
-                : "bg-gray-100 text-gray-800"
+                : "bg-muted text-foreground"
             }`}
           >
             {request.status?.replace("_", " ").toUpperCase()}
@@ -215,7 +215,7 @@ export default function RegisterSiteDetailsModal({
       disableEscapeClose={loading}
       footer={
         <div className="flex items-center justify-between w-full">
-          <div className="text-sm text-gray-500">
+          <div className="text-sm text-muted-foreground">
             {request.created_at && (
               <span className="flex items-center">
                 <span className="font-medium">Submitted:</span>
@@ -240,7 +240,7 @@ export default function RegisterSiteDetailsModal({
                   type="button"
                   onClick={() => setShowRejectModal(true)}
                   disabled={loading}
-                  className="text-red-600 border-red-300 hover:bg-red-50 bg-white"
+                  className="text-red-600 border-red-300 hover:bg-red-50 bg-card"
                   title={loading ? "Processing..." : "Reject"}
                 />
                 {!!request.site_id ? (
@@ -281,8 +281,8 @@ export default function RegisterSiteDetailsModal({
           <div className="space-y-6">
             {/* Contact Information */}
             <MainCard className="p-0" border={true}>
-              <div className="px-6 py-4 border-b bg-gray-50 rounded-t-[20px]">
-                <h3 className="text-lg font-semibold text-gray-900">
+              <div className="px-6 py-4 border-b bg-background rounded-t-[20px]">
+                <h3 className="text-lg font-semibold text-foreground">
                   Contact Information
                 </h3>
               </div>
@@ -310,8 +310,8 @@ export default function RegisterSiteDetailsModal({
 
             {/* Site Information */}
             <MainCard className="p-0" border={true}>
-              <div className="px-6 py-4 border-b bg-gray-50 rounded-t-[20px]">
-                <h3 className="text-lg font-semibold text-gray-900">
+              <div className="px-6 py-4 border-b bg-background rounded-t-[20px]">
+                <h3 className="text-lg font-semibold text-foreground">
                   Site Information
                 </h3>
               </div>
@@ -349,18 +349,18 @@ export default function RegisterSiteDetailsModal({
             {/* Additional Information */}
             {(request.tags?.length > 0 || request.notes || request.comment) && (
               <MainCard className="p-0" border={true}>
-                <div className="px-6 py-4 border-b bg-gray-50 rounded-t-[20px]">
-                  <h3 className="text-lg font-semibold text-gray-900">
+                <div className="px-6 py-4 border-b bg-background rounded-t-[20px]">
+                  <h3 className="text-lg font-semibold text-foreground">
                     Additional Information
                   </h3>
                 </div>
                 <div className="p-6 space-y-6">
                   {request.comment && (
                     <div>
-                      <dt className="text-sm font-medium text-gray-500 mb-2">
+                      <dt className="text-sm font-medium text-muted-foreground mb-2">
                         Comment
                       </dt>
-                      <dd className="text-sm text-gray-900 p-4 bg-gray-50 rounded-lg border leading-relaxed">
+                      <dd className="text-sm text-foreground p-4 bg-background rounded-lg border leading-relaxed">
                         {request.comment}
                       </dd>
                     </div>
@@ -368,10 +368,10 @@ export default function RegisterSiteDetailsModal({
 
                   {request.notes && (
                     <div>
-                      <dt className="text-sm font-medium text-gray-500 mb-2">
+                      <dt className="text-sm font-medium text-muted-foreground mb-2">
                         Notes
                       </dt>
-                      <dd className="text-sm text-gray-900 p-4 bg-gray-50 rounded-lg border leading-relaxed">
+                      <dd className="text-sm text-foreground p-4 bg-background rounded-lg border leading-relaxed">
                         {request.notes}
                       </dd>
                     </div>
@@ -379,14 +379,14 @@ export default function RegisterSiteDetailsModal({
 
                   {request.tags && request.tags.length > 0 && (
                     <div>
-                      <dt className="text-sm font-medium text-gray-500 mb-2">
+                      <dt className="text-sm font-medium text-muted-foreground mb-2">
                         Tags
                       </dt>
                       <dd className="flex flex-wrap gap-2">
                         {request.tags.map((tag, index) => (
                           <span
                             key={index}
-                            className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200"
+                            className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary/10 text-kitsa-navy border border-primary/20"
                           >
                             {tag}
                           </span>

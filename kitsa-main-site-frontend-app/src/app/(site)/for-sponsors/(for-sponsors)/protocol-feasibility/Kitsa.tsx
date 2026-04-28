@@ -11,7 +11,7 @@ const Kitsa = () => {
               {/* Logo Section (Left and Top) */}
               <div className="absolute left-0 top-0 z-10 w-[45%] h-[70%]">
                 <div
-                  className="w-full h-full flex items-center justify-center bg-primary bg-opacity-15 rounded-2xl lg:ml-[20%] border-1 border-blue-300"
+                  className="w-full h-full flex items-center justify-center bg-primary bg-opacity-15 rounded-2xl lg:ml-[20%] border-1 border-primary/30"
                   style={{ backgroundColor: "rgba(51, 149, 255, 0.15)" }}
                 >
                   <img
@@ -25,10 +25,10 @@ const Kitsa = () => {
               {/* Text Section (Right and Bottom) */}
               <div className="absolute lg:right-[20px] top-[70px] z-20">
                 <div
-                  className="w-full h-full bg-gray-50 dark:bg-gray-800 p-6 rounded-2xl shadow-sm border-1 border-gray-300 dark:border-gray-600"
+                  className="w-full h-full bg-background dark:bg-gray-800 p-6 rounded-2xl shadow-sm border-1 border-border dark:border-foreground/40"
                   style={{ maxWidth: "600px" }}
                 >
-                  <p className="text-body-lg text-[#2b303b] dark:text-gray-300">
+                  <p className="text-lg text-[#2b303b] dark:text-border">
                     Kitsa provides tailored solutions to enhance clinical trial
                     site selection and protocol feasibility. Our customizable
                     offerings adapt to each sponsor's specific needs, including
@@ -45,7 +45,7 @@ const Kitsa = () => {
           {/* Stacked layout (shown on all screens below lg) */}
           <div className="lg:hidden flex flex-col items-center mt-10">
             <div
-              className="flex items-center justify-center bg-primary bg-opacity-15 rounded-lg mb-4 border-1 border-blue-300"
+              className="flex items-center justify-center bg-primary bg-opacity-15 rounded-lg mb-4 border-1 border-primary/30"
               style={{
                 backgroundColor: "rgba(51, 149, 255, 0.15)",
                 width: "100%",
@@ -59,8 +59,8 @@ const Kitsa = () => {
                 style={{ objectFit: "contain" }}
               />
             </div>
-            <div className="w-full mx-auto bg-gray-50 dark:bg-gray-800 p-5 sm:p-6 rounded-lg shadow-sm border-1 border-gray-300 dark:border-gray-600">
-              <p className="text-body-lg text-[#2b303b] dark:text-gray-300">
+            <div className="w-full mx-auto bg-background dark:bg-gray-800 p-5 sm:p-6 rounded-lg shadow-sm border-1 border-border dark:border-foreground/40">
+              <p className="text-lg text-[#2b303b] dark:text-border">
                 Kitsa provides tailored solutions to enhance clinical trial site
                 selection and protocol feasibility. Our customizable offerings
                 adapt to each sponsor's specific needs, including deployment in

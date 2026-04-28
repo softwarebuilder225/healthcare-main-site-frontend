@@ -35,23 +35,23 @@ const DocumentDropzone: React.FC<{
       {compact ? (
         <div className="w-full px-2 flex items-center justify-between gap-3">
           <div
-            className={`text-sm truncate ${hasFileName ? "text-gray-900" : "text-gray-600"}`}
+            className={`text-sm truncate ${hasFileName ? "text-foreground" : "text-muted-foreground"}`}
             title={hasFileName ? displayName : undefined}
           >
             {hasFileName ? displayName : "Drag & drop or click to upload (PDF, DOC, DOCX)"}
           </div>
-          <div className="text-xs text-blue-600 whitespace-nowrap">
+          <div className="text-xs text-primary whitespace-nowrap">
             {hasFileName ? "Change" : "Browse"}
           </div>
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="text-sm text-gray-600">
-            <span className="font-medium text-blue-600">Click to upload</span> or drag and drop
+          <div className="text-sm text-muted-foreground">
+            <span className="font-medium text-primary">Click to upload</span> or drag and drop
           </div>
-          <div className="text-xs text-gray-500">PDF, DOC, DOCX</div>
+          <div className="text-xs text-muted-foreground">PDF, DOC, DOCX</div>
           {hasFileName && (
-            <div className="text-sm text-gray-900 truncate" title={displayName}>
+            <div className="text-sm text-foreground truncate" title={displayName}>
               {value ? "Selected: " : "Current: "}
               <span className="font-medium">{displayName}</span>
             </div>
@@ -235,14 +235,14 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
         </div>
       )}
 
-      <div className="border border-gray-200 rounded-lg p-4">
+      <div className="border border-border rounded-lg p-4">
         {entries.map((entry) => (
           <div key={entry.id} className="mb-6 last:mb-0">
             {mode === "add" ? (
               // ADD MODE: align Title, File, Delete in one row
               <div className="grid grid-cols-12 gap-4 items-center">
                 <div className="col-span-5">
-                  <label className="block text-sm font-medium text-gray-900 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Title <span className="text-red-500">*</span>
                   </label>
                   <TextField
@@ -254,7 +254,7 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                   />
                 </div>
                 <div className="col-span-6">
-                  <label className="block text-sm font-medium text-gray-900 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Upload File <span className="text-red-500">*</span>
                   </label>
                   <DocumentDropzone
@@ -281,7 +281,7 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
               // EDIT MODE: update title, file, category, tags, notes, and associated deliverables
               <div className="grid grid-cols-12 gap-4">
                 <div className="col-span-12">
-                  <label className="block text-sm font-medium text-gray-900 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Title
                   </label>
                   <TextField
@@ -294,7 +294,7 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                 </div>
 
                 <div className="col-span-12">
-                  <label className="block text-sm font-medium text-gray-900 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Upload File
                   </label>
                   <DocumentDropzone
@@ -304,13 +304,13 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                     onChange={(file) => handleFileChange(entry.id, file)}
                     disabled={saving}
                   />
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     Select a file to replace the existing upload. Supported types: PDF, DOC, DOCX
                   </p>
                 </div>
 
                 <div className="col-span-12">
-                  <label className="block text-sm font-medium text-gray-900 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Category
                   </label>
                   <CreatableAutocomplete
@@ -327,7 +327,7 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                 </div>
 
                 <div className="col-span-12">
-                  <label className="block text-sm font-medium text-gray-900 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Source
                   </label>
                   <CreatableAutocomplete
@@ -344,7 +344,7 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                 </div>
 
                 <div className="col-span-12">
-                  <label className="block text-sm font-medium text-gray-900 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Associated Deliverables
                   </label>
                   <Autocomplete
@@ -365,7 +365,7 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                 </div>
 
                 <div className="col-span-12">
-                  <label className="block text-sm font-medium text-gray-900 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Tags
                   </label>
                   <CreatableAutocomplete
@@ -384,7 +384,7 @@ const UploadDocumentsModal: React.FC<UploadDocumentsModalProps> = ({
                 </div>
 
                 <div className="col-span-12">
-                  <label className="block text-sm font-medium text-gray-900 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Notes
                   </label>
                   <TextField

@@ -198,7 +198,7 @@ const MapControls: React.FC<MapControlsProps> = ({
 
     return createPortal(
       <div
-        className="fixed bg-white map-layers-dropdown-panel w-[280px] rounded-2xl border border-[#DDDDDD] p-4 font-sans overflow-hidden z-[1000] shadow-[0px_1px_2px_0px_rgba(0,0,0,0.06),0px_1px_3px_0px_rgba(0,0,0,0.1)]"
+        className="fixed bg-card map-layers-dropdown-panel w-[280px] rounded-2xl border border-border p-4 font-sans overflow-hidden z-[1000] shadow-[0px_1px_2px_0px_rgba(0,0,0,0.06),0px_1px_3px_0px_rgba(0,0,0,0.1)]"
         style={{
           top: dropdownPosition.top,
           right: dropdownPosition.right,
@@ -208,7 +208,7 @@ const MapControls: React.FC<MapControlsProps> = ({
           {layers.map((layer: any, index: number) => (
             <div
               key={layer.id}
-              className={`transition-all duration-200 py-0.5 my-0.5 ${index < layers.length - 1 ? "border-b border-[#DDDDDD]" : ""
+              className={`transition-all duration-200 py-0.5 my-0.5 ${index < layers.length - 1 ? "border-b border-border" : ""
                 }`}
             >
               <button
@@ -230,8 +230,8 @@ const MapControls: React.FC<MapControlsProps> = ({
                   />
                   <span
                     className={`text-xs md:text-sm font-normal leading-[18px] ${selectedLayer === layer.id
-                      ? "text-[#1677ff]"
-                      : "text-gray-700"
+                      ? "text-primary"
+                      : "text-foreground"
                       }`}
                   >
                     {layer.name}
@@ -244,7 +244,7 @@ const MapControls: React.FC<MapControlsProps> = ({
                   <div className="pb-2 mx-8">
                     <label
                       htmlFor="cancer-type-select"
-                      className="block text-xs font-medium text-gray-600 mb-2"
+                      className="block text-xs font-medium text-muted-foreground mb-2"
                     >
                       Cancer Type
                     </label>
@@ -255,7 +255,7 @@ const MapControls: React.FC<MapControlsProps> = ({
                         handleChangeCancerType({ value: e.target.value })
                       }
                       disabled={isLayerLoading}
-                      className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+                      className="w-full px-3 py-2 border border-border rounded text-sm"
                     >
                       {cancerTypeOptions.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -289,11 +289,11 @@ const MapControls: React.FC<MapControlsProps> = ({
       <div ref={dataLayersDropdownRef} className="relative">
         <button
           onClick={toggleDataLayers}
-          className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors border h-10 px-[14px] gap-2 ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-            } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+          className={`flex items-center bg-card rounded-full hover:bg-background transition-colors border h-10 px-[14px] gap-2 ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+            } ${selectedLayer ? "border-primary" : "border-border"}`}
           disabled={!mapLoaded || isLayerLoading}
         >
-          <span className="text-sm font-normal text-[#3E3E3E]">Map Layers</span>
+          <span className="text-sm font-normal text-foreground">Map Layers</span>
           <Icon
             icon="mingcute:down-line"
             color="#3E3E3E"

@@ -87,7 +87,7 @@ export default function DocumentViewer({
   };
 
   const getFileTypeIcon = (): JSX.Element => (
-    <FileText className="w-10 h-10 text-gray-400" aria-hidden="true" />
+    <FileText className="w-10 h-10 text-muted-foreground" aria-hidden="true" />
   );
 
   // Load source (proxy or direct) and capture Word blob for styled rendering
@@ -247,7 +247,7 @@ export default function DocumentViewer({
       return (
         <div
           ref={docxContainerRef}
-          className="w-full h-full overflow-auto bg-white"
+          className="w-full h-full overflow-auto bg-card"
           style={style}
         />
       );
@@ -274,17 +274,17 @@ export default function DocumentViewer({
     return (
       <div className="text-center p-8">
         {getFileTypeIcon()}
-        <p className="text-gray-500 mt-2">Preview not available</p>
+        <p className="text-muted-foreground mt-2">Preview not available</p>
       </div>
     );
   };
 
   if (loading) {
     return (
-      <div className={`bg-gray-100 rounded-lg p-6 ${className}`}>
+      <div className={`bg-muted rounded-lg p-6 ${className}`}>
         <div className="flex items-center justify-center space-x-3">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-          <span className="text-gray-600">Loading document...</span>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          <span className="text-muted-foreground">Loading document...</span>
         </div>
       </div>
     );
@@ -313,26 +313,26 @@ export default function DocumentViewer({
     return (
       <div className={`${className}`}>
         <div
-          className="w-full bg-white overflow-hidden"
+          className="w-full bg-card overflow-hidden"
           style={{ height: 600 }}
         >
           {canPreview ? (
             renderPreview()
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center bg-gray-50 border border-gray-200 rounded-lg p-12">
+            <div className="w-full h-full flex flex-col items-center justify-center bg-background border border-border rounded-lg p-12">
               {getFileTypeIcon()}
-              <p className="text-gray-700 font-medium mt-4 text-lg">
+              <p className="text-foreground font-medium mt-4 text-lg">
                 Preview not available
               </p>
-              <p className="text-gray-500 text-sm mt-2">
+              <p className="text-muted-foreground text-sm mt-2">
                 This file type cannot be previewed in the browser.
               </p>
-              <p className="text-gray-500 text-sm">
+              <p className="text-muted-foreground text-sm">
                 Please download to view the contents.
               </p>
               <button
                 onClick={handleDownload}
-                className="mt-6 inline-flex items-center px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                className="mt-6 inline-flex items-center px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-primary hover:bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
               >
                 <Download className="w-4 h-4 mr-2" />
                 Download {fileName}
@@ -341,16 +341,16 @@ export default function DocumentViewer({
           )}
         </div>
 
-        <div className="mt-4 p-4 bg-white border border-gray-200 rounded-lg">
+        <div className="mt-4 p-4 bg-card border border-border rounded-lg">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3 flex-1 min-w-0">
               <div className="flex-shrink-0">{getFileTypeIcon()}</div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-medium text-gray-900 truncate">
+                <h3 className="text-sm font-medium text-foreground truncate">
                   {fileName}
                 </h3>
                 {displayFileSize !== undefined && displayFileSize > 0 && (
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     {formatFileSize(displayFileSize)}
                     {fileType && ` • ${fileType.split("/")[1] || fileType}`}
                   </p>
@@ -361,7 +361,7 @@ export default function DocumentViewer({
             <div className="flex items-center space-x-2 ml-4">
               <button
                 onClick={handleDownload}
-                className="inline-flex items-center px-3 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                className="inline-flex items-center px-3 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-primary hover:bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
                 title="Download document"
               >
                 <Download className="w-4 h-4 mr-1" />
@@ -377,12 +377,12 @@ export default function DocumentViewer({
   // Full card mode
   return (
     <div
-      className={`bg-white rounded-lg border border-gray-200 overflow-hidden ${className}`}
+      className={`bg-card rounded-lg border border-border overflow-hidden ${className}`}
     >
       {canPreview && (
         // Rounded, bordered section that contains the document and scrolls internally
         <div
-          className="m-4 rounded-lg border border-gray-200 bg-gray-50 overflow-hidden"
+          className="m-4 rounded-lg border border-border bg-background overflow-hidden"
           style={{ height: "70vh" }}
         >
           {renderPreview()}
@@ -396,23 +396,23 @@ export default function DocumentViewer({
               // If no preview, show the rounded bordered placeholder instead
               <div className="w-full">
                 <div
-                  className="rounded-lg border border-gray-200 bg-gray-50 overflow-hidden"
+                  className="rounded-lg border border-border bg-background overflow-hidden"
                   style={{ height: "50vh" }}
                 >
                   <div className="w-full h-full flex flex-col items-center justify-center p-12">
                     {getFileTypeIcon()}
-                    <p className="text-gray-700 font-medium mt-4 text-lg">
+                    <p className="text-foreground font-medium mt-4 text-lg">
                       Preview not available
                     </p>
-                    <p className="text-gray-500 text-sm mt-2">
+                    <p className="text-muted-foreground text-sm mt-2">
                       This file type cannot be previewed in the browser.
                     </p>
-                    <p className="text-gray-500 text-sm">
+                    <p className="text-muted-foreground text-sm">
                       Please download to view the contents.
                     </p>
                     <button
                       onClick={handleDownload}
-                      className="mt-6 inline-flex items-center px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                      className="mt-6 inline-flex items-center px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-primary hover:bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
                     >
                       <Download className="w-4 h-4 mr-2" />
                       Download {fileName}
@@ -422,11 +422,11 @@ export default function DocumentViewer({
               </div>
             )}
             <div className="flex-1 min-w-0">
-              <h3 className="text-sm font-medium text-gray-900 truncate">
+              <h3 className="text-sm font-medium text-foreground truncate">
                 {fileName}
               </h3>
               {displayFileSize !== undefined && displayFileSize > 0 && (
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {formatFileSize(displayFileSize)}
                   {fileType && ` • ${fileType.split("/")[1] || fileType}`}
                 </p>
@@ -438,7 +438,7 @@ export default function DocumentViewer({
             {canPreview && (
               <button
                 onClick={handleView}
-                className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                className="inline-flex items-center px-3 py-2 border border-border rounded-md text-sm font-medium text-foreground bg-card hover:bg-background focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
                 title="View document"
               >
                 <Eye className="w-4 h-4 mr-1" />
@@ -447,7 +447,7 @@ export default function DocumentViewer({
             )}
             <button
               onClick={handleDownload}
-              className="inline-flex items-center px-3 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              className="inline-flex items-center px-3 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-primary hover:bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
               title="Download document"
             >
               <Download className="w-4 h-4 mr-1" />

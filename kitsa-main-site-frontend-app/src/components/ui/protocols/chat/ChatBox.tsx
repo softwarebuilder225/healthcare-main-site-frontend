@@ -154,7 +154,7 @@ export default function ChatBox({
 
   return (
     <div
-      className={`relative flex-1 flex flex-col h-full transition-colors duration-150 ${isDragOver ? "ring-2 ring-inset ring-blue-400 bg-blue-50/30" : ""
+      className={`relative flex-1 flex flex-col h-full transition-colors duration-150 ${isDragOver ? "ring-2 ring-inset ring-ring bg-primary/5/30" : ""
         }`}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
@@ -162,10 +162,10 @@ export default function ChatBox({
       onDrop={handleDrop}
     >
       {/* Mobile Header */}
-      <div className="lg:hidden flex items-center justify-between gap-2 p-3 bg-white border-b">
+      <div className="lg:hidden flex items-center justify-between gap-2 p-3 bg-card border-b">
         <button
           onClick={() => (onOpenMobileMenu ? onOpenMobileMenu() : setMobileMenuOpen(true))}
-          className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+          className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
           aria-label="Open menu"
         >
           <MenuOutlined className="text-xl" />
@@ -173,7 +173,7 @@ export default function ChatBox({
         {isNarrowMobile && onSwitchToApproval ? (
           <button
             onClick={onSwitchToApproval}
-            className="min-w-0 py-2 px-3 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200"
+            className="min-w-0 py-2 px-3 text-sm font-medium text-foreground hover:text-foreground hover:bg-muted rounded-lg border border-border"
           >
             Approval Workflow
           </button>
@@ -185,20 +185,20 @@ export default function ChatBox({
       {/* Chat Header */}
       <div
         className={`h-[65px] p-3 ${layoutMode === "chatOnly" && "pt-[13px]"
-          } border-b bg-white flex-shrink-0`}
+          } border-b bg-card flex-shrink-0`}
       >
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3 text-sm text-gray-600">
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
             <div>
-              <h3 className="text-sm font-semibold text-gray-900">KScribe</h3>
-              <p className="text-xs text-gray-500 truncate">{title && title}</p>
+              <h3 className="text-sm font-semibold text-foreground">KScribe</h3>
+              <p className="text-xs text-muted-foreground truncate">{title && title}</p>
             </div>
           </div>
           <div className="hidden lg:flex items-center gap-1">
             {layoutMode === "both" && (
               <button
                 onClick={onExpand}
-                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
                 title="Expand Chat"
               >
                 <ExpandOutlined className="text-sm" />
@@ -207,7 +207,7 @@ export default function ChatBox({
             {layoutMode === "chatOnly" && (
               <button
                 onClick={onShowBoth}
-                className="hidden lg:flex p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
+                className="hidden lg:flex p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors duration-200"
                 title="Show other content"
               >
                 <svg
@@ -225,7 +225,7 @@ export default function ChatBox({
             {(layoutMode === "approvalOnly" || layoutMode === "resultsOnly") && (
               <button
                 onClick={onShowBoth}
-                className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md"
+                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md"
                 title="Restore split view"
               >
                 <svg
@@ -247,13 +247,13 @@ export default function ChatBox({
       {/* Chat Messages */}
       <div
         ref={messagesContainerRef}
-        className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 space-y-4 bg-white min-w-0"
+        className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 space-y-4 bg-card min-w-0"
       >
         {messages?.length === 0 ? (
           <div className="text-center py-8">
-            <RobotOutlined className="text-3xl text-gray-300 mb-3" />
-            <p className="text-sm text-gray-500 mb-1">No messages yet</p>
-            <p className="text-xs text-gray-400">Ask anything about the protocol</p>
+            <RobotOutlined className="text-3xl text-border mb-3" />
+            <p className="text-sm text-muted-foreground mb-1">No messages yet</p>
+            <p className="text-xs text-muted-foreground">Ask anything about the protocol</p>
           </div>
         ) : (
           <>
@@ -275,7 +275,7 @@ export default function ChatBox({
       {/* Drag overlay hint */}
       {isDragOver && (
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-10">
-          <div className="bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 opacity-90">
+          <div className="bg-primary text-white text-sm font-medium px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 opacity-90">
             <PaperClipOutlined />
             Drop to attach resource
           </div>
@@ -283,21 +283,21 @@ export default function ChatBox({
       )}
 
       {/* Chat Input */}
-      <div className="p-4 border-t border-gray-200 bg-white flex-shrink-0">
+      <div className="p-4 border-t border-border bg-card flex-shrink-0">
         {/* Attached resource chips */}
         {attachedResources.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-2">
             {attachedResources.map((resource) => (
               <span
                 key={`${resource.resourceType}-${resource.id}`}
-                className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 bg-blue-50 border border-blue-200 rounded-md text-xs text-blue-700 max-w-[160px] group"
+                className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 bg-primary/5 border border-primary/20 rounded-md text-xs text-primary max-w-[160px] group"
               >
                 <PaperClipOutlined className="flex-shrink-0 text-[10px]" />
                 <span className="truncate">{resource.title}</span>
                 <button
                   type="button"
                   onClick={() => onRemoveResource?.(resource.id, resource.resourceType)}
-                  className="flex-shrink-0 ml-0.5 p-0.5 rounded hover:bg-blue-200 text-blue-500 hover:text-blue-700 transition-colors"
+                  className="flex-shrink-0 ml-0.5 p-0.5 rounded hover:bg-primary/20 text-primary hover:text-primary transition-colors"
                   title="Remove attachment"
                 >
                   <CloseOutlined className="text-[9px]" />
@@ -308,7 +308,7 @@ export default function ChatBox({
         )}
 
         <form onSubmit={onSubmit}>
-          <div className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
+          <div className="flex items-center gap-2 bg-background rounded-lg p-2">
             <input
               type="text"
               value={query}
@@ -317,7 +317,7 @@ export default function ChatBox({
                 inputDisabled !== undefined ? inputDisabled : sending || loading
               }
               placeholder={derivedPlaceholder}
-              className="flex-1 bg-transparent border-none outline-none text-sm placeholder-gray-400 px-2 py-1"
+              className="flex-1 bg-transparent border-none outline-none text-sm placeholder-muted-foreground px-2 py-1"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
@@ -331,7 +331,7 @@ export default function ChatBox({
                 !query.trim() ||
                 (inputDisabled !== undefined ? inputDisabled : sending || loading)
               }
-              className="bg-black text-white w-7 h-7 rounded-full flex items-center justify-center hover:bg-gray-800 transition-colors duration-200 disabled:bg-gray-300 disabled:cursor-not-allowed"
+              className="bg-black text-white w-7 h-7 rounded-full flex items-center justify-center hover:bg-gray-800 transition-colors duration-200 disabled:bg-muted-foreground/30 disabled:cursor-not-allowed"
             >
               {sending ? (
                 <LoadingOutlined className="text-xs" />

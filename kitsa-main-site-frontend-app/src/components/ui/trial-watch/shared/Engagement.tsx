@@ -46,12 +46,12 @@ const Engagement = ({
   };
 
   return (
-    <div className="flex items-center border-t border-gray-100 pt-1 -mx-1">
+    <div className="flex items-center border-t border-border pt-1 -mx-1">
       {/* Like */}
       <button
         onClick={onLike}
         title={isLiked ? "Unlike" : "Like"}
-        className={`flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium transition-colors hover:bg-gray-100 ${isLiked ? "text-blue-600" : "text-gray-500"
+        className={`flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium transition-colors hover:bg-muted ${isLiked ? "text-primary" : "text-muted-foreground"
           }`}
       >
         <ThumbsUp
@@ -64,7 +64,7 @@ const Engagement = ({
       <button
         onClick={onComment}
         title="Comment"
-        className="flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium text-gray-500 transition-colors hover:bg-gray-100"
+        className="flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium text-muted-foreground transition-colors hover:bg-muted"
       >
         <MessageCircle className="h-5 w-5" />
         <span>{comments > 0 ? `${formatCount(comments)} ` : ""}Comment</span>
@@ -77,7 +77,7 @@ const Engagement = ({
         disabled={isReposted}
         className={`flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium transition-colors ${isReposted
             ? "text-green-500 cursor-not-allowed"
-            : "text-gray-500 hover:bg-gray-100 cursor-pointer"
+            : "text-muted-foreground hover:bg-muted cursor-pointer"
           }`}
       >
         <Repeat2
@@ -90,7 +90,7 @@ const Engagement = ({
       <button
         onClick={onSave}
         title={bookmarked ? "Unsave" : "Save"}
-        className={`flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium transition-colors hover:bg-gray-100 ${bookmarked ? "text-blue-600" : "text-gray-500"
+        className={`flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium transition-colors hover:bg-muted ${bookmarked ? "text-primary" : "text-muted-foreground"
           }`}
       >
         {isBookmarking ? (
@@ -107,7 +107,7 @@ const Engagement = ({
       <button
         onClick={onShare}
         title="Share"
-        className="flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium text-gray-500 transition-colors hover:bg-gray-100"
+        className="flex items-center justify-center gap-2 flex-1 py-2 rounded-full text-sm font-medium text-muted-foreground transition-colors hover:bg-muted"
       >
         <Share2 className="h-5 w-5" />
         <span>Share</span>

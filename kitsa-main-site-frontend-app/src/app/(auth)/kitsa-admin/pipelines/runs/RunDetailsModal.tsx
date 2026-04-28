@@ -32,15 +32,15 @@ export default function RunDetailsModal({
       case "failed":
         return <CloseCircleOutlined className="text-red-600" />;
       case "running":
-        return <SyncOutlined spin className="text-blue-600" />;
+        return <SyncOutlined spin className="text-primary" />;
       case "queued":
         return <ClockCircleOutlined className="text-yellow-600" />;
       case "cancelled":
-        return <MinusCircleOutlined className="text-gray-600" />;
+        return <MinusCircleOutlined className="text-muted-foreground" />;
       case "timeout":
         return <ClockCircleOutlined className="text-orange-600" />;
       default:
-        return <ClockCircleOutlined className="text-gray-600" />;
+        return <ClockCircleOutlined className="text-muted-foreground" />;
     }
   };
 
@@ -51,15 +51,15 @@ export default function RunDetailsModal({
       case "failed":
         return "bg-red-100 text-red-700";
       case "running":
-        return "bg-blue-100 text-blue-700";
+        return "bg-primary/10 text-primary";
       case "queued":
         return "bg-yellow-100 text-yellow-700";
       case "cancelled":
-        return "bg-gray-100 text-gray-700";
+        return "bg-muted text-foreground";
       case "timeout":
         return "bg-orange-100 text-orange-700";
       default:
-        return "bg-gray-100 text-gray-700";
+        return "bg-muted text-foreground";
     }
   };
 
@@ -154,29 +154,29 @@ export default function RunDetailsModal({
       <div className="space-y-3 text-sm">
           {loading ? (
             <div className="flex justify-center items-center py-12">
-              <LoadingOutlined className="text-4xl text-blue-600" spin />
+              <LoadingOutlined className="text-4xl text-primary" spin />
             </div>
           ) : (
             <>
               {/* Overview Section */}
-              <div className="border border-gray-200 rounded-lg p-3">
+              <div className="border border-border rounded-lg p-3">
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   <div>
-                    <div className="text-gray-500 text-xs">Pipeline</div>
+                    <div className="text-muted-foreground text-xs">Pipeline</div>
                     <div className="font-medium">
                       {runDetails.pipeline_name}
                     </div>
                   </div>
                   <div>
-                    <div className="text-gray-500 text-xs">Owner</div>
+                    <div className="text-muted-foreground text-xs">Owner</div>
                     <div>{runDetails.run_owner || "System"}</div>
                   </div>
                   <div>
-                    <div className="text-gray-500 text-xs">Run Count</div>
+                    <div className="text-muted-foreground text-xs">Run Count</div>
                     <div>{runDetails.run_count || 0}</div>
                   </div>
                   <div>
-                    <div className="text-gray-500 text-xs">Started</div>
+                    <div className="text-muted-foreground text-xs">Started</div>
                     <div>
                       {runDetails.started_at
                         ? formatRelativeTime(runDetails.started_at)
@@ -184,7 +184,7 @@ export default function RunDetailsModal({
                     </div>
                   </div>
                   <div>
-                    <div className="text-gray-500 text-xs">Completed</div>
+                    <div className="text-muted-foreground text-xs">Completed</div>
                     <div>
                       {runDetails.completed_at
                         ? formatRelativeTime(runDetails.completed_at)
@@ -192,7 +192,7 @@ export default function RunDetailsModal({
                     </div>
                   </div>
                   <div>
-                    <div className="text-gray-500 text-xs">Duration</div>
+                    <div className="text-muted-foreground text-xs">Duration</div>
                     <div>
                       {runDetails.started_at && runDetails.completed_at
                         ? formatDuration(
@@ -207,16 +207,16 @@ export default function RunDetailsModal({
 
               {/* Resource Config */}
               {runDetails.run_config?.resource_config && (
-                <div className="border border-gray-200 rounded-lg p-3">
+                <div className="border border-border rounded-lg p-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <div className="text-gray-500 text-xs">CPU</div>
+                      <div className="text-muted-foreground text-xs">CPU</div>
                       <div>
                         {runDetails.run_config.resource_config.cpu} units
                       </div>
                     </div>
                     <div>
-                      <div className="text-gray-500 text-xs">Memory</div>
+                      <div className="text-muted-foreground text-xs">Memory</div>
                       <div>
                         {runDetails.run_config.resource_config.memory} MB
                       </div>
@@ -227,17 +227,17 @@ export default function RunDetailsModal({
 
               {/* Common Parameters */}
               {common.length > 0 && (
-                <div className="border border-gray-200 rounded-lg p-3">
-                  <div className="mb-2 font-semibold text-gray-900">
+                <div className="border border-border rounded-lg p-3">
+                  <div className="mb-2 font-semibold text-foreground">
                     Common Parameters
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                     {common.map((param) => (
                       <div
                         key={param.id}
-                        className="border rounded p-2 bg-gray-50"
+                        className="border rounded p-2 bg-background"
                       >
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-muted-foreground">
                           {param.name}
                         </div>
                         <div className="text-sm mt-0.5">
@@ -251,15 +251,15 @@ export default function RunDetailsModal({
 
               {/* Pipeline Stages */}
               {runDetails.stages && runDetails.stages.length > 0 && (
-                <div className="border border-gray-200 rounded-lg p-3">
-                  <div className="mb-2 font-semibold text-gray-900">
+                <div className="border border-border rounded-lg p-3">
+                  <div className="mb-2 font-semibold text-foreground">
                     Pipeline Stages
                   </div>
                   <div className="space-y-2">
                     {runDetails.stages.map((stage) => (
                       <div
                         key={stage.id}
-                        className="border rounded p-2 bg-gray-50"
+                        className="border rounded p-2 bg-background"
                       >
                         <div className="flex justify-between items-center">
                           <div className="font-medium">
@@ -275,7 +275,7 @@ export default function RunDetailsModal({
                         </div>
                         <div className="grid grid-cols-3 gap-2 text-xs mt-2">
                           <div>
-                            <div className="text-gray-500">Started</div>
+                            <div className="text-muted-foreground">Started</div>
                             <div>
                               {stage.started_at
                                 ? formatRelativeTime(stage.started_at)
@@ -283,7 +283,7 @@ export default function RunDetailsModal({
                             </div>
                           </div>
                           <div>
-                            <div className="text-gray-500">Completed</div>
+                            <div className="text-muted-foreground">Completed</div>
                             <div>
                               {stage.completed_at
                                 ? formatRelativeTime(stage.completed_at)
@@ -291,7 +291,7 @@ export default function RunDetailsModal({
                             </div>
                           </div>
                           <div>
-                            <div className="text-gray-500">Duration</div>
+                            <div className="text-muted-foreground">Duration</div>
                             <div>
                               {stage.started_at && stage.completed_at
                                 ? formatDuration(
@@ -306,7 +306,7 @@ export default function RunDetailsModal({
                         {/* Stage-specific params */}
                         {byStage[stage.pipeline_stage_key]?.length > 0 && (
                           <div className="mt-2">
-                            <div className="text-xs font-semibold text-gray-600 mb-1">
+                            <div className="text-xs font-semibold text-muted-foreground mb-1">
                               Stage Parameters
                             </div>
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
@@ -314,9 +314,9 @@ export default function RunDetailsModal({
                                 (param) => (
                                   <div
                                     key={param.id}
-                                    className="border rounded p-2 bg-gray-50"
+                                    className="border rounded p-2 bg-background"
                                   >
-                                    <div className="text-xs text-gray-500">
+                                    <div className="text-xs text-muted-foreground">
                                       {param.name}
                                     </div>
                                     <div className="text-sm mt-0.5">
@@ -334,7 +334,7 @@ export default function RunDetailsModal({
                               {Object.entries(stage.details).map(
                                 ([key, value]) => (
                                   <div key={key}>
-                                    <div className="text-gray-500">{key}</div>
+                                    <div className="text-muted-foreground">{key}</div>
                                     <div>{String(value)}</div>
                                   </div>
                                 )
@@ -349,7 +349,7 @@ export default function RunDetailsModal({
 
               {/* Error Details */}
               {runDetails.error_details && (
-                <div className="border border-gray-200 rounded-lg p-3">
+                <div className="border border-border rounded-lg p-3">
                   <div className="text-sm font-semibold text-red-600 mb-2">
                     Error Details
                   </div>
@@ -361,9 +361,9 @@ export default function RunDetailsModal({
 
               {/* Notes */}
               {runDetails.notes && (
-                <div className="border border-gray-200 rounded-lg p-3">
+                <div className="border border-border rounded-lg p-3">
                   <div className="font-semibold mb-1">Notes</div>
-                  <div className="text-sm text-gray-700">
+                  <div className="text-sm text-foreground">
                     {runDetails.notes}
                   </div>
                 </div>

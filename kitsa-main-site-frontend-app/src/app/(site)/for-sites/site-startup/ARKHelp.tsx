@@ -9,7 +9,7 @@ const ARKPatientCare = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
           {/* Left side content - normal layout for medium and large screens */}
           <div className="lg:col-span-6 flex-col justify-center p-6 hidden sm:flex">
-            <h3 className="text-h3 font-bold text-[#030405] dark:text-white leading-tight lg:leading-tight">
+            <h3 className="text-[32px] leading-[1.3] font-bold text-foreground dark:text-white leading-tight lg:leading-tight">
               How Can <span className="text-[#0057c2]">ARK Help</span>?
             </h3>
             <div className="mt-auto w-full flex justify-center mb-10">
@@ -26,7 +26,7 @@ const ARKPatientCare = () => {
 
           {/* Left side content for small screens - without button */}
           <div className="flex-col justify-center p-2 block sm:hidden">
-            <h4 className="text-h4 font-semibold text-[#030405] dark:text-white text-center leading-tight lg:leading-tight block sm:hidden">
+            <h4 className="text-2xl leading-[1.4] font-semibold text-foreground dark:text-white text-center leading-tight lg:leading-tight block sm:hidden">
               How Can <span className="text-[#0057c2]">ARK Help</span>?
             </h4>
             <div className="mt-auto w-full flex justify-end">
@@ -41,7 +41,7 @@ const ARKPatientCare = () => {
           {/* Right side content with checklist items - updated with shadow instead of border */}
           <div className="lg:col-span-6 flex flex-col justify-center space-y-4 order-2 lg:order-1 p-2">
             <div
-              className="bg-white flex items-start bg-white rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
+              className="bg-card flex items-start bg-card rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",
@@ -54,12 +54,12 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-body-lg text-[#030405]">
+              <p className="text-lg text-foreground">
                 Reach more patients by offering innovative therapies
               </p>
             </div>
             <div
-              className="bg-white flex items-start bg-white rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
+              className="bg-card flex items-start bg-card rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",
@@ -72,13 +72,13 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-body-lg text-[#030405]">
+              <p className="text-lg text-foreground">
                 Augment your team with trained trial personnel to run clinical
                 trials
               </p>
             </div>
             <div
-              className="bg-white flex items-start bg-white rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
+              className="bg-card flex items-start bg-card rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",
@@ -91,13 +91,13 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-body-lg text-[#030405]">
+              <p className="text-lg text-foreground">
                 Use automation and advanced patient engagement to accelerate
                 recruitment
               </p>
             </div>
             <div
-              className="bg-white flex items-start bg-white rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
+              className="bg-card flex items-start bg-card rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",
@@ -110,12 +110,12 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-body-lg text-[#030405]">
+              <p className="text-lg text-foreground">
                 Recommend trials based on your patient cohorts
               </p>
             </div>
             <div
-              className="bg-white flex items-start bg-white rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
+              className="bg-card flex items-start bg-card rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",
@@ -128,7 +128,7 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-body-lg text-[#030405]">
+              <p className="text-lg text-foreground">
                 Provide best practices and SOPs
               </p>
             </div>

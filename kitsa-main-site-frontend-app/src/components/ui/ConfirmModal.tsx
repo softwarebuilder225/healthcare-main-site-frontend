@@ -82,7 +82,7 @@ export interface ConfirmModalProps {
  *       <p>You are about to delete {selectedItems.length} items:</p>
  *       <ul className="list-disc list-inside mt-2 max-h-32 overflow-y-auto">
  *         {selectedItems.map(item => (
- *           <li key={item.id} className="text-sm text-gray-600">{item.name}</li>
+ *           <li key={item.id} className="text-sm text-muted-foreground">{item.name}</li>
  *         ))}
  *       </ul>
  *       <p className="mt-3 font-semibold text-red-600">This action cannot be undone.</p>
@@ -144,35 +144,35 @@ export default function ConfirmModal({
       tabIndex={-1}
     >
       <div
-        className={`bg-white rounded-lg max-w-md w-full overflow-hidden shadow-xl border border-gray-200 flex flex-col ${contentClassName}`}
+        className={`bg-card rounded-lg max-w-md w-full overflow-hidden shadow-xl border border-border flex flex-col ${contentClassName}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-modal-title"
         aria-describedby="confirm-modal-description"
       >
         {/* Modal Header */}
-        <div className="relative px-6 py-4 min-h-[72px] flex items-center border-b-2 border-gray-200 bg-white flex-shrink-0">
+        <div className="relative px-6 py-4 min-h-[72px] flex items-center border-b-2 border-border bg-card flex-shrink-0">
           <div className="flex items-center gap-3 w-full">
             {headerIcon && (
-              <div className="h-10 w-10 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 text-blue-600">
+              <div className="h-10 w-10 rounded-lg bg-primary/5 border border-primary/20 flex items-center justify-center shrink-0 text-primary">
                 {headerIcon}
               </div>
             )}
             <div className="min-w-0 flex-1 pr-10">
               <h2
                 id="confirm-modal-title"
-                className="tracking-tight text-lg font-semibold leading-tight text-gray-900"
+                className="tracking-tight text-lg font-semibold leading-tight text-foreground"
               >
                 {title}
               </h2>
               {subtitle && (
-                <p className="text-gray-500 text-sm mt-1 leading-snug">{subtitle}</p>
+                <p className="text-muted-foreground text-sm mt-1 leading-snug">{subtitle}</p>
               )}
             </div>
           </div>
           <button
             onClick={handleCancel}
-            className="absolute right-3 top-3 h-6 w-6 flex items-center justify-center rounded-full text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors focus:outline-none"
+            className="absolute right-3 top-3 h-6 w-6 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus:outline-none"
             disabled={loading}
             aria-label="Close modal"
           >
@@ -182,10 +182,10 @@ export default function ConfirmModal({
         </div>
 
         {/* Modal Content */}
-        <div className="p-6 bg-gray-100/50">
+        <div className="p-6 bg-muted/50">
           <div
             id="confirm-modal-description"
-            className="text-gray-700 leading-relaxed"
+            className="text-foreground leading-relaxed"
           >
             {typeof description === "string" ? (
               <p>{description}</p>
@@ -196,7 +196,7 @@ export default function ConfirmModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex flex-col-reverse sm:flex-row sm:justify-end items-center gap-2 px-6 py-4 min-h-[72px] border-t-2 border-gray-200 bg-white flex-shrink-0">
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end items-center gap-2 px-6 py-4 min-h-[72px] border-t-2 border-border bg-card flex-shrink-0">
           <Button
             type="button"
             onClick={handleCancel}

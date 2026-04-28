@@ -303,7 +303,7 @@ export default function VerifyEmailPage() {
           <>
             <div className="mb-8 text-center">
               <h2 className="text-2xl font-semibold mb-2">Set Your Password</h2>
-              <p className="text-gray-600">
+              <p className="text-muted-foreground">
                 Please create a secure password to complete your account setup.
               </p>
             </div>
@@ -335,7 +335,7 @@ export default function VerifyEmailPage() {
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors focus:outline-none"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors focus:outline-none"
                         aria-label={
                           showPassword ? "Hide password" : "Show password"
                         }
@@ -356,7 +356,7 @@ export default function VerifyEmailPage() {
                 {/* Password Requirements - Only show when focused or has content */}
                 {(isPasswordFocused || formData.password) && (
                   <div className="flex flex-col w-full">
-                    <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full animate-in fade-in duration-200">
+                    <div className="bg-background rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-muted-foreground w-full animate-in fade-in duration-200">
                       <ul className="space-y-3">
                         <li className="flex items-center gap-2">
                           {passwordLength ? (
@@ -452,8 +452,8 @@ export default function VerifyEmailPage() {
                   disabled={loading}
                   className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white ${
                     loading
-                      ? "bg-primary-400 cursor-not-allowed opacity-70"
-                      : "bg-primary-500 hover:bg-primary-600 active:bg-primary-700"
+                      ? "bg-primary/70 cursor-not-allowed opacity-70"
+                      : "bg-primary/80 hover:bg-primary active:bg-kitsa-navy"
                   }`}
                 >
                   {loading ? <Loader /> : "Set Password & Verify Email"}

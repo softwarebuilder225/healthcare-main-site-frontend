@@ -27,7 +27,7 @@ export default function CriteriaOrganizationsModal({
     const messageClasses = {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
+      info: "bg-primary/5 border-primary/20 text-kitsa-navy",
       "": "",
     };
 
@@ -39,7 +39,7 @@ export default function CriteriaOrganizationsModal({
         <button
           type="button"
           onClick={() => { setMessage(""); setMessageType(""); }}
-          className="absolute top-2 right-2 text-current hover:text-gray-600 rounded-sm"
+          className="absolute top-2 right-2 text-current hover:text-muted-foreground rounded-sm"
           aria-label="Close message"
         >✕</button>
       </div>
@@ -70,24 +70,24 @@ export default function CriteriaOrganizationsModal({
       {renderMessage()}
 
       {sourceItem.org_ids && sourceItem.org_ids.length > 0 ? (
-        <table className="min-w-full divide-y divide-gray-200">
+        <table className="min-w-full divide-y divide-border">
           <thead>
-            <tr className="bg-gray-50">
-              <th className="px-4 py-2 text-left text-sm text-gray-700 font-semibold">ID</th>
-              <th className="px-4 py-2 text-left text-sm text-gray-700 font-semibold">Name</th>
+            <tr className="bg-background">
+              <th className="px-4 py-2 text-left text-sm text-foreground font-semibold">ID</th>
+              <th className="px-4 py-2 text-left text-sm text-foreground font-semibold">Name</th>
             </tr>
           </thead>
           <tbody className="text-sm">
             {sourceItem.org_ids.map((item, idx) => (
-              <tr key={idx} className="hover:bg-gray-50 border-b border-gray-100">
-                <td className="px-4 py-2 text-gray-600">{item.id}</td>
-                <td className="px-4 py-2 text-gray-900">{item.name}</td>
+              <tr key={idx} className="hover:bg-background border-b border-border">
+                <td className="px-4 py-2 text-muted-foreground">{item.id}</td>
+                <td className="px-4 py-2 text-foreground">{item.name}</td>
               </tr>
             ))}
           </tbody>
         </table>
       ) : (
-        <p className="text-sm text-gray-500">No organizations assigned yet.</p>
+        <p className="text-sm text-muted-foreground">No organizations assigned yet.</p>
       )}
     </Modal>
   );

@@ -222,13 +222,13 @@ export default function DeliverableContextPage() {
           </div>
         ) : (
           <>
-            <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-xl p-6 mb-8 border border-blue-100">
+            <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-xl p-6 mb-8 border border-primary/20">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div className="flex-1">
-                  <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                  <h1 className="text-3xl font-bold text-foreground mb-2">
                     Deliverable context
                   </h1>
-                  <p className="text-gray-600 text-base leading-relaxed">
+                  <p className="text-muted-foreground text-base leading-relaxed">
                     Manage context for{" "}
                     {deliverableName || "this deliverable"} (types such as
                     background, rationale, or documentation).
@@ -259,14 +259,14 @@ export default function DeliverableContextPage() {
             </div>
 
             <div className="max-w-[95%] mx-auto">
-              <div className="grid grid-cols-12 gap-4 mb-4 pb-3 border-b border-gray-200">
+              <div className="grid grid-cols-12 gap-4 mb-4 pb-3 border-b border-border">
                 <div className="col-span-5">
-                  <label className="block text-sm font-semibold text-gray-900">
+                  <label className="block text-sm font-semibold text-foreground">
                     Type
                   </label>
                 </div>
                 <div className="col-span-6">
-                  <label className="block text-sm font-semibold text-gray-900">
+                  <label className="block text-sm font-semibold text-foreground">
                     Information
                   </label>
                 </div>

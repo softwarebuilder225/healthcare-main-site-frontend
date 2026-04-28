@@ -23,7 +23,7 @@ export function RichTextForm({
 }: RichTextFormProps) {
   return (
     <div>
-      <label className="block text-xs font-semibold text-gray-600 mb-1">
+      <label className="block text-xs font-semibold text-muted-foreground mb-1">
         {definition.label}
         {definition.required && <span className="text-red-400"> *</span>}
       </label>
@@ -47,7 +47,7 @@ export function RichTextDisplay({ value }: RichTextDisplayProps) {
   if (!value) return null;
   return (
     <div
-      className="post-content text-sm text-gray-700 leading-relaxed"
+      className="post-content text-sm text-foreground leading-relaxed"
       dangerouslySetInnerHTML={{ __html: value }}
     />
   );

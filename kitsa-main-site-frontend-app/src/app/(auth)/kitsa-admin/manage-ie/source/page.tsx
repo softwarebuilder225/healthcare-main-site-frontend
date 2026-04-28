@@ -175,7 +175,7 @@ export default function ManageIESourceDashboard() {
         <Link
           href={`#`}
           onClick={() => handleTrialClick(row.id)}
-          className="text-[#1677FF] hover:underline cursor-pointer font-normal"
+          className="text-primary hover:underline cursor-pointer font-normal"
         >
           {value}
         </Link>
@@ -284,7 +284,7 @@ export default function ManageIESourceDashboard() {
               title: "Show Organizations",
             },
             {
-              icon: <PlusOutlined className="text-blue-500" />,
+              icon: <PlusOutlined className="text-primary" />,
               onClick: () => {
                 setSelectedSourceItem(row);
                 setShowOrgUpdateModal(true);
@@ -607,22 +607,22 @@ export default function ManageIESourceDashboard() {
           title="Confirmation!"
           description={
             <div className="flex flex-col gap-4">
-              <p className="text-gray-800 text-sm">
+              <p className="text-foreground text-sm">
                 Are you sure you want to delete the trial{" "}
-                <span className="font-semibold text-gray-900">{selectedSourceItem.trial_id}</span>?
+                <span className="font-semibold text-foreground">{selectedSourceItem.trial_id}</span>?
                 <br />
-                <span className="text-gray-500 text-xs mt-1 block">This action cannot be undone.</span>
+                <span className="text-muted-foreground text-xs mt-1 block">This action cannot be undone.</span>
               </p>
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   id="delete-all-confirm"
                   type="checkbox"
-                  className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                  className="w-4 h-4 rounded border-border text-primary focus:ring-ring cursor-pointer"
                   onChange={(event) => {
                     setForceDelete(event.target.checked);
                   }}
                 />
-                <span className="text-sm text-gray-700">Also delete all related objects.</span>
+                <span className="text-sm text-foreground">Also delete all related objects.</span>
               </label>
             </div>
           }

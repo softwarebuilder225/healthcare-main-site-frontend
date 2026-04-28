@@ -32,12 +32,12 @@ function WorkflowStepper({ activeIndex, total }: { activeIndex: number; total: n
             const isActive = idx === activeIndex;
 
             const circleClass = isCompleted
-              ? "bg-primary-600 text-white border-primary-600"
+              ? "bg-primary text-white border-primary"
               : isActive
-                ? "bg-primary-600 text-white border-primary-600 shadow-sm"
-                : "bg-white text-gray-600 border-gray-300";
+                ? "bg-primary text-white border-primary shadow-sm"
+                : "bg-card text-muted-foreground border-border";
 
-            const connectorClass = isCompleted ? "bg-primary-600/20" : "bg-gray-200";
+            const connectorClass = isCompleted ? "bg-primary/20" : "bg-muted";
 
             return (
               <React.Fragment key={idx}>
@@ -73,8 +73,8 @@ function WorkflowStepper({ activeIndex, total }: { activeIndex: number; total: n
 function StepHeader({ heading, subheading }: { heading: string; subheading: string }) {
   return (
     <div className="col-span-12">
-      <div className="text-xl font-semibold text-gray-900">{heading}</div>
-      <div className="mt-1 text-sm text-gray-600">{subheading}</div>
+      <div className="text-xl font-semibold text-foreground">{heading}</div>
+      <div className="mt-1 text-sm text-muted-foreground">{subheading}</div>
     </div>
   );
 }
@@ -88,12 +88,12 @@ function PreviewDateInput({ required, value, onChange }: { required: boolean; va
         type="date"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-md border border-gray-300 px-4 py-3 pr-10 text-sm text-gray-900 outline-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+        className="w-full rounded-md border border-border px-4 py-3 pr-10 text-sm text-foreground outline-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
         required={required}
       />
       <button
         type="button"
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
         aria-label="Open date picker"
         onClick={(e) => {
           e.preventDefault();
@@ -122,12 +122,12 @@ function PreviewTimeInput({ required, value, onChange }: { required: boolean; va
         type="time"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-md border border-gray-300 px-4 py-3 pr-10 text-sm text-gray-900 outline-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+        className="w-full rounded-md border border-border px-4 py-3 pr-10 text-sm text-foreground outline-none [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
         required={required}
       />
       <button
         type="button"
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
         aria-label="Open time picker"
         onClick={(e) => {
           e.preventDefault();
@@ -167,17 +167,17 @@ function PreviewUpload({ label, required, value, onChange }: { label: string; re
 
       <button
         type="button"
-        className="h-28 w-28 rounded-lg border border-gray-200 bg-white flex items-center justify-center hover:bg-gray-50"
+        className="h-28 w-28 rounded-lg border border-border bg-card flex items-center justify-center hover:bg-background"
         onClick={() => inputRef.current?.click()}
         aria-label={fileName ? `Change file for ${label}` : `Upload file for ${label}`}
       >
-        <CloudUploadOutlined className="text-3xl text-gray-800" />
+        <CloudUploadOutlined className="text-3xl text-foreground" />
       </button>
 
       {fileName ? (
-        <div className="mt-2 text-xs text-gray-700 break-all">{fileName}</div>
+        <div className="mt-2 text-xs text-foreground break-all">{fileName}</div>
       ) : (
-        <div className="mt-2 text-xs text-gray-500">No file selected</div>
+        <div className="mt-2 text-xs text-muted-foreground">No file selected</div>
       )}
     </div>
   );
@@ -187,7 +187,7 @@ function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: Bui
   if (item.type === "divider") {
     return (
       <div className="py-2">
-        <hr className="border-gray-200" />
+        <hr className="border-border" />
       </div>
     );
   }
@@ -195,7 +195,7 @@ function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: Bui
   if (item.type === "textarea") {
     return (
       <textarea
-        className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none resize-none"
+        className="w-full rounded-md border border-border px-4 py-3 text-sm text-foreground outline-none resize-none"
         placeholder={item.placeholder}
         rows={4}
         required={item.required}
@@ -230,11 +230,11 @@ function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: Bui
     return (
       <div className="flex flex-col gap-3 py-1">
         {(item.items || ["Button 1", "Button 2"]).map((opt, idx) => (
-          <label key={opt} className="flex items-center gap-3 text-sm text-gray-900">
+          <label key={opt} className="flex items-center gap-3 text-sm text-foreground">
             <input
               type="radio"
               name={item.key}
-              className="h-4 w-4 border-gray-300"
+              className="h-4 w-4 border-border"
               required={item.required && idx === 0}
               checked={selected === opt}
               onChange={() => onChange(opt)}
@@ -251,10 +251,10 @@ function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: Bui
     return (
       <div className="py-1 space-y-4">
         {(item.items || ["Check 1", "Check 2"]).map((opt) => (
-          <label key={opt} className="flex items-center gap-4 text-sm text-gray-900">
+          <label key={opt} className="flex items-center gap-4 text-sm text-foreground">
             <input
               type="checkbox"
-              className="h-4 w-4 rounded border-gray-300"
+              className="h-4 w-4 rounded border-border"
               checked={selected.includes(opt)}
               onChange={(e) => {
                 const next = e.target.checked
@@ -284,7 +284,7 @@ function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: Bui
     return (
       <div className="relative">
         <select
-          className="w-full appearance-none rounded-md border border-gray-300 bg-white px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
+          className="w-full appearance-none rounded-md border border-border bg-card px-4 py-3 pr-10 text-sm text-foreground outline-none"
           value={selected}
           onChange={(e) => onChange(e.target.value)}
           required={item.required}
@@ -295,7 +295,7 @@ function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: Bui
             </option>
           ))}
         </select>
-        <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+        <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
           <DownOutlined style={{ fontSize: "12px" }} />
         </div>
       </div>
@@ -306,15 +306,15 @@ function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: Bui
     const checked = typeof value === "boolean" ? value : false;
     return (
       <div className="py-1">
-        <label className="flex items-center gap-4 text-sm text-gray-900">
+        <label className="flex items-center gap-4 text-sm text-foreground">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-gray-300"
+            className="h-4 w-4 rounded border-border"
             required={item.required}
             checked={checked}
             onChange={(e) => onChange(e.target.checked)}
           />
-          <span className="text-gray-700">{item.placeholder || "Place Holder Text"}</span>
+          <span className="text-foreground">{item.placeholder || "Place Holder Text"}</span>
         </label>
       </div>
     );
@@ -334,7 +334,7 @@ function PreviewControl({ item, value, onChange }: { item: BuiltItem; value: Bui
   return (
     <input
       type={item.type === "text_field" && item.inputType === "number" ? "number" : "text"}
-      className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none"
+      className="w-full rounded-md border border-border px-4 py-3 text-sm text-foreground outline-none"
       placeholder={item.placeholder}
       required={item.required}
       value={typeof value === "string" ? value : ""}
@@ -471,11 +471,11 @@ export function FormPreviewModal({
     >
       <div className="px-6 py-6">
         {steps.length === 0 ? (
-          <div className="text-sm text-gray-600">
+          <div className="text-sm text-muted-foreground">
             No workflow steps yet. Add a workflow step to preview.
           </div>
         ) : !activeStep ? (
-          <div className="text-sm text-gray-600">No step selected.</div>
+          <div className="text-sm text-muted-foreground">No step selected.</div>
         ) : activeStep.items.length === 0 ? (
           <div>
             <div className="grid grid-cols-12 gap-4">
@@ -484,7 +484,7 @@ export function FormPreviewModal({
               </div>
               <StepHeader heading={activeStep.heading} subheading={activeStep.subheading} />
             </div>
-            <div className="mt-6 text-sm text-gray-600">No fields in this step.</div>
+            <div className="mt-6 text-sm text-muted-foreground">No fields in this step.</div>
           </div>
         ) : (
           <form
@@ -535,7 +535,7 @@ export function FormPreviewModal({
                     }`}
                 >
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-[12rem,minmax(0,1fr)] sm:items-start sm:gap-6">
-                    <div className="text-sm font-semibold text-gray-900 whitespace-normal break-words leading-snug sm:pr-2">
+                    <div className="text-sm font-semibold text-foreground whitespace-normal break-words leading-snug sm:pr-2">
                       {item.label}
                       {item.required ? <span className="text-red-600"> *</span> : null}
                     </div>
@@ -552,7 +552,7 @@ export function FormPreviewModal({
                       />
 
                       {item.description ? (
-                        <div className="mt-2 text-sm text-gray-600">{item.description}</div>
+                        <div className="mt-2 text-sm text-muted-foreground">{item.description}</div>
                       ) : null}
                     </div>
                   </div>

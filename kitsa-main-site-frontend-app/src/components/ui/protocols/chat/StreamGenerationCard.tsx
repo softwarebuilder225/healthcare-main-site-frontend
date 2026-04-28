@@ -14,7 +14,7 @@ function StatusIcon({ status }: { status: StageStatus }) {
       );
     case "in_progress":
       return (
-        <span className="inline-block w-3.5 h-3.5 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
+        <span className="inline-block w-3.5 h-3.5 border-2 border-primary/50 border-t-transparent rounded-full animate-spin" />
       );
     case "warning":
       return (
@@ -34,7 +34,7 @@ function StatusIcon({ status }: { status: StageStatus }) {
       );
     default:
       return (
-        <span className="inline-block w-3.5 h-3.5 rounded-full border-2 border-gray-300" />
+        <span className="inline-block w-3.5 h-3.5 rounded-full border-2 border-border" />
       );
   }
 }
@@ -50,9 +50,9 @@ function SectionRow({ section }: { section: GenerationSection }) {
     <div className="py-0.5 pl-5">
       <div className="flex items-center gap-2">
         <StatusIcon status={section.status} />
-        <span className="text-xs text-gray-600 flex-1 truncate">{section.name}</span>
+        <span className="text-xs text-muted-foreground flex-1 truncate">{section.name}</span>
         {section.confidence !== undefined && section.status === "completed" && (
-          <span className="text-[10px] text-gray-400">{Math.round(section.confidence * 100)}%</span>
+          <span className="text-[10px] text-muted-foreground">{Math.round(section.confidence * 100)}%</span>
         )}
         {section.status === "warning" && hasUncertainDetails && (
           <button
@@ -110,13 +110,13 @@ function StageRow({ stage }: { stage: GenerationStage }) {
   return (
     <div>
       <div
-        className={`flex items-center gap-2 py-1 ${hasSections ? "cursor-pointer hover:bg-gray-50 rounded px-1 -mx-1" : ""}`}
+        className={`flex items-center gap-2 py-1 ${hasSections ? "cursor-pointer hover:bg-background rounded px-1 -mx-1" : ""}`}
         onClick={hasSections ? () => setOpen((v) => !v) : undefined}
       >
         <StatusIcon status={stage.status} />
-        <span className="text-sm font-medium text-gray-700 flex-1">{stage.label}</span>
+        <span className="text-sm font-medium text-foreground flex-1">{stage.label}</span>
         {stage.confidence !== undefined && (
-          <span className="text-xs text-gray-400">{Math.round(stage.confidence * 100)}% confidence</span>
+          <span className="text-xs text-muted-foreground">{Math.round(stage.confidence * 100)}% confidence</span>
         )}
         {stage.issuesCount !== undefined && stage.issuesCount > 0 && (
           <span className="text-xs text-amber-600">{stage.issuesCount} issue{stage.issuesCount !== 1 ? "s" : ""}</span>
@@ -129,7 +129,7 @@ function StageRow({ stage }: { stage: GenerationStage }) {
             fill="none"
             stroke="currentColor"
             strokeWidth={2}
-            className={`text-gray-400 transition-transform ${open ? "rotate-180" : ""}`}
+            className={`text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
           >
             <path d="M6 9l6 6 6-6" />
           </svg>
@@ -149,9 +149,9 @@ function StageRow({ stage }: { stage: GenerationStage }) {
 
 function ProgressBar({ pct }: { pct: number }) {
   return (
-    <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+    <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
       <div
-        className="h-full bg-blue-500 rounded-full transition-all duration-500"
+        className="h-full bg-primary rounded-full transition-all duration-500"
         style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
       />
     </div>
@@ -260,7 +260,7 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
         ? "text-red-700 bg-red-50 border-red-200"
         : status === "awaiting_user"
           ? "text-amber-700 bg-amber-50 border-amber-200"
-          : "text-blue-700 bg-blue-50 border-blue-200";
+          : "text-primary bg-primary/5 border-primary/20";
 
   const headerLabel =
     status === "complete"
@@ -279,14 +279,14 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
     ) : status === "awaiting_user" ? (
       <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-600 animate-pulse">Input needed</span>
     ) : status === "running" ? (
-      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-600">Working…</span>
+      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">Working…</span>
     ) : null;
 
   return (
-    <div className="my-3 mx-0.5 rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden text-sm">
+    <div className="my-3 mx-0.5 rounded-xl border border-border bg-card shadow-sm overflow-hidden text-sm">
       {/* Progress bar strip (running / awaiting only) */}
       {status !== "complete" && status !== "error" && status !== "idle" && (
-        <div className="h-0.5 bg-blue-500 transition-all duration-700" style={{ width: `${progressPct}%` }} />
+        <div className="h-0.5 bg-primary transition-all duration-700" style={{ width: `${progressPct}%` }} />
       )}
 
       {/* Header */}
@@ -318,7 +318,7 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
       {/* Generation tool calls (grouped by tool name) */}
       {groupedToolCalls.length > 0 && (
         <div className="px-4 pb-3 space-y-1.5">
-          <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">
+          <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
             Tool Calls
           </p>
           {groupedToolCalls.map((toolCall) => (
@@ -388,7 +388,7 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
                       }
                       rows={2}
                       placeholder="Type your answer..."
-                      className="w-full rounded-md border border-amber-200 bg-white px-2.5 py-2 text-xs text-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 resize-none"
+                      className="w-full rounded-md border border-amber-200 bg-card px-2.5 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring focus:border-ring resize-none"
                     />
                   ) : (
                     <div className="flex gap-2">
@@ -400,7 +400,7 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
                         className={`px-3 py-1 rounded-md text-xs font-medium border transition-colors ${
                           answers[question] === "confirm"
                             ? "bg-green-600 text-white border-green-600"
-                            : "bg-white text-green-700 border-green-300 hover:bg-green-50"
+                            : "bg-card text-green-700 border-green-300 hover:bg-green-50"
                         }`}
                       >
                         Confirm
@@ -413,7 +413,7 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
                         className={`px-3 py-1 rounded-md text-xs font-medium border transition-colors ${
                           answers[question] === "reject"
                             ? "bg-red-600 text-white border-red-600"
-                            : "bg-white text-red-700 border-red-300 hover:bg-red-50"
+                            : "bg-card text-red-700 border-red-300 hover:bg-red-50"
                         }`}
                       >
                         Reject
@@ -429,7 +429,7 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
                 type="button"
                 onClick={handleAnswerSubmit}
                 disabled={!allAnswered || !onAnswerSubmit || isSubmittingAnswers}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-md text-xs font-medium transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-md text-xs font-medium transition-colors"
               >
                 {isSubmittingAnswers ? (
                   <span className="inline-block w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -449,7 +449,7 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
             <button
               type="button"
               onClick={onRetry}
-              className="mt-2 text-xs text-blue-600 hover:underline"
+              className="mt-2 text-xs text-primary hover:underline"
             >
               Retry generation →
             </button>
@@ -463,7 +463,7 @@ function StreamGenerationCard({ state, onDownload, onRetry, onAnswerSubmit }: Pr
           <button
             type="button"
             onClick={() => s3Key && onDownload?.(s3Key, documentUrl)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary text-white rounded-lg text-xs font-medium transition-colors"
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

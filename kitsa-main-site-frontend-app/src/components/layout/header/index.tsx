@@ -336,7 +336,7 @@ const Header: React.FC = () => {
       setSignInMessage={setSignInMessage}
     >
       <header
-        className={`header fixed top-0 z-50 w-full bg-[#f3f4f6] border-b border-gray-200/40 ${headerHeight}`}
+        className={`header fixed top-0 z-50 w-full bg-[#f3f4f6] border-b border-border/40 ${headerHeight}`}
         style={{ boxShadow: "none" }}
       >
         <div className="h-full flex items-center">
@@ -355,7 +355,7 @@ const Header: React.FC = () => {
                   size="medium"
                   onClick={handleClickSiteFinder}
                   variant="secondary"
-                  className="text-white bg-[#007BFF] hover:bg-[#1677ff]"
+                  className="text-white bg-primary hover:bg-primary"
                 />
               </div>
             )}
@@ -369,7 +369,7 @@ const Header: React.FC = () => {
                     size="medium"
                     onClick={handleClickSiteFinder}
                     variant="secondary"
-                    className="text-white bg-[#007BFF] hover:bg-[#1677ff]"
+                    className="text-white bg-primary hover:bg-primary"
                   />
                 </div>
               )}

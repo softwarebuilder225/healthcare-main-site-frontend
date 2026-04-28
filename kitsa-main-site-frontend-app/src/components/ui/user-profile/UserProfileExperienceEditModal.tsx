@@ -44,7 +44,7 @@ function combineDate(year: string, month: string): string {
 }
 
 const selectClass =
-  "w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500";
+  "w-full border border-border rounded-md px-3 py-2 text-sm bg-card text-foreground focus:outline-none focus:ring-1 focus:ring-ring focus:border-primary";
 
 function MonthYearPicker({
   label,
@@ -389,7 +389,7 @@ export default function UserProfileExperienceEditModal({
       size="lg"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
-      bodyClassName="p-6 bg-gray-100"
+      bodyClassName="p-6 bg-muted"
       footer={
         <div className="flex flex-row justify-end gap-3">
           <Button
@@ -428,7 +428,7 @@ export default function UserProfileExperienceEditModal({
             return (
               <div
                 key={item.id}
-                className="rounded-xl border border-gray-200 bg-white p-5 relative space-y-4 shadow-sm"
+                className="rounded-xl border border-border bg-card p-5 relative space-y-4 shadow-sm"
               >
                 {/* Header row */}
                 <div className="flex items-center justify-between -mb-1">
@@ -556,7 +556,7 @@ export default function UserProfileExperienceEditModal({
         <button
           type="button"
           onClick={handleAddItem}
-          className="mt-4 flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-semibold transition-colors w-full justify-center border-2 border-dashed border-gray-300 rounded-xl py-2.5 bg-white hover:bg-gray-50"
+          className="mt-4 flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-semibold transition-colors w-full justify-center border-2 border-dashed border-border rounded-xl py-2.5 bg-card hover:bg-background"
         >
           <PlusOutlined style={{ fontSize: "14px" }} />
           Add another experience

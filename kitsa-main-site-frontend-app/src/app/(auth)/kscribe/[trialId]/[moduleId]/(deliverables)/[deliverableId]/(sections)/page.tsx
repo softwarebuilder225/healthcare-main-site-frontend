@@ -77,7 +77,7 @@ export default function MyTrialDeliverableSectionsPage() {
         return (
           <Link
             href={sectionPath}
-            className="inline-flex items-center justify-center whitespace-nowrap border border-solid text-secondary-900 bg-white hover:bg-secondary-50 active:bg-secondary-100 border-gray-300 rounded-full shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] transition-all duration-500 ease-in-out px-[10px] py-[3px] text-[0.825rem]"
+            className="inline-flex items-center justify-center whitespace-nowrap border border-solid text-foreground bg-card hover:bg-muted active:bg-muted border-border rounded-full shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] transition-all duration-500 ease-in-out px-[10px] py-[3px] text-[0.825rem]"
           >
             {row.title}
           </Link>
@@ -417,7 +417,7 @@ export default function MyTrialDeliverableSectionsPage() {
 
           {/* Divider */}
           <div className="col-span-12">
-            <hr className="border-gray-300 my-3" />
+            <hr className="border-border my-3" />
           </div>
 
           {/* Conditions Section */}
@@ -426,7 +426,7 @@ export default function MyTrialDeliverableSectionsPage() {
               Array.isArray(myTrialDetails?.conditions) && (
                 <div className="flex items-start gap-2">
                   <div className="flex-shrink-0">
-                    <h6 className="text-sm font-medium text-gray-900 whitespace-nowrap">
+                    <h6 className="text-sm font-medium text-foreground whitespace-nowrap">
                       Conditions:
                     </h6>
                   </div>
@@ -443,7 +443,7 @@ export default function MyTrialDeliverableSectionsPage() {
                           />
                         ))}
                       {myTrialDetails.conditions.length > 15 && (
-                        <span className="text-xs text-gray-500">
+                        <span className="text-xs text-muted-foreground">
                           +{myTrialDetails.conditions.length - 15} more
                         </span>
                       )}

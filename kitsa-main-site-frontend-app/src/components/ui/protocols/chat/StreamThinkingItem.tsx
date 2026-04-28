@@ -21,7 +21,7 @@ function StreamThinkingItem({ content, isStreaming }: Props) {
         <button
           type="button"
           onClick={() => (hasContent && !isStreaming ? setOpen((v) => !v) : undefined)}
-          className="flex items-center gap-2 py-1 text-xs text-gray-500 hover:text-gray-800 transition-colors"
+          className="flex items-center gap-2 py-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           {isStreaming ? (
             <span className="inline-block w-3.5 h-3.5 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
@@ -44,8 +44,8 @@ function StreamThinkingItem({ content, isStreaming }: Props) {
         </button>
 
         {open && hasContent && (
-          <div className="ml-[22px] mt-1.5 pl-4 border-l-2 border-gray-200">
-            <p className="text-xs text-gray-500 leading-relaxed whitespace-pre-wrap">{content}</p>
+          <div className="ml-[22px] mt-1.5 pl-4 border-l-2 border-border">
+            <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">{content}</p>
           </div>
         )}
       </div>

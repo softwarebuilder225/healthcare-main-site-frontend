@@ -138,13 +138,13 @@ export default function ContactInfo({
         <div className="flex flex-col gap-3 sm:gap-4 w-full mb-4 sm:mb-6">
           {/* Email */}
           {currentUser?.email && (
-            <div className="flex items-start gap-3 text-gray-700">
-              <span className="bg-blue-50 rounded-[8px] w-[32px] h-[32px] sm:w-[38px] sm:h-[38px] flex items-center justify-center flex-shrink-0">
-                <MailOutlined className="text-sm sm:text-lg text-blue-500" />
+            <div className="flex items-start gap-3 text-foreground">
+              <span className="bg-primary/5 rounded-[8px] w-[32px] h-[32px] sm:w-[38px] sm:h-[38px] flex items-center justify-center flex-shrink-0">
+                <MailOutlined className="text-sm sm:text-lg text-primary" />
               </span>
               <div className="flex flex-col min-w-0 flex-1">
-                <span className="text-xs text-gray-500 font-medium">Email</span>
-                <span className="text-xs sm:text-sm font-medium text-link-300 break-all">
+                <span className="text-xs text-muted-foreground font-medium">Email</span>
+                <span className="text-xs sm:text-sm font-medium text-foreground break-all">
                   {currentUser.email}
                 </span>
               </div>
@@ -153,13 +153,13 @@ export default function ContactInfo({
 
           {/* Phone */}
           {profile.phone_primary && (
-            <div className="flex items-start gap-3 text-gray-700">
-              <span className="bg-blue-50 rounded-[8px] w-[32px] h-[32px] sm:w-[38px] sm:h-[38px] flex items-center justify-center flex-shrink-0">
-                <PhoneOutlined className="text-sm sm:text-lg text-blue-500" />
+            <div className="flex items-start gap-3 text-foreground">
+              <span className="bg-primary/5 rounded-[8px] w-[32px] h-[32px] sm:w-[38px] sm:h-[38px] flex items-center justify-center flex-shrink-0">
+                <PhoneOutlined className="text-sm sm:text-lg text-primary" />
               </span>
               <div className="flex flex-col min-w-0 flex-1">
-                <span className="text-xs text-gray-500 font-medium">Phone</span>
-                <span className="text-xs sm:text-sm font-medium text-link-300">
+                <span className="text-xs text-muted-foreground font-medium">Phone</span>
+                <span className="text-xs sm:text-sm font-medium text-foreground">
                   {profile.phone_primary}
                 </span>
               </div>
@@ -168,15 +168,15 @@ export default function ContactInfo({
 
           {/* Location */}
           {profile.city && profile.state && profile.country && (
-            <div className="flex items-start gap-3 text-gray-700">
-              <span className="bg-blue-50 rounded-[8px] w-[32px] h-[32px] sm:w-[38px] sm:h-[38px] flex items-center justify-center flex-shrink-0">
-                <EnvironmentOutlined className="text-sm sm:text-lg text-blue-500" />
+            <div className="flex items-start gap-3 text-foreground">
+              <span className="bg-primary/5 rounded-[8px] w-[32px] h-[32px] sm:w-[38px] sm:h-[38px] flex items-center justify-center flex-shrink-0">
+                <EnvironmentOutlined className="text-sm sm:text-lg text-primary" />
               </span>
               <div className="flex flex-col min-w-0 flex-1">
-                <span className="text-xs text-gray-500 font-medium">
+                <span className="text-xs text-muted-foreground font-medium">
                   Location
                 </span>
-                <span className="text-xs sm:text-sm font-medium text-link-300">
+                <span className="text-xs sm:text-sm font-medium text-foreground">
                   {profile.city}, {profile.state},{" "}
                   {getCountryNameFromCode(profile.country)}
                 </span>

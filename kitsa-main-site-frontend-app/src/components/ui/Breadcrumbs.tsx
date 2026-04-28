@@ -33,18 +33,18 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
                 {link.to ? (
                   <Link
                     href={link.to}
-                    className="text-[0.875rem] font-medium text-[#1677FF]"
+                    className="text-[0.875rem] font-medium text-primary"
                   >
                     {link.title}
                   </Link>
                 ) : (
-                  <h6 className="text-[0.875rem] font-medium text-[#8C8C8C]">
+                  <h6 className="text-[0.875rem] font-medium text-muted-foreground">
                     {link.title}
                   </h6>
                 )}
               </li>
               {index < links.length - 1 && (
-                <li aria-hidden="true" className="text-[#8C8C8C]">
+                <li aria-hidden="true" className="text-muted-foreground">
                   &gt;
                 </li>
               )}
@@ -56,7 +56,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
       {/* Heading */}
       {heading && (
         <div className="flex flex-wrap items-end justify-between gap-3 gap-y-2">
-          <h2 className="text-xl font-medium text-[#262626]">{heading}</h2>
+          <h2 className="text-xl font-medium text-foreground">{heading}</h2>
           {headingActions ? (
             <div className="flex flex-shrink-0 flex-wrap items-center justify-end gap-2">
               {headingActions}
@@ -67,7 +67,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
 
       {/* Subheading */}
       {subheading && (
-        <div className="text-sm font-bold text-[#595959]">
+        <div className="text-sm font-bold text-muted-foreground">
           {subheading}
         </div>
       )}

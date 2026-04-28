@@ -31,10 +31,10 @@ const AIwithHuman = () => {
       <div className="container mx-auto px-6">
         {/* Header */}
         <div className="text-center mb-16">
-          <h2 className="text-2xl md:text-4xl font-bold text-gray-900 mb-4">
+          <h2 className="text-2xl md:text-4xl font-bold text-foreground mb-4">
             AI with a Human Touch
           </h2>
-          <p className="text-base md:text-lg font-semibold text-gray-600 max-w-3xl mx-auto">
+          <p className="text-base md:text-lg font-semibold text-muted-foreground max-w-3xl mx-auto">
             Our AI & experts dig through the data, you focus on engaging the patients
           </p>
         </div>
@@ -42,10 +42,10 @@ const AIwithHuman = () => {
         <div className="grid grid-cols-1 lg:grid-cols-1 items-center">
           {/* Left side content */}
           <div className="space-y-6">
-            <p className="text-gray-700 leading-relaxed">
+            <p className="text-foreground leading-relaxed">
               Kitsa's Pre-Screener analyzes structured EHR data, diagnostic reports, eFaxes, scanned documents, and any other unstructured formats to deliver clear, actionable insights that accelerate trial screening. Pre-Screener also makes it easy to streamline and manage patient referrals from multiple provider sources, reducing manual effort and ensuring no eligible patient slips through the cracks.
             </p>
-            <p className="text-gray-700 leading-relaxed">
+            <p className="text-foreground leading-relaxed">
               Beyond automation, a second layer of support is available through our experienced CRC team, who help fine-tune referrals and validate matches. It's the cutting-edge automation with a human in the loop that empowers your team to screen smarter and move faster.
             </p>
           </div>
@@ -65,9 +65,9 @@ const AIwithHuman = () => {
                     }`}
                 >
                   <div
-                    className={`border border-gray-200 rounded-3xl p-6 text-left transition-all duration-300 ease-in-out h-40 flex flex-col justify-between ${hoveredCard === index
-                      ? "shadow-lg transform scale-105 bg-white"
-                      : "bg-white"
+                    className={`border border-border rounded-3xl p-6 text-left transition-all duration-300 ease-in-out h-40 flex flex-col justify-between ${hoveredCard === index
+                      ? "shadow-lg transform scale-105 bg-card"
+                      : "bg-card"
                       }`}
                     style={{
                       transformOrigin: "50% 50% 0px",
@@ -76,7 +76,7 @@ const AIwithHuman = () => {
                     <div className="mb-4">
                       <IconComponent className="w-8 h-8 text-cyan-500" />
                     </div>
-                    <h3 className="text-lg font-semibold text-blue-900 leading-tight flex-1 flex items-end">
+                    <h3 className="text-lg font-semibold text-kitsa-navy leading-tight flex-1 flex items-end">
                       {card.title}
                     </h3>
                   </div>

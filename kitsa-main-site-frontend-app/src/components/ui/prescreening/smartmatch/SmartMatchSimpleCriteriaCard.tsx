@@ -83,7 +83,7 @@ export default function SmartMatchSimpleCriteriaCard({
               rows={2}
               value={notes}
               onChange={(e) => onChangeNotes(e.target.value)}
-              className={editableNotes ? "bg-gray-50" : "bg-transparent"}
+              className={editableNotes ? "bg-background" : "bg-transparent"}
             />
           </div>
         </div>

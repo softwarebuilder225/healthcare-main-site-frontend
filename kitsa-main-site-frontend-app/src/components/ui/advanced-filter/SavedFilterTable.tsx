@@ -101,7 +101,7 @@ const SavedFilterTable: React.FC<SavedFilterTableProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">Saved Filters</h2>
+          <h2 className="text-xl font-semibold text-foreground">Saved Filters</h2>
         </div>
         <div className="flex items-center gap-4">
           <DebouncedInput
@@ -120,14 +120,14 @@ const SavedFilterTable: React.FC<SavedFilterTableProps> = ({
             {filteredQueries.map((query) => (
               <div
                 key={query.id}
-                className="p-4 rounded-lg bg-gray-50 border border-gray-200 hover:bg-gray-100 transition-colors"
+                className="p-4 rounded-lg bg-background border border-border hover:bg-muted transition-colors"
               >
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-lg font-bold text-gray-900 mb-2">
+                    <h3 className="text-lg font-bold text-foreground mb-2">
                       {query.query_title}
                     </h3>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-muted-foreground">
                       {query.query_display}
                     </p>
                   </div>
@@ -146,7 +146,7 @@ const SavedFilterTable: React.FC<SavedFilterTableProps> = ({
                       disabled={isDeleting}
                       endIcon={<EditOutlined />}
                       size="small"
-                      className="bg-white hover:bg-gray-50"
+                      className="bg-card hover:bg-background"
                       noGap={true}
                     />
                     <Button
@@ -159,7 +159,7 @@ const SavedFilterTable: React.FC<SavedFilterTableProps> = ({
                       disabled={isDeleting}
                       endIcon={<DeleteOutlined />}
                       size="small"
-                      className="bg-white hover:bg-gray-50 text-red-600 hover:text-red-700"
+                      className="bg-card hover:bg-background text-red-600 hover:text-red-700"
                       noGap={true}
                     />
                   </div>
@@ -168,7 +168,7 @@ const SavedFilterTable: React.FC<SavedFilterTableProps> = ({
             ))}
           </div>
         ) : (
-          <div className="p-[16px] rounded-lg bg-gray-50 border border-gray-200 text-center">
+          <div className="p-[16px] rounded-lg bg-background border border-border text-center">
             <p className="text-[#212121] text-sm">
               {searchValue
                 ? "No saved filters found matching your search"

@@ -17,7 +17,7 @@ export default function SmartMatchDetailLinkCell({
   return (
     <Link
       href={link}
-      className="text-[#1677FF] hover:underline cursor-pointer font-medium"
+      className="text-primary hover:underline cursor-pointer font-medium"
     >
       {name}
     </Link>

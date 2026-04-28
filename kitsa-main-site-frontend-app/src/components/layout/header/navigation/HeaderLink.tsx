@@ -122,7 +122,7 @@ const HeaderLink: React.FC<{
             level === 0
               ? `absolute ${
                   align === "right" ? "right-0" : "left-0"
-                } mt-2 min-w-52 w-max max-w-80 bg-white border border-slate-200 shadow-lg rounded-lg transition-opacity duration-300 z-50`
+                } mt-2 min-w-52 w-max max-w-80 bg-card border border-slate-200 shadow-lg rounded-lg transition-opacity duration-300 z-50`
               : "transition-all duration-300 overflow-hidden"
           } ${submenuOpen ? "opacity-100 visible" : "opacity-0 invisible"}`}
           style={

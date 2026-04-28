@@ -337,7 +337,7 @@ const Signin: React.FC<SigninProps> = ({
       />
 
       <span className="z-1 relative my-8 block text-center before:content-[''] before:absolute before:h-px before:w-40% before:bg-dark_border before:bg-opacity-60 before:left-0 before:top-3 after:content-[''] after:absolute after:h-px after:w-40% after:bg-dark_border after:bg-opacity-60 after:top-3 after:right-0">
-        <span className="text-body-secondary relative z-10 inline-block px-3 text-base text-black dark:text-white">
+        <span className="text-base-secondary relative z-10 inline-block px-3 text-base text-black dark:text-white">
           OR
         </span>
       </span>
@@ -394,11 +394,11 @@ const Signin: React.FC<SigninProps> = ({
 
       <button
         onClick={handleForgotPasswordClick}
-        className="mb-2 inline-block text-body text-secondary-900 hover:text-[#0057c2] dark:hover:text-[#0057c2]"
+        className="mb-2 inline-block text-base text-foreground hover:text-[#0057c2] dark:hover:text-[#0057c2]"
       >
         Forgot Password?
       </button>
-      <p className="text-body text-secondary-900">
+      <p className="text-base text-foreground">
         Not a member yet?{" "}
         <button
           className="text-primary font-medium hover:underline"

@@ -101,11 +101,11 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
           className={twMerge(
             "px-4 py-2 text-left cursor-pointer rounded-md transition-colors",
             isFocused
-              ? "bg-blue-50 text-blue-700"
+              ? "bg-primary/5 text-primary"
               : isSelected
-              ? "bg-blue-100 text-blue-900 font-semibold"
-              : "bg-white text-gray-900",
-            "hover:bg-blue-100 hover:text-blue-900"
+              ? "bg-primary/10 text-kitsa-navy font-semibold"
+              : "bg-card text-foreground",
+            "hover:bg-primary/10 hover:text-kitsa-navy"
           )}
         >
           {renderOption ? renderOption(data) : data.label}
@@ -235,7 +235,7 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
       <components.MenuList {...props}>
         {props.children}
         {menuFooter ? (
-          <div className="px-3 py-2 border-t border-gray-100">
+          <div className="px-3 py-2 border-t border-border">
             {menuFooter}
           </div>
         ) : null}
@@ -245,7 +245,7 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
     return (
       <div className={`${fullWidth ? "w-full" : ""}`}>
         {label && (
-          <label className="block text-sm text-link-100 mb-1">{label}</label>
+          <label className="block text-sm text-muted-foreground mb-1">{label}</label>
         )}
         <ReactSelect
           ref={ref}
@@ -275,7 +275,7 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
         {helperText && (
           <p
             className={`mt-1 text-sm ${
-              error ? "text-red-600" : "text-gray-500"
+              error ? "text-red-600" : "text-muted-foreground"
             }`}
           >
             {helperText}

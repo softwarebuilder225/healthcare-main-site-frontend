@@ -871,25 +871,25 @@ export default function ManageOrgProfilePage() {
     return (
       <div className="w-full space-y-5 animate-pulse">
         {/* Header card skeleton */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-md p-5">
+        <div className="bg-card rounded-xl border border-border shadow-md p-5">
           <div className="flex items-center gap-5">
-            <div className="w-20 h-20 rounded-xl bg-gray-200 flex-shrink-0" />
+            <div className="w-20 h-20 rounded-xl bg-muted flex-shrink-0" />
             <div className="flex-1 space-y-2">
-              <div className="h-5 bg-gray-200 rounded w-48" />
-              <div className="h-4 bg-gray-100 rounded w-32" />
-              <div className="h-4 bg-gray-100 rounded w-64" />
+              <div className="h-5 bg-muted rounded w-48" />
+              <div className="h-4 bg-muted rounded w-32" />
+              <div className="h-4 bg-muted rounded w-64" />
             </div>
           </div>
         </div>
         {/* Tab bar skeleton */}
-        <div className="bg-white rounded-xl border border-gray-200 h-11 w-48" />
+        <div className="bg-card rounded-xl border border-border h-11 w-48" />
         {/* Content cards skeleton */}
         {[240, 180].map((h, i) => (
-          <div key={i} className="bg-white rounded-xl border border-gray-200 shadow-md p-6 space-y-3">
-            <div className="h-4 bg-gray-200 rounded w-28" />
-            <div className="h-3 bg-gray-100 rounded w-full" />
-            <div className="h-3 bg-gray-100 rounded w-5/6" />
-            <div className="h-3 bg-gray-100 rounded w-4/6" />
+          <div key={i} className="bg-card rounded-xl border border-border shadow-md p-6 space-y-3">
+            <div className="h-4 bg-muted rounded w-28" />
+            <div className="h-3 bg-muted rounded w-full" />
+            <div className="h-3 bg-muted rounded w-5/6" />
+            <div className="h-3 bg-muted rounded w-4/6" />
           </div>
         ))}
       </div>
@@ -934,7 +934,7 @@ export default function ManageOrgProfilePage() {
               orgDetails?.profile_photo_medium_url ||
               orgDetails?.profile_photo_thumbnail_url ||
               orgDetails?.logo_url ? (
-              <div className="w-20 h-20 rounded-xl overflow-hidden relative border border-gray-200">
+              <div className="w-20 h-20 rounded-xl overflow-hidden relative border border-border">
                 <ProfileImage
                   src={
                     logoPreviewUrl ||
@@ -1060,23 +1060,23 @@ export default function ManageOrgProfilePage() {
 
       {/* Google Maps — collapsible panel, toggled from profile header */}
       {showMapsPanel && (
-        <div className="bg-white border border-secondary-200 rounded-xl overflow-hidden mb-3">
-          <div className="flex items-center justify-between px-4 py-2.5 bg-secondary-50 border-b border-secondary-200">
+        <div className="bg-card border border-border rounded-xl overflow-hidden mb-3">
+          <div className="flex items-center justify-between px-4 py-2.5 bg-muted border-b border-border">
             <div className="flex items-center gap-2">
-              <Icon icon="tabler:map-pin" className="w-4 h-4 text-website-100" />
-              <span className="text-sm font-medium text-website-100">Import from Google Maps</span>
+              <Icon icon="tabler:map-pin" className="w-4 h-4 text-kitsa-navy" />
+              <span className="text-sm font-medium text-kitsa-navy">Import from Google Maps</span>
             </div>
             <button
               type="button"
               onClick={() => { setShowMapsPanel(false); setGoogleMapsLink(""); setGoogleMapsLinkError(""); }}
-              className="p-1.5 rounded-md text-secondary-400 hover:text-secondary-600 hover:bg-secondary-100 transition-colors"
+              className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
               aria-label="Close import panel"
             >
               <Icon icon="tabler:x" className="w-4 h-4" />
             </button>
           </div>
           <div className="p-4">
-            <p className="text-sm text-secondary-500 mb-3">
+            <p className="text-sm text-muted-foreground mb-3">
               Pull your location, hours, and photos directly from your Google Maps listing.
             </p>
             <div className="flex flex-col sm:flex-row items-end gap-3 w-full">
@@ -1115,14 +1115,14 @@ export default function ManageOrgProfilePage() {
       <div
         role="tablist"
         aria-label="Organization sections"
-        className="inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6"
+        className="inline-flex items-center bg-card border border-border rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6"
       >
         <button
           role="tab"
           {...a11yProps(0)}
           aria-selected={activeTab === 0}
           onClick={() => setActiveTab(0)}
-          className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === 0 ? "text-blue-600 bg-blue-50 shadow-sm" : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+          className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === 0 ? "text-primary bg-primary/5 shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-background"
             }`}
         >
           <Icon icon="tabler:info-circle" className="w-4 h-4" />
@@ -1134,12 +1134,12 @@ export default function ManageOrgProfilePage() {
             {...a11yProps(1)}
             aria-selected={activeTab === 1}
             onClick={() => setActiveTab(1)}
-            className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === 1 ? "text-blue-600 bg-blue-50 shadow-sm" : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+            className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === 1 ? "text-primary bg-primary/5 shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-background"
               }`}
           >
             <Icon icon="tabler:building-hospital" className="w-4 h-4" />
             Sites
-            <span className={`text-xs px-1.5 py-0.5 rounded-full leading-none ${activeTab === 1 ? "bg-blue-100 text-blue-600" : "bg-gray-200 text-gray-600"
+            <span className={`text-xs px-1.5 py-0.5 rounded-full leading-none ${activeTab === 1 ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
               }`}>
               {orgSites.length}
             </span>
@@ -1162,17 +1162,17 @@ export default function ManageOrgProfilePage() {
 
         {/* Key Contacts Section */}
         <ProfileCard>
-          <div className="px-4 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+          <div className="px-4 pt-5 pb-3 flex items-center justify-between border-b border-border">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-                <Icon icon="tabler:users" className="w-4 h-4 text-blue-500" />
+              <div className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center flex-shrink-0">
+                <Icon icon="tabler:users" className="w-4 h-4 text-primary" />
               </div>
-              <h3 className="text-[14px] font-semibold text-gray-800">Key Contacts</h3>
+              <h3 className="text-[14px] font-semibold text-foreground">Key Contacts</h3>
             </div>
             <button
               type="button"
               onClick={() => setIsKeyContactModalOpen(true)}
-              className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-1.5 text-muted-foreground hover:text-muted-foreground hover:bg-muted rounded-lg transition-colors"
               title="Edit key contacts"
               aria-label="Edit key contacts"
             >
@@ -1183,7 +1183,7 @@ export default function ManageOrgProfilePage() {
             {primaryContactsList
               .filter((c) => c.name || c.role || c.email || c.phone)
               .map((contact, index) => (
-                <div key={`primary-${index}`} className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200 shadow-sm">
+                <div key={`primary-${index}`} className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border shadow-sm">
                   <div className="w-9 h-9 rounded-[7px] bg-[#133882] flex items-center justify-center text-white text-[13px] font-bold flex-shrink-0">
                     {getInitials(contact.name || "?")}
                   </div>
@@ -1203,7 +1203,7 @@ export default function ManageOrgProfilePage() {
             {secondaryContactsList
               .filter((c) => c.name || c.role || c.email || c.phone)
               .map((contact, index) => (
-                <div key={`secondary-${index}`} className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200 shadow-sm">
+                <div key={`secondary-${index}`} className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border shadow-sm">
                   <div className="w-9 h-9 rounded-[7px] bg-[#133882] flex items-center justify-center text-white text-[13px] font-bold flex-shrink-0">
                     {getInitials(contact.name || "?")}
                   </div>
@@ -1223,15 +1223,15 @@ export default function ManageOrgProfilePage() {
             {primaryContactsList.filter((c) => c.name || c.role || c.email || c.phone).length === 0 &&
               secondaryContactsList.filter((c) => c.name || c.role || c.email || c.phone).length === 0 && (
                 <div className="flex flex-col items-center py-6 gap-2 text-center">
-                  <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mb-1">
-                    <Icon icon="tabler:users" className="w-5 h-5 text-gray-400" />
+                  <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center mb-1">
+                    <Icon icon="tabler:users" className="w-5 h-5 text-muted-foreground" />
                   </div>
-                  <p className="text-sm font-medium text-gray-500">No contacts added yet</p>
-                  <p className="text-xs text-gray-400">Add a primary contact so coordinators and sponsors know who to reach.</p>
+                  <p className="text-sm font-medium text-muted-foreground">No contacts added yet</p>
+                  <p className="text-xs text-muted-foreground">Add a primary contact so coordinators and sponsors know who to reach.</p>
                   <button
                     type="button"
                     onClick={() => setIsKeyContactModalOpen(true)}
-                    className="mt-2 text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
+                    className="mt-2 text-xs text-primary hover:text-primary font-medium transition-colors"
                   >
                     + Add contact
                   </button>

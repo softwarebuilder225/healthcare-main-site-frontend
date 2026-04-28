@@ -6,8 +6,8 @@ import type {
 } from "@/types/post-template";
 
 const BG_COLOR_MAP: Record<string, { bg: string; border: string; label: string }> = {
-  gray: { bg: "bg-gray-50", border: "border-gray-200", label: "text-gray-800" },
-  blue: { bg: "bg-blue-50", border: "border-blue-100", label: "text-blue-900" },
+  gray: { bg: "bg-background", border: "border-border", label: "text-foreground" },
+  blue: { bg: "bg-primary/5", border: "border-primary/20", label: "text-kitsa-navy" },
   green: { bg: "bg-green-50", border: "border-green-100", label: "text-green-900" },
   orange: { bg: "bg-orange-50", border: "border-orange-100", label: "text-orange-900" },
   red: { bg: "bg-red-50", border: "border-red-100", label: "text-red-900" },
@@ -16,11 +16,11 @@ const BG_COLOR_MAP: Record<string, { bg: string; border: string; label: string }
   pink: { bg: "bg-pink-50", border: "border-pink-100", label: "text-pink-900" },
   amber: { bg: "bg-amber-50", border: "border-amber-100", label: "text-amber-900" },
 };
-const DEFAULT_BG = { bg: "bg-white", border: "border-transparent", label: "text-gray-800" };
+const DEFAULT_BG = { bg: "bg-card", border: "border-transparent", label: "text-foreground" };
 
 const VALUE_COLOR_MAP: Record<string, string> = {
-  gray: "text-gray-600",
-  blue: "text-blue-600",
+  gray: "text-muted-foreground",
+  blue: "text-primary",
   green: "text-green-600",
   orange: "text-orange-500",
   red: "text-red-500",
@@ -31,7 +31,7 @@ const VALUE_COLOR_MAP: Record<string, string> = {
 };
 
 const inputCls =
-  "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:bg-gray-50";
+  "w-full border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent disabled:opacity-50 disabled:bg-background";
 
 // ── Form ─────────────────────────────────────────────────────────────────────
 
@@ -56,13 +56,13 @@ export function MetricRowForm({
 
   return (
     <div>
-      <label className="block text-xs font-semibold text-gray-600 mb-1">
+      <label className="block text-xs font-semibold text-muted-foreground mb-1">
         {definition.label}
       </label>
       <div className="grid grid-cols-3 gap-3">
         {cfg.metrics.map((m) => (
           <div key={m.key}>
-            <label className="text-xs text-gray-500 mb-1 block">
+            <label className="text-xs text-muted-foreground mb-1 block">
               {m.label}
             </label>
             <input
@@ -104,7 +104,7 @@ export function MetricRowDisplay({
             key={m.key}
             className={`flex-1 text-center rounded-lg py-3 px-2 border shadow-sm ${cardStyle.bg} ${cardStyle.border}`}
           >
-            <p className={`text-2xl font-bold ${m.valueColor ? (VALUE_COLOR_MAP[m.valueColor] ?? m.valueColor) : "text-blue-600"}`}>
+            <p className={`text-2xl font-bold ${m.valueColor ? (VALUE_COLOR_MAP[m.valueColor] ?? m.valueColor) : "text-primary"}`}>
               {value[m.key]}
             </p>
             <p className={`text-xs mt-0.5 ${cardStyle.label} opacity-70`}>{m.label}</p>

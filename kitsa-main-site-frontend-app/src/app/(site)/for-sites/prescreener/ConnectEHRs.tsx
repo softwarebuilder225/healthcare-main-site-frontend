@@ -30,7 +30,7 @@ const ConnectEHRs: React.FC = () => {
       <div className="container mx-auto px-6">
         {/* Header */}
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
             We connect to most EHRs
           </h2>
         </div>
@@ -70,14 +70,14 @@ const ConnectEHRs: React.FC = () => {
         {/* Call to Action Section */}
       </div>
       <div className="flex items-center justify-center left-0 right-0 md:absolute md:bottom-[-60px] z-10 px-6">
-        <div className="bg-blue-50 rounded-3xl p-8 md:p-12 mx-auto max-w-5xl w-full">
+        <div className="bg-card rounded-3xl p-8 md:p-12 mx-auto max-w-5xl w-full shadow-[0px_8px_40px_0px_rgba(0,0,0,0.12)]">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
             {/* Left side - Content */}
             <div className="flex-1 text-center lg:text-left">
-              <h3 className="text-xl md:text-3xl font-bold text-blue-900 mb-4">
+              <h3 className="text-xl md:text-3xl font-bold text-kitsa-navy mb-4">
                 No More Overlooked Patients!
               </h3>
-              <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+              <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
                 Join leading clinical research sites who are already
                 accelerating their patient recruitment with Kitsa's Pre-Screener
               </p>
@@ -89,7 +89,7 @@ const ConnectEHRs: React.FC = () => {
                 onClick={() =>
                   window.open("https://meet.kitsa.com/prescreen-demo", "_blank")
                 }
-                className="bg-blue-500 text-white font-medium px-8 py-2 md:py-4 rounded-full hover:bg-blue-600 transition-colors duration-200 text-base md:text-lg"
+                className="bg-primary text-white font-medium px-8 py-2 md:py-4 rounded-full hover:bg-primary transition-colors duration-200 text-base md:text-lg"
               >
                 Schedule a Demo
               </button>

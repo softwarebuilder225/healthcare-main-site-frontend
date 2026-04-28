@@ -20,7 +20,7 @@ function StageRow({
   onRemove: (stage: PipelineStageDefinition) => void;
 }) {
   return (
-    <tr className="hover:bg-gray-50">
+    <tr className="hover:bg-background">
       <td className="px-4 py-2">{stage.stage_id}</td>
       <td className="px-4 py-2" title={stage.stage_description}>
         {stage.stage_name}
@@ -29,7 +29,7 @@ function StageRow({
         <ActionCell
           buttons={[
             {
-              icon: <EditOutlined className="text-blue-500" />,
+              icon: <EditOutlined className="text-primary" />,
               onClick: () => onEdit(stage),
               ariaLabel: "edit-pipeline-definition",
             },
@@ -47,9 +47,9 @@ function StageRow({
 
 export default function StageTable({ stages, onEdit, onRemove }: Props) {
   return (
-    <table className="min-w-full divide-y divide-gray-200 rounded-[16px] border border-[#F6F6F6] bg-white">
+    <table className="min-w-full divide-y divide-border rounded-[16px] border border-[#F6F6F6] bg-card">
       <thead>
-        <tr className="bg-[#F6F6F6]">
+        <tr className="bg-muted">
           <th className="px-4 py-2 text-left text-sm font-bold">ID</th>
           <th className="px-4 py-2 text-left text-sm font-bold">Name</th>
           <th className="px-4 py-2 text-left text-sm font-bold">Actions</th>

@@ -83,7 +83,7 @@ export default function MyTrialDataHubPage({
       renderCell: (row: HubRow) => (
         <button
           type="button"
-          className="text-sm text-[#1677ff] hover:underline font-medium"
+          className="text-sm text-primary hover:underline font-medium"
           onClick={() => handleOpenDocument(row)}
         >
           {row.title}
@@ -133,7 +133,7 @@ export default function MyTrialDataHubPage({
       accessor: "category",
       sortable: true,
       renderCell: (row: HubRow) => (
-        <span className="text-sm text-gray-800">{row.category}</span>
+        <span className="text-sm text-foreground">{row.category}</span>
       ),
     },
     {
@@ -141,7 +141,7 @@ export default function MyTrialDataHubPage({
       accessor: "source",
       sortable: true,
       renderCell: (row: HubRow) => (
-        <span className="text-sm text-gray-800">{row.source}</span>
+        <span className="text-sm text-foreground">{row.source}</span>
       ),
     },
     {
@@ -203,7 +203,7 @@ export default function MyTrialDataHubPage({
       accessor: "file_size_bytes",
       sortable: false,
       renderCell: (row: HubRow) => (
-        <span className="text-sm text-gray-600">
+        <span className="text-sm text-muted-foreground">
           {formatFileSize(row.file_size_bytes)}
         </span>
       ),
@@ -283,10 +283,10 @@ export default function MyTrialDataHubPage({
           <nav className="flex space-x-1 overflow-x-auto" aria-label="Tabs">
             <button
               type="button"
-              className="whitespace-nowrap py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 border-blue-500 text-blue-600"
+              className="whitespace-nowrap py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 border-primary text-primary"
             >
               All Data
-              <span className="ml-2 text-xs text-blue-500">
+              <span className="ml-2 text-xs text-primary">
                 ({hubPagination.total})
               </span>
             </button>
@@ -307,7 +307,7 @@ export default function MyTrialDataHubPage({
           </div>
         ) : (
           <div className="space-y-6">
-            <section className="border border-gray-200 rounded-lg p-4 mt-4">
+            <section className="border border-border rounded-lg p-4 mt-4">
               <Table
                 id="document-hub-table-all"
                 columns={hubColumnsAll}

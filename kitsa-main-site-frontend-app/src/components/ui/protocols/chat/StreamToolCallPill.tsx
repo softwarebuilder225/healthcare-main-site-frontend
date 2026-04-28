@@ -21,28 +21,28 @@ export function StreamToolCallPill({ toolCall }: Props) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 py-1 text-xs text-gray-500 hover:text-gray-800 transition-colors"
+        className="flex items-center gap-2 py-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
       >
         <ChevronRight
           className={`h-3.5 w-3.5 transition-transform duration-200 flex-shrink-0 ${open ? "rotate-90" : ""}`}
         />
-        <span className="text-gray-400">{icon}</span>
+        <span className="text-muted-foreground">{icon}</span>
         <span className="font-medium">{label}</span>
         {toolCall.isComplete ? (
           <Check className="h-3.5 w-3.5 text-green-500 flex-shrink-0" />
         ) : (
-          <span className="inline-block w-3 h-3 border-2 border-gray-400 border-t-transparent rounded-full animate-spin flex-shrink-0" />
+          <span className="inline-block w-3 h-3 border-2 border-border border-t-transparent rounded-full animate-spin flex-shrink-0" />
         )}
       </button>
 
       {open && (
-        <div className="ml-[22px] mt-1.5 pl-4 border-l-2 border-gray-200">
+        <div className="ml-[22px] mt-1.5 pl-4 border-l-2 border-border">
           {toolCall.isComplete ? (
-            <p className="text-xs text-gray-500 leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto">
+            <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto">
               {toolCall.result || <span className="italic">No content</span>}
             </p>
           ) : (
-            <p className="text-xs text-gray-400 italic">Waiting for result…</p>
+            <p className="text-xs text-muted-foreground italic">Waiting for result…</p>
           )}
         </div>
       )}

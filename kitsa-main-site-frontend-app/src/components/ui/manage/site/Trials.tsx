@@ -76,7 +76,7 @@ const PaginationControls: React.FC<{
           </span>
           <div className="relative flex items-center h-[36px]">
             <select
-              className="border border-gray-300 rounded-[48px] px-4 py-1 text-sm appearance-none pr-7 focus:outline-none h-[36px]"
+              className="border border-border rounded-[48px] px-4 py-1 text-sm appearance-none pr-7 focus:outline-none h-[36px]"
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
               style={{ textAlignLast: "center" }}
@@ -104,7 +104,7 @@ const PaginationControls: React.FC<{
               max={totalPages}
               value={goto}
               onChange={(e) => setGoto(Number(e.target.value))}
-              className="h-[36px] text-sm rounded-[48px] text-center no-spinner border border-gray-300 px-4 focus:outline-none"
+              className="h-[36px] text-sm rounded-[48px] text-center no-spinner border border-border px-4 focus:outline-none"
             />
           </form>
         </div>
@@ -405,11 +405,11 @@ export default function Trials({ profileId }: TrialsProps) {
 
       {/* Header Section */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 px-2">
-        <h3 className="text-[#133882] font-semibold text-base">
+        <h3 className="text-kitsa-navy font-semibold text-base">
           Clinical Trials
         </h3>
         {filteredTrials.length > 0 && (
-          <div className="text-sm text-[#3E3E3E] flex items-center">
+          <div className="text-sm text-foreground flex items-center">
             Showing 1 - {Math.min(filteredTrials.length, trialPageSize)} of{" "}
             {filteredTrials.length}
           </div>
@@ -447,7 +447,7 @@ export default function Trials({ profileId }: TrialsProps) {
           )}
         </>
       ) : (
-        <div className="text-center py-8 text-gray-500 px-2.5">
+        <div className="text-center py-8 text-muted-foreground px-2.5">
           <p>No trials found matching the selected filters</p>
         </div>
       )}

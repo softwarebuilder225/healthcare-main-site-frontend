@@ -37,24 +37,24 @@ export default function UserProfileEducation({
       {editable && (
         <button
           onClick={() => setEditEducationOpen?.(true)}
-          className="absolute top-4 right-4 p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors z-10"
+          className="absolute top-4 right-4 p-1.5 rounded-lg text-muted-foreground hover:text-muted-foreground hover:bg-muted transition-colors z-10"
           title="Edit Education"
         >
           <EditOutlined style={{ fontSize: "15px" }} />
         </button>
       )}
-      <div className="px-6 pt-5 pb-3 flex items-center gap-2 border-b border-gray-100">
-        <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-          <GraduationCap className="h-4 w-4 text-blue-500" />
+      <div className="px-6 pt-5 pb-3 flex items-center gap-2 border-b border-border">
+        <div className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center flex-shrink-0">
+          <GraduationCap className="h-4 w-4 text-primary" />
         </div>
-        <h3 className="text-[14px] font-semibold text-gray-800">Education</h3>
+        <h3 className="text-[14px] font-semibold text-foreground">Education</h3>
       </div>
       <div className="px-6 py-4 flex flex-col gap-3">
         {educations.length ? (
           educations.map((edu, i) => (
             <div key={edu.id ?? i} className="flex gap-3 pt-3 border-t border-[#f1f4f9] first:border-t-0 first:pt-0">
               {/* Year badge — no icon */}
-              <div className="text-[11px] font-bold text-[#133882] min-w-[36px] text-right pt-[3px] flex-shrink-0">
+              <div className="text-[11px] font-bold text-kitsa-navy min-w-[36px] text-right pt-[3px] flex-shrink-0">
                 {edu.end_year ? edu.end_year.split("-")[0] : edu.start_year?.split("-")[0] ?? ""}
               </div>
               {/* Content */}
@@ -90,15 +90,15 @@ export default function UserProfileEducation({
           ))
         ) : (
           <div className="flex flex-col items-center py-6 gap-2 text-center">
-            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mb-1">
-              <GraduationCap className="h-5 w-5 text-gray-400" />
+            <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center mb-1">
+              <GraduationCap className="h-5 w-5 text-muted-foreground" />
             </div>
-            <p className="text-sm font-medium text-gray-500">No education added yet</p>
-            <p className="text-xs text-gray-400">Add your academic background and degrees.</p>
+            <p className="text-sm font-medium text-muted-foreground">No education added yet</p>
+            <p className="text-xs text-muted-foreground">Add your academic background and degrees.</p>
             {editable && (
               <button
                 onClick={() => setEditEducationOpen?.(true)}
-                className="mt-2 text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
+                className="mt-2 text-xs text-primary hover:text-primary font-medium transition-colors"
               >
                 + Add education
               </button>

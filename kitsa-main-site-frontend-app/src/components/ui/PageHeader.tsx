@@ -44,7 +44,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({
     <div className={className}>
       {/* Card */}
       <div
-        className={`mb-4 overflow-hidden rounded-xl border border-gray-200/60 bg-white shadow-sm ${cardClassName}`}
+        className={`mb-4 overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm ${cardClassName}`}
       >
         {/* Gradient accent bar */}
         {accentBar && (
@@ -56,11 +56,11 @@ const PageHeader: React.FC<PageHeaderProps> = ({
           {/* Left: label + title + meta */}
           <div className="min-w-0 flex-1">
             {label && (
-              <p className="text-[11px] font-medium uppercase tracking-wider text-gray-500">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 {label}
               </p>
             )}
-            <h1 className="mt-1 text-lg font-semibold leading-snug text-gray-900">
+            <h1 className="mt-1 text-lg font-semibold leading-snug text-foreground">
               {title}
             </h1>
             {meta && (

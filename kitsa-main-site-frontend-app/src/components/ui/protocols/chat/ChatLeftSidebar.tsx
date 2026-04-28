@@ -22,13 +22,13 @@ type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
 function ResourceIcon({ subtype }: { subtype: string }) {
   const lower = subtype.toLowerCase();
-  if (lower.includes("protocol")) return <ExperimentOutlined className="text-blue-500 text-sm flex-shrink-0" />;
+  if (lower.includes("protocol")) return <ExperimentOutlined className="text-primary text-sm flex-shrink-0" />;
   if (lower.includes("literature")) return <BookOutlined className="text-amber-600 text-sm flex-shrink-0" />;
   if (lower.includes("clinical") || lower === "ctgov") return <LinkOutlined className="text-violet-500 text-sm flex-shrink-0" />;
   if (lower.includes("research")) return <SearchOutlined className="text-green-600 text-sm flex-shrink-0" />;
   if (lower.includes("data hub") || lower === "data_hub") return <DatabaseOutlined className="text-indigo-500 text-sm flex-shrink-0" />;
-  if (lower.includes("document") || lower.includes("synopsis")) return <FileTextOutlined className="text-gray-500 text-sm flex-shrink-0" />;
-  return <FileOutlined className="text-gray-400 text-sm flex-shrink-0" />;
+  if (lower.includes("document") || lower.includes("synopsis")) return <FileTextOutlined className="text-muted-foreground text-sm flex-shrink-0" />;
+  return <FileOutlined className="text-muted-foreground text-sm flex-shrink-0" />;
 }
 
 interface ConversationSidebarProps {
@@ -137,17 +137,17 @@ export default function ConversationSidebar({
 
   return (
     <div
-      className={`fixed lg:relative inset-y-0 left-0 z-50 lg:z-auto bg-white border-r border-gray-200 transform transition-all duration-300 ease-in-out ${showOnMobile ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+      className={`fixed lg:relative inset-y-0 left-0 z-50 lg:z-auto bg-card border-r border-border transform transition-all duration-300 ease-in-out ${showOnMobile ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         } ${leftSidebarCollapsed ? "lg:w-16" : "lg:w-80"} w-80 h-full`}
     >
       <div className="flex flex-col h-full overflow-hidden">
         {/* Sidebar Header */}
-        <div className="h-[65px] flex items-center justify-between px-4 border-b border-gray-200 flex-shrink-0">
+        <div className="h-[65px] flex items-center justify-between px-4 border-b border-border flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
               <button
                 onClick={() => setLeftSidebarCollapsed(!leftSidebarCollapsed)}
-                className="p-3 rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
+                className="p-3 rounded-lg transition-colors duration-200 text-primary hover:text-primary hover:bg-primary/5"
                 title="Toggle Sidebar"
               >
                 <svg
@@ -169,7 +169,7 @@ export default function ConversationSidebar({
               </button>
             </div>
             {!leftSidebarCollapsed && (
-              <h3 className="text-sm font-semibold text-gray-900">Resources</h3>
+              <h3 className="text-sm font-semibold text-foreground">Resources</h3>
             )}
           </div>
 
@@ -177,7 +177,7 @@ export default function ConversationSidebar({
             {!leftSidebarCollapsed && (
               <button
                 onClick={() => setLeftSidebarCollapsed(true)}
-                className="hidden lg:flex p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
+                className="hidden lg:flex p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors duration-200"
                 title="Hide sidebar"
               >
                 <svg
@@ -194,7 +194,7 @@ export default function ConversationSidebar({
             )}
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="lg:hidden p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
+              className="lg:hidden p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors duration-200"
             >
               <CloseOutlined className="text-sm" />
             </button>
@@ -214,26 +214,26 @@ export default function ConversationSidebar({
           >
             {resourcesLoading ? (
               <div className="flex flex-col items-center text-center">
-                <LoadingOutlined className="text-blue-500 animate-spin mb-1" />
-                <div className="text-[10px] text-gray-500">Loading...</div>
+                <LoadingOutlined className="text-primary animate-spin mb-1" />
+                <div className="text-[10px] text-muted-foreground">Loading...</div>
               </div>
             ) : datahubItems.length + kbItems.length > 0 ? (
               <div className="text-center">
-                <DatabaseOutlined className="text-blue-500 mb-1" />
-                <div className="text-xs text-gray-500 font-medium">
+                <DatabaseOutlined className="text-primary mb-1" />
+                <div className="text-xs text-muted-foreground font-medium">
                   {datahubItems.length + kbItems.length}
                 </div>
               </div>
             ) : null}
 
             <>
-              <div className="w-6 border-t border-gray-200" />
+              <div className="w-6 border-t border-border" />
               {loading ? (
-                <LoadingOutlined className="text-blue-500 animate-spin" />
+                <LoadingOutlined className="text-primary animate-spin" />
               ) : conversations.length > 0 ? (
                 <div className="text-center">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full mb-1 mx-auto" />
-                  <div className="text-xs text-gray-500 font-medium">
+                  <div className="w-2 h-2 bg-primary rounded-full mb-1 mx-auto" />
+                  <div className="text-xs text-muted-foreground font-medium">
                     {conversations.length}
                   </div>
                 </div>
@@ -253,8 +253,8 @@ export default function ConversationSidebar({
                   <button
                     onClick={() => { setResourceTab("datahub"); setSearchQuery(""); }}
                     className={`flex-1 py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${resourceTab === "datahub"
-                        ? "bg-blue-100 text-blue-700 border border-blue-200"
-                        : "text-gray-600 hover:bg-gray-100"
+                        ? "bg-primary/10 text-primary border border-primary/20"
+                        : "text-muted-foreground hover:bg-muted"
                       }`}
                   >
                     Data Hub
@@ -262,8 +262,8 @@ export default function ConversationSidebar({
                   <button
                     onClick={() => { setResourceTab("kb"); setSearchQuery(""); }}
                     className={`flex-1 py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${resourceTab === "kb"
-                        ? "bg-blue-100 text-blue-700 border border-blue-200"
-                        : "text-gray-600 hover:bg-gray-100"
+                        ? "bg-primary/10 text-primary border border-primary/20"
+                        : "text-muted-foreground hover:bg-muted"
                       }`}
                   >
                     Knowledge Base
@@ -271,13 +271,13 @@ export default function ConversationSidebar({
                 </div>
 
                 <div className="relative">
-                  <SearchOutlined className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none" />
+                  <SearchOutlined className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground text-xs pointer-events-none" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search resources..."
-                    className="w-full pl-7 pr-3 py-1.5 text-xs border border-gray-200 rounded-md bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 placeholder-gray-400"
+                    className="w-full pl-7 pr-3 py-1.5 text-xs border border-border rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-ring focus:border-ring placeholder-muted-foreground"
                   />
                 </div>
               </div>
@@ -286,19 +286,19 @@ export default function ConversationSidebar({
               <div ref={resourcesScrollRef} className="flex-1 overflow-y-auto min-h-0 px-3 pb-2">
                 {resourcesLoading && activeItems.length === 0 ? (
                   <div className="text-center py-6">
-                    <LoadingOutlined className="text-lg text-gray-400 mb-2 animate-spin" />
-                    <p className="text-xs text-gray-500">Loading resources...</p>
+                    <LoadingOutlined className="text-lg text-muted-foreground mb-2 animate-spin" />
+                    <p className="text-xs text-muted-foreground">Loading resources...</p>
                   </div>
                 ) : filteredItems.length === 0 ? (
                   <div className="text-center py-6">
-                    <FileOutlined className="text-2xl text-gray-300 mb-2" />
-                    <p className="text-xs text-gray-500">
+                    <FileOutlined className="text-2xl text-border mb-2" />
+                    <p className="text-xs text-muted-foreground">
                       {searchQuery ? "No results found" : "No items yet"}
                     </p>
                   </div>
                 ) : (
                   <>
-                    <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 px-1 pt-1">
+                    <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-1 px-1 pt-1">
                       {resourceTab === "datahub" ? "Internal Resources" : "External Resources"}
                     </p>
                     <div className="space-y-0.5">
@@ -320,17 +320,17 @@ export default function ConversationSidebar({
                                 onOpenDatahubItem?.(item);
                               }
                             }}
-                            className={`flex items-start gap-2.5 px-2 py-2 rounded-lg hover:bg-gray-50 group transition-colors ${isClickable ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"}`}
+                            className={`flex items-start gap-2.5 px-2 py-2 rounded-lg hover:bg-background group transition-colors ${isClickable ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"}`}
                             title={isClickable ? `Click to open: ${item.title}` : `Drag to attach: ${item.title}`}
                           >
                             <div className="mt-0.5">
                               <ResourceIcon subtype={item.subtype} />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className={`text-xs font-medium truncate leading-tight ${isClickable ? "text-blue-600 group-hover:text-blue-800 group-hover:underline" : "text-gray-700 group-hover:text-blue-700"}`}>
+                              <p className={`text-xs font-medium truncate leading-tight ${isClickable ? "text-primary group-hover:text-kitsa-navy group-hover:underline" : "text-foreground group-hover:text-primary"}`}>
                                 {item.title}
                               </p>
-                              <p className="text-[10px] text-gray-400 leading-tight mt-0.5">
+                              <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">
                                 {item.subtype}
                                 {item.nct_id && <span className="ml-1">· {item.nct_id}</span>}
                                 {item.date && <span className="ml-1">· {item.date}</span>}
@@ -346,7 +346,7 @@ export default function ConversationSidebar({
 
                     {resourcesLoading && activeItems.length > 0 && (
                       <div className="flex justify-center py-2">
-                        <LoadingOutlined className="text-gray-400 animate-spin text-sm" />
+                        <LoadingOutlined className="text-muted-foreground animate-spin text-sm" />
                       </div>
                     )}
                   </>
@@ -355,18 +355,18 @@ export default function ConversationSidebar({
             </div>
 
             {/* ── Conversations Pane (fixed 30% height at bottom) ── */}
-            <div className="h-[30%] flex flex-col border-t border-gray-200 min-h-0">
+            <div className="h-[30%] flex flex-col border-t border-border min-h-0">
 
               {/* Sticky conversations header */}
-              <div className="flex-shrink-0 flex items-center justify-between px-4 py-2.5 bg-white">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
+              <div className="flex-shrink-0 flex items-center justify-between px-4 py-2.5 bg-card">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                   Conversations
                 </p>
                 {setShowStartModal && (
                   <button
                     onClick={() => setShowStartModal(true)}
                     disabled={loading || disableNewChat}
-                    className="p-1 rounded hover:bg-gray-100 text-gray-500 hover:text-blue-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     title="New chat"
                   >
                     <PlusOutlined className="text-xs" />
@@ -378,13 +378,13 @@ export default function ConversationSidebar({
               <div className="flex-1 overflow-y-auto min-h-0">
                 {loading ? (
                   <div className="text-center py-4 px-4">
-                    <LoadingOutlined className="text-lg text-gray-400 mb-1 animate-spin" />
-                    <p className="text-xs text-gray-500">Initializing Agent...</p>
+                    <LoadingOutlined className="text-lg text-muted-foreground mb-1 animate-spin" />
+                    <p className="text-xs text-muted-foreground">Initializing Agent...</p>
                   </div>
                 ) : conversations.length === 0 ? (
                   <div className="text-center py-4 px-4">
-                    <RobotOutlined className="text-xl text-gray-300 mb-1" />
-                    <p className="text-xs text-gray-500">No conversations yet</p>
+                    <RobotOutlined className="text-xl text-border mb-1" />
+                    <p className="text-xs text-muted-foreground">No conversations yet</p>
                   </div>
                 ) : (
                   <div className="px-2 pb-2 space-y-0.5">
@@ -395,13 +395,13 @@ export default function ConversationSidebar({
                           key={conv.conversation_id}
                           onClick={() => onSelectConversation(conv)}
                           className={`w-full text-left px-3 py-2 rounded-lg transition-colors group relative cursor-pointer ${isActive
-                              ? "bg-blue-50 border border-blue-200"
-                              : "hover:bg-gray-50"
+                              ? "bg-primary/5 border border-primary/20"
+                              : "hover:bg-background"
                             }`}
                         >
                           <div className="flex items-center justify-between mb-0.5">
                             <span
-                              className={`text-xs font-medium truncate pr-7 ${isActive ? "text-blue-900" : "text-gray-900"
+                              className={`text-xs font-medium truncate pr-7 ${isActive ? "text-kitsa-navy" : "text-foreground"
                                 }`}
                             >
                               {conv.title || `Chat #${index + 1}`}
@@ -409,21 +409,21 @@ export default function ConversationSidebar({
                             <div className="flex items-center gap-1 flex-shrink-0">
                               <button
                                 onClick={(e) => handleDelete(e, conv)}
-                                className="p-0.5 rounded hover:bg-red-100 text-gray-400 hover:text-red-600 transition-colors"
+                                className="p-0.5 rounded hover:bg-red-100 text-muted-foreground hover:text-red-600 transition-colors"
                                 title="Delete conversation"
                               >
                                 <DeleteOutlined className="text-[10px]" />
                               </button>
                               {isActive && (
-                                <div className="w-1.5 h-1.5 bg-blue-500 rounded-full flex-shrink-0" />
+                                <div className="w-1.5 h-1.5 bg-primary rounded-full flex-shrink-0" />
                               )}
                             </div>
                           </div>
                           <div className="flex items-center justify-between">
-                            <span className={`text-[10px] ${isActive ? "text-blue-600" : "text-gray-500"}`}>
+                            <span className={`text-[10px] ${isActive ? "text-primary" : "text-muted-foreground"}`}>
                               {conv.message_count} messages
                             </span>
-                            <span className={`text-[10px] ${isActive ? "text-blue-500" : "text-gray-400"}`}>
+                            <span className={`text-[10px] ${isActive ? "text-primary" : "text-muted-foreground"}`}>
                               {formatRelativeTime(conv.last_updated)}
                             </span>
                           </div>

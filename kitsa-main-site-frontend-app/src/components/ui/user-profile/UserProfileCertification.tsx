@@ -17,13 +17,13 @@ export default function UserProfileCErtification({
     <ProfileCard>
       <button
         onClick={() => setEditCertificationsOpen(true)}
-        className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 transition-colors z-10"
+        className="absolute top-4 right-4 p-1 text-muted-foreground hover:text-muted-foreground transition-colors z-10"
         title="Edit Certifications"
       >
         <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
       </button>
-      <h3 className="flex text-sm px-5 font-semibold uppercase tracking-wide text-website-100 dark:text-primary-300 items-center gap-2">
-        <BadgeCheck className="h-4 w-4 text-blue-500 normal-case" />
+      <h3 className="flex text-sm px-5 font-semibold uppercase tracking-wide text-kitsa-navy dark:text-primary/60 items-center gap-2">
+        <BadgeCheck className="h-4 w-4 text-primary normal-case" />
         Certifications
       </h3>
       {userInfo.certifications?.length ? (
@@ -31,7 +31,7 @@ export default function UserProfileCErtification({
           <ChipItems items={userInfo.certifications} size="medium" />
         </div>
       ) : (
-        <p className="text-sm text-gray-400 px-5">None added</p>
+        <p className="text-sm text-muted-foreground px-5">None added</p>
       )}
     </ProfileCard>
   );

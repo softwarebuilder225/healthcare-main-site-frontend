@@ -68,7 +68,7 @@ export default function SmartMatchJobsPage({
       renderCell: (row: any) => (
         <Link
           href={`/prescreening/details/${trialId}/smart-match-jobs/${row.job_id}/${row.org_id}`}
-          className="text-[#1677FF] hover:underline cursor-pointer font-normal"
+          className="text-primary hover:underline cursor-pointer font-normal"
         >
           {row.job_id}
         </Link>

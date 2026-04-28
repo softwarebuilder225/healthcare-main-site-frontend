@@ -67,7 +67,7 @@ function StreamUserBubble({
         </div>
         {hasAttachments && (
           <div className="flex items-center justify-end gap-1.5 mt-1.5 w-full min-w-0 overflow-x-auto whitespace-nowrap">
-            <p className="text-xs font-semibold text-gray-600 flex-shrink-0">
+            <p className="text-xs font-semibold text-muted-foreground flex-shrink-0">
               {attachmentCount === 1 ? "Attachment:" : "Attachments:"}
             </p>
             <div className="flex items-center gap-1.5">
@@ -84,7 +84,7 @@ function StreamUserBubble({
                       if (item) void handleDatahubDownload(item, numericId);
                     }}
                     disabled={!item?.s3_url}
-                    className="inline-flex max-w-[260px] px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[11px] text-blue-700 hover:bg-blue-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed text-left"
+                    className="inline-flex max-w-[260px] px-2 py-0.5 rounded-md bg-primary/5 border border-primary/20 text-[11px] text-primary hover:bg-primary/10 transition-colors disabled:opacity-60 disabled:cursor-not-allowed text-left"
                     title={item?.s3_url ? `Download ${label}` : `Attachment ${id}`}
                   >
                     <span className="truncate">{label}</span>
@@ -118,7 +118,7 @@ function StreamUserBubble({
           </div>
         )}
         {message.createdAt && (
-          <div className="text-xs text-gray-400 mt-1">
+          <div className="text-xs text-muted-foreground mt-1">
             {new Date(message.createdAt).toLocaleTimeString([], {
               hour: "2-digit",
               minute: "2-digit",
@@ -128,7 +128,7 @@ function StreamUserBubble({
       </div>
 
       {/* Avatar */}
-      <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
+      <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
         {user?.image ? (
           <img src={user.image} alt={user.name ?? "User"} className="w-full h-full rounded-full object-cover" />
         ) : (

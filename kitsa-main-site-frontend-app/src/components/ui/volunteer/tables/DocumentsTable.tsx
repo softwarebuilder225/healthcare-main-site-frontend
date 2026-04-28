@@ -107,7 +107,7 @@ const DocumentsTable: React.FC<DocumentsTableProps> = ({
             role="button"
             tabIndex={0}
             className={`flex items-center cursor-pointer select-none ${
-              isOpened ? "text-gray-500" : "text-blue-600"
+              isOpened ? "text-muted-foreground" : "text-primary"
             } hover:underline`}
             onClick={() => handleDocumentClick(record)}
             onKeyDown={(e) => {

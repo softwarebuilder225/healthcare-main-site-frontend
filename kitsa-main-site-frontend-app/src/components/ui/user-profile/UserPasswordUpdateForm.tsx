@@ -63,13 +63,13 @@ export default function UserPasswordUpdateForm({
 
   return (
     <ProfileCard>
-      <h3 className="flex text-sm px-6 pt-5 pb-4 font-semibold uppercase tracking-wide text-website-100 dark:text-primary-300 items-center border-b border-gray-100">
+      <h3 className="flex text-sm px-6 pt-5 pb-4 font-semibold uppercase tracking-wide text-kitsa-navy dark:text-primary/60 items-center border-b border-border">
         {shouldShowSetPassword ? "Set Password" : "Change Password"}
       </h3>
       <div className="px-6 py-5">
         {shouldShowSetPassword && (
-          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-            <p className="text-sm text-blue-800">
+          <div className="mb-4 p-3 bg-primary/5 border border-primary/20 rounded-lg">
+            <p className="text-sm text-kitsa-navy">
               <strong>Set up a password</strong> to enable email/password login
               in addition to your Google account.
             </p>
@@ -91,7 +91,7 @@ export default function UserPasswordUpdateForm({
                   />
                   <button
                     type="button"
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none pt-7"
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none pt-7"
                     onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                     tabIndex={-1}
                   >
@@ -115,7 +115,7 @@ export default function UserPasswordUpdateForm({
                 />
                 <button
                   type="button"
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none pt-7"
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none pt-7"
                   onClick={() => setShowNewPassword(!showNewPassword)}
                   tabIndex={-1}
                 >
@@ -138,7 +138,7 @@ export default function UserPasswordUpdateForm({
                 />
                 <button
                   type="button"
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none pt-7"
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none pt-7"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   tabIndex={-1}
                 >
@@ -151,8 +151,8 @@ export default function UserPasswordUpdateForm({
               </div>
             </div>
             <div className="flex flex-col w-full lg:max-w-sm">
-              <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full">
-                <div className="font-medium mb-3 text-website-100 dark:text-primary-300 text-sm">
+              <div className="bg-background rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-muted-foreground w-full">
+                <div className="font-medium mb-3 text-kitsa-navy dark:text-primary/60 text-sm">
                   Password Requirements
                 </div>
                 <ul className="space-y-3">

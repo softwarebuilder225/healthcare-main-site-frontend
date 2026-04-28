@@ -15,14 +15,14 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
             {/* Left Content */}
             <div className="space-y-4 sm:space-y-6">
               <div className="space-y-4 sm:space-y-6">
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-website-100 leading-tight text-center sm:text-left">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-kitsa-navy leading-tight text-center sm:text-left">
                   Site Selection, Reinvented
                   <br className="hidden md:inline" />
                   {" "}Through a Unique Market
                   <br className="hidden md:inline" />
                   {" "}Network & AgenticAI
                 </h1>
-                <p className="text-sm sm:text-base lg:text-lg text-gray-700 leading-relaxed max-w-xl text-center sm:text-left mx-auto sm:mx-0">
+                <p className="text-sm sm:text-base lg:text-lg text-foreground leading-relaxed max-w-xl text-center sm:text-left mx-auto sm:mx-0">
                   Access every active site in the U.S., enriched with deep data and powered by trained AgenticAI, precisely matching your protocol to the right sites in 50% less time and at lower cost.
                 </p>
                 <div className="pt-2 flex justify-center sm:justify-start">
@@ -81,9 +81,9 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
               ].map((feature, index) => (
                 <button
                   key={index}
-                  className="bg-white rounded-xl h-[45px] px-8 flex items-center justify-center hover:bg-gray-300 hover:shadow-md transition-all group"
+                  className="bg-card rounded-xl h-[45px] px-8 flex items-center justify-center hover:bg-muted-foreground/30 hover:shadow-md transition-all group"
                 >
-                  <p className="text-[#007BFF] text-base font-medium whitespace-nowrap group-hover:text-white transition-colors">
+                  <p className="text-primary text-base font-medium whitespace-nowrap group-hover:text-white transition-colors">
                     {feature}
                   </p>
                 </button>
@@ -94,14 +94,14 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
       </section>
 
       {/* Site Selection Process Section */}
-      <section className="bg-white py-12 sm:py-16 lg:py-20">
+      <section className="bg-card py-12 sm:py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
           {/* Header */}
           <div className="text-center mb-12 sm:mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-[#1e3a8a] mb-4">
               Site Selection Process
             </h2>
-            <p className="text-base sm:text-lg text-gray-600">
+            <p className="text-base sm:text-lg text-muted-foreground">
               Follow these four essential steps to identify and secure the best site for you
             </p>
           </div>

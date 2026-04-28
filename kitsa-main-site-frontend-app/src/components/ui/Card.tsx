@@ -6,7 +6,7 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const Card: React.FC<CardProps> = ({ className = "", ...props }) => {
-  const baseStyles = "border rounded-[16px] bg-white";
+  const baseStyles = "border rounded-[16px] bg-card";
   const cardClasses = twMerge(baseStyles, className);
 
   return (

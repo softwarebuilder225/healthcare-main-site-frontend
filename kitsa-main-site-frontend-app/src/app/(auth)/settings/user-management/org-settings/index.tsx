@@ -58,7 +58,7 @@ export default function OrganizationManagementSection({
           );
         }
         return (
-          <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold text-sm border">
+          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-sm border">
             {initial}
           </div>
         );
@@ -79,7 +79,7 @@ export default function OrganizationManagementSection({
             row.org_type === "kitsa"
               ? "bg-orange-100 text-orange-800"
               : row.org_type === "company"
-              ? "bg-blue-100 text-blue-800"
+              ? "bg-primary/10 text-kitsa-navy"
               : "bg-green-100 text-green-800"
           }`}
         >
@@ -101,12 +101,12 @@ export default function OrganizationManagementSection({
             }
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 hover:text-blue-800 underline"
+            className="text-primary hover:text-kitsa-navy underline"
           >
             {row.website}
           </a>
         ) : (
-          <span className="text-gray-400">No website</span>
+          <span className="text-muted-foreground">No website</span>
         ),
     },
     {
@@ -117,12 +117,12 @@ export default function OrganizationManagementSection({
         row.contact?.email ? (
           <a
             href={`mailto:${row.contact.email}`}
-            className="text-blue-600 hover:text-blue-800 underline"
+            className="text-primary hover:text-kitsa-navy underline"
           >
             {row.contact.email}
           </a>
         ) : (
-          <span className="text-gray-400">No email</span>
+          <span className="text-muted-foreground">No email</span>
         ),
     },
     {
@@ -133,7 +133,7 @@ export default function OrganizationManagementSection({
         row.contact?.phone ? (
           <span>{row.contact.phone}</span>
         ) : (
-          <span className="text-gray-400">No phone</span>
+          <span className="text-muted-foreground">No phone</span>
         ),
     },
     {
@@ -146,7 +146,7 @@ export default function OrganizationManagementSection({
         const location = [address1, address2, city, state, country, postal_code]
           .filter(Boolean)
           .join(", ");
-        return location || <span className="text-gray-400">No location</span>;
+        return location || <span className="text-muted-foreground">No location</span>;
       },
     },
     {
@@ -230,13 +230,13 @@ export default function OrganizationManagementSection({
   };
 
   return (
-    <div className="flex flex-col rounded-xl bg-white border border-[#DDDDDD] shadow-md overflow-hidden">
+    <div className="flex flex-col rounded-xl bg-card border border-border shadow-md overflow-hidden">
       {/* Card header */}
-      <div className="px-6 pt-5 pb-4 flex items-center gap-2 border-b border-gray-100">
-        <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-          <Building2 className="h-4 w-4 text-blue-500" />
+      <div className="px-6 pt-5 pb-4 flex items-center gap-2 border-b border-border">
+        <div className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center flex-shrink-0">
+          <Building2 className="h-4 w-4 text-primary" />
         </div>
-        <h2 className="text-[14px] font-semibold text-gray-800">Organization Settings</h2>
+        <h2 className="text-[14px] font-semibold text-foreground">Organization Settings</h2>
       </div>
 
       {/* Card body */}

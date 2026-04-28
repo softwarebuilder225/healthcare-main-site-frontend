@@ -672,15 +672,15 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
         return (
           <div key={key} className="col-span-2">
             <div className="flex justify-between items-center mb-1">
-              <p className="text-sm text-gray-600 dark:text-gray-300">
+              <p className="text-sm text-muted-foreground dark:text-border">
                 {label}
               </p>
               <div className="flex items-center">
-                <p className="font-medium text-gray-800 dark:text-white">
+                <p className="font-medium text-foreground dark:text-white">
                   {formattedValue}
                 </p>
                 {moe && (
-                  <span className="text-xs ml-1 text-gray-500">
+                  <span className="text-xs ml-1 text-muted-foreground">
                     ±{formatValue(moe)}
                   </span>
                 )}
@@ -754,13 +754,13 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       return (
         <div key={key} className="col-span-2">
           <div className="flex justify-between items-center mb-1">
-            <p className="text-sm text-gray-600 dark:text-gray-300">{label}</p>
+            <p className="text-sm text-muted-foreground dark:text-border">{label}</p>
             <div className="flex items-center">
-              <p className="font-medium text-gray-800 dark:text-white">
+              <p className="font-medium text-foreground dark:text-white">
                 {formattedValue}
               </p>
               {moe && (
-                <span className="text-xs ml-1 text-gray-500">
+                <span className="text-xs ml-1 text-muted-foreground">
                   ±{formatValue(moe)}
                 </span>
               )}
@@ -768,7 +768,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
           </div>
 
           <div className="relative">
-            <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2 mt-1">
+            <div className="w-full bg-muted dark:bg-gray-600 rounded-full h-2 mt-1">
               <div
                 className="h-2 rounded-full"
                 style={{
@@ -779,7 +779,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
               />
             </div>
             {percentileText && (
-              <div className="text-xs text-gray-500 mt-0.5 text-right">
+              <div className="text-xs text-muted-foreground mt-0.5 text-right">
                 {percentileText}
               </div>
             )}
@@ -823,25 +823,25 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
               <i className={`mr-2 ${colorClass}`} />
               <h3 className={`text-lg font-semibold ${colorClass}`}>{title}</h3>
             </div>
-            <div className="bg-white dark:bg-gray-800 rounded-lg p-2 shadow-sm">
+            <div className="bg-card dark:bg-gray-800 rounded-lg p-2 shadow-sm">
               <div className="grid grid-cols-2 gap-x-4 gap-y-3">
                 {otherFields.map((field: DataField) => renderDataField(field))}
                 {hasCoordinates && latField && longField && (
                   <div key="coordinates" className="col-span-2">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 mt-2">
                       <div className="flex-1">
-                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                        <p className="text-sm text-muted-foreground dark:text-border">
                           {latField.label}
                         </p>
-                        <p className="font-medium text-gray-800 dark:text-white">
+                        <p className="font-medium text-foreground dark:text-white">
                           {formatValue(latField.value, latField.key)}
                         </p>
                       </div>
                       <div className="flex-1">
-                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                        <p className="text-sm text-muted-foreground dark:text-border">
                           {longField.label}
                         </p>
-                        <p className="font-medium text-gray-800 dark:text-white">
+                        <p className="font-medium text-foreground dark:text-white">
                           {formatValue(longField.value, longField.key)}
                         </p>
                       </div>
@@ -885,7 +885,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
               <i className={`mr-2 ${colorClass}`} />
               <h3 className={`text-lg font-semibold ${colorClass}`}>{title}</h3>
             </div>
-            <div className="bg-white dark:bg-gray-800 rounded-lg p-2 shadow-sm">
+            <div className="bg-card dark:bg-gray-800 rounded-lg p-2 shadow-sm">
               <div className="grid grid-cols-2 gap-x-4 gap-y-3">
                 {cancerFields.map((field: DataField) => renderDataField(field))}
                 {otherHealthFields.map((field: DataField) =>
@@ -904,7 +904,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
             <i className={`mr-2 ${colorClass}`} />
             <h3 className={`text-lg font-semibold ${colorClass}`}>{title}</h3>
           </div>
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-2 shadow-sm">
+          <div className="bg-card dark:bg-gray-800 rounded-lg p-2 shadow-sm">
             <div className="grid grid-cols-2 gap-x-4 gap-y-3">
               {fields.map((field: DataField) => renderDataField(field))}
             </div>
@@ -928,11 +928,11 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
         }}
       >
         <div>
-          <h2 className="text-xl font-bold text-[#030405]">{title}</h2>
+          <h2 className="text-xl font-bold text-foreground">{title}</h2>
         </div>
         <button
           onClick={onClose}
-          className="text-[#030405] hover:text-gray-200 focus:outline-none rounded-full hover:bg-blue-700 p-1"
+          className="text-foreground hover:text-gray-200 focus:outline-none rounded-full hover:bg-primary p-1"
           aria-label="Close"
         >
           <X className="h-6 w-6" />
@@ -940,7 +940,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       </div>
 
       {/* Main content area with scrolling */}
-      <div className="bg-white dark:bg-gray-800 p-5 overflow-y-auto flex-grow">
+      <div className="bg-card dark:bg-gray-800 p-5 overflow-y-auto flex-grow">
         {renderCategory(
           "Location",
           "location",
@@ -949,7 +949,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
         {renderCategory(
           "Population",
           "population",
-          "text-blue-600 dark:text-blue-400"
+          "text-primary dark:text-primary"
         )}
         {renderCategory(
           "Demographics",
@@ -970,7 +970,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
         {renderCategory(
           "Additional Information",
           "other",
-          "text-gray-600 dark:text-gray-400"
+          "text-muted-foreground dark:text-muted-foreground"
         )}
       </div>
     </div>

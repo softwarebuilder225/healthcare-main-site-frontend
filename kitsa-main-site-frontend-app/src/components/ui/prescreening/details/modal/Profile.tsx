@@ -25,8 +25,8 @@ const Avatar: React.FC<AvatarProps> = ({
   };
 
   const colorClasses = {
-    primary: "bg-blue-500 text-white",
-    secondary: "bg-gray-500 text-white",
+    primary: "bg-primary text-white",
+    secondary: "bg-muted-foreground text-background",
     success: "bg-green-500 text-white",
     error: "bg-red-500 text-white",
     warning: "bg-yellow-500 text-white",
@@ -66,12 +66,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       <div className="flex items-center justify-center min-h-screen p-4">
         {/* Background overlay */}
         <div
-          className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+          className="fixed inset-0 bg-foreground/50 transition-opacity"
           onClick={handleProfileDialogClose}
         />
 
         {/* Modal panel */}
-        <div className="relative z-10 inline-block w-full max-w-4xl p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl">
+        <div className="relative z-10 inline-block w-full max-w-4xl p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-card shadow-xl rounded-2xl">
           <div className="relative">
             {/* Header */}
             <div className="flex justify-between items-center mb-4">
@@ -89,12 +89,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
 
             {/* Content */}
-            <div className="bg-white rounded-lg border border-gray-200 p-6">
+            <div className="bg-card rounded-lg border border-border p-6">
               <div className="space-y-4">
                 <h3 className="text-base font-semibold text-[#212121]">
                   Demographic Details
                 </h3>
-                <div className="border-t border-gray-200 my-3" />
+                <div className="border-t border-border my-3" />
 
                 {/* Demographic Fields */}
                 <div className="space-y-3">

@@ -22,11 +22,11 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       disabled={disabled}
       onClick={() => !disabled && onChange(!checked)}
       className={`relative inline-flex items-center w-9 h-5 rounded-full transition-colors focus:outline-none ${
-        checked ? "bg-green-500" : "bg-gray-300"
+        checked ? "bg-green-500" : "bg-muted-foreground/30"
       } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"} ${className}`}
     >
       <span
-        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+        className={`inline-block h-4 w-4 transform rounded-full bg-card shadow transition-transform ${
           checked ? "translate-x-[18px]" : "translate-x-[2px]"
         }`}
       />

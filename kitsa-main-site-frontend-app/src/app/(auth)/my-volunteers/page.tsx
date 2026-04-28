@@ -901,7 +901,7 @@ export default function MyVolunteersPage() {
           advancedFilterQuery={advancedFilterQuery}
           advancedFilter={
             <button
-              className="text-[#1677FF] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
+              className="text-primary font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
               onClick={() => setQueryModalOpen(true)}
               type="button"
             >

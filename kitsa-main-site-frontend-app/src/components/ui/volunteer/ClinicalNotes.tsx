@@ -186,7 +186,7 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
               <div className="col-span-12 sm:col-span-8 md:col-span-10 mt-1 sm:mt-0">
                 <div className="space-y-3">
                   <div
-                    className="max-h-[500px] overflow-y-auto bg-gray-100"
+                    className="max-h-[500px] overflow-y-auto bg-muted"
                     style={{
                       fontSize: 14,
                       padding: 20,
@@ -194,7 +194,7 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
                     }}
                     ref={textRef}
                   >
-                    <MainCard bgColor="bg-gray-100">
+                    <MainCard bgColor="bg-muted">
                       {currentNotesData?.document?.s3_key && (
                         <DocumentInfoBox
                           document={currentNotesData.document}
@@ -256,7 +256,7 @@ const ClinicalNotes: React.FC<ClinicalNotesProps> = ({
               <div className="col-span-12">
                 <div className="space-y-3">
                   <div
-                    className="max-h-[500px] overflow-y-auto bg-gray-100"
+                    className="max-h-[500px] overflow-y-auto bg-muted"
                     ref={textRef}
                   >
                     <MainCard>

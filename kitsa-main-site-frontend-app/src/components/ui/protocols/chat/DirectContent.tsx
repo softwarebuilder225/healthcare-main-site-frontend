@@ -224,14 +224,14 @@ export default function DirectContent({
   };
 
   return (
-    <div className="flex flex-col h-full bg-gray-50 overflow-hidden">
+    <div className="flex flex-col h-full bg-background overflow-hidden">
       {/* Mobile Header - same pattern as ApprovalContent */}
-      <div className="lg:hidden flex items-center justify-between gap-2 p-4 bg-white border-b flex-shrink-0">
+      <div className="lg:hidden flex items-center justify-between gap-2 p-4 bg-card border-b flex-shrink-0">
         <button
           onClick={() =>
             onOpenMobileMenu ? onOpenMobileMenu() : setMobileMenuOpen?.(true)
           }
-          className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+          className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
           aria-label="Open menu"
         >
           <MenuOutlined className="text-xl" />
@@ -239,7 +239,7 @@ export default function DirectContent({
         {isNarrowMobile && onSwitchToChat ? (
           <button
             onClick={onSwitchToChat}
-            className="min-w-0 py-2 px-3 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200"
+            className="min-w-0 py-2 px-3 text-sm font-medium text-foreground hover:text-foreground hover:bg-muted rounded-lg border border-border"
           >
             Switch to Chat
           </button>
@@ -249,8 +249,8 @@ export default function DirectContent({
       </div>
 
       {/* Header */}
-      <div className="h-[65px] p-[13px] border-b bg-white flex items-center justify-between flex-shrink-0">
-        <h2 className="text-base font-medium text-gray-900">Content</h2>
+      <div className="h-[65px] p-[13px] border-b bg-card flex items-center justify-between flex-shrink-0">
+        <h2 className="text-base font-medium text-foreground">Content</h2>
         {hasWorkflowStages && (
           <Button
             variant="primary"
@@ -266,12 +266,12 @@ export default function DirectContent({
       {/* Blocks list */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {normalizedBlocks.length === 0 ? (
-          <div className="border border-dashed border-gray-300 rounded-xl p-6 text-center text-gray-500 bg-white">
+          <div className="border border-dashed border-border rounded-xl p-6 text-center text-muted-foreground bg-card">
             No content blocks yet. Click{" "}
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="font-medium text-blue-600 hover:text-blue-700 underline underline-offset-2"
+              className="font-medium text-primary hover:text-primary underline underline-offset-2"
             >
               Add Content Block
             </button>{" "}
@@ -284,7 +284,7 @@ export default function DirectContent({
             return (
               <div
                 key={block.blockId}
-                className="bg-white border border-gray-200 rounded-xl shadow-sm"
+                className="bg-card border border-border rounded-xl shadow-sm"
               >
                 <button
                   type="button"
@@ -294,22 +294,22 @@ export default function DirectContent({
                   }
                 >
                   <div className="flex items-center gap-3">
-                    <span className="text-gray-400 text-xs inline-flex">
+                    <span className="text-muted-foreground text-xs inline-flex">
                       {isExpanded ? <DownOutlined className="text-xs" /> : <UpOutlined className="text-xs" />}
                     </span>
-                    <span className="font-medium text-gray-900">
+                    <span className="font-medium text-foreground">
                       {title}
                     </span>
                   </div>
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-muted-foreground">
                     {renderLineCount(block.content)}
                   </span>
                 </button>
 
                 {isExpanded && (
-                  <div className="border-t border-gray-200 px-4 py-4 space-y-4">
+                  <div className="border-t border-border px-4 py-4 space-y-4">
                     <div
-                      className="text-sm text-gray-800 prose prose-sm max-w-none [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded"
+                      className="text-sm text-foreground prose prose-sm max-w-none [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded"
                       dangerouslySetInnerHTML={{ __html: block.content || "" }}
                     />
                     <div className="flex items-center gap-3">
@@ -348,12 +348,12 @@ export default function DirectContent({
         >
           {/* Stop clicks inside the panel from closing the modal */}
           <div
-            className="bg-white rounded-lg shadow-xl w-full max-w-lg flex flex-col max-h-[90vh]"
+            className="bg-card rounded-lg shadow-xl w-full max-w-lg flex flex-col max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
             <div className="px-6 pt-6 pb-4 flex-shrink-0">
-              <h3 className="text-lg font-semibold text-gray-900">
+              <h3 className="text-lg font-semibold text-foreground">
                 {isAddModalOpen ? "Add Content Block" : "Edit Content Block"}
               </h3>
             </div>
@@ -361,22 +361,22 @@ export default function DirectContent({
             {/* Scrollable body */}
             <div className="px-6 overflow-y-auto flex-1 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-foreground mb-1">
                   Title (optional)
                 </label>
                 <input
                   type="text"
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary"
                   value={draftTitle}
                   onChange={(e) => setDraftTitle(e.target.value)}
                   placeholder="Enter a title for this block"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-foreground mb-1">
                   Content
                 </label>
-                <div className="border border-gray-300 rounded-md overflow-hidden bg-white">
+                <div className="border border-border rounded-md overflow-hidden bg-card">
                   <TiptapEditor
                     value={draftContent}
                     onChange={setDraftContent}
@@ -391,7 +391,7 @@ export default function DirectContent({
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 flex-shrink-0 flex justify-end gap-3 border-t border-gray-100">
+            <div className="px-6 py-4 flex-shrink-0 flex justify-end gap-3 border-t border-border">
               <Button
                 variant="tertiary"
                 title="Cancel"

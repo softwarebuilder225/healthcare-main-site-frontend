@@ -721,7 +721,7 @@ const Mapbox = ({
               : handleSearchArea
           }
           disabled={loadingState.isLoading || currentZoom < 3}
-          className="absolute left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
+          className="absolute left-1/2 transform -translate-x-1/2 bg-card dark:bg-gray-800 
             rounded-full shadow-lg z-10 flex items-center
             transition-all duration-400 ease-in-out opacity-100 scale-100
             disabled:cursor-not-allowed"
@@ -729,7 +729,7 @@ const Mapbox = ({
         >
           {loadingState.isLoading && loadingState.type === "area" ? (
             <LoaderCircle
-              className="animate-spin text-blue-500"
+              className="animate-spin text-primary"
               size={
                 typeof window !== "undefined" && window.innerWidth < 768
                   ? 12
@@ -738,7 +738,7 @@ const Mapbox = ({
             />
           ) : currentZoom >= 3 ? (
             <Search
-              className="text-blue-500"
+              className="text-primary"
               size={
                 typeof window !== "undefined" && window.innerWidth < 768
                   ? 12
@@ -766,13 +766,13 @@ const Mapbox = ({
         <>
           {loadingState.isLoading && (
             <div
-              className="absolute left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
+              className="absolute left-1/2 transform -translate-x-1/2 bg-card dark:bg-gray-800 
               rounded-full shadow-lg z-10 flex items-center
               transition-all duration-400 ease-in-out opacity-100 scale-100"
               style={searchButtonStyles}
             >
               <LoaderCircle
-                className="animate-spin text-blue-500"
+                className="animate-spin text-primary"
                 size={
                   typeof window !== "undefined" && window.innerWidth < 768
                     ? 12

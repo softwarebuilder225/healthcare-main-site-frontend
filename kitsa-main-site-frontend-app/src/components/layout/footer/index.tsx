@@ -21,7 +21,7 @@ const Footer: FC = () => {
   }
 
   return (
-    <footer className="py-8 md:py-11 bg-website-700 text-white">
+    <footer className="py-8 md:py-11 bg-primary text-white">
       <div className="container mx-auto px-4">
         {/* Desktop Navigation */}
         <div className="hidden md:flex justify-between py-10">
@@ -35,7 +35,7 @@ const Footer: FC = () => {
                 href="https://www.facebook.com/kitsaai"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors"
+                className="hover:bg-primary rounded-full flex items-center justify-center transition-colors"
               >
                 <div
                   style={{
@@ -56,7 +56,7 @@ const Footer: FC = () => {
                 href="https://www.linkedin.com/company/kitsa"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors"
+                className="hover:bg-primary rounded-full flex items-center justify-center transition-colors"
               >
                 <div
                   style={{
@@ -77,7 +77,7 @@ const Footer: FC = () => {
                 href="https://www.instagram.com/kitsa.ai"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors"
+                className="hover:bg-primary rounded-full flex items-center justify-center transition-colors"
               >
                 <div
                   style={{
@@ -105,7 +105,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Home
                   </Link>
@@ -113,7 +113,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/l"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Site Finder
                   </Link>
@@ -121,7 +121,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/about-us"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Team
                   </Link>
@@ -129,7 +129,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/contact"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Contact Us
                   </Link>
@@ -139,12 +139,12 @@ const Footer: FC = () => {
 
             {/* Sites Column */}
             {/* <div>
-              <h4 className="text-blue-400 font-medium mb-4">Sites</h4>
+              <h4 className="text-primary font-medium mb-4">Sites</h4>
               <ul className="space-y-2">
                 <li>
                   <Link
                     href="/for-sites#site-management"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Site Management
                   </Link>
@@ -152,7 +152,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/for-sites#site-solutions"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Site Solutions
                   </Link>
@@ -162,12 +162,12 @@ const Footer: FC = () => {
 
             {/* Sponsors Column */}
             {/* <div>
-              <h4 className="text-blue-400 font-medium mb-4">Sponsor Help</h4>
+              <h4 className="text-primary font-medium mb-4">Sponsor Help</h4>
               <ul className="space-y-2">
                 <li>
                   <Link
                     href="/for-sponsors#find-best-site"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Find the Best Sites
                   </Link>
@@ -175,7 +175,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/for-sponsors#insights"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Insights
                   </Link>
@@ -190,7 +190,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/for-sites"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     For Sites
                   </Link>
@@ -198,7 +198,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/for-sponsors"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     For Sponsors
                   </Link>
@@ -206,7 +206,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/blogs"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Blogs
                   </Link>
@@ -236,7 +236,7 @@ const Footer: FC = () => {
                   </div>
                   <a
                     href="mailto:contact@kitsa.com"
-                    className="text-body-sm text-white underline hover:text-blue-400"
+                    className="text-sm text-white underline hover:text-primary"
                   >
                     contact@kitsa.com
                   </a>
@@ -259,7 +259,7 @@ const Footer: FC = () => {
                   </div>
                   <a
                     href="tel:+19082802100"
-                    className="text-body-sm text-white underline hover:text-blue-400"
+                    className="text-sm text-white underline hover:text-primary"
                   >
                     +1 908 280 2100
                   </a>
@@ -274,12 +274,12 @@ const Footer: FC = () => {
           <div className="grid grid-cols-2 gap-6">
             {/* Links Column */}
             <div>
-              <h4 className="text-blue-400 font-medium mb-3">Links</h4>
+              <h4 className="text-primary font-medium mb-3">Links</h4>
               <ul className="space-y-2">
                 <li>
                   <Link
                     href="/"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Home
                   </Link>
@@ -287,7 +287,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/l"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Site Finder
                   </Link>
@@ -295,7 +295,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/about-us"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Team
                   </Link>
@@ -303,7 +303,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/contact"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Contact Us
                   </Link>
@@ -313,12 +313,12 @@ const Footer: FC = () => {
 
             {/* Sites & Sponsor Column */}
             <div>
-              <h4 className="text-blue-400 font-medium mb-3">Resources</h4>
+              <h4 className="text-primary font-medium mb-3">Resources</h4>
               <ul className="space-y-2">
                 <li>
                   <Link
                     href="/for-sites"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Sites
                   </Link>
@@ -326,7 +326,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/for-sponsors"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Sponsors
                   </Link>
@@ -334,7 +334,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/blogs"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Blogs
                   </Link>
@@ -346,12 +346,12 @@ const Footer: FC = () => {
           <div className="grid grid-cols-2 gap-6 mt-6">
             {/* Sponsors Column */}
             {/* <div>
-              <h4 className="text-blue-400 font-medium mb-3">Sponsor Help</h4>
+              <h4 className="text-primary font-medium mb-3">Sponsor Help</h4>
               <ul className="space-y-2">
                 <li>
                   <Link
                     href="/for-sponsors#find-best-site"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Find the Best Sites
                   </Link>
@@ -359,7 +359,7 @@ const Footer: FC = () => {
                 <li>
                   <Link
                     href="/for-sponsors#insights"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-sm text-white hover:text-primary"
                   >
                     Insights
                   </Link>
@@ -369,7 +369,7 @@ const Footer: FC = () => {
 
             {/* Contact Us Column */}
             <div>
-              <h4 className="text-blue-400 font-medium mb-3">Contact Us</h4>
+              <h4 className="text-primary font-medium mb-3">Contact Us</h4>
               <ul className="space-y-2">
                 <li className="flex items-center gap-2">
                   <div
@@ -389,7 +389,7 @@ const Footer: FC = () => {
                   </div>
                   <a
                     href="mailto:contact@kitsa.com"
-                    className="text-body-sm text-white underline hover:text-blue-400"
+                    className="text-sm text-white underline hover:text-primary"
                   >
                     contact@kitsa.com
                   </a>
@@ -412,7 +412,7 @@ const Footer: FC = () => {
                   </div>
                   <a
                     href="tel:+19082802100"
-                    className="text-body-sm text-white underline hover:text-blue-400"
+                    className="text-sm text-white underline hover:text-primary"
                   >
                     +1 908 280 2100
                   </a>
@@ -431,21 +431,21 @@ const Footer: FC = () => {
             <div className="flex justify-center space-x-6">
               <Link
                 href="/privacy-policy"
-                className="text-sm hover:text-blue-400 hover:underline"
+                className="text-sm hover:text-primary hover:underline"
                 target="_blank"
               >
                 Privacy Policy
               </Link>
               <Link
                 href="/terms-and-conditions"
-                className="text-sm hover:text-blue-400 hover:underline"
+                className="text-sm hover:text-primary hover:underline"
                 target="_blank"
               >
                 Terms & Conditions
               </Link>
               <Link
                 href="/data-deletion"
-                className="text-sm hover:text-blue-400 hover:underline"
+                className="text-sm hover:text-primary hover:underline"
                 target="_blank"
               >
                 Data Deletion
@@ -477,7 +477,7 @@ const Footer: FC = () => {
               href="https://www.facebook.com/kitsaai"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors"
+              className="hover:bg-primary rounded-full flex items-center justify-center transition-colors"
             >
               <div
                 className="mr-2"
@@ -500,7 +500,7 @@ const Footer: FC = () => {
               href="https://www.linkedin.com/company/kitsa"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors"
+              className="hover:bg-primary rounded-full flex items-center justify-center transition-colors"
             >
               <div
                 className="mr-2"
@@ -522,7 +522,7 @@ const Footer: FC = () => {
               href="https://www.instagram.com/kitsa.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors"
+              className="hover:bg-primary rounded-full flex items-center justify-center transition-colors"
             >
               <div
                 className="mr-2"
@@ -546,19 +546,19 @@ const Footer: FC = () => {
           <div className="space-y-4 mb-2">
             <Link
               href="/privacy-policy"
-              className="block text-sm hover:text-blue-400 underline"
+              className="block text-sm hover:text-primary underline"
             >
               Privacy Policy
             </Link>
             <Link
               href="/terms-and-conditions"
-              className="block text-sm hover:text-blue-400 underline"
+              className="block text-sm hover:text-primary underline"
             >
               Terms & Conditions
             </Link>
             <Link
               href="/data-deletion"
-              className="block text-sm hover:text-blue-400 underline"
+              className="block text-sm hover:text-primary underline"
             >
               Data Deletion
             </Link>

@@ -194,23 +194,23 @@ function StreamChatPanel({
   };
 
   return (
-    <div className={`relative flex-1 flex flex-col h-full overflow-hidden bg-white ${className}`} style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif' }}>
+    <div className={`relative flex-1 flex flex-col h-full overflow-hidden bg-card ${className}`} style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif' }}>
       {/* Mobile header bar — mirrors original ChatBox lg:hidden row */}
       {mobileMenuButton && (
-        <div className="lg:hidden flex items-center justify-between gap-2 p-3 bg-white border-b flex-shrink-0">
+        <div className="lg:hidden flex items-center justify-between gap-2 p-3 bg-card border-b flex-shrink-0">
           {mobileMenuButton}
           {mobileRightButton ?? <div className="w-10 flex-shrink-0" />}
         </div>
       )}
 
       {/* Desktop header — fixed 65 px, matches original ChatBox exactly */}
-      <div className="h-[65px] p-3 border-b bg-white flex-shrink-0">
+      <div className="h-[65px] p-3 border-b bg-card flex-shrink-0">
         <div className="flex items-center justify-between h-full">
           {/* Left: branding + title */}
-          <div className="flex items-center gap-3 text-sm text-gray-600 min-w-0">
+          <div className="flex items-center gap-3 text-sm text-muted-foreground min-w-0">
             <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-gray-900">KScribe</h3>
-              {title && <p className="text-xs text-gray-500 truncate">{title}</p>}
+              <h3 className="text-sm font-semibold text-foreground">KScribe</h3>
+              {title && <p className="text-xs text-muted-foreground truncate">{title}</p>}
             </div>
           </div>
 
@@ -219,7 +219,7 @@ function StreamChatPanel({
             <div className="flex items-center gap-1 flex-shrink-0">
               {isProcessing && (
                 <span className="mr-1 inline-flex items-center">
-                  <span className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-pulse" />
+                  <span className="w-1.5 h-1.5 bg-primary/80 rounded-full animate-pulse" />
                 </span>
               )}
               {headerExtra}

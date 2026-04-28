@@ -51,11 +51,11 @@ const ChipItems = ({
       case "condition":
         return "text-[#803E00]";
       case "sponsor":
-        return "text-[#133882]";
+        return "text-kitsa-navy";
       case "tag":
         return "text-[#3D8E8F]";
       default:
-        return "text-[#3E3E3E]";
+        return "text-foreground";
     }
   };
 

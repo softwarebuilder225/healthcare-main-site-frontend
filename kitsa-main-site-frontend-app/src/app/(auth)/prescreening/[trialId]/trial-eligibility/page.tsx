@@ -461,7 +461,7 @@ const TrialEligibilityPage = ({
           border={true}
         >
           <div className="flex justify-center items-center w-full py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
           </div>
         </MainCard>
       </div>
@@ -486,8 +486,8 @@ const TrialEligibilityPage = ({
         <div className="space-y-6">
 
           {/* Query Builder card */}
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-            <h2 className="text-base font-semibold text-gray-900 mb-4">Local Query Builder</h2>
+          <div className="bg-card rounded-xl border border-border shadow-sm p-6">
+            <h2 className="text-base font-semibold text-foreground mb-4">Local Query Builder</h2>
             <QueryBuilder
               tableDefinitions={tableDefinitions}
               queryData={queryData}
@@ -499,24 +499,24 @@ const TrialEligibilityPage = ({
           </div>
 
           {/* Criteria card */}
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
+          <div className="bg-card rounded-xl border border-border shadow-sm">
             {/* Tab bar */}
-            <div className="flex items-center justify-between border-b border-gray-200 px-6">
+            <div className="flex items-center justify-between border-b border-border px-6">
               <div className="flex">
                 {["Inclusion Criteria", "Exclusion Criteria"].map((label, idx) => (
                   <button
                     key={idx}
                     onClick={() => setActiveTab(idx)}
                     className={`px-5 py-4 text-sm font-medium transition-colors focus:outline-none ${activeTab === idx
-                        ? "border-b-2 border-blue-600 text-blue-600"
-                        : "text-gray-500 hover:text-gray-700"
+                        ? "border-b-2 border-primary text-primary"
+                        : "text-muted-foreground hover:text-foreground"
                       }`}
                   >
                     {label}
                     <span
                       className={`ml-2 px-2 py-0.5 rounded-full text-xs font-medium ${activeTab === idx
-                          ? "bg-blue-100 text-blue-700"
-                          : "bg-gray-100 text-gray-500"
+                          ? "bg-primary/10 text-primary"
+                          : "bg-muted text-muted-foreground"
                         }`}
                     >
                       {idx === 0 ? updatedInCriteriaList.length : updatedExCriteriaList.length}
@@ -534,7 +534,7 @@ const TrialEligibilityPage = ({
             </div>
 
             {/* Column headers */}
-            <div className="flex gap-4 px-6 py-3 bg-gray-50 border-b border-gray-200 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <div className="flex gap-4 px-6 py-3 bg-background border-b border-border text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               <div className="w-[160px] shrink-0">Weights</div>
               <div className="flex-1">Criteria Text</div>
               <div className="w-[60px] shrink-0 text-center">Map</div>
@@ -543,12 +543,12 @@ const TrialEligibilityPage = ({
 
             {/* Inclusion tab */}
             <TabPanel value={activeTab} index={0}>
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-border">
                 {updatedInCriteriaList.length === 0 ? (
-                  <p className="px-6 py-10 text-center text-sm text-gray-400">No inclusion criteria found.</p>
+                  <p className="px-6 py-10 text-center text-sm text-muted-foreground">No inclusion criteria found.</p>
                 ) : (
                   updatedInCriteriaList.map((criteria, index) => (
-                    <div key={index} className="flex gap-4 px-6 py-4 hover:bg-gray-50 transition-colors">
+                    <div key={index} className="flex gap-4 px-6 py-4 hover:bg-background transition-colors">
                       <div className="w-[160px] shrink-0">
                         <WeightSelector
                           value={criteria.criteria_weight_category || ""}
@@ -558,24 +558,24 @@ const TrialEligibilityPage = ({
                         />
                       </div>
                       <div className="flex-1">
-                        <p className="text-sm text-gray-700 leading-relaxed">{criteria.criteria_text}</p>
+                        <p className="text-sm text-foreground leading-relaxed">{criteria.criteria_text}</p>
                       </div>
                       <div className="w-[60px] shrink-0 flex justify-center pt-0.5">
-                        <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                        <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded">
                           {criteria.query_map}
                         </span>
                       </div>
                       <div className="flex-[2] space-y-2">
                         {criteria.queries.map((query, idx) => (
                           <div key={idx}>
-                            <p className="text-sm text-gray-700 leading-relaxed">
+                            <p className="text-sm text-foreground leading-relaxed">
                               {query.query_display_id && (
-                                <span className="font-semibold text-blue-600 mr-1">{query.query_display_id}.</span>
+                                <span className="font-semibold text-primary mr-1">{query.query_display_id}.</span>
                               )}
                               {query.query_text}
                             </p>
                             {idx < criteria.queries.length - 1 && (
-                              <hr className="mt-2 border-gray-200" />
+                              <hr className="mt-2 border-border" />
                             )}
                           </div>
                         ))}
@@ -588,12 +588,12 @@ const TrialEligibilityPage = ({
 
             {/* Exclusion tab */}
             <TabPanel value={activeTab} index={1}>
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-border">
                 {updatedExCriteriaList.length === 0 ? (
-                  <p className="px-6 py-10 text-center text-sm text-gray-400">No exclusion criteria found.</p>
+                  <p className="px-6 py-10 text-center text-sm text-muted-foreground">No exclusion criteria found.</p>
                 ) : (
                   updatedExCriteriaList.map((criteria, index) => (
-                    <div key={index} className="flex gap-4 px-6 py-4 hover:bg-gray-50 transition-colors">
+                    <div key={index} className="flex gap-4 px-6 py-4 hover:bg-background transition-colors">
                       <div className="w-[160px] shrink-0">
                         <WeightSelector
                           value={criteria.criteria_weight_category || ""}
@@ -603,24 +603,24 @@ const TrialEligibilityPage = ({
                         />
                       </div>
                       <div className="flex-1">
-                        <p className="text-sm text-gray-700 leading-relaxed">{criteria.criteria_text}</p>
+                        <p className="text-sm text-foreground leading-relaxed">{criteria.criteria_text}</p>
                       </div>
                       <div className="w-[60px] shrink-0 flex justify-center pt-0.5">
-                        <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                        <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded">
                           {criteria.query_map}
                         </span>
                       </div>
                       <div className="flex-[2] space-y-2">
                         {criteria.queries.map((query, idx) => (
                           <div key={idx}>
-                            <p className="text-sm text-gray-700 leading-relaxed">
+                            <p className="text-sm text-foreground leading-relaxed">
                               {query.query_display_id && (
-                                <span className="font-semibold text-blue-600 mr-1">{query.query_display_id}.</span>
+                                <span className="font-semibold text-primary mr-1">{query.query_display_id}.</span>
                               )}
                               {query.query_text}
                             </p>
                             {idx < criteria.queries.length - 1 && (
-                              <hr className="mt-2 border-gray-200" />
+                              <hr className="mt-2 border-border" />
                             )}
                           </div>
                         ))}

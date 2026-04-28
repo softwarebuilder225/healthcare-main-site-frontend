@@ -82,14 +82,14 @@ const AppTable: React.FC<AppTableProps> = ({
   ];
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg">
-      <table className="min-w-full divide-y divide-gray-200">
+    <div className="bg-card border border-border rounded-lg">
+      <table className="min-w-full divide-y divide-border">
         <thead>
-          <tr className="bg-[#f5f5f5]">
+          <tr className="bg-muted">
             {columns.map((col) => (
               <th
                 key={col.accessor as string}
-                className="px-4 py-2 text-left text-sm text-[#262626] font-bold select-none"
+                className="px-4 py-2 text-left text-sm text-foreground font-bold select-none"
                 style={col.width ? { width: col.width } : undefined}
               >
                 {col.label}
@@ -102,7 +102,7 @@ const AppTable: React.FC<AppTableProps> = ({
             <tr>
               <td
                 colSpan={columns.length}
-                className="text-center py-8 text-gray-500 text-sm"
+                className="text-center py-8 text-muted-foreground text-sm"
               >
                 No apps available
               </td>
@@ -111,15 +111,15 @@ const AppTable: React.FC<AppTableProps> = ({
             currentPageData.map((app, idx) => (
               <tr
                 key={app.id}
-                className="hover:bg-gray-50 border-b border-[#E0E0E0]"
+                className="hover:bg-background border-b border-border"
               >
-                <td className="px-4 py-2 border-b border-[#E0E0E0]">
+                <td className="px-4 py-2 border-b border-border">
                   {app.id}
                 </td>
-                <td className="px-4 py-2 border-b border-[#E0E0E0]">
+                <td className="px-4 py-2 border-b border-border">
                   {app.app_name}
                 </td>
-                <td className="px-4 py-2 border-b border-[#E0E0E0]">
+                <td className="px-4 py-2 border-b border-border">
                   {isAppSelected(app.id) ? (
                     <></>
                   ) : (

@@ -43,14 +43,14 @@ export default function PipelineParameter({
   if (parameter.param_type === "select" && parameter.choices) {
     return (
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-foreground mb-1">
           {parameter.name}
         </label>
         <select
           value={value}
           disabled={readonly}
           onChange={(e) => onChange(e.target.value)}
-          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+          className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-border focus:outline-none focus:ring-ring focus:border-primary sm:text-sm rounded-md"
         >
           {parameter.choices.map((choice) => (
             <option key={choice} value={choice}>
@@ -63,7 +63,7 @@ export default function PipelineParameter({
   } else if (parameter.param_type === "organization") {
     return (
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-foreground mb-1">
           {parameter.name}
         </label>
         <Autocomplete
@@ -80,7 +80,7 @@ export default function PipelineParameter({
   } else {
     return (
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-foreground mb-1">
           {parameter.name}
         </label>
         <input
@@ -88,7 +88,7 @@ export default function PipelineParameter({
           value={value}
           readOnly={readonly}
           onChange={(e) => onChange(e.target.value)}
-          className="mt-1 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+          className="mt-1 block w-full shadow-sm sm:text-sm border border-border rounded-md p-2 focus:outline-none focus:ring-ring focus:border-primary"
         />
       </div>
     );

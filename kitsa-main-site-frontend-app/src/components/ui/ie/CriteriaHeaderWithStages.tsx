@@ -131,12 +131,12 @@ export default function CriteriaHeaderWithStages({
       {/* Original header row — unchanged */}
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-4">
-          <div className="text-lg font-normal text-gray-900">
+          <div className="text-lg font-normal text-foreground">
             {trialIdentifier || `Trial ${trialId}`}
           </div>
 
           {/* IE Processing Stages — unchanged */}
-          <div className="p-1 rounded-xl bg-gray-50">
+          <div className="p-1 rounded-xl bg-background">
             <div className="flex items-center gap-1">
               {ieStages.map((stage, idx) => (
                 <React.Fragment key={stage.stage_id}>
@@ -144,10 +144,10 @@ export default function CriteriaHeaderWithStages({
                     href={stage.route}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5 ${
                       stage.is_current
-                        ? "bg-white text-blue-500 shadow-sm"
+                        ? "bg-card text-primary shadow-sm"
                         : stage.is_completed
-                        ? "bg-white text-gray-600 hover:text-blue-500"
-                        : "bg-gray-100 text-gray-400"
+                        ? "bg-card text-muted-foreground hover:text-primary"
+                        : "bg-muted text-muted-foreground"
                     }`}
                   >
                     {getStageIcon(stage.stage_id)}
@@ -164,7 +164,7 @@ export default function CriteriaHeaderWithStages({
                         strokeWidth="2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        className="text-gray-400"
+                        className="text-muted-foreground"
                       >
                         <polyline points="9 6 15 12 9 18" />
                       </svg>
@@ -176,7 +176,7 @@ export default function CriteriaHeaderWithStages({
           </div>
 
           {/* Tags — inline after stage buttons */}
-          <div className="h-3 w-px bg-gray-300" />
+          <div className="h-3 w-px bg-muted-foreground/30" />
           <TagCell
             row={row}
             value={tags ?? []}

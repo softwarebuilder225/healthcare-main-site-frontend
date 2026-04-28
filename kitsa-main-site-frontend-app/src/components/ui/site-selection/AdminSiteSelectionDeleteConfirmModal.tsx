@@ -46,12 +46,12 @@ const AdminSiteSelectionDeleteConfirmModal: React.FC<
       }
     >
       <div className="px-6 py-6">
-        <p className="text-gray-600">
+        <p className="text-muted-foreground">
           Are you sure you want to delete site selection
-          &nbsp;<strong className="font-semibold text-gray-900">
+          &nbsp;<strong className="font-semibold text-foreground">
             {site?.site_selection_uq_id}
           </strong>
-          &nbsp;(<strong className="font-semibold text-gray-900">{site?.trial_id}</strong>)? This action cannot be undone.
+          &nbsp;(<strong className="font-semibold text-foreground">{site?.trial_id}</strong>)? This action cannot be undone.
         </p>
       </div>
     </Modal>

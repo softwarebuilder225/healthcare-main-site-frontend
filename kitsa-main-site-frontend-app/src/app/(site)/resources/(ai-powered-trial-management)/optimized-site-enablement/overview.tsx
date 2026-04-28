@@ -104,10 +104,10 @@ const Overview = () => {
           <div
             className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[60%] px-6"
           >
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Featured Blogs
             </h2>
-            <p className="text-base md:text-lg text-center text-website-100 dark:text-gray-300 mt-1 md:mt-2 mx-auto max-w-[70%]">
+            <p className="text-base md:text-lg text-center text-kitsa-navy dark:text-border mt-1 md:mt-2 mx-auto max-w-[70%]">
               How clinical trial Software is helping trial sites evolve
             </p>
           </div>
@@ -123,11 +123,11 @@ const Overview = () => {
                         className="block"
                       >
                         <div
-                          className="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer h-full flex flex-col"
+                          className="bg-card dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer h-full flex flex-col"
                           style={{ maxHeight: "400px" }}
                         >
                           {/* Image container with fixed height and consistent size */}
-                          <div className="bg-gray-100 dark:bg-gray-700 overflow-hidden" style={{ height: "250px" }}>
+                          <div className="bg-muted dark:bg-gray-700 overflow-hidden" style={{ height: "250px" }}>
                             <div className="relative w-full h-full" style={{ height: "250px" }}>
                               <Image
                                 src={post.image}
@@ -144,7 +144,7 @@ const Overview = () => {
 
                           {/* Card content */}
                           <div className="p-4 flex-grow flex flex-col">
-                            <h3 className="text-base font-bold text-website-100 dark:text-white mb-2">
+                            <h3 className="text-base font-bold text-kitsa-navy dark:text-white mb-2">
                               {post.title}
                             </h3>
                           </div>
@@ -158,7 +158,7 @@ const Overview = () => {
               <div className="text-center py-16">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="h-16 w-16 mx-auto text-gray-300 dark:text-gray-600 mb-4"
+                  className="h-16 w-16 mx-auto text-border dark:text-muted-foreground mb-4"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -170,7 +170,7 @@ const Overview = () => {
                     d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
-                <h3 className="text-xl font-semibold text-website-100 dark:text-white mb-2">
+                <h3 className="text-xl font-semibold text-kitsa-navy dark:text-white mb-2">
                   No Featured Blogs
                 </h3>
               </div>
@@ -179,15 +179,15 @@ const Overview = () => {
         </div>
       </section>
 
-      <section id="sub-topics-3-clinical-trial-screening-failures" className="bg-white py-12 flex justify-center">
+      <section id="sub-topics-3-clinical-trial-screening-failures" className="bg-card py-12 flex justify-center">
         <div className="bg-[#EDF6FE] pt-12 rounded-[50px] w-full md:w-[90%]">
           <div className="container mx-auto">
             <div className="mb-8 sm:mb-12 px-6">
               {/* Title */}
-              <h2 className="text-center text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+              <h2 className="text-center text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
                 Why Most Clinical Trial Site Management Systems Fail at Screening
               </h2>
-              <p className="text-center text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+              <p className="text-center text-base md:text-lg text-kitsa-navy dark:text-border mt-1 md:mt-2">
                 High screening failure rates are rooted in flawed processes and outdated technology:
               </p>
             </div>
@@ -204,11 +204,11 @@ const Overview = () => {
                     onMouseLeave={() => setHoveredFailureIndex(null)}
                     className={`
                       ${isHighlighted
-                        ? "bg-blue-500 text-white"
-                        : "text-gray-700 hover:bg-blue-500 hover:text-white"
+                        ? "bg-primary text-white"
+                        : "text-foreground hover:bg-primary hover:text-white"
                       }
                       ${index !== 0 && !isHighlighted
-                        ? "lg:border-l lg:border-gray-600"
+                        ? "lg:border-l lg:border-foreground/40"
                         : ""
                       }
                       p-4 sm:p-6
@@ -232,8 +232,8 @@ const Overview = () => {
                         className={`
                         w-12 h-12 rounded-[10px] flex items-center justify-center font-semibold text-lg
                         ${isHighlighted
-                            ? "bg-white text-website-100"
-                            : "bg-website-100 text-white"
+                            ? "bg-card text-kitsa-navy"
+                            : "bg-kitsa-navy text-white"
                           }
                         transition-colors duration-300 ease-in-out
                       `}
@@ -242,7 +242,7 @@ const Overview = () => {
                       </div>
                     </div>
                     <p
-                      className={`text-sm sm:text-body-lg font-normal leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-gray-700"
+                      className={`text-sm sm:text-lg font-normal leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-foreground"
                         } transition-colors duration-300 ease-in-out`}
                     >
                       {item.title}
@@ -255,7 +255,7 @@ const Overview = () => {
         </div>
       </section>
 
-      <div className="py-2 bg-white">
+      <div className="py-2 bg-card">
         <div className="w-full md:w-auto flex justify-center mb-8">
           <Button
             title="Claim the site!"
@@ -271,10 +271,10 @@ const Overview = () => {
         <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
             {/* Title */}
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Why Legacy Clinical Trial Solutions Can't Keep Up
             </h2>
-            <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+            <p className="text-base md:text-lg text-kitsa-navy dark:text-border mt-1 md:mt-2">
               Traditional clinical trial solutions and tools fall short because they:
             </p>
           </div>
@@ -291,11 +291,11 @@ const Overview = () => {
                   onMouseLeave={() => setHoveredLimitationIndex(null)}
                   className={`
                       ${isHighlighted
-                      ? "bg-blue-500 text-white"
-                      : "text-gray-700 hover:bg-blue-500 hover:text-white"
+                      ? "bg-primary text-white"
+                      : "text-foreground hover:bg-primary hover:text-white"
                     }
                       ${index !== 0 && index !== 3 && !isHighlighted
-                      ? "lg:border-l lg:border-gray-200"
+                      ? "lg:border-l lg:border-border"
                       : ""
                     }
                       p-4 sm:p-6
@@ -332,7 +332,7 @@ const Overview = () => {
                     />
                   </div>
                   <p
-                    className={`text-sm sm:text-body-lg font-normal leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-gray-700"
+                    className={`text-sm sm:text-lg font-normal leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-foreground"
                       } transition-colors duration-300 ease-in-out`}
                   >
                     {item.content}
@@ -344,14 +344,14 @@ const Overview = () => {
         </div>
       </section>
 
-      <section id="sub-topics-3-kitsa-solution" className="bg-white pb-4 pt-12 sm:py-16">
+      <section id="sub-topics-3-kitsa-solution" className="bg-card pb-4 pt-12 sm:py-16">
         <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
             {/* Title */}
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Kitsa: The Clinical Trial Recruitment Software That Gets It Right the First Time
             </h2>
-            <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+            <p className="text-base md:text-lg text-kitsa-navy dark:text-border mt-1 md:mt-2">
               Kitsa is not just a screening tool—it's an AI-powered clinical trial solution purpose-built to help sites recruit the right patients faster and reduce costly screening errors.
             </p>
           </div>
@@ -366,7 +366,7 @@ const Overview = () => {
                     height="24"
                   />
                 </div>
-                <p className="text-sm md:text-base text-gray-700 leading-relaxed">
+                <p className="text-sm md:text-base text-foreground leading-relaxed">
                   {item}
                 </p>
               </div>
@@ -379,7 +379,7 @@ const Overview = () => {
         <div className="container mx-auto md:w-[90%] p-6">
           <div className="flex flex-col md:flex-row justify-between items-center md:items-center px-0 md:px-6 gap-6 md:gap-0">
             <div className="w-full md:w-auto text-center md:text-left">
-              <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white mx-auto md:mx-0">
+              <h3 className="text-xl md:text-2xl font-bold text-kitsa-navy dark:text-white mx-auto md:mx-0">
                 Recruit faster, smarter, and more inclusively with Kitsa
               </h3>
             </div>

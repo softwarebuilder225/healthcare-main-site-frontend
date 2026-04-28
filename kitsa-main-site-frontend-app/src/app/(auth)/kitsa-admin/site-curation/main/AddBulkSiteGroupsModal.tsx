@@ -108,7 +108,7 @@ export const AddBulkSiteGroupsModal = ({
           </div>
         )}
 
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           You are about to add site groups to{getSiteDisplayText()}.
         </p>
 

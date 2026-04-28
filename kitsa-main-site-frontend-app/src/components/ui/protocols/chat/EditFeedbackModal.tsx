@@ -53,7 +53,7 @@ export default function EditFeedbackModal({
       tabIndex={-1}
     >
       <div
-        className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl transform transition-all duration-200 scale-100"
+        className="bg-card rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl transform transition-all duration-200 scale-100"
         role="dialog"
         aria-modal="true"
         aria-labelledby="new-feedback-modal-title"
@@ -61,21 +61,21 @@ export default function EditFeedbackModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-              <MessageOutlined className="text-blue-600 text-lg" />
+            <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+              <MessageOutlined className="text-primary text-lg" />
             </div>
             <h2
               id="new-feedback-modal-title"
-              className="text-xl font-semibold text-gray-900"
+              className="text-xl font-semibold text-foreground"
             >
               Edit Feedback
             </h2>
           </div>
           <button
             onClick={handleCancel}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-2 rounded-lg hover:bg-gray-100"
+            className="text-muted-foreground hover:text-muted-foreground transition-colors p-2 rounded-lg hover:bg-muted"
             disabled={loading}
             aria-label="Close modal"
           >
@@ -89,7 +89,7 @@ export default function EditFeedbackModal({
             <div className="mb-4">
               <p
                 id="new-feedback-modal-description"
-                className="text-gray-600 text-base leading-relaxed mb-2"
+                className="text-muted-foreground text-base leading-relaxed mb-2"
               >
                 Provide your insights and suggestions for improvement here.
               </p>
@@ -98,7 +98,7 @@ export default function EditFeedbackModal({
               <textarea
                 id="feedback-textarea"
                 rows={4}
-                className="w-full p-3 border border-gray-300 rounded-lg resize-none text-sm placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                className="w-full p-3 border border-border rounded-lg resize-none text-sm placeholder-muted-foreground focus:ring-2 focus:ring-ring focus:border-primary transition-colors"
                 placeholder="Enter your feedback..."
                 disabled={loading}
                 value={feedback}
@@ -109,7 +109,7 @@ export default function EditFeedbackModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 bg-gray-50 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 bg-background border-t border-border">
           <Button
             type="button"
             onClick={handleCancel}

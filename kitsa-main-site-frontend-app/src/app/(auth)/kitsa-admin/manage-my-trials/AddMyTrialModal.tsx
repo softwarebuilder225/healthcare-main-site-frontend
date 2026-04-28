@@ -155,7 +155,7 @@ export default function AddMyTrialModal({
     const messageClasses = {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
+      info: "bg-primary/5 border-primary/20 text-kitsa-navy",
       "": "",
     };
     return (
@@ -166,7 +166,7 @@ export default function AddMyTrialModal({
         <button
           type="button"
           onClick={clearMessage}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
+          className="absolute top-3 right-3 text-current hover:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
           aria-label="Close message"
         >
           <CloseOutlined className="text-sm" />
@@ -227,7 +227,7 @@ export default function AddMyTrialModal({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Trial Display ID - Required */}
             <div className="relative">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Trial Display ID <span className="text-red-500">*</span>
               </label>
               <Controller
@@ -254,7 +254,7 @@ export default function AddMyTrialModal({
 
             {/* Version Name - Optional */}
             <div className="relative">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Version Name <span className="text-red-500">*</span>
               </label>
               <Controller
@@ -282,7 +282,7 @@ export default function AddMyTrialModal({
 
           {/* Trial Title - Optional */}
           <div className="relative">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Trial Title
             </label>
             <Controller
@@ -303,7 +303,7 @@ export default function AddMyTrialModal({
 
           {/* Official Title - Optional */}
           <div className="relative">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Official Title
             </label>
             <Controller
@@ -323,7 +323,7 @@ export default function AddMyTrialModal({
 
           {/* Trial Identifiers - Optional */}
           <div className="relative z-40">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Trial Identifiers
             </label>
             <Controller
@@ -350,7 +350,7 @@ export default function AddMyTrialModal({
 
           {/* Conditions - Optional */}
           <div className="relative z-50">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Conditions
             </label>
             <Controller
@@ -377,7 +377,7 @@ export default function AddMyTrialModal({
 
           {/* Interventions - Optional */}
           <div className="relative z-40">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Interventions
             </label>
             <Controller
@@ -405,7 +405,7 @@ export default function AddMyTrialModal({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Phase - Optional */}
             <div className="relative">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Phase
               </label>
               <Controller
@@ -425,7 +425,7 @@ export default function AddMyTrialModal({
 
             {/* Study Type - Optional */}
             <div className="relative">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Study Type
               </label>
               <Controller
@@ -446,7 +446,7 @@ export default function AddMyTrialModal({
 
           {/* Primary Sponsors - Optional */}
           <div className="relative z-50">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Primary Sponsors
             </label>
             <Controller
@@ -473,7 +473,7 @@ export default function AddMyTrialModal({
 
           {/* All Sponsors - Optional */}
           <div className="relative z-40">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               All Sponsors
             </label>
             <Controller
@@ -501,7 +501,7 @@ export default function AddMyTrialModal({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Study Duration - Optional */}
             <div className="relative">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Study Duration
               </label>
               <Controller
@@ -521,7 +521,7 @@ export default function AddMyTrialModal({
 
             {/* Target Enrollment - Optional */}
             <div className="relative">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Target Enrollment
               </label>
               <Controller
@@ -543,7 +543,7 @@ export default function AddMyTrialModal({
 
           {/* Brief Summary - Optional */}
           <div className="relative">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Brief Summary
             </label>
             <Controller
@@ -561,7 +561,7 @@ export default function AddMyTrialModal({
 
           {/* Detailed Description - Optional */}
           <div className="relative">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Detailed Description
             </label>
             <Controller

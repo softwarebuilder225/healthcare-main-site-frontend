@@ -165,11 +165,11 @@ const TextField = forwardRef<
     // Define variant-based styles
     const variantStyles = {
       primary:
-        "rounded-lg border-2 border-[#E2E2E2] bg-white text-gray-900 hover:border-gray-400 focus:border-[#3395FF] focus:ring-4 focus:ring-[#3395FF]/15 transition-colors",
+        "rounded-lg border-2 border-border bg-card text-foreground hover:border-foreground/30 focus:border-primary focus:ring-4 focus:ring-ring/15 transition-colors",
       secondary:
-        "rounded-lg bg-[#f3f4f6] border-2 border-[#E2E2E2] text-gray-900 hover:border-gray-400 focus:border-[#3395FF] focus:ring-4 focus:ring-[#3395FF]/15 transition-colors",
+        "rounded-lg bg-[#f3f4f6] border-2 border-border text-foreground hover:border-foreground/30 focus:border-primary focus:ring-4 focus:ring-ring/15 transition-colors",
       outlined:
-        "rounded-lg border-2 border-[#E2E2E2] bg-white text-gray-900 hover:border-gray-400 focus:border-[#3395FF] focus:ring-4 focus:ring-[#3395FF]/15 transition-colors",
+        "rounded-lg border-2 border-border bg-card text-foreground hover:border-foreground/30 focus:border-primary focus:ring-4 focus:ring-ring/15 transition-colors",
     };
 
     // Base input styles - adjusted padding for counter and icon
@@ -184,7 +184,7 @@ const TextField = forwardRef<
         padding += " pr-12";
       }
 
-      return `block w-full ${padding} text-[15px] font-normal text-gray-900 placeholder:font-normal placeholder:text-muted-foreground/70 focus:outline-none`;
+      return `block w-full ${padding} text-[15px] font-normal text-foreground placeholder:font-normal placeholder:text-muted-foreground/70 focus:outline-none`;
     })();
 
     // Error styles
@@ -228,11 +228,11 @@ const TextField = forwardRef<
 
     // Counter text color based on length
     const getCounterColor = () => {
-      if (!effectiveMaxLength) return "text-gray-500";
+      if (!effectiveMaxLength) return "text-muted-foreground";
       const percentage = (currentLength / effectiveMaxLength) * 100;
       if (percentage >= 100) return "text-red-600";
       if (percentage >= 80) return "text-orange-500";
-      return "text-gray-500";
+      return "text-muted-foreground";
     };
 
     return (
@@ -278,7 +278,7 @@ const TextField = forwardRef<
             <button
               type="button"
               onClick={onIconClick}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none focus:text-gray-700 transition-colors"
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none focus:text-foreground transition-colors"
               aria-label="Toggle icon action"
               tabIndex={-1}
             >

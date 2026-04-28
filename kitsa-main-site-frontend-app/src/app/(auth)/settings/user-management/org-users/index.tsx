@@ -164,7 +164,7 @@ export default function UserManagementSection({
         case "superadmin":
           return "bg-orange-100 text-orange-800";
         case "admin":
-          return "bg-blue-100 text-blue-800";
+          return "bg-primary/10 text-kitsa-navy";
         default:
           return "bg-green-100 text-green-800";
       }
@@ -355,12 +355,12 @@ export default function UserManagementSection({
         row.email ? (
           <a
             href={`mailto:${row.email}`}
-            className="text-blue-600 hover:text-blue-800 underline"
+            className="text-primary hover:text-kitsa-navy underline"
           >
             {row.email}
           </a>
         ) : (
-          <span className="text-gray-400">No email</span>
+          <span className="text-muted-foreground">No email</span>
         ),
     },
     {
@@ -380,7 +380,7 @@ export default function UserManagementSection({
               <select
                 value={tempRole}
                 onChange={(e) => setTempRole(e.target.value)}
-                className="border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="border border-border rounded px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
                 autoFocus
                 disabled={disabled}
               >
@@ -392,7 +392,7 @@ export default function UserManagementSection({
               </select>
               <button
                 onClick={() => handleSaveRole(String(row.user_id))}
-                className="text-green-600 hover:text-green-800 p-1 disabled:text-gray-400 disabled:cursor-not-allowed"
+                className="text-green-600 hover:text-green-800 p-1 disabled:text-muted-foreground disabled:cursor-not-allowed"
                 title="Save"
                 disabled={isEditingRole || disabled}
               >
@@ -404,7 +404,7 @@ export default function UserManagementSection({
               </button>
               <button
                 onClick={handleCancelEdit}
-                className="text-red-600 hover:text-red-800 p-1 disabled:text-gray-400 disabled:cursor-not-allowed"
+                className="text-red-600 hover:text-red-800 p-1 disabled:text-muted-foreground disabled:cursor-not-allowed"
                 title="Cancel"
                 disabled={isEditingRole}
               >
@@ -426,7 +426,7 @@ export default function UserManagementSection({
                     row.org_uq_id ?? ""
                   )
                 }
-                className="text-gray-500 hover:text-blue-600 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                className="text-muted-foreground hover:text-primary p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                 title="Edit role"
               >
                 <EditOutlined className="text-xs" />
@@ -463,7 +463,7 @@ export default function UserManagementSection({
               {
                 icon: (
                   <EditOutlined
-                    className={disabled ? "text-gray-400" : "text-blue-500"}
+                    className={disabled ? "text-muted-foreground" : "text-primary"}
                   />
                 ),
                 onClick: () => handleClickEditUserProfile(row.user_id),
@@ -473,7 +473,7 @@ export default function UserManagementSection({
               {
                 icon: (
                   <DeleteOutlined
-                    className={disabled ? "text-gray-400" : "text-red-500"}
+                    className={disabled ? "text-muted-foreground" : "text-red-500"}
                   />
                 ),
                 onClick: () =>
@@ -670,13 +670,13 @@ export default function UserManagementSection({
 
   return (
     <div>
-      <div className="flex flex-col rounded-xl bg-white border border-[#DDDDDD] shadow-md overflow-hidden">
+      <div className="flex flex-col rounded-xl bg-card border border-border shadow-md overflow-hidden">
         {/* Card header */}
-        <div className="px-6 pt-5 pb-4 flex items-center gap-2 border-b border-gray-100">
-          <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-            <Users className="h-4 w-4 text-blue-500" />
+        <div className="px-6 pt-5 pb-4 flex items-center gap-2 border-b border-border">
+          <div className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center flex-shrink-0">
+            <Users className="h-4 w-4 text-primary" />
           </div>
-          <h2 className="text-[14px] font-semibold text-gray-800">Organization Users</h2>
+          <h2 className="text-[14px] font-semibold text-foreground">Organization Users</h2>
         </div>
 
         {/* Card body */}

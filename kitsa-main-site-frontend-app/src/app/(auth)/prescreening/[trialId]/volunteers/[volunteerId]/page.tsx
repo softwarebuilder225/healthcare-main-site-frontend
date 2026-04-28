@@ -570,7 +570,7 @@ const SmartMatchDetailPage = ({
                     >
                       <button
                         type="button"
-                        className={`w-full flex items-center justify-between px-2 py-1 rounded-lg bg-white focus:ring-2 focus:ring-blue-400 focus:outline-none transition min-h-[38px] ${statusDropdownOpen ? "ring-2 ring-blue-400" : ""
+                        className={`w-full flex items-center justify-between px-2 py-1 rounded-lg bg-card focus:ring-2 focus:ring-ring focus:outline-none transition min-h-[38px] ${statusDropdownOpen ? "ring-2 ring-ring" : ""
                           }`}
                         onClick={() =>
                           !statusSaving && setStatusDropdownOpen((v) => !v)
@@ -596,10 +596,10 @@ const SmartMatchDetailPage = ({
                         </span>
                       </button>
                       {statusDropdownOpen && !statusSaving && (
-                        <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-2 max-h-60 overflow-auto animate-fade-in">
+                        <div className="absolute z-50 mt-1 w-full bg-card border border-border rounded-lg shadow-lg py-2 max-h-60 overflow-auto animate-fade-in">
                           <button
                             type="button"
-                            className={`w-full flex items-center px-3 py-1.5 hover:bg-gray-50 focus:bg-gray-100 transition text-left ${!currentStatus ? "bg-blue-50" : ""
+                            className={`w-full flex items-center px-3 py-1.5 hover:bg-background focus:bg-muted transition text-left ${!currentStatus ? "bg-primary/5" : ""
                               }`}
                             onClick={() => handleStatusSelect(null)}
                             tabIndex={0}
@@ -611,8 +611,8 @@ const SmartMatchDetailPage = ({
                               <button
                                 key={idx}
                                 type="button"
-                                className={`w-full flex items-center px-3 py-1.5 hover:bg-gray-50 focus:bg-gray-100 transition text-left ${currentStatus?.value === status.value
-                                    ? "bg-blue-50"
+                                className={`w-full flex items-center px-3 py-1.5 hover:bg-background focus:bg-muted transition text-left ${currentStatus?.value === status.value
+                                    ? "bg-primary/5"
                                     : ""
                                   }`}
                                 onClick={() => handleStatusSelect(status.value)}
@@ -675,7 +675,7 @@ const SmartMatchDetailPage = ({
               {/* Inclusion Criteria */}
               <div className="mb-4">
                 <h2 className="text-md font-bold mb-2">Inclusion Criteria</h2>
-                <div className="border-t border-b border-gray-200 py-2 px-5 bg-[#F6F6F6]">
+                <div className="border-t border-b border-border py-2 px-5 bg-muted">
                   <div className="flex">
                     <div className="w-[4.17%]"></div>
                     <div className="w-[8.33%] flex items-center">
@@ -783,7 +783,7 @@ const SmartMatchDetailPage = ({
                                     editableNotes[
                                       `inclusion-${item?.criteria_id}`
                                     ]
-                                      ? "bg-white"
+                                      ? "bg-card"
                                       : "bg-transparent"
                                   }
                                 />
@@ -922,7 +922,7 @@ const SmartMatchDetailPage = ({
               {/* Exclusion Criteria */}
               <div className="mt-8">
                 <h2 className="text-md font-bold mb-2">Exclusion Criteria</h2>
-                <div className="border-t border-b border-gray-200 py-2 px-5 bg-[#F6F6F6]">
+                <div className="border-t border-b border-border py-2 px-5 bg-muted">
                   <div className="flex">
                     <div className="w-[4.17%]"></div>
                     <div className="w-[8.33%]">
@@ -1024,7 +1024,7 @@ const SmartMatchDetailPage = ({
                                     editableNotes[
                                       `exclusion-${item?.criteria_id}`
                                     ]
-                                      ? "bg-white"
+                                      ? "bg-card"
                                       : "bg-transparent"
                                   }
                                 />
@@ -1161,7 +1161,7 @@ const SmartMatchDetailPage = ({
               {/* Basic Criteria */}
               <div className="mt-8">
                 <h2 className="text-md font-bold mb-2">Basic Criteria</h2>
-                <div className="border-t border-b border-gray-200 py-2 px-5 bg-[#F6F6F6]">
+                <div className="border-t border-b border-border py-2 px-5 bg-muted">
                   <div className="flex">
                     <div className="w-[20.83%]">
                       <span className="text-sm font-bold text-[#212121]">

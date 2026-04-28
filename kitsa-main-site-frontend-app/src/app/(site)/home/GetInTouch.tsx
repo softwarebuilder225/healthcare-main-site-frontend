@@ -324,7 +324,7 @@ const GetInTouch = () => {
     const messageClasses = {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
+      info: "bg-primary/5 border-primary/20 text-kitsa-navy",
       "": "", // Add empty string case
     };
 
@@ -352,13 +352,13 @@ const GetInTouch = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12">
             <div className="col-span-6">
               <div className="text-center lg:text-start">
-                <h3 className="text-h3 font-semibold text-website-100 dark:text-white hidden sm:block">
+                <h3 className="text-[32px] leading-[1.3] font-semibold text-kitsa-navy dark:text-white hidden sm:block">
                   Get in Touch
                 </h3>
-                <h3 className="text-28 font-semibold text-website-100 dark:text-white block sm:hidden">
+                <h3 className="text-[28px] leading-[1.3] font-semibold text-kitsa-navy dark:text-white block sm:hidden">
                   Get in Touch
                 </h3>
-                <p className="text-base font-normal text-website-800 mt-2 dark:text-white/50 ">
+                <p className="text-base font-normal text-foreground mt-2 dark:text-white/50 ">
                   Start Transforming Clinical Trials Today!
                 </p>
               </div>
@@ -385,7 +385,7 @@ const GetInTouch = () => {
                   <div>
                     <a
                       href="mailto:contact@kitsa.com"
-                      className="text-body text-website-100 dark:text-white hover:no-underline"
+                      className="text-base text-kitsa-navy dark:text-white hover:no-underline"
                     >
                       contact@kitsa.com
                     </a>
@@ -415,7 +415,7 @@ const GetInTouch = () => {
                       href="tel:+19082802100"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-body text-website-100 dark:text-white hover:no-underline"
+                      className="text-base text-kitsa-navy dark:text-white hover:no-underline"
                     >
                       +1 908 280 2100
                     </a>
@@ -437,7 +437,7 @@ const GetInTouch = () => {
                   onBlur={() => handleBlur("name")}
                   error={touched.name && errors.name.error}
                   helperText={touched.name ? errors.name.message : ""}
-                  className="text-website-400"
+                  className="text-muted-foreground"
                   required
                 />
 
@@ -475,7 +475,7 @@ const GetInTouch = () => {
 
                 {/* Role dropdown */}
                 <div className="flex flex-col">
-                  <label className="block text-sm text-secondary-900 font-medium mb-1">
+                  <label className="block text-sm text-foreground font-medium mb-1">
                     Role<span className="text-[#BD1E31]">*</span>
                   </label>
                   <Select
@@ -570,7 +570,7 @@ const GetInTouch = () => {
               </div>
               <a
                 href="mailto:contact@kitsa.com"
-                className="text-sm text-website-100 dark:text-white hover:no-underline"
+                className="text-sm text-kitsa-navy dark:text-white hover:no-underline"
               >
                 contact@kitsa.com
               </a>
@@ -598,7 +598,7 @@ const GetInTouch = () => {
                 href="tel:+19082802100"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-website-100 dark:text-white hover:no-underline"
+                className="text-sm text-kitsa-navy dark:text-white hover:no-underline"
               >
                 +1 908 280 2100
               </a>

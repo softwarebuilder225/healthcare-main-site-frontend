@@ -137,7 +137,7 @@ export const ParameterFormModal = ({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-md w-full">
+      <div className="bg-card rounded-lg max-w-md w-full">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-4 border-b">
           <h3 className="text-lg font-semibold">
@@ -145,7 +145,7 @@ export const ParameterFormModal = ({
           </h3>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
+            className="text-muted-foreground hover:text-muted-foreground transition-colors"
           >
             <CloseOutlined className="text-lg" />
           </button>
@@ -171,7 +171,7 @@ export const ParameterFormModal = ({
             />
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 Stages
               </label>
               <Autocomplete
@@ -187,13 +187,13 @@ export const ParameterFormModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 Parameter Type <span className="text-red-500">*</span>
               </label>
               <select
                 {...register("param_type")}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                  errors.param_type ? "border-red-500" : "border-gray-300"
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-ring ${
+                  errors.param_type ? "border-red-500" : "border-border"
                 }`}
               >
                 <option value="text">Text</option>

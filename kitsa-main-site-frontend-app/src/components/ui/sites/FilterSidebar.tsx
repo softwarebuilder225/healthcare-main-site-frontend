@@ -512,7 +512,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   // Using useCallback to prevent recreation on every render
   const FilterPanelContent = useCallback(() => (
     <>
-      <div className="bg-white w-full flex-1 overflow-y-auto scrollbar-hide-on-idle flex flex-col">
+      <div className="bg-card w-full flex-1 overflow-y-auto scrollbar-hide-on-idle flex flex-col">
         <div className="p-4 flex-1">
           {/* Regular filter fields */}
           {DEFAULT_FILTERS.filter((f) => {
@@ -525,7 +525,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             <div key={field.key} className="mb-6">
               <label
                 htmlFor={`${field.key}-input`}
-                className="block text-sm font-medium text-[#3E3E3E] mb-2"
+                className="block text-sm font-medium text-foreground mb-2"
               >
                 {field.label}
               </label>
@@ -608,7 +608,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                       onApply?.();
                     }
                   }}
-                  className="w-full px-3 py-2 text-base rounded-lg border-2 border-[#E2E2E2] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm hover:border-gray-400 focus:outline-none focus:border-[#3395FF] focus:ring-4 focus:ring-[#3395FF]/15 transition-colors"
+                  className="w-full px-3 py-2 text-base rounded-lg border-2 border-border bg-card text-foreground placeholder-muted-foreground placeholder:text-sm hover:border-foreground/30 focus:outline-none focus:border-primary focus:ring-4 focus:ring-ring/15 transition-colors"
                 />
               )}
             </div>
@@ -620,7 +620,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               onClick={() => {
                 onReset?.();
               }}
-              className="flex-1 h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-white text-gray-700 font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200"
+              className="flex-1 h-10 py-3 px-4 rounded-full border border-border shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-card text-foreground font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-background focus:outline-none focus:ring-2 focus:ring-gray-200"
               style={{
                 letterSpacing: 0,
               }}
@@ -631,7 +631,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             <button
               onClick={isFiltersLoading ? undefined : onApply}
               disabled={isFiltersLoading}
-              className={`flex-1 h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+              className={`flex-1 h-10 py-3 px-4 rounded-full border border-border shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-primary text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-primary focus:outline-none focus:ring-2 focus:ring-ring ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
                 }`}
               style={{
                 letterSpacing: 0,
@@ -643,15 +643,15 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
           </div>
 
           {/* Enhanced Register Site Section */}
-          <div className="flex mt-4 overflow-hidden border border-[#DDDDDD] rounded-[16px] shadow-xl">
-            <div className="relative bg-[#F9FAFC] rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
+          <div className="flex mt-4 overflow-hidden border border-border rounded-[16px] shadow-xl">
+            <div className="relative bg-background rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
               <div className="relative z-10">
                 {/* Content */}
                 <div className="mb-4">
-                  <h3 className="text-base text-start text-[#133882] font-bold bg-clip-text mb-1">
+                  <h3 className="text-base text-start text-kitsa-navy font-bold bg-clip-text mb-1">
                     Register Site
                   </h3>
-                  <p className="text-sm text-gray-600 leading-relaxed">
+                  <p className="text-sm text-muted-foreground leading-relaxed">
                     Can't find the site you're looking for?
                   </p>
                 </div>
@@ -704,14 +704,14 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       {/* Desktop Sidebar - Always visible on desktop, hidden on mobile */}
       <aside
         data-filter-sidebar
-        className={`hidden md:flex shrink-0 min-w-[260px] bg-white flex-col relative z-10 border-r border-gray-200 overflow-hidden`}
+        className={`hidden md:flex shrink-0 min-w-[260px] bg-card flex-col relative z-10 border-r border-border overflow-hidden`}
         style={{
           width: "260px",
           height: `calc(100dvh - 64px)`,
         }}
       >
-        <div className="flex items-center justify-between border-b border-gray-200 px-4 h-[60px]">
-          <h2 className="text-sm font-medium text-gray-700 flex items-center gap-2">
+        <div className="flex items-center justify-between border-b border-border px-4 h-[60px]">
+          <h2 className="text-sm font-medium text-foreground flex items-center gap-2">
             <Filter className="h-4 w-4" />
             Filters
           </h2>
@@ -731,23 +731,23 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
           {/* Drawer */}
           <aside
             data-filter-sidebar
-            className="fixed left-0 top-0 bottom-0 bg-white flex flex-col z-50 w-[300px] md:hidden shadow-xl"
+            className="fixed left-0 top-0 bottom-0 bg-card flex flex-col z-50 w-[300px] md:hidden shadow-xl"
             style={{
               height: `calc(100dvh - ${isMobile ? "44px" : "64px"})`,
               marginTop: isMobile ? "44px" : "64px",
             }}
           >
-            <div className="flex items-center justify-between border-b border-gray-200 px-4 h-[60px]">
-              <h2 className="text-sm font-medium text-gray-700 flex items-center gap-2">
+            <div className="flex items-center justify-between border-b border-border px-4 h-[60px]">
+              <h2 className="text-sm font-medium text-foreground flex items-center gap-2">
                 <Filter className="h-4 w-4" />
                 Filters
               </h2>
               <button
                 onClick={toggleSidebar}
-                className="p-1 hover:bg-gray-100 rounded transition-colors"
+                className="p-1 hover:bg-muted rounded transition-colors"
                 aria-label="Close filters"
               >
-                <X className="w-5 h-5 text-gray-700" />
+                <X className="w-5 h-5 text-foreground" />
               </button>
             </div>
             {FilterPanelContent()}

@@ -104,7 +104,7 @@ const toFormItems = (answers: UserAnswer): EducationEntry[] => {
 // ─── Month + Year picker ──────────────────────────────────────────────────────
 
 const selectClass =
-  "w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500";
+  "w-full border border-border rounded-md px-3 py-2 text-sm bg-card text-foreground focus:outline-none focus:ring-1 focus:ring-ring focus:border-primary";
 
 function MonthYearPicker({
   label,
@@ -279,20 +279,20 @@ function MediaSection({
         onChange={handleFileChange}
       />
 
-      <p className="text-base font-semibold text-gray-900">Media</p>
-      <p className="text-sm text-gray-500">
+      <p className="text-base font-semibold text-foreground">Media</p>
+      <p className="text-sm text-muted-foreground">
         Add media like images, documents, sites or presentations (up to 50).
       </p>
 
       {/* Existing media list */}
       {media.map((url, i) => (
-        <div key={i} className="flex items-center gap-2 rounded-md border border-gray-200 px-3 py-2">
-          <LinkOutlined className="text-gray-400 flex-shrink-0" />
-          <span className="flex-1 text-sm text-gray-700 truncate">{url}</span>
+        <div key={i} className="flex items-center gap-2 rounded-md border border-border px-3 py-2">
+          <LinkOutlined className="text-muted-foreground flex-shrink-0" />
+          <span className="flex-1 text-sm text-foreground truncate">{url}</span>
           <button
             type="button"
             onClick={() => onMediaChange(itemId, media.filter((_, j) => j !== i))}
-            className="p-1 text-gray-400 hover:text-red-500 transition-colors flex-shrink-0"
+            className="p-1 text-muted-foreground hover:text-red-500 transition-colors flex-shrink-0"
           >
             <DeleteOutlined style={{ fontSize: "13px" }} />
           </button>
@@ -306,15 +306,15 @@ function MediaSection({
             <>
               {/* Backdrop to close on outside click */}
               <div className="fixed inset-0 z-10" onClick={() => setView(null)} />
-              <div className="absolute left-0 bottom-[calc(100%+6px)] z-20 bg-white border border-gray-200 rounded-lg shadow-lg py-1 min-w-[200px]">
+              <div className="absolute left-0 bottom-[calc(100%+6px)] z-20 bg-card border border-border rounded-lg shadow-lg py-1 min-w-[200px]">
                 {menuItems.map(({ type, label, icon }) => (
                   <button
                     key={type}
                     type="button"
                     onClick={() => { handleMenuClick(type); }}
-                    className="flex items-center gap-3 w-full px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                    className="flex items-center gap-3 w-full px-4 py-3 text-sm text-foreground hover:bg-background transition-colors"
                   >
-                    <span className="text-gray-500 text-base">{icon}</span>
+                    <span className="text-muted-foreground text-base">{icon}</span>
                     {label}
                   </button>
                 ))}
@@ -324,7 +324,7 @@ function MediaSection({
           <button
             type="button"
             onClick={() => setView(view === "menu" ? null : "menu")}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-blue-600 border border-blue-500 rounded-full hover:bg-blue-50 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-primary border border-primary rounded-full hover:bg-primary/5 transition-colors"
           >
             <PlusOutlined style={{ fontSize: "12px" }} />
             Add media
@@ -334,8 +334,8 @@ function MediaSection({
 
       {/* Link input panel */}
       {view === "input" && (
-        <div className="flex flex-col gap-3 border border-gray-200 rounded-lg p-4">
-          <p className="text-sm text-gray-600">
+        <div className="flex flex-col gap-3 border border-border rounded-lg p-4">
+          <p className="text-sm text-muted-foreground">
             {pendingType === "link" && "Paste or type a link to an article, file or video."}
           </p>
           <div className="flex items-center gap-2">
@@ -352,7 +352,7 @@ function MediaSection({
               type="button"
               onClick={handleAdd}
               disabled={!pendingUrl.trim()}
-              className="px-3 py-2 text-sm font-medium text-blue-600 hover:text-blue-700 disabled:opacity-40 transition-colors"
+              className="px-3 py-2 text-sm font-medium text-primary hover:text-primary disabled:opacity-40 transition-colors"
             >
               Add
             </button>
@@ -360,7 +360,7 @@ function MediaSection({
           <button
             type="button"
             onClick={() => setView(null)}
-            className="self-start text-xs text-gray-400 hover:text-gray-600 transition-colors"
+            className="self-start text-xs text-muted-foreground hover:text-muted-foreground transition-colors"
           >
             ← Back
           </button>
@@ -503,7 +503,7 @@ export default function UserProfileEducationEditModal({
       size="lg"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
-      bodyClassName="p-6 bg-gray-100"
+      bodyClassName="p-6 bg-muted"
       footer={
         <div className="flex flex-row justify-end gap-3">
           <Button
@@ -541,7 +541,7 @@ export default function UserProfileEducationEditModal({
             return (
               <div
                 key={item.id}
-                className="rounded-xl border border-gray-200 bg-white p-5 relative space-y-4 shadow-sm"
+                className="rounded-xl border border-border bg-card p-5 relative space-y-4 shadow-sm"
               >
                 {/* Header */}
                 <div className="flex items-center justify-between -mb-1">
@@ -671,7 +671,7 @@ export default function UserProfileEducationEditModal({
         <button
           type="button"
           onClick={() => setItems((prev) => [...prev, emptyItem()])}
-          className="mt-4 flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-semibold transition-colors w-full justify-center border-2 border-dashed border-gray-300 rounded-xl py-2.5 bg-white hover:bg-gray-50"
+          className="mt-4 flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-semibold transition-colors w-full justify-center border-2 border-dashed border-border rounded-xl py-2.5 bg-card hover:bg-background"
         >
           <PlusOutlined style={{ fontSize: "14px" }} />
           Add education
