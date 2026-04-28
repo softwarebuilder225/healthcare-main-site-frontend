@@ -425,7 +425,7 @@ export const enterProtocolSectionChat = async (data: any) => {
   }
 };
 
-export const getProtocolConverstion = async (
+export const getProtocolConversation = async (
   deliverableId: number,
   conversationID: number,
   options?: {

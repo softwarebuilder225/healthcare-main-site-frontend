@@ -11,7 +11,7 @@ import {
   filterResearchAgentChatHistory,
   enterResearchAgentChat,
   getResearchAgentResults,
-  addResearchAgentoToKB,
+  addResearchAgentToKB,
 } from "@/app/api/my-protocols/kb";
 import {
   getKnowledgeBaseList,
@@ -19,7 +19,7 @@ import {
 } from "@/app/api/my-trials/apb";
 import {
   startNewChat,
-  getProtocolConverstion,
+  getProtocolConversation,
   myTrialsDetail,
 } from "@/app/api/my-protocols";
 import { FilterField } from "@/types";
@@ -334,7 +334,7 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = () => {
     if (currentConversation?.conversation_id === item.conversation_id) return;
 
     setLoadingAgent(true);
-    getProtocolConverstion(deliverableIdNum, item.conversation_id)
+    getProtocolConversation(deliverableIdNum, item.conversation_id)
       .then((conversation) => {
         setCurrentConversation(conversation);
       })
@@ -346,9 +346,9 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = () => {
       });
   };
 
-  const handleAddResearchAgentoToKB = async (agentResultIds: number[]) => {
+  const handleaddResearchAgentToKB = async (agentResultIds: number[]) => {
     try {
-      await addResearchAgentoToKB({
+      await addResearchAgentToKB({
         result_ids: agentResultIds,
         trial_id: trialIdNum,
         module_id: moduleIdNum,
@@ -433,7 +433,7 @@ const MyTrialDeliverableSectionKnowledgeBaseAddResearchAgent = () => {
             isAuthenticated={isAuthenticated}
             logout={logout}
             setShowStartModal={setShowStartModal}
-            onAddToKB={handleAddResearchAgentoToKB}
+            onAddToKB={handleaddResearchAgentToKB}
             onDeleteKB={handleDeleteKnowledgBase}
             onSelectConversation={handleSelectConversation}
             fetchAgentResults={fetchAgentResearchResult}

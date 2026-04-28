@@ -34,29 +34,28 @@ export type PermissionComponent = {
 };
 
 // Schemas
-export const addMyTrialSchema = Yup.object()
-  .shape({
-    // Canonical fields
-    trial_display_id: Yup.string().required(),
-    trial_version: Yup.string().required(),
+export const addMyTrialSchema = Yup.object().shape({
+  // Canonical fields
+  trial_display_id: Yup.string().required(),
+  trial_version: Yup.string().required(),
 
-    // Optional fields
-    trial_identifiers: Yup.array().of(Yup.string()).optional(),
-    trial_title: Yup.string().optional(),
-    official_title: Yup.string().optional(),
-    conditions: Yup.array().of(Yup.string()).optional(),
-    interventions: Yup.array().of(Yup.string()).optional(),
-    phase: Yup.string().optional(),
-    study_type: Yup.string().optional(),
-    primary_sponsors: Yup.array().of(Yup.string()).optional(),
-    all_sponsors: Yup.array().of(Yup.string()).optional(),
-    study_duration: Yup.string().optional(),
-    target_enrollment: Yup.number().integer().min(1).optional(),
-    brief_summary: Yup.string().optional(),
-    detailed_description: Yup.string().optional(),
-    tags: Yup.array().of(Yup.string()).optional(),
-    notes: Yup.string().optional(),
-  });
+  // Optional fields
+  trial_identifiers: Yup.array().of(Yup.string()).optional(),
+  trial_title: Yup.string().optional(),
+  official_title: Yup.string().optional(),
+  conditions: Yup.array().of(Yup.string()).optional(),
+  interventions: Yup.array().of(Yup.string()).optional(),
+  phase: Yup.string().optional(),
+  study_type: Yup.string().optional(),
+  primary_sponsors: Yup.array().of(Yup.string()).optional(),
+  all_sponsors: Yup.array().of(Yup.string()).optional(),
+  study_duration: Yup.string().optional(),
+  target_enrollment: Yup.number().integer().min(1).optional(),
+  brief_summary: Yup.string().optional(),
+  detailed_description: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+});
 
 const deleteMyTrialSchema = Yup.object().shape({
   trial_id: Yup.number().required(),
@@ -83,32 +82,6 @@ const editTrialSchema = Yup.object().shape({
   // Add other fields as needed for EditMyTrialsForm
 });
 
-const updateTrialSchema = Yup.object().shape({
-  my_trials_id: Yup.number().required(),
-  tags: Yup.array().of(Yup.string()).optional(),
-  status: Yup.string().optional(),
-  notes: Yup.string().optional(),
-});
-
-const teamMembersSchema = Yup.object().shape({
-  my_trials_id: Yup.number().required(),
-  team_members: Yup.array()
-    .of(
-      Yup.object().shape({
-        user_id: Yup.number().required(),
-        role: Yup.string().required(),
-        can_edit: Yup.boolean().required(),
-        can_manage_team: Yup.boolean().required(),
-      })
-    )
-    .required(),
-});
-
-const deleteTeamMembersSchema = Yup.object().shape({
-  my_trials_id: Yup.number().required(),
-  user_ids: Yup.array().of(Yup.number().required()).required(),
-});
-
 const availableModulesSchema = Yup.object().shape({
   trial_id: Yup.number().optional(),
 });
@@ -123,10 +96,6 @@ const availableSectionsSchema = Yup.object().shape({
   deliverable_id: Yup.number().optional(),
 });
 
-const listModulesSchema = Yup.object().shape({
-  trial_id: Yup.number().required(),
-});
-
 const createModulesSchema = Yup.object().shape({
   trial_id: Yup.number().required(),
   modules: Yup.array().of(Yup.string().required()).min(1).required(),
@@ -136,27 +105,6 @@ const createDeliverablesSchema = Yup.object().shape({
   trial_id: Yup.number().required(),
   module_id: Yup.number().required(),
   deliverables: Yup.array().of(Yup.string().required()).min(1).required(),
-});
-
-const listDeliverablesSchema = Yup.object().shape({
-  trial_id: Yup.number().required(),
-  module_id: Yup.number().optional(),
-});
-
-const deliverableDetailSchema = Yup.object().shape({
-  deliverable_id: Yup.number().required(),
-});
-
-const updateDeliverableSchema = Yup.object().shape({
-  deliverable_id: Yup.number().required(),
-  deliverable_name: Yup.string().min(1).max(255).optional(),
-  deliverable_description: Yup.string().optional(),
-  stage: Yup.string().optional(),
-  category: Yup.string().optional(),
-  status: Yup.string().optional(),
-  notes: Yup.string().optional(),
-  tags: Yup.array().of(Yup.string()).optional(),
-  module_id: Yup.number().optional(),
 });
 
 const deleteDeliverableSchema = Yup.object().shape({
@@ -181,15 +129,6 @@ const createSectionsSchema = Yup.object().shape({
   sections: Yup.array().of(Yup.string().required()).min(1).required(),
 });
 
-const updateSectionSchema = Yup.object().shape({
-  section_id: Yup.number().required(),
-  section_name: Yup.string().min(1).max(255).optional(),
-  section_description: Yup.string().optional(),
-  status: Yup.string().optional(),
-  notes: Yup.string().optional(),
-  tags: Yup.array().of(Yup.string()).optional(),
-});
-
 const deleteSectionSchema = Yup.object().shape({
   section_id: Yup.number().required(),
 });
@@ -204,19 +143,6 @@ const createWorkflowStageSchema = Yup.object().shape({
   module_id: Yup.number().required(),
   deliverable_id: Yup.number().required(),
   workflow_id: Yup.number().required(),
-});
-
-const moduleDetailSchema = Yup.object().shape({
-  module_id: Yup.number().required(),
-});
-
-const updateModuleSchema = Yup.object().shape({
-  module_id: Yup.number().required(),
-  module_name: Yup.string().min(1).max(255).optional(),
-  module_description: Yup.string().optional(),
-  status: Yup.string().optional(),
-  notes: Yup.string().optional(),
-  tags: Yup.array().of(Yup.string()).optional(),
 });
 
 const deleteModuleSchema = Yup.object().shape({
@@ -250,11 +176,6 @@ const createTeamSchema = Yup.object().shape({
 const listTeamsSchema = Yup.object().shape({
   trial_id: Yup.number().required(),
   include_members: Yup.boolean().optional(),
-});
-
-const teamDetailSchema = Yup.object().shape({
-  trial_id: Yup.number().required(),
-  team_id: Yup.number().required(),
 });
 
 const updateTeamSchema = Yup.object().shape({
@@ -314,7 +235,7 @@ const workflowStageMemberAddSchema = Yup.object().shape({
       Yup.object().shape({
         user_id: Yup.number().required(),
         org_id: Yup.number().required(),
-      })
+      }),
     )
     .min(1)
     .required(),
@@ -328,7 +249,7 @@ const workflowStageMemberRemoveSchema = Yup.object().shape({
       Yup.object().shape({
         user_id: Yup.number().required(),
         org_id: Yup.number().required(),
-      })
+      }),
     )
     .min(1)
     .required(),
@@ -342,7 +263,7 @@ const workflowStageMemberBulkAddSchema = Yup.object().shape({
       Yup.object().shape({
         user_id: Yup.number().required(),
         org_id: Yup.number().required(),
-      })
+      }),
     )
     .min(1)
     .required(),
@@ -356,7 +277,7 @@ const workflowStageMemberBulkRemoveSchema = Yup.object().shape({
       Yup.object().shape({
         user_id: Yup.number().required(),
         org_id: Yup.number().required(),
-      })
+      }),
     )
     .min(1)
     .required(),
@@ -413,7 +334,7 @@ export const adminDeleteMyTrial = async (trialId: number) => {
   try {
     await deleteMyTrialSchema.validate({ trial_id: trialId });
     const response = await apbApiClient.delete(
-      `/manage/my-trials/delete/${trialId}`
+      `/manage/my-trials/delete/${trialId}`,
     );
     const responseData = response.data;
 
@@ -480,7 +401,7 @@ export const adminListMyTrials = async (params: {
 export const adminGetTrialDetail = async (my_trials_id: number) => {
   await trialDetailSchema.validate({ my_trials_id });
   const response = await apbApiClient.get(
-    `/manage/my-trials/detail/${my_trials_id}`
+    `/manage/my-trials/detail/${my_trials_id}`,
   );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to fetch trial detail");
@@ -510,113 +431,19 @@ export const adminEditTrial = async (
     target_enrollment?: number;
     brief_summary?: string;
     detailed_description?: string;
-  }
+  },
 ) => {
   const payload = { my_trials_id, ...data };
   await editTrialSchema.validate(payload);
   const response = await apbApiClient.put(
     `/manage/my-trials/edit/${my_trials_id}`,
-    payload
+    payload,
   );
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to edit trial");
   }
   return response.data?.data;
 };
-
-// Update trial (tags, status, notes)
-export const adminUpdateTrial = async (
-  my_trials_id: number,
-  data: {
-    tags?: string[];
-    status?: string;
-    notes?: string;
-  }
-) => {
-  // Ensure my_trials_id is included in the payload
-  const payload = { my_trials_id, ...data };
-  await updateTrialSchema.validate(payload);
-  const response = await apbApiClient.put(
-    `/manage/my-trials/update/${my_trials_id}`,
-    payload
-  );
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to update trial");
-  }
-  return response.data?.data;
-};
-
-export const adminGetTeamMembers = async (
-  org_id: number,
-  my_trials_id: number
-) => {
-  await trialDetailSchema.validate({ my_trials_id });
-  const response = await apbApiClient.get(
-    `/manage/my-trials/team/${org_id}/${my_trials_id}`
-  );
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to fetch team members");
-  }
-  return response.data?.data;
-};
-
-// Add team members
-export const adminAddTeamMembers = async (
-  org_id: number,
-  my_trials_id: number,
-  team_members: any[]
-) => {
-  await teamMembersSchema.validate({ my_trials_id, team_members });
-  const response = await apbApiClient.post(
-    `/manage/my-trials/team/${org_id}/${my_trials_id}/add`,
-    { my_trials_id, team_members }
-  );
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to add team members");
-  }
-  return response.data?.data;
-};
-
-// Update team members
-export const adminUpdateTeamMembers = async (
-  org_id: number,
-  my_trials_id: number,
-  team_members: any[]
-) => {
-  await teamMembersSchema.validate({ my_trials_id, team_members });
-  const response = await apbApiClient.put(
-    `/manage/my-trials/team/${org_id}/${my_trials_id}/update`,
-    {
-      my_trials_id,
-      team_members,
-    }
-  );
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to update team members");
-  }
-  return response.data?.data;
-};
-
-// Delete team members
-export const adminDeleteTeamMembers = async (
-  org_id: number,
-  my_trials_id: number,
-  user_ids: number[]
-) => {
-  await deleteTeamMembersSchema.validate({ my_trials_id, user_ids });
-  const response = await apbApiClient.put(
-    `/manage/my-trials/team/${org_id}/${my_trials_id}/delete`,
-    {
-      my_trials_id,
-      user_ids,
-    }
-  );
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to delete team members");
-  }
-  return response.data?.data;
-};
-
 
 //////////////////////////////////////
 // Kitsa Admin Manage APIs
@@ -629,12 +456,12 @@ export const adminGetAvailableModules = async (trial_id?: number) => {
     "/manage/components/modules/available",
     {
       params: typeof trial_id === "number" ? { trial_id } : undefined,
-    }
+    },
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to fetch available modules"
+      response.data?.message || "Failed to fetch available modules",
     );
   }
 
@@ -645,16 +472,13 @@ export const adminGetAvailableModules = async (trial_id?: number) => {
 export const adminGetTrialComponentsDashboard = async (trial_id: number) => {
   await trialComponentsSchema.validate({ trial_id });
 
-  const response = await apbApiClient.get(
-    "/manage/components/dashboard",
-    {
-      params: { trial_id },
-    }
-  );
+  const response = await apbApiClient.get("/manage/components/dashboard", {
+    params: { trial_id },
+  });
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to fetch trial components"
+      response.data?.message || "Failed to fetch trial components",
     );
   }
 
@@ -664,7 +488,7 @@ export const adminGetTrialComponentsDashboard = async (trial_id: number) => {
 // Get available deliverables (with is_added flag) for a module
 export const adminGetAvailableDeliverables = async (
   module_uq_id?: string,
-  module_id?: number
+  module_id?: number,
 ) => {
   await availableDeliverablesSchema.validate({ module_uq_id, module_id });
 
@@ -675,12 +499,12 @@ export const adminGetAvailableDeliverables = async (
         ...(module_uq_id !== undefined && { module_uq_id }),
         ...(typeof module_id === "number" && { module_id }),
       },
-    }
+    },
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to fetch available deliverables"
+      response.data?.message || "Failed to fetch available deliverables",
     );
   }
 
@@ -690,7 +514,7 @@ export const adminGetAvailableDeliverables = async (
 // Get available sections (with is_added flag) for a deliverable
 export const adminGetAvailableSections = async (
   deliverable_uq_id: string,
-  deliverable_id?: number
+  deliverable_id?: number,
 ) => {
   await availableSectionsSchema.validate({ deliverable_uq_id, deliverable_id });
 
@@ -701,31 +525,13 @@ export const adminGetAvailableSections = async (
         deliverable_uq_id,
         ...(typeof deliverable_id === "number" && { deliverable_id }),
       },
-    }
+    },
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to fetch available sections"
+      response.data?.message || "Failed to fetch available sections",
     );
-  }
-
-  return response.data?.data;
-};
-
-// List modules for a trial
-export const adminGetModulesList = async (trial_id: number) => {
-  await listModulesSchema.validate({ trial_id });
-
-  const response = await apbApiClient.get(
-    "/manage/components/modules/list",
-    {
-      params: { trial_id },
-    }
-  );
-
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to list modules");
   }
 
   return response.data?.data;
@@ -734,7 +540,7 @@ export const adminGetModulesList = async (trial_id: number) => {
 // Create modules for a trial
 export const adminCreateModules = async (
   trial_id: number,
-  modules: string[]
+  modules: string[],
 ) => {
   await createModulesSchema.validate({ trial_id, modules });
 
@@ -743,7 +549,7 @@ export const adminCreateModules = async (
     {
       trial_id,
       modules,
-    }
+    },
   );
 
   if (response.data?.status === "error") {
@@ -757,9 +563,13 @@ export const adminCreateModules = async (
 export const adminCreateDeliverables = async (
   trial_id: number,
   module_id: number,
-  deliverables: string[]
+  deliverables: string[],
 ) => {
-  await createDeliverablesSchema.validate({ trial_id, module_id, deliverables });
+  await createDeliverablesSchema.validate({
+    trial_id,
+    module_id,
+    deliverables,
+  });
 
   const response = await apbApiClient.post(
     "/manage/components/deliverables/create",
@@ -767,81 +577,11 @@ export const adminCreateDeliverables = async (
       trial_id,
       module_id,
       deliverables,
-    }
+    },
   );
 
   if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to create deliverables"
-    );
-  }
-
-  return response.data?.data;
-};
-
-// List deliverables for a trial (optionally filtered by module)
-export const adminListDeliverables = async (
-  trial_id: number,
-  module_id?: number
-) => {
-  await listDeliverablesSchema.validate({ trial_id, module_id });
-
-  const response = await apbApiClient.get(
-    "/manage/components/deliverables/list",
-    {
-      params: { trial_id, module_id },
-    }
-  );
-
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to list deliverables");
-  }
-
-  return response.data?.data;
-};
-
-// Get deliverable detail
-export const adminGetDeliverableDetail = async (deliverable_id: number) => {
-  await deliverableDetailSchema.validate({ deliverable_id });
-
-  const response = await apbApiClient.get(
-    `/manage/components/deliverables/${deliverable_id}`
-  );
-
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to get deliverable detail"
-    );
-  }
-
-  return response.data?.data;
-};
-
-// Update deliverable
-export const adminUpdateDeliverable = async (
-  deliverable_id: number,
-  data: {
-    deliverable_name?: string;
-    deliverable_description?: string;
-    stage?: string;
-    category?: string;
-    status?: string;
-    notes?: string;
-    tags?: string[];
-    module_id?: number;
-  }
-) => {
-  await updateDeliverableSchema.validate({ deliverable_id, ...data });
-
-  const response = await apbApiClient.put(
-    `/manage/components/deliverables/${deliverable_id}`,
-    data
-  );
-
-  if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to update deliverable"
-    );
+    throw new Error(response.data?.message || "Failed to create deliverables");
   }
 
   return response.data?.data;
@@ -852,13 +592,11 @@ export const adminDeleteDeliverable = async (deliverable_id: number) => {
   await deleteDeliverableSchema.validate({ deliverable_id });
 
   const response = await apbApiClient.delete(
-    `/manage/components/deliverables/${deliverable_id}`
+    `/manage/components/deliverables/${deliverable_id}`,
   );
 
   if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to delete deliverable"
-    );
+    throw new Error(response.data?.message || "Failed to delete deliverable");
   }
 
   return response.data?.data;
@@ -867,19 +605,17 @@ export const adminDeleteDeliverable = async (deliverable_id: number) => {
 // Reorder deliverables for a trial
 export const adminReorderDeliverables = async (
   trial_id: number,
-  deliverable_ids: number[]
+  deliverable_ids: number[],
 ) => {
   await reorderDeliverablesSchema.validate({ trial_id, deliverable_ids });
 
   const response = await apbApiClient.put(
     `/manage/components/deliverables/${trial_id}/reorder`,
-    { trial_id, deliverable_ids }
+    { trial_id, deliverable_ids },
   );
 
   if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to reorder deliverables"
-    );
+    throw new Error(response.data?.message || "Failed to reorder deliverables");
   }
 
   return response.data?.data;
@@ -889,20 +625,22 @@ export const adminReorderDeliverables = async (
 export const adminReorderSections = async (
   trial_id: number,
   deliverable_id: number,
-  section_ids: number[]
+  section_ids: number[],
 ) => {
-  await reorderSectionsSchema.validate({ trial_id, deliverable_id, section_ids });
+  await reorderSectionsSchema.validate({
+    trial_id,
+    deliverable_id,
+    section_ids,
+  });
 
   const response = await apbApiClient.put(
     `/manage/components/sections/${deliverable_id}/reorder`,
     { trial_id, deliverable_id, section_ids },
-    { params: { trial_id } }
+    { params: { trial_id } },
   );
 
   if (response.data?.status === "error") {
-    throw new Error(
-      response.data?.message || "Failed to reorder sections"
-    );
+    throw new Error(response.data?.message || "Failed to reorder sections");
   }
 
   return response.data?.data;
@@ -913,7 +651,7 @@ export const adminCreateSections = async (
   trial_id: number,
   module_id: number,
   deliverable_id: number,
-  sections: string[]
+  sections: string[],
 ) => {
   await createSectionsSchema.validate({
     trial_id,
@@ -929,36 +667,11 @@ export const adminCreateSections = async (
       module_id,
       deliverable_id,
       sections,
-    }
+    },
   );
 
   if (response.data?.status === "error") {
     throw new Error(response.data?.message || "Failed to create sections");
-  }
-
-  return response.data?.data;
-};
-
-// Update section
-export const adminUpdateSection = async (
-  section_id: number,
-  data: {
-    section_name?: string;
-    section_description?: string;
-    status?: string;
-    notes?: string;
-    tags?: string[];
-  }
-) => {
-  await updateSectionSchema.validate({ section_id, ...data });
-
-  const response = await apbApiClient.put(
-    `/manage/components/sections/${section_id}`,
-    data
-  );
-
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to update section");
   }
 
   return response.data?.data;
@@ -969,7 +682,7 @@ export const adminDeleteSection = async (section_id: number) => {
   await deleteSectionSchema.validate({ section_id });
 
   const response = await apbApiClient.delete(
-    `/manage/components/sections/${section_id}`
+    `/manage/components/sections/${section_id}`,
   );
 
   if (response.data?.status === "error") {
@@ -987,12 +700,12 @@ export const adminGetAvailableWorkflowStages = async (section_id?: number) => {
     "/manage/components/workflow-stages/available",
     {
       params: typeof section_id === "number" ? { section_id } : undefined,
-    }
+    },
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to fetch available workflow stages"
+      response.data?.message || "Failed to fetch available workflow stages",
     );
   }
 
@@ -1005,7 +718,7 @@ export const adminCreateWorkflowStage = async (
   trial_id: number,
   module_id: number,
   deliverable_id: number,
-  workflow_id: number
+  workflow_id: number,
 ) => {
   await createWorkflowStageSchema.validate({
     section_id,
@@ -1017,53 +730,13 @@ export const adminCreateWorkflowStage = async (
 
   const response = await apbApiClient.post(
     "/manage/components/workflow-stages/create",
-    { section_id, trial_id, module_id, deliverable_id, workflow_id }
+    { section_id, trial_id, module_id, deliverable_id, workflow_id },
   );
 
   if (response.data?.status === "error") {
     throw new Error(
-      response.data?.message || "Failed to create workflow stages"
+      response.data?.message || "Failed to create workflow stages",
     );
-  }
-
-  return response.data?.data;
-};
-
-// Get module detail
-export const adminGetModuleDetail = async (module_id: number) => {
-  await moduleDetailSchema.validate({ module_id });
-
-  const response = await apbApiClient.get(
-    `/manage/components/modules/${module_id}`
-  );
-
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to get module detail");
-  }
-
-  return response.data?.data;
-};
-
-// Update module
-export const adminUpdateModule = async (
-  module_id: number,
-  data: {
-    module_name?: string;
-    module_description?: string;
-    status?: string;
-    notes?: string;
-    tags?: string[];
-  }
-) => {
-  await updateModuleSchema.validate({ module_id, ...data });
-
-  const response = await apbApiClient.put(
-    `/manage/components/modules/${module_id}`,
-    data
-  );
-
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to update module");
   }
 
   return response.data?.data;
@@ -1074,7 +747,7 @@ export const adminDeleteModule = async (module_id: number) => {
   await deleteModuleSchema.validate({ module_id });
 
   const response = await apbApiClient.delete(
-    `/manage/components/modules/${module_id}`
+    `/manage/components/modules/${module_id}`,
   );
 
   if (response.data?.status === "error") {
@@ -1104,9 +777,14 @@ export const adminAddTrialUser = async (
   trial_id: number,
   target_user_id: number,
   target_org_id: number,
-  options?: { role?: string; is_owner?: boolean }
+  options?: { role?: string; is_owner?: boolean },
 ) => {
-  await addUserSchema.validate({ trial_id, target_user_id, target_org_id, ...options });
+  await addUserSchema.validate({
+    trial_id,
+    target_user_id,
+    target_org_id,
+    ...options,
+  });
 
   const response = await apbApiClient.post("/manage/access/users/add", {
     trial_id,
@@ -1127,7 +805,7 @@ export const adminAddTrialUser = async (
 export const adminRemoveTrialUser = async (
   trial_id: number,
   target_user_id: number,
-  target_org_id: number
+  target_org_id: number,
 ) => {
   await removeUserSchema.validate({ trial_id, target_user_id, target_org_id });
 
@@ -1146,7 +824,7 @@ export const adminRemoveTrialUser = async (
 export const adminCreateTeam = async (
   trial_id: number,
   name: string,
-  description?: string
+  description?: string,
 ) => {
   await createTeamSchema.validate({ trial_id, name, description });
 
@@ -1164,11 +842,17 @@ export const adminCreateTeam = async (
 };
 
 // List all teams for a trial
-export const adminListTeams = async (trial_id: number, include_members?: boolean) => {
+export const adminListTeams = async (
+  trial_id: number,
+  include_members?: boolean,
+) => {
   await listTeamsSchema.validate({ trial_id, include_members });
 
   const response = await apbApiClient.get("/manage/access/teams/list", {
-    params: { trial_id, ...(include_members !== undefined && { include_members }) },
+    params: {
+      trial_id,
+      ...(include_members !== undefined && { include_members }),
+    },
   });
 
   if (response.data?.status === "error") {
@@ -1178,26 +862,11 @@ export const adminListTeams = async (trial_id: number, include_members?: boolean
   return response.data?.data;
 };
 
-// Get a team with its full member list
-export const adminGetTeam = async (team_id: number, trial_id: number) => {
-  await teamDetailSchema.validate({ trial_id, team_id });
-
-  const response = await apbApiClient.get(`/manage/access/teams/${team_id}`, {
-    params: { trial_id },
-  });
-
-  if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to get team");
-  }
-
-  return response.data?.data;
-};
-
 // Update a team's name and/or description
 export const adminUpdateTeam = async (
   team_id: number,
   trial_id: number,
-  data: { name?: string; description?: string }
+  data: { name?: string; description?: string },
 ) => {
   await updateTeamSchema.validate({ trial_id, team_id, ...data });
 
@@ -1219,7 +888,7 @@ export const adminDeleteTeam = async (team_id: number, trial_id: number) => {
   await deleteTeamSchema.validate({ trial_id, team_id });
 
   const response = await apbApiClient.delete(
-    `/manage/access/teams/${team_id}?trial_id=${trial_id}`
+    `/manage/access/teams/${team_id}?trial_id=${trial_id}`,
   );
 
   if (response.data?.status === "error") {
@@ -1234,13 +903,18 @@ export const adminAddTeamMember = async (
   team_id: number,
   trial_id: number,
   target_user_id: number,
-  target_org_id: number
+  target_org_id: number,
 ) => {
-  await addTeamMemberSchema.validate({ trial_id, team_id, target_user_id, target_org_id });
+  await addTeamMemberSchema.validate({
+    trial_id,
+    team_id,
+    target_user_id,
+    target_org_id,
+  });
 
   const response = await apbApiClient.post(
     `/manage/access/teams/${team_id}/members/add`,
-    { trial_id, team_id, target_user_id, target_org_id }
+    { trial_id, team_id, target_user_id, target_org_id },
   );
 
   if (response.data?.status === "error") {
@@ -1255,13 +929,18 @@ export const adminRemoveTeamMember = async (
   team_id: number,
   trial_id: number,
   target_user_id: number,
-  target_org_id: number
+  target_org_id: number,
 ) => {
-  await removeTeamMemberSchema.validate({ trial_id, team_id, target_user_id, target_org_id });
+  await removeTeamMemberSchema.validate({
+    trial_id,
+    team_id,
+    target_user_id,
+    target_org_id,
+  });
 
   const response = await apbApiClient.delete(
     `/manage/access/teams/${team_id}/members/remove`,
-    { data: { trial_id, team_id, target_user_id, target_org_id } }
+    { data: { trial_id, team_id, target_user_id, target_org_id } },
   );
 
   if (response.data?.status === "error") {
@@ -1274,7 +953,11 @@ export const adminRemoveTeamMember = async (
 // Get the full permissions-by-scope hierarchy for a user or team
 export const adminGetPermissionsScope = async (
   trial_id: number,
-  options?: { target_user_id?: number; target_org_id?: number; target_team_id?: number }
+  options?: {
+    target_user_id?: number;
+    target_org_id?: number;
+    target_team_id?: number;
+  },
 ) => {
   await permissionsScopeSchema.validate({ trial_id, ...options });
 
@@ -1283,7 +966,9 @@ export const adminGetPermissionsScope = async (
   });
 
   if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to get permissions scope");
+    throw new Error(
+      response.data?.message || "Failed to get permissions scope",
+    );
   }
 
   return response.data?.data;
@@ -1293,7 +978,11 @@ export const adminGetPermissionsScope = async (
 export const adminSetPermissions = async (
   trial_id: number,
   components: PermissionComponent[],
-  options?: { target_user_id?: number; target_org_id?: number; target_team_id?: number }
+  options?: {
+    target_user_id?: number;
+    target_org_id?: number;
+    target_team_id?: number;
+  },
 ) => {
   await setPermissionsSchema.validate({ trial_id, components, ...options });
 
@@ -1318,7 +1007,7 @@ export const adminGetWorkflowStagesScope = async (
     deliverable_ids?: number[];
     section_ids?: number[];
     stage_ids?: number[];
-  }
+  },
 ) => {
   const payload = {
     trial_id,
@@ -1331,14 +1020,19 @@ export const adminGetWorkflowStagesScope = async (
 
   const params: Record<string, any> = { trial_id };
   if (filters?.module_ids?.length) params.module_ids = filters.module_ids;
-  if (filters?.deliverable_ids?.length) params.deliverable_ids = filters.deliverable_ids;
+  if (filters?.deliverable_ids?.length)
+    params.deliverable_ids = filters.deliverable_ids;
   if (filters?.section_ids?.length) params.section_ids = filters.section_ids;
   if (filters?.stage_ids?.length) params.stage_ids = filters.stage_ids;
 
-  const response = await apbApiClient.get("/manage/access/workflows/stages", { params });
+  const response = await apbApiClient.get("/manage/access/workflows/stages", {
+    params,
+  });
 
   if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to get workflow stages scope");
+    throw new Error(
+      response.data?.message || "Failed to get workflow stages scope",
+    );
   }
 
   return response.data?.data;
@@ -1348,17 +1042,19 @@ export const adminGetWorkflowStagesScope = async (
 export const adminAddWorkflowStageMember = async (
   stage_id: number,
   trial_id: number,
-  members: { user_id: number; org_id: number }[]
+  members: { user_id: number; org_id: number }[],
 ) => {
   await workflowStageMemberAddSchema.validate({ trial_id, stage_id, members });
 
   const response = await apbApiClient.post(
     `/manage/access/workflows/stages/${stage_id}/members/add`,
-    { trial_id, stage_id, members }
+    { trial_id, stage_id, members },
   );
 
   if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to add workflow stage members");
+    throw new Error(
+      response.data?.message || "Failed to add workflow stage members",
+    );
   }
 
   return response.data?.data;
@@ -1368,17 +1064,23 @@ export const adminAddWorkflowStageMember = async (
 export const adminRemoveWorkflowStageMember = async (
   stage_id: number,
   trial_id: number,
-  members: { user_id: number; org_id: number }[]
+  members: { user_id: number; org_id: number }[],
 ) => {
-  await workflowStageMemberRemoveSchema.validate({ trial_id, stage_id, members });
+  await workflowStageMemberRemoveSchema.validate({
+    trial_id,
+    stage_id,
+    members,
+  });
 
   const response = await apbApiClient.delete(
     `/manage/access/workflows/stages/${stage_id}/members/remove`,
-    { data: { trial_id, stage_id, members } }
+    { data: { trial_id, stage_id, members } },
   );
 
   if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to remove workflow stage members");
+    throw new Error(
+      response.data?.message || "Failed to remove workflow stage members",
+    );
   }
 
   return response.data?.data;
@@ -1394,11 +1096,13 @@ export const adminBulkAddWorkflowStageMembers = async (data: {
 
   const response = await apbApiClient.post(
     "/manage/access/workflows/stages/members/bulk-add",
-    data
+    data,
   );
 
   if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to bulk add workflow stage members");
+    throw new Error(
+      response.data?.message || "Failed to bulk add workflow stage members",
+    );
   }
 
   return response.data?.data;
@@ -1414,13 +1118,14 @@ export const adminBulkRemoveWorkflowStageMembers = async (data: {
 
   const response = await apbApiClient.delete(
     "/manage/access/workflows/stages/members/bulk-remove",
-    { data }
+    { data },
   );
 
   if (response.data?.status === "error") {
-    throw new Error(response.data?.message || "Failed to bulk remove workflow stage members");
+    throw new Error(
+      response.data?.message || "Failed to bulk remove workflow stage members",
+    );
   }
 
   return response.data?.data;
 };
-

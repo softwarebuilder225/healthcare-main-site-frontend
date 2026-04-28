@@ -52,7 +52,7 @@ export const filterResearchAgentChatHistory = async (
   }
 };
 
-export const addResearchAgentoToKB = async (data: {
+export const addResearchAgentToKB = async (data: {
   result_ids: number[];
   trial_id: number;
   module_id: number;

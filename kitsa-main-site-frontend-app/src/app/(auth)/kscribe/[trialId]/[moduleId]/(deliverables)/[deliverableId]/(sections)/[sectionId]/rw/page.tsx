@@ -31,7 +31,7 @@ import {
 import {
   enterProtocolSectionChat,
   filterProtocolSectionChatHistory,
-  getProtocolConverstion,
+  getProtocolConversation,
   myTrialsDetail,
   listComponentsSections,
   getContentDetail,
@@ -480,7 +480,7 @@ export default function ResearchWorkflowPage() {
   const fetchConversation = async (conversationId: number) => {
     setChatLoading(true);
     try {
-      const conversation = await getProtocolConverstion(
+      const conversation = await getProtocolConversation(
         deliverableId,
         conversationId
       );
@@ -1290,118 +1290,117 @@ export default function ResearchWorkflowPage() {
 
             {/* Chat — keep mounted across view switches to preserve in-progress stream UI */}
             <div
-              className={`${chatColumnWidthClass} ${
-                showChatColumn ? "flex" : "hidden"
-              } flex-col overflow-hidden`}
+              className={`${chatColumnWidthClass} ${showChatColumn ? "flex" : "hidden"
+                } flex-col overflow-hidden`}
             >
-                {hasCoreDataForChat ? (
-                  <StreamChatPanel
-                    key={currentConversation?.conversation_id ?? "no-conv"}
-                    conversationId={currentConversation?.conversation_id}
-                    deliverableId={deliverableId}
-                    sectionId={sectionId}
-                    initialIsProcessing={currentConversation?.chat_status === "in_progress"}
-                    initialHasMore={Boolean(currentConversation?.has_more)}
-                    initialOldestTimestamp={currentConversation?.oldest_timestamp ?? null}
-                    initialMessages={(messages as any[]).map(
-                      (m): InitialMessage => ({
-                        id: m.id,
-                        role: m.role,
-                        content: m.content,
-                        created_at: m.created_at,
-                        metadata: m.metadata,
-                        message_type: m.message_type,
-                        turn_group_id: m.turn_group_id,
-                        tool_name: m.tool_name,
-                        sequence_order: m.sequence_order,
-                      })
-                    )}
-                    user={user}
-                    title={currentConversation?.title || "Chat"}
-                    className="h-full"
-                    attachedResources={attachedResources}
-                    datahubItemsForLookup={datahubResources}
-                    kbItemsForLookup={kbResources}
-                    onDropResource={handleDropResource}
-                    onRemoveResource={handleRemoveResource}
-                    onClearAttachments={() => setAttachedResources([])}
-                    mobileMenuButton={
-                      <button
-                        type="button"
-                        onClick={handleOpenMobileMenuFromChat}
-                        className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-                        aria-label="Open menu"
-                      >
-                        <MenuOutlined className="text-xl" />
-                      </button>
-                    }
-                    mobileRightButton={
-                      isNarrowMobile && hasWorkflowStages ? (
-                        workspaceView === "research" ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              handleWorkspaceViewChange("review");
-                              setMobileActiveSection("approval");
-                            }}
-                            className="min-w-0 py-2 px-3 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200"
-                          >
-                            Review
-                          </button>
-                        ) : workspaceView === "full" && mobileActiveSection === "chat" ? (
-                          <button
-                            type="button"
-                            onClick={() => setMobileActiveSection("approval")}
-                            className="min-w-0 py-2 px-3 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200"
-                          >
-                            Approval Workflow
-                          </button>
-                        ) : (
-                          <div className="w-10 flex-shrink-0" />
-                        )
+              {hasCoreDataForChat ? (
+                <StreamChatPanel
+                  key={currentConversation?.conversation_id ?? "no-conv"}
+                  conversationId={currentConversation?.conversation_id}
+                  deliverableId={deliverableId}
+                  sectionId={sectionId}
+                  initialIsProcessing={currentConversation?.chat_status === "in_progress"}
+                  initialHasMore={Boolean(currentConversation?.has_more)}
+                  initialOldestTimestamp={currentConversation?.oldest_timestamp ?? null}
+                  initialMessages={(messages as any[]).map(
+                    (m): InitialMessage => ({
+                      id: m.id,
+                      role: m.role,
+                      content: m.content,
+                      created_at: m.created_at,
+                      metadata: m.metadata,
+                      message_type: m.message_type,
+                      turn_group_id: m.turn_group_id,
+                      tool_name: m.tool_name,
+                      sequence_order: m.sequence_order,
+                    })
+                  )}
+                  user={user}
+                  title={currentConversation?.title || "Chat"}
+                  className="h-full"
+                  attachedResources={attachedResources}
+                  datahubItemsForLookup={datahubResources}
+                  kbItemsForLookup={kbResources}
+                  onDropResource={handleDropResource}
+                  onRemoveResource={handleRemoveResource}
+                  onClearAttachments={() => setAttachedResources([])}
+                  mobileMenuButton={
+                    <button
+                      type="button"
+                      onClick={handleOpenMobileMenuFromChat}
+                      className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                      aria-label="Open menu"
+                    >
+                      <MenuOutlined className="text-xl" />
+                    </button>
+                  }
+                  mobileRightButton={
+                    isNarrowMobile && hasWorkflowStages ? (
+                      workspaceView === "research" ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleWorkspaceViewChange("review");
+                            setMobileActiveSection("approval");
+                          }}
+                          className="min-w-0 py-2 px-3 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200"
+                        >
+                          Review
+                        </button>
+                      ) : workspaceView === "full" && mobileActiveSection === "chat" ? (
+                        <button
+                          type="button"
+                          onClick={() => setMobileActiveSection("approval")}
+                          className="min-w-0 py-2 px-3 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200"
+                        >
+                          Approval Workflow
+                        </button>
                       ) : (
                         <div className="w-10 flex-shrink-0" />
                       )
-                    }
-                    headerExtra={
-                      workspaceView === "full" ? (
-                        <>
-                          {!isNarrowMobile && layoutMode !== "chatOnly" && (
-                            <button
-                              type="button"
-                              onClick={handleExpandChat}
-                              title="Expand chat"
-                              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-                            >
-                              <ExpandOutlined className="text-sm" />
-                            </button>
-                          )}
-                          {!isNarrowMobile && layoutMode === "chatOnly" && hasRightPanel && (
-                            <button
-                              type="button"
-                              onClick={handleShowBoth}
-                              title="Show both panels"
-                              className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
-                            >
-                              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5}>
-                                <path d="M13 4l-6 6 6 6" />
-                              </svg>
-                            </button>
-                          )}
-                        </>
-                      ) : null
-                    }
-                  />
-                ) : (
-                  <ChatBoxSkeleton
-                    setMobileMenuOpen={handleCloseMobileMenu}
-                    onOpenMobileMenu={handleOpenMobileMenuFromChat}
-                    layoutMode={layoutMode}
-                    onExpand={handleExpandChat}
-                    onShowBoth={handleShowBoth}
-                    showLayoutControls={workspaceView === "full"}
-                  />
-                )}
+                    ) : (
+                      <div className="w-10 flex-shrink-0" />
+                    )
+                  }
+                  headerExtra={
+                    workspaceView === "full" ? (
+                      <>
+                        {!isNarrowMobile && layoutMode !== "chatOnly" && (
+                          <button
+                            type="button"
+                            onClick={handleExpandChat}
+                            title="Expand chat"
+                            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                          >
+                            <ExpandOutlined className="text-sm" />
+                          </button>
+                        )}
+                        {!isNarrowMobile && layoutMode === "chatOnly" && hasRightPanel && (
+                          <button
+                            type="button"
+                            onClick={handleShowBoth}
+                            title="Show both panels"
+                            className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
+                          >
+                            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5}>
+                              <path d="M13 4l-6 6 6 6" />
+                            </svg>
+                          </button>
+                        )}
+                      </>
+                    ) : null
+                  }
+                />
+              ) : (
+                <ChatBoxSkeleton
+                  setMobileMenuOpen={handleCloseMobileMenu}
+                  onOpenMobileMenu={handleOpenMobileMenuFromChat}
+                  layoutMode={layoutMode}
+                  onExpand={handleExpandChat}
+                  onShowBoth={handleShowBoth}
+                  showLayoutControls={workspaceView === "full"}
+                />
+              )}
             </div>
 
             {/* Right panel: Approval workflow (ApprovalContent) or Direct workflow (DirectContent) */}
