@@ -281,7 +281,7 @@ export default function Ctgov({ trialId, moduleId, deliverableId, sectionId }: C
 
     const buttons = [
       {
-        icon: isAddingToKB ? <LoadingOutlined spin /> : <PlusOutlined />,
+        icon: isAddingToKB ? <LoadingOutlined className="h-3.5 w-3.5" /> : <PlusOutlined className="h-3.5 w-3.5" />,
         onClick: () => {
           if (hasSelection && !isAddingToKB) {
             handleAddToKnowledgeBase(selectedRows, data);
@@ -289,7 +289,8 @@ export default function Ctgov({ trialId, moduleId, deliverableId, sectionId }: C
         },
         ariaLabel: "add-to-knowledge-base",
         title: "Add to Knowledge Base",
-        variant: "primary" as const,
+        size: "small",
+        className: "gap-1.5 text-xs rounded-full px-4 bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-0 shadow-none font-medium",
         disabled: !hasSelection || isAddingToKB,
         isLoading: isAddingToKB,
       },

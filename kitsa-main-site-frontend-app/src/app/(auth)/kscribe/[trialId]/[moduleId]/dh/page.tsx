@@ -277,7 +277,7 @@ export default function MyTrialDataHubPage({
               : trialDetails.trial_id || trialDetails?.trial_display_id || "..."
         }
       />
-      <MainCard className="relative w-full p-[20px] flex-1" border={true}>
+      <MainCard className="relative w-full flex-1" border={true}>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <nav className="flex space-x-1 overflow-x-auto" aria-label="Tabs">
@@ -296,7 +296,8 @@ export default function MyTrialDataHubPage({
               variant="secondary"
               title="Upload File"
               onClick={() => setUploadModalOpen(true)}
-              className="w-full sm:w-auto"
+              className="w-full sm:w-auto bg-primary text-white rounded-full px-5 text-xs gap-1.5 shadow-sm hover:bg-primary/90 transition-colors"
+              size="small"
             />
           </div>
         </div>
@@ -306,21 +307,19 @@ export default function MyTrialDataHubPage({
             <Spin size="medium" color="#1677ff" />
           </div>
         ) : (
-          <div className="space-y-6">
-            <section className="border border-border rounded-lg p-4 mt-4">
-              <Table
-                id="document-hub-table-all"
-                columns={hubColumnsAll}
-                data={hubRows}
-                loading={tableLoading}
-                filters={filters}
-                onFilterChange={handleFilterChange}
-                onApplyFilters={handleApplyFilters}
-                onResetFilters={handleResetFilters}
-                onRemoveFilter={handleRemoveFilter}
-                pagination={hubPagination}
-              />
-            </section>
+          <div className="space-y-6 mt-2">
+            <Table
+              id="document-hub-table-all"
+              columns={hubColumnsAll}
+              data={hubRows}
+              loading={tableLoading}
+              filters={filters}
+              onFilterChange={handleFilterChange}
+              onApplyFilters={handleApplyFilters}
+              onResetFilters={handleResetFilters}
+              onRemoveFilter={handleRemoveFilter}
+              pagination={hubPagination}
+            />
           </div>
         )}
       </MainCard>

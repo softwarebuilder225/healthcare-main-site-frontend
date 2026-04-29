@@ -346,7 +346,7 @@ export default function MyTrialDataHubPage({
         }
       />
       <MainCard
-        className="relative w-full p-[20px] flex-1"
+        className="relative w-full flex-1"
         border={true}
       >
 
@@ -382,10 +382,10 @@ export default function MyTrialDataHubPage({
           </nav>
           <div className="sm:shrink-0">
             <Button
-              variant="secondary"
+              size="small"
               title="Upload File"
               onClick={() => setUploadModalOpen(true)}
-              className="w-full sm:w-auto"
+              className="bg-primary text-white rounded-full px-5 text-xs gap-1.5 shadow-sm hover:bg-primary/90 transition-colors"
             />
           </div>
         </div>
@@ -395,45 +395,43 @@ export default function MyTrialDataHubPage({
             <Spin size="medium" color="#1677ff" />
           </div>
         ) : (
-          <div className="space-y-6">
-            <section className="border border-border rounded-lg p-4 mt-4">
-              {activeTab === "all" && (
+          <div className="space-y-6 mt-2">
+            {activeTab === "all" && (
+              <Table
+                id="document-hub-table-all"
+                columns={hubColumnsAll}
+                data={hubRows}
+                loading={tableLoading}
+                filters={filters}
+                onFilterChange={handleFilterChange}
+                onApplyFilters={handleApplyFilters}
+                onResetFilters={handleResetFilters}
+                onRemoveFilter={handleRemoveFilter}
+                pagination={hubPagination}
+              />
+            )}
+
+            {activeTab === "deliverable" && (
+              <div className="space-y-2">
                 <Table
-                  id="document-hub-table-all"
-                  columns={hubColumnsAll}
-                  data={hubRows}
+                  id="document-hub-table-deliverable"
+                  columns={hubColumnsDeliverable}
+                  data={deliverableRows}
                   loading={tableLoading}
                   filters={filters}
+                  staticFilterChips={
+                    deliverableName
+                      ? [`Associated Deliverable: ${deliverableName}`]
+                      : []
+                  }
                   onFilterChange={handleFilterChange}
                   onApplyFilters={handleApplyFilters}
                   onResetFilters={handleResetFilters}
                   onRemoveFilter={handleRemoveFilter}
-                  pagination={hubPagination}
+                  pagination={deliverablePagination}
                 />
-              )}
-
-              {activeTab === "deliverable" && (
-                <div className="space-y-2">
-                  <Table
-                    id="document-hub-table-deliverable"
-                    columns={hubColumnsDeliverable}
-                    data={deliverableRows}
-                    loading={tableLoading}
-                    filters={filters}
-                    staticFilterChips={
-                      deliverableName
-                        ? [`Associated Deliverable: ${deliverableName}`]
-                        : []
-                    }
-                    onFilterChange={handleFilterChange}
-                    onApplyFilters={handleApplyFilters}
-                    onResetFilters={handleResetFilters}
-                    onRemoveFilter={handleRemoveFilter}
-                    pagination={deliverablePagination}
-                  />
-                </div>
-              )}
-            </section>
+              </div>
+            )}
           </div>
         )}
       </MainCard>

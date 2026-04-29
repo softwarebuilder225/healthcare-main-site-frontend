@@ -9,7 +9,7 @@ import {
 import { PanelLeftClose, PanelLeftOpen, ArrowUpDown, ArrowUp, ArrowDown, Search, ChevronDown } from "lucide-react";
 import { Range } from "react-range";
 
-import Button, { ButtonVariant } from "@/components/ui/Button";
+import Button, { ButtonSize, ButtonVariant } from "@/components/ui/Button";
 import MainCard from "@/components/ui/MainCard";
 import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
@@ -68,6 +68,7 @@ type ButtonProps = {
   isLoading?: boolean;
   loadingButtonId?: string | null;
   minWidth?: string;
+  size?: ButtonSize;
 };
 
 type TableProps<T> = {
@@ -1079,6 +1080,7 @@ export default function Table<T extends object>({
                     onClick={headerButton.onClick}
                     startIcon={headerButton.icon}
                     disabled={headerButton.disabled}
+                    size={headerButton.size as ButtonSize}
                     className={twMerge(
                       "shadow-none",
                       headerButton.className
@@ -1107,6 +1109,7 @@ export default function Table<T extends object>({
                     <Button
                       key={`${button.title || "button"}-${index}`}
                       variant={button.variant as ButtonVariant}
+                      size={button.size as ButtonSize}
                       title={button.title || ""}
                       onClick={button.onClick}
                       startIcon={button.icon}

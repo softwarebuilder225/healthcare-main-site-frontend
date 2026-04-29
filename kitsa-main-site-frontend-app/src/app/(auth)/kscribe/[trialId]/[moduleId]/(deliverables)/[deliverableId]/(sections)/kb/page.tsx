@@ -533,7 +533,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
 
   const baseButtons = [
     {
-      icon: <PlusOutlined />,
+      icon: <PlusOutlined className="h-3.5 w-3.5" />,
       onClick: () => {
         router.push(
           `/kscribe/${trialId}/${moduleId}/${deliverableId}/kb/ct`
@@ -541,7 +541,8 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
       },
       ariaLabel: "add-clinical-trials",
       title: "Add Clinical Trials",
-      variant: "primary" as const,
+      size: "small",
+      className: "gap-1.5 text-xs rounded-full px-4 bg-primary/10 text-primary hover:bg-primary/20 border-0 shadow-none"
     },
   ];
 
@@ -556,7 +557,8 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
         },
         ariaLabel: "research-agent",
         title: "Research Agent",
-        variant: "secondary" as const,
+        size: "small",
+        className: "gap-1.5 text-xs rounded-full px-4 bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-0 shadow-none font-medium"
       },
     ]
     : baseButtons;
@@ -566,7 +568,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
       <Breadcrumbs links={breadcrumbLinks} />
       <PageHeader label="KScribe" title="Knowledge Base" />
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
 
@@ -579,7 +581,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
           onSearch={setSearch}
           pagination={pagination}
           filters={filters}
-          buttons={buttons}
+          buttons={buttons as any[]}
           onFilterChange={handleFilterChange}
           onApplyFilters={handleApplyFilters}
           onResetFilters={handleResetFilters}

@@ -272,15 +272,16 @@ export default function KScribeDashboardPage() {
   };
 
   const breadcrumbLinks = [
+    { title: "Kitsa", to: "/" },
     { title: "KScribe" },
   ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <Breadcrumbs links={breadcrumbLinks} />
-      <PageHeader label="KScribe" title="KScribe" />
+      <PageHeader label="Trial Documentation" title="KScribe" />
       <MainCard
-        className="relative w-full p-[20px] flex-1"
+        className="relative w-full flex-1"
         border={true}
       >
         <Table

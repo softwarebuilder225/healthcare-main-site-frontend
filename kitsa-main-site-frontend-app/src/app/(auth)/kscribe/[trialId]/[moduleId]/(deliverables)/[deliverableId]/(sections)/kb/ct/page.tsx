@@ -82,7 +82,7 @@ const KBAddClinicalTrials = () => {
       <Breadcrumbs links={breadcrumbLinks} />
       <PageHeader label="KScribe" title="Clinicaltrials.gov" />
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
 

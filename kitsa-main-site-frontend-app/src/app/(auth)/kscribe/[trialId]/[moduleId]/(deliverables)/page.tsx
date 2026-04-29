@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { SaveOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import PageHeader from "@/components/ui/PageHeader";
@@ -11,7 +10,6 @@ import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import Chip from "@/components/ui/Chip";
-import TextField from "@/components/ui/TextField";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { getKScribeDeliverables, KscribeDeliverableUpdate } from "@/app/api/kscribe";
@@ -35,8 +33,6 @@ export default function MyTrialDeliverablesPage() {
   const [trialDetails, setTrialDetails] = useState<
     (MyTrial & { id?: number }) | null
   >(null);
-  const [notes, setNotes] = useState("");
-  const [isNoteUpdating, setIsNoteUpdating] = useState(false);
   const [statusOptions, setStatusOptions] = useState<AutocompleteOption[]>([]);
   const [availableTags, setAvailableTags] = useState<AutocompleteOption[]>([]);
   const [loading, setLoading] = useState(false);
@@ -53,7 +49,6 @@ export default function MyTrialDeliverablesPage() {
     try {
       const responseData = await getTrialDetail(numericTrialId);
       setTrialDetails(responseData);
-      setNotes(responseData?.notes || "");
     } catch (err: any) {
       console.error(err?.message || "Failed to fetch my-trial detail");
     }
@@ -135,28 +130,6 @@ export default function MyTrialDeliverablesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [numericTrialId]);
 
-  // ---- notes handlers ----
-
-  const handleChangeNotes = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setNotes(e.target.value);
-  };
-
-  const handleUpdateNotes = async () => {
-    setIsNoteUpdating(true);
-    try {
-      await updateTrial(numericTrialId, { notes });
-      showSuccessToast("Notes updated successfully");
-      await fetchTrialDetail();
-    } catch (err: any) {
-      console.error(err?.message || "Failed to update notes");
-    } finally {
-      setIsNoteUpdating(false);
-    }
-  };
-
-
   // ---- table columns & header ----
   const columns = [
     {
@@ -166,13 +139,13 @@ export default function MyTrialDeliverablesPage() {
         const displayTitle = row.name;
         return (
           <Button
-            variant="quaternary"
+            variant="outline"
             size="small"
             title={displayTitle}
             onClick={() => {
               router.push(`/kscribe/${trialId}/${moduleId}/${row.id}`);
             }}
-            className="whitespace-nowrap shadow-md"
+            className="whitespace-nowrap"
           />
         );
       },
@@ -304,6 +277,14 @@ export default function MyTrialDeliverablesPage() {
     },
   ];
 
+  const completedCount = visibleDeliverables.filter((d) =>
+    ["complete", "completed", "done", "approved"].includes(
+      String(d.status).toLowerCase()
+    )
+  ).length;
+  const totalCount = visibleDeliverables.length;
+  const progressPct = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
+
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <Breadcrumbs links={breadcrumbLinks} />
@@ -316,74 +297,49 @@ export default function MyTrialDeliverablesPage() {
               ? `${trialDetails.trial_id || trialDetails?.trial_display_id}: ${trialDetails.trial_title}`
               : trialDetails.trial_id || trialDetails?.trial_display_id || "..."
         }
+        meta={
+          trialDetails ? (
+            <>
+              {trialDetails.conditions &&
+                Array.isArray(trialDetails.conditions) &&
+                trialDetails.conditions.length > 0 && (
+                  <>
+                    <span className="font-medium text-foreground">Conditions:</span>
+                    {trialDetails.conditions.slice(0, 5).map((condition: string, index: number) => (
+                      <Chip key={index} label={condition} status="tag" className="text-xs" />
+                    ))}
+                    {trialDetails.conditions.length > 5 && (
+                      <span className="text-muted-foreground">
+                        +{trialDetails.conditions.length - 5} more
+                      </span>
+                    )}
+                    <span className="text-border/60 select-none">|</span>
+                  </>
+                )}
+              {(trialDetails as any).sponsor && (
+                <>
+                  <span>
+                    Sponsor:{" "}
+                    <span className="font-medium text-foreground">
+                      {(trialDetails as any).sponsor}
+                    </span>
+                  </span>
+                  <span className="text-border/60 select-none">|</span>
+                </>
+              )}
+              <span className="flex items-center gap-2">
+                <span>
+                  {completedCount}/{totalCount} sections complete
+                </span>
+              </span>
+            </>
+          ) : null
+        }
       />
       <MainCard
-        className="relative w-full p-[20px] flex-1"
+        className="relative w-full flex-1"
         border={true}
       >
-
-        {/* Trial Header */}
-        <div className="grid grid-cols-12 gap-4 mb-6">
-          <div className="col-span-12">
-            <hr className="border-border my-3" />
-          </div>
-
-          <div className="col-span-12 lg:col-span-9">
-            {trialDetails?.conditions &&
-              Array.isArray(trialDetails?.conditions) && (
-                <div className="flex items-start gap-2">
-                  <div className="flex-shrink-0">
-                    <h6 className="text-sm font-medium text-foreground whitespace-nowrap">
-                      Conditions:
-                    </h6>
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex flex-wrap gap-1">
-                      {trialDetails.conditions
-                        .slice(0, 15)
-                        .map((condition: string, index: number) => (
-                          <Chip
-                            key={index}
-                            label={condition}
-                            status="tag"
-                            className="text-xs"
-                          />
-                        ))}
-                      {trialDetails.conditions.length > 15 && (
-                        <span className="text-xs text-muted-foreground">
-                          +{trialDetails.conditions.length - 15} more
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-          </div>
-
-          <div className="col-span-12 lg:col-span-3 flex justify-end">
-            <div className="flex items-center gap-2 w-full max-w-[400px]">
-              <div className="flex-1">
-                <TextField
-                  multiple
-                  rows={2}
-                  placeholder="Notes"
-                  value={notes}
-                  onChange={handleChangeNotes}
-                  variant="primary"
-                  className="w-full"
-                />
-              </div>
-              <button
-                onClick={handleUpdateNotes}
-                disabled={isNoteUpdating}
-                className="p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                aria-label="save-notes"
-              >
-                {isNoteUpdating ? <LoadingOutlined /> : <SaveOutlined />}
-              </button>
-            </div>
-          </div>
-        </div>
         <Table
           id="my-trial-deliverables-table"
           columns={columns}
@@ -398,6 +354,8 @@ export default function MyTrialDeliverablesPage() {
           headerButton={{
             title: "Data Hub",
             variant: "secondary",
+            size: "small",
+            className: "bg-primary text-white rounded-full px-5 text-xs gap-1.5 shadow-sm hover:bg-primary/90 transition-colors",
             onClick: () => {
               router.push(`/kscribe/${trialId}/${moduleId}/dh`);
             },
