@@ -216,14 +216,14 @@ export default function TrialFinderDashboardPage() {
   };
 
   const breadcrumbLinks = [
-    { title: "Trial Finder", to: "/trial-finder/dashboard" },
-    { title: "Dashboard" },
+    { title: "Kitsa", to: "/" },
+    { title: "Trial Finder" },
   ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <Breadcrumbs links={breadcrumbLinks} />
-      <PageHeader label="Trial Finder" title="Dashboard" />
+      <PageHeader label="Clinical Research" title="Trial Finder" />
       <TrialFinderCommon
         filtersStorageKey={FILTERS_STORAGE_KEY}
         defaultFilters={defaultFilters}

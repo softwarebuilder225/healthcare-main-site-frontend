@@ -144,7 +144,7 @@ export default function MyVolunteersPage() {
         try {
           const parsed = JSON.parse(stored);
           return parsed.filters || defaultFilters;
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -201,7 +201,7 @@ export default function MyVolunteersPage() {
         try {
           const parsed = JSON.parse(stored);
           return parsed.queryData || initialQueryData;
-        } catch {}
+        } catch { }
       }
     }
     return initialQueryData;
@@ -345,87 +345,87 @@ export default function MyVolunteersPage() {
     try {
       const payload = isReset
         ? {
-            last_seen_days: 0,
-            minimum_age: null,
-            maximum_age: null,
-            race: [],
-            ethnicity: [],
-            gender: [],
-            notes: "",
-            tags: [],
-            notes_not: false,
-            conditions: "",
-            conditions_not: false,
-            medications: "",
-            medications_not: false,
-            volunteer_name: "",
-            volunteer_id: "",
-          }
+          last_seen_days: 0,
+          minimum_age: null,
+          maximum_age: null,
+          race: [],
+          ethnicity: [],
+          gender: [],
+          notes: "",
+          tags: [],
+          notes_not: false,
+          conditions: "",
+          conditions_not: false,
+          medications: "",
+          medications_not: false,
+          volunteer_name: "",
+          volunteer_id: "",
+        }
         : {
-            last_seen_days:
-              filters
-                .filter((f) => f.key === "days_last_seen")
-                .map((f) => f.value)[0] || 0,
-            minimum_age:
-              filters
-                .filter((f) => f.key === "age")
-                .map((f) => f.value[0])[0] || null,
-            maximum_age:
-              filters
-                .filter((f) => f.key === "age")
-                .map((f) => f.value[1])[0] || null,
-            race:
-              filters
-                .filter((f) => f.key === "race")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            ethnicity:
-              filters
-                .filter((f) => f.key === "ethnicity")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            gender:
-              filters
-                .filter((f) => f.key === "gender")
-                .map((f) => f.value)[0] || [],
-            notes:
-              filters
-                .filter((f) => f.key === "search_notes")
-                .map((f) => f.value)[0] || "",
-            tags:
-              filters
-                .filter((f) => f.key === "tags")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            notes_not:
-              filters
-                .filter((f) => f.key === "search_notes")
-                .map((f) => f.not)[0] || false,
-            conditions:
-              filters
-                .filter((f) => f.key === "search_conditions")
-                .map((f) => f.value)[0] || "",
-            conditions_not:
-              filters
-                .filter((f) => f.key === "search_conditions")
-                .map((f) => f.not)[0] || false,
-            medications:
-              filters
-                .filter((f) => f.key === "search_patient_medications")
-                .map((f) => f.value)[0] || "",
-            medications_not:
-              filters
-                .filter((f) => f.key === "search_patient_medications")
-                .map((f) => f.not)[0] || false,
-            volunteer_name:
-              filters
-                .filter((f) => f.key === "volunteer_name")
-                .map((f) => f.value)[0] || "",
-            volunteer_id:
-              filters
-                .filter((f) => f.key === "volunteer_id")
-                .map((f) => f.value)[0] || "",
-          };
+          last_seen_days:
+            filters
+              .filter((f) => f.key === "days_last_seen")
+              .map((f) => f.value)[0] || 0,
+          minimum_age:
+            filters
+              .filter((f) => f.key === "age")
+              .map((f) => f.value[0])[0] || null,
+          maximum_age:
+            filters
+              .filter((f) => f.key === "age")
+              .map((f) => f.value[1])[0] || null,
+          race:
+            filters
+              .filter((f) => f.key === "race")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          ethnicity:
+            filters
+              .filter((f) => f.key === "ethnicity")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          gender:
+            filters
+              .filter((f) => f.key === "gender")
+              .map((f) => f.value)[0] || [],
+          notes:
+            filters
+              .filter((f) => f.key === "search_notes")
+              .map((f) => f.value)[0] || "",
+          tags:
+            filters
+              .filter((f) => f.key === "tags")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          notes_not:
+            filters
+              .filter((f) => f.key === "search_notes")
+              .map((f) => f.not)[0] || false,
+          conditions:
+            filters
+              .filter((f) => f.key === "search_conditions")
+              .map((f) => f.value)[0] || "",
+          conditions_not:
+            filters
+              .filter((f) => f.key === "search_conditions")
+              .map((f) => f.not)[0] || false,
+          medications:
+            filters
+              .filter((f) => f.key === "search_patient_medications")
+              .map((f) => f.value)[0] || "",
+          medications_not:
+            filters
+              .filter((f) => f.key === "search_patient_medications")
+              .map((f) => f.not)[0] || false,
+          volunteer_name:
+            filters
+              .filter((f) => f.key === "volunteer_name")
+              .map((f) => f.value)[0] || "",
+          volunteer_id:
+            filters
+              .filter((f) => f.key === "volunteer_id")
+              .map((f) => f.value)[0] || "",
+        };
       const { data } = await listVolunteers({
         page: pagination.page - 1,
         limit: pagination.pageSize,
@@ -484,7 +484,7 @@ export default function MyVolunteersPage() {
       if (existingData) {
         try {
           existingParsed = JSON.parse(existingData);
-        } catch {}
+        } catch { }
       }
       localStorage.setItem(
         FILTERS_STORAGE_KEY,
@@ -527,19 +527,19 @@ export default function MyVolunteersPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "range"
-                  ? [null, null]
-                  : f.type === "checkbox" ||
-                    f.type === "select" ||
-                    f.type === "autocomplete"
+            ...f,
+            value:
+              f.type === "range"
+                ? [null, null]
+                : f.type === "checkbox" ||
+                  f.type === "select" ||
+                  f.type === "autocomplete"
                   ? []
                   : f.type === "number"
-                  ? 0
-                  : "",
-              not: false,
-            }
+                    ? 0
+                    : "",
+            not: false,
+          }
           : f
       )
     );
@@ -744,11 +744,11 @@ export default function MyVolunteersPage() {
             prevSavedQueries.map((query) =>
               query.id === newQueryData?.id
                 ? {
-                    ...query,
-                    query_title: newQueryData?.query_title,
-                    query: newQueryData?.query,
-                    query_display: newQueryData?.query_display,
-                  }
+                  ...query,
+                  query_title: newQueryData?.query_title,
+                  query: newQueryData?.query,
+                  query_display: newQueryData?.query_display,
+                }
                 : query
             )
           );
@@ -832,7 +832,7 @@ export default function MyVolunteersPage() {
       if (existingData) {
         try {
           existingParsed = JSON.parse(existingData);
-        } catch {}
+        } catch { }
       }
       localStorage.setItem(
         FILTERS_STORAGE_KEY,
@@ -873,15 +873,16 @@ export default function MyVolunteersPage() {
   }, [queryData, generateAdvancedQueryString]);
 
   const breadcrumbLinks = [
+    { title: "Kitsa", to: "/" },
     { title: "My Volunteers" },
   ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <Breadcrumbs links={breadcrumbLinks} />
-      <PageHeader label="My Volunteers" title="My Volunteers" />
+      <PageHeader label="Participant Management" title="My Volunteers" />
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
         <Table
@@ -908,7 +909,7 @@ export default function MyVolunteersPage() {
               Advanced Filter
             </button>
           }
-          // ...other props as needed
+        // ...other props as needed
         />
 
         {/* QueryBuilderModal */}

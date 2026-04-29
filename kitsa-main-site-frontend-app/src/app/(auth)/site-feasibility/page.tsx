@@ -491,10 +491,10 @@ export default function SiteFeasibilityPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <Breadcrumbs links={[{ title: "Site Feasibility" }]} />
-      <PageHeader label="Site Feasibility" title="Site Feasibility" />
+      <Breadcrumbs links={[{ title: "Kitsa", to: "/" }, { title: "Site Feasibility" }]} />
+      <PageHeader label="Feasibility Assessment" title="Site Feasibility" />
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
         <Table

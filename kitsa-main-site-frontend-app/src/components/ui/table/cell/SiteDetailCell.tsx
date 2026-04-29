@@ -50,7 +50,7 @@ export default function SiteDetailCell({
         </div>
 
         {/* Location */}
-        <div className="flex items-center text-sm text-secondary">
+        <div className="flex items-center text-sm text-muted-foreground">
           <EnvironmentOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
           <span className="truncate">
             {[city, state, zip].filter(Boolean).join(", ")}
@@ -62,10 +62,10 @@ export default function SiteDetailCell({
         {onViewDetails && (
           <div>
             <Button
-              variant="quaternary"
+              variant="outline"
               size="small"
               title={title}
-              className="whitespace-nowrap shadow-md"
+              className="whitespace-nowrap"
               onClick={(e) => {
                 e.stopPropagation();
                 onViewDetails();

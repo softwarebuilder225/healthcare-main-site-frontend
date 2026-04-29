@@ -274,19 +274,19 @@ export default function SiteSelectionPage() {
   };
 
   const breadcrumbLinks = [
-    { title: "Site Selection", to: "/site-selection" },
-    { title: "Dashboard" },
+    { title: "Kitsa", to: "/" },
+    { title: "Site Selection" },
   ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <Breadcrumbs links={breadcrumbLinks} />
       <PageHeader
-        label="Site Selection"
+        label="Trial Planning"
         title="Site Selection"
       />
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
         <Table

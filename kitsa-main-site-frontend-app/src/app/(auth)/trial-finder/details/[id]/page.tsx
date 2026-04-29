@@ -83,7 +83,8 @@ const TrialDetail = () => {
   };
 
   const breadcrumbLinks = [
-    { title: "Trial Finder", to: "/trial-finder/search-trials" },
+    { title: "Kitsa", to: "/" },
+    { title: "Trial Finder", to: "/trial-finder/dashboard" },
     { title: id },
   ];
 
@@ -98,9 +99,9 @@ const TrialDetail = () => {
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <Breadcrumbs links={breadcrumbLinks} />
-      <PageHeader label="Trial Finder" title={id} />
+      <PageHeader label="Clinical Research" title={id} />
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
 
@@ -166,11 +167,10 @@ const TrialDetail = () => {
                   <button
                     key={tab.index}
                     onClick={(e) => handleTabChange(e, tab.index)}
-                    className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
-                      value === tab.index
+                    className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${value === tab.index
                         ? "border-primary text-primary"
                         : "border-transparent text-[#212121] hover:text-foreground hover:border-border"
-                    }`}
+                      }`}
                     {...a11yProps(tab.index)}
                   >
                     {tab.label}

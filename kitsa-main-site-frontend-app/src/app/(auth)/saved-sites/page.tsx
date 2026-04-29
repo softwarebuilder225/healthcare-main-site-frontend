@@ -115,7 +115,7 @@ export default function SavedSitesPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -292,23 +292,23 @@ export default function SavedSitesPage() {
       const payload = isReset
         ? {}
         : {
-            conditions:
-              filters
-                .filter((f) => f.key === "condition")
-                .map((f) => f.value)[0] || "",
-            sponsors:
-              filters
-                .filter((f) => f.key === "sponsor")
-                .map((f) => f.value)[0] || "",
-            facility_name:
-              filters
-                .filter((f) => f.key === "facility_name")
-                .map((f) => f.value)[0] || "",
-            nct_id:
-              filters
-                .filter((f) => f.key === "nct_id")
-                .map((f) => f.value)[0] || "",
-          };
+          conditions:
+            filters
+              .filter((f) => f.key === "condition")
+              .map((f) => f.value)[0] || "",
+          sponsors:
+            filters
+              .filter((f) => f.key === "sponsor")
+              .map((f) => f.value)[0] || "",
+          facility_name:
+            filters
+              .filter((f) => f.key === "facility_name")
+              .map((f) => f.value)[0] || "",
+          nct_id:
+            filters
+              .filter((f) => f.key === "nct_id")
+              .map((f) => f.value)[0] || "",
+        };
 
       const responseData = await getSavedSites({
         page: pagination.page - 1,
@@ -377,14 +377,14 @@ export default function SavedSitesPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );
@@ -392,10 +392,10 @@ export default function SavedSitesPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <Breadcrumbs links={[{ title: "Saved Sites" }]} />
-      <PageHeader label="Saved Sites" title="Saved Sites" />
+      <Breadcrumbs links={[{ title: "Kitsa", to: "/" }, { title: "Saved Sites" }]} />
+      <PageHeader label="My Sites" title="Saved Sites" />
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
         <Table

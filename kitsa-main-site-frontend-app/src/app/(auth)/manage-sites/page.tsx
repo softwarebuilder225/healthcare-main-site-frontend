@@ -1,11 +1,12 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MailOutlined, PhoneOutlined, PlusOutlined } from "@ant-design/icons";
+import { MailOutlined, PhoneOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
 import ChipItems from "@/components/ui/ChipItems";
@@ -19,7 +20,7 @@ const ExpandedRow = ({ row }: { row: any }) => {
       <div className="flex flex-row gap-4 w-full">
         {all_conditions && all_conditions.length > 0 && (
           <div className="flex flex-col gap-2 w-1/2">
-            <h3 className="text-sm font-semibold text-foreground">
+            <h3 className="text-sm font-semibold text-muted-foreground">
               Conditions
             </h3>
             <ChipItems items={all_conditions} />
@@ -27,7 +28,7 @@ const ExpandedRow = ({ row }: { row: any }) => {
         )}
         {all_sponsors && all_sponsors.length > 0 && (
           <div className="flex flex-col gap-2 w-1/3">
-            <h3 className="text-sm font-semibold text-foreground">
+            <h3 className="text-sm font-semibold text-muted-foreground">
               Sponsors
             </h3>
             <ChipItems items={all_sponsors} chipColor="warning" />
@@ -36,17 +37,17 @@ const ExpandedRow = ({ row }: { row: any }) => {
         {row.email ||
           (row.phone && (
             <div className="flex flex-col gap-2 w-1/6">
-              <h3 className="text-sm font-semibold text-foreground">
+              <h3 className="text-sm font-semibold text-muted-foreground">
                 Contact
               </h3>
               {row.email && (
-                <div className="flex items-center text-sm text-foreground">
+                <div className="flex items-center text-sm text-muted-foreground">
                   <MailOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
                   <span className="truncate">{row.email}</span>
                 </div>
               )}
               {row.phone && (
-                <div className="flex items-center text-sm text-foreground">
+                <div className="flex items-center text-sm text-muted-foreground">
                   <PhoneOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
                   {row.phone}
                 </div>
@@ -318,18 +319,8 @@ export default function ManageSitesPage() {
     );
   };
 
-  const tableButtons = [
-    {
-      // icon: <PlusOutlined />,
-      onClick: () =>
-        router.push(`/manage-org/${activeOrganization?.profile_id}`),
-      ariaLabel: "manage-organization",
-      title: "Manage Organization",
-      variant: "primary" as const,
-    },
-  ];
-
   const breadcrumbLinks = [
+    { title: "Kitsa", to: "/" },
     { title: "Manage Sites" },
   ];
 
@@ -337,11 +328,19 @@ export default function ManageSitesPage() {
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <Breadcrumbs links={breadcrumbLinks} />
       <PageHeader
-        label="Site Management"
+        label="My Organization"
         title="Manage Sites"
+        actions={
+          <Button
+            title="Manage Organization"
+            size="sm"
+            onClick={() => router.push(`/manage-org/${activeOrganization?.profile_id}`)}
+            className="gap-1.5 rounded-full bg-gradient-to-r from-[hsl(210_65%_57%)] to-[hsl(160_35%_52%)] px-5 text-xs text-white shadow-sm hover:opacity-95"
+          />
+        }
       />
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
         <Table
@@ -353,7 +352,6 @@ export default function ManageSitesPage() {
           onSearch={setSearch}
           pagination={pagination}
           filters={filters}
-          buttons={tableButtons}
           onFilterChange={handleFilterChange}
           onApplyFilters={handleApplyFilters}
           onResetFilters={handleResetFilters}

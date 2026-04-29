@@ -118,13 +118,15 @@ export default function VolunteerDetailPage({
 
   const breadcrumbLinks = volunteerData
     ? [
-        { title: "My Volunteers", to: "/my-volunteers" },
-        { title: volunteerData.source_id },
-      ]
+      { title: "Kitsa", to: "/" },
+      { title: "My Volunteers", to: "/my-volunteers" },
+      { title: volunteerData.source_id },
+    ]
     : [
-        { title: "My Volunteers", to: "/my-volunteers" },
-        { title: id.toString() },
-      ];
+      { title: "Kitsa", to: "/" },
+      { title: "My Volunteers", to: "/my-volunteers" },
+      { title: id.toString() },
+    ];
 
   if (!loaded) {
     return (
@@ -145,11 +147,11 @@ export default function VolunteerDetailPage({
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <Breadcrumbs links={breadcrumbLinks} />
       <PageHeader
-        label="My Volunteers"
+        label="Participant Management"
         title={volunteerData?.display_demographic_details?.display_name || "Volunteer"}
       />
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
 

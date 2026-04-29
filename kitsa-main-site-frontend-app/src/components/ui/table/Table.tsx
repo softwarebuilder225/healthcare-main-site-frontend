@@ -1023,7 +1023,7 @@ export default function Table<T extends object>({
               <button
                 type="button"
                 onClick={() => setDrawerOpen((prev) => !prev)}
-                className="bg-card inline-flex h-8 items-center gap-1.5 rounded-lg border border-input bg-background px-3 text-xs font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
+                className="bg-card inline-flex h-8 items-center gap-1.5 rounded-lg border border-input bg-background px-3 text-xs font-medium hover:bg-accent hover:bg-secondary transition-colors"
               >
                 {drawerOpen ? (
                   <PanelLeftClose className="h-3.5 w-3.5" />
