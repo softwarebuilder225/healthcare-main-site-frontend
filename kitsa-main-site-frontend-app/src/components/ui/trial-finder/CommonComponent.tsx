@@ -22,7 +22,7 @@ const ReactApexChart = dynamic(() => import("react-apexcharts"), {
 
 function ExpandedRow({ row }: { row: any }) {
   return (
-    <div className="p-6 bg-gray-50">
+    <div className="p-6 bg-background">
       {/* Header Row */}
       <div className="grid grid-cols-12 gap-4 mb-4">
         <div className="col-span-3">
@@ -208,7 +208,7 @@ export default function TrialFinderCommon({
         <Link
           href={`https://clinicaltrials.gov/study/${row.nct_id}`}
           target="_blank"
-          className="text-[#1677FF] hover:underline cursor-pointer font-normal"
+          className="text-primary hover:underline cursor-pointer font-normal"
         >
           {row.nct_id}
         </Link>
@@ -904,13 +904,13 @@ export default function TrialFinderCommon({
 
     return (
       <div className="w-full h-[180px] flex items-center justify-center">
-        <div className="relative w-full h-full flex items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gradient-to-br from-white to-gray-50 shadow-sm">
+        <div className="relative w-full h-full flex items-center justify-center rounded-xl border border-dashed border-border bg-gradient-to-br from-white to-gray-50 shadow-sm">
           <div className="absolute inset-0 rounded-xl pointer-events-none ring-1 ring-inset ring-gray-100" />
           <div className="flex flex-col items-center gap-2 px-4 text-center">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-50 text-orange-600">
               <Icon />
             </div>
-            <p className="text-sm font-medium text-[#262626]">{title}</p>
+            <p className="text-sm font-medium text-foreground">{title}</p>
             {message && <p className="text-xs text-[#6b7280]">{message}</p>}
             {actionLabel && onAction && (
               <Button
@@ -942,20 +942,20 @@ export default function TrialFinderCommon({
             {/* Header Row */}
             <div className="flex flex-row justify-between items-center gap-4 h-full mb-4">
               <div className="flex-1 flex flex-col items-center justify-center">
-                <h5 className="text-base font-semibold text-[#262626]">
+                <h5 className="text-base font-semibold text-foreground">
                   Total Sponsors
                 </h5>
-                <h5 className="text-base font-semibold text-[#262626]">
+                <h5 className="text-base font-semibold text-foreground">
                   {dashboardData.totalSponsors.toLocaleString()}
                 </h5>
               </div>
               <div className="flex-1 flex flex-col items-center justify-center">
-                <h5 className="text-base font-semibold text-[#262626] mb-1">
+                <h5 className="text-base font-semibold text-foreground mb-1">
                   Study Phase
                 </h5>
               </div>
               <div className="flex-1 flex flex-col items-center justify-center">
-                <h5 className="text-base font-semibold text-[#262626] mb-1">
+                <h5 className="text-base font-semibold text-foreground mb-1">
                   Study Type
                 </h5>
               </div>

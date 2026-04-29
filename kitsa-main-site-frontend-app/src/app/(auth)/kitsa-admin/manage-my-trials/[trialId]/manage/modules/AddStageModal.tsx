@@ -30,7 +30,7 @@ export default function AddStageModal({
         label: "Workflow",
         sortable: true,
         render: (item) => (
-          <span className="font-medium text-gray-900">{item.name}</span>
+          <span className="font-medium text-foreground">{item.name}</span>
         ),
       },
       {
@@ -39,16 +39,16 @@ export default function AddStageModal({
         render: (item) => {
           const stages = item.stages ?? [];
           if (stages.length === 0) {
-            return <span className="text-gray-400 text-xs">No stages</span>;
+            return <span className="text-muted-foreground text-xs">No stages</span>;
           }
           return (
             <div className="flex items-center gap-1 flex-wrap">
               {stages.map((stage, idx) => (
                 <React.Fragment key={stage.id}>
                   {idx > 0 && (
-                    <span className="text-gray-400 text-xs select-none">→</span>
+                    <span className="text-muted-foreground text-xs select-none">→</span>
                   )}
-                  <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 border border-blue-100">
+                  <span className="inline-flex items-center rounded-full bg-primary/5 px-2 py-0.5 text-xs font-medium text-primary border border-primary/20">
                     {stage.name}
                   </span>
                 </React.Fragment>
@@ -62,7 +62,7 @@ export default function AddStageModal({
         label: "Count",
         sortable: true,
         render: (item) => (
-          <span className="text-gray-500 text-xs">{item.stageCount ?? 0}</span>
+          <span className="text-muted-foreground text-xs">{item.stageCount ?? 0}</span>
         ),
       },
     ],

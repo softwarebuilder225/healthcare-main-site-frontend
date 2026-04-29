@@ -242,7 +242,7 @@ export default function UserProfileAboutEditModal({
             )}
           </div>
 
-          <div className="border-t border-gray-100 pt-4">
+          <div className="border-t border-border pt-4">
             <p className="text-sm font-semibold text-foreground mb-3">
               Online Presence
             </p>

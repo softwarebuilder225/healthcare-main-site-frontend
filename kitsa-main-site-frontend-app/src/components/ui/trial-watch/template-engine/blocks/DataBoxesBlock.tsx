@@ -16,8 +16,8 @@ const GRID_COLS: Record<number, string> = {
 };
 
 const TEXT_COLOR_MAP: Record<string, string> = {
-  gray: "text-gray-500",
-  blue: "text-blue-500",
+  gray: "text-muted-foreground",
+  blue: "text-primary",
   green: "text-green-500",
   orange: "text-orange-500",
   red: "text-red-500",
@@ -28,8 +28,8 @@ const TEXT_COLOR_MAP: Record<string, string> = {
 };
 
 const BG_COLOR_MAP: Record<string, { bg: string; border: string }> = {
-  gray: { bg: "bg-gray-50", border: "border-gray-200" },
-  blue: { bg: "bg-blue-50", border: "border-blue-100" },
+  gray: { bg: "bg-background", border: "border-border" },
+  blue: { bg: "bg-primary/5", border: "border-primary/20" },
   green: { bg: "bg-green-50", border: "border-green-100" },
   orange: { bg: "bg-orange-50", border: "border-orange-100" },
   red: { bg: "bg-red-50", border: "border-red-100" },
@@ -38,7 +38,7 @@ const BG_COLOR_MAP: Record<string, { bg: string; border: string }> = {
   pink: { bg: "bg-pink-50", border: "border-pink-100" },
   amber: { bg: "bg-amber-50", border: "border-amber-100" },
 };
-const DEFAULT_CARD = { bg: "bg-blue-50/30", border: "border-gray-200" };
+const DEFAULT_CARD = { bg: "bg-primary/5/30", border: "border-border" };
 
 // ── Form ─────────────────────────────────────────────────────────────────────
 
@@ -112,9 +112,9 @@ export function DataBoxesForm({
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <label className="block text-xs font-semibold text-gray-600">
+        <label className="block text-xs font-semibold text-muted-foreground">
           {definition.label}{" "}
-          <span className="font-normal text-gray-400">(optional)</span>
+          <span className="font-normal text-muted-foreground">(optional)</span>
         </label>
         <button
           type="button"
@@ -131,7 +131,7 @@ export function DataBoxesForm({
           type="button"
           disabled={disabled}
           onClick={addBox}
-          className="w-full border-2 border-dashed border-gray-200 rounded-xl py-6 flex flex-col items-center gap-1 text-sm text-gray-400 hover:border-orange-300 hover:text-orange-500 transition-colors"
+          className="w-full border-2 border-dashed border-border rounded-xl py-6 flex flex-col items-center gap-1 text-sm text-muted-foreground hover:border-orange-300 hover:text-orange-500 transition-colors"
         >
           <Plus className="w-5 h-5" />
           Add a data box (e.g. region, metric group)
@@ -143,7 +143,7 @@ export function DataBoxesForm({
           {value.map((box, boxIdx) => (
             <div
               key={boxIdx}
-              className="border border-gray-200 rounded-xl p-3 bg-gray-50 space-y-2"
+              className="border border-border rounded-xl p-3 bg-background space-y-2"
             >
               <div className="flex items-center gap-2">
                 <input
@@ -152,13 +152,13 @@ export function DataBoxesForm({
                   value={box.name}
                   onChange={(e) => updateBoxName(boxIdx, e.target.value)}
                   placeholder="Box name (e.g. North America)"
-                  className="flex-1 text-sm font-semibold bg-transparent border-b border-gray-300 focus:border-orange-400 focus:outline-none pb-0.5 placeholder-gray-400 min-w-0"
+                  className="flex-1 text-sm font-semibold bg-transparent border-b border-border focus:border-orange-400 focus:outline-none pb-0.5 placeholder-muted-foreground min-w-0"
                 />
                 <button
                   type="button"
                   disabled={disabled}
                   onClick={() => removeBox(boxIdx)}
-                  className="text-gray-400 hover:text-red-500 transition-colors flex-shrink-0"
+                  className="text-muted-foreground hover:text-red-500 transition-colors flex-shrink-0"
                   title="Remove box"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -176,7 +176,7 @@ export function DataBoxesForm({
                         updateField(boxIdx, fieldIdx, "key", e.target.value)
                       }
                       placeholder="Label"
-                      className="w-[42%] text-xs border border-gray-200 rounded-md px-2 py-1 bg-white placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-orange-300 disabled:opacity-50"
+                      className="w-[42%] text-xs border border-border rounded-md px-2 py-1 bg-card placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-orange-300 disabled:opacity-50"
                     />
                     <input
                       type="text"
@@ -186,13 +186,13 @@ export function DataBoxesForm({
                         updateField(boxIdx, fieldIdx, "value", e.target.value)
                       }
                       placeholder="Value"
-                      className="flex-1 text-xs border border-gray-200 rounded-md px-2 py-1 bg-white placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-orange-300 disabled:opacity-50"
+                      className="flex-1 text-xs border border-border rounded-md px-2 py-1 bg-card placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-orange-300 disabled:opacity-50"
                     />
                     <button
                       type="button"
                       disabled={disabled}
                       onClick={() => removeField(boxIdx, fieldIdx)}
-                      className="text-gray-300 hover:text-red-400 transition-colors flex-shrink-0"
+                      className="text-border hover:text-red-400 transition-colors flex-shrink-0"
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>
@@ -205,7 +205,7 @@ export function DataBoxesForm({
                   type="button"
                   disabled={disabled}
                   onClick={() => addField(boxIdx)}
-                  className="flex items-center gap-1 text-[11px] text-gray-400 hover:text-orange-500 transition-colors font-medium"
+                  className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-orange-500 transition-colors font-medium"
                 >
                   <Plus className="w-3 h-3" /> Add field
                 </button>
@@ -224,7 +224,7 @@ function valueColor(val: string) {
   const v = (val || "").trim();
   if (v.startsWith("-")) return "text-red-500";
   if (v.startsWith("+")) return "text-green-500";
-  return "text-gray-800";
+  return "text-foreground";
 }
 
 interface DataBoxesDisplayProps {
@@ -243,7 +243,7 @@ export function DataBoxesDisplay({
   if (!validBoxes.length) return null;
 
   const BoxIcon = cfg.boxIcon ? (getIcon(cfg.boxIcon) ?? MapPin) : MapPin;
-  const boxIconCls = cfg.boxIconColor ? (TEXT_COLOR_MAP[cfg.boxIconColor] ?? "text-blue-500") : "text-blue-500";
+  const boxIconCls = cfg.boxIconColor ? (TEXT_COLOR_MAP[cfg.boxIconColor] ?? "text-primary") : "text-primary";
   const cardStyle = cfg.bgColor ? BG_COLOR_MAP[cfg.bgColor] ?? DEFAULT_CARD : DEFAULT_CARD;
 
   // Build a lookup from field key → PresetOption for icon/color
@@ -272,7 +272,7 @@ export function DataBoxesDisplay({
               .map((field, fi) => {
                 const def = fieldDefMap[field.key];
                 const FieldIcon = def?.icon ? getIcon(def.icon) : null;
-                const fieldIconCls = def?.color ? (TEXT_COLOR_MAP[def.color] ?? "text-gray-400") : "text-gray-400";
+                const fieldIconCls = def?.color ? (TEXT_COLOR_MAP[def.color] ?? "text-muted-foreground") : "text-muted-foreground";
                 return (
                   <div
                     key={fi}
@@ -280,7 +280,7 @@ export function DataBoxesDisplay({
                   >
                     <span className={`flex items-center gap-1 truncate ${fieldIconCls}`}>
                       {FieldIcon && <FieldIcon className="w-3 h-3 flex-shrink-0" />}
-                      <span className="text-gray-500 truncate">{field.key}</span>
+                      <span className="text-muted-foreground truncate">{field.key}</span>
                     </span>
                     <span className={`font-medium flex-shrink-0 ${valueColor(field.value)}`}>
                       {field.value}

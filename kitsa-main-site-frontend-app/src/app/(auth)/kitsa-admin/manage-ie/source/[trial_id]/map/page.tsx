@@ -869,14 +869,14 @@ export default function IECQMDashboard({
                       e.target.checked
                     )
                   }
-                  className="w-4 h-4 rounded focus:ring-blue-500 accent-blue-500"
+                  className="w-4 h-4 rounded focus:ring-ring accent-blue-500"
                 />
                 <span className="ml-2 text-sm font-semibold">
                   {criteria.criteria_id}
                 </span>
               </div>
               <div className="col-span-9">
-                <p className="text-sm text-gray-900">
+                <p className="text-sm text-foreground">
                   {criteria.criteria_text}
                 </p>
               </div>
@@ -919,7 +919,7 @@ export default function IECQMDashboard({
               <div className="ml-14 space-y-2">
                 {/* Query Headers */}
                 <div
-                  className="grid gap-3 text-xs font-semibold text-gray-500 pb-2"
+                  className="grid gap-3 text-xs font-semibold text-muted-foreground pb-2"
                   style={{ gridTemplateColumns: "60px 300px 1fr 40px" }}
                 >
                   <div>Query ID</div>
@@ -957,7 +957,7 @@ export default function IECQMDashboard({
                           )
                         }
                         placeholder="Heading"
-                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent truncate"
+                        className="w-full px-2 py-1 text-sm border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent truncate"
                       />
                     </div>
 
@@ -975,7 +975,7 @@ export default function IECQMDashboard({
                         }
                         // rows={2}
                         multiple
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                        className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent resize-none"
                       />
                     </div>
 
@@ -1012,7 +1012,7 @@ export default function IECQMDashboard({
             )}
 
             {/* Query Mapping Relation */}
-            <div className="ml-14 bg-blue-50 border border-gray-200 rounded-lg p-4">
+            <div className="ml-14 bg-primary/5 border border-border rounded-lg p-4">
               <div className="flex items-start gap-3">
                 <div className="relative" style={{ width: "360px" }}>
                   {editingRelation[
@@ -1035,10 +1035,10 @@ export default function IECQMDashboard({
                           e.target.value
                         )
                       }
-                      className="w-full px-4 py-2 pr-10 text-sm font-bold text-blue-600 bg-blue-100 rounded-full border-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-2 pr-10 text-sm font-bold text-primary bg-primary/10 rounded-full border-none focus:outline-none focus:ring-2 focus:ring-ring"
                     />
                   ) : (
-                    <div className="px-4 py-2 pr-10 text-sm font-bold text-blue-600 bg-blue-100 rounded-full truncate">
+                    <div className="px-4 py-2 pr-10 text-sm font-bold text-primary bg-primary/10 rounded-full truncate">
                       {criteria.query_mapping_relation || ""}
                     </div>
                   )}
@@ -1066,7 +1066,7 @@ export default function IECQMDashboard({
                         }, 50);
                       }
                     }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-700 hover:text-gray-900"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground hover:text-foreground"
                     disabled={
                       savingCriteria[
                         `${criteriaType}-${criteria.criteria_id}-relation`
@@ -1088,7 +1088,7 @@ export default function IECQMDashboard({
                 </div>
 
                 <div className="flex-1">
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-muted-foreground">
                     {criteria.query_mapping_description}
                   </p>
                 </div>
@@ -1097,7 +1097,7 @@ export default function IECQMDashboard({
 
             {/* Divider between criteria */}
             {criteriaIndex < criteriaList.length - 1 && (
-              <div className="border-t border-gray-200 mt-6" />
+              <div className="border-t border-border mt-6" />
             )}
           </div>
         ))}
@@ -1155,7 +1155,7 @@ export default function IECQMDashboard({
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
       </div>
     );
   }
@@ -1188,13 +1188,13 @@ export default function IECQMDashboard({
             />
 
             {showActionMenu && (
-              <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-10">
+              <div className="absolute right-0 mt-2 w-56 bg-card rounded-lg shadow-lg border border-border z-10">
                 <div className="py-1">
                   {actionMenuItems.map((item) => (
                     <button
                       key={item.id}
                       onClick={item.action}
-                      className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                      className="w-full text-left px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
                     >
                       {item.label}
                     </button>
@@ -1208,15 +1208,15 @@ export default function IECQMDashboard({
 
       <MainCard>
         {/* Tabs */}
-        <div className="border-b border-gray-200 mb-6">
+        <div className="border-b border-border mb-6">
           <div className="flex gap-1">
             {tabs.map((tab) => (
               <button
                 key={tab.value}
                 className={`relative px-4 py-2 text-sm font-medium transition-colors ${
                   activeTab === tab.value
-                    ? "text-blue-600"
-                    : "text-gray-600 hover:text-gray-900"
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
                 onClick={() =>
                   setActiveTab(tab.value as "inclusion" | "exclusion")
@@ -1224,7 +1224,7 @@ export default function IECQMDashboard({
               >
                 {tab.label} ({tab.count})
                 {activeTab === tab.value && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></span>
+                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"></span>
                 )}
               </button>
             ))}
@@ -1236,7 +1236,7 @@ export default function IECQMDashboard({
           {getCriteria(activeTab).length > 0 ? (
             <>
               {/* Select All Header */}
-              <div className="grid grid-cols-12 gap-3 items-center mb-4 pb-3 border-b border-gray-200">
+              <div className="grid grid-cols-12 gap-3 items-center mb-4 pb-3 border-b border-border">
                 <div className="col-span-1 flex items-center">
                   <input
                     type="checkbox"
@@ -1249,14 +1249,14 @@ export default function IECQMDashboard({
                     onChange={(e) =>
                       handleSelectAllCurrentTab(e.target.checked)
                     }
-                    className="w-4 h-4 rounded focus:ring-blue-500 accent-blue-500"
+                    className="w-4 h-4 rounded focus:ring-ring accent-blue-500"
                   />
-                  <span className="ml-2 text-xs font-semibold text-gray-500">
+                  <span className="ml-2 text-xs font-semibold text-muted-foreground">
                     Criteria ID
                   </span>
                 </div>
                 <div className="col-span-11">
-                  <span className="text-xs font-semibold text-gray-500">
+                  <span className="text-xs font-semibold text-muted-foreground">
                     Criteria Text
                   </span>
                 </div>
@@ -1266,7 +1266,7 @@ export default function IECQMDashboard({
               {renderCriteriaSection(activeTab, getCriteria(activeTab))}
             </>
           ) : (
-            <div className="text-center py-12 text-gray-500 text-sm">
+            <div className="text-center py-12 text-muted-foreground text-sm">
               No {activeTab} criteria available.
             </div>
           )}
@@ -1276,9 +1276,9 @@ export default function IECQMDashboard({
       {/* Confirm Modal with Input */}
       {showConfirmModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg max-w-md w-full p-6">
+          <div className="bg-card rounded-lg max-w-md w-full p-6">
             <h2 className="text-xl font-semibold mb-4">{modalInfo.title}</h2>
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="text-sm text-muted-foreground mb-4">
               {modalInfo.description}
             </p>
 
@@ -1287,7 +1287,7 @@ export default function IECQMDashboard({
               value={confirmValue}
               onChange={(e) => setConfirmValue(e.target.value)}
               placeholder={`Type ${trial_id} to confirm`}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4"
+              className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring mb-4"
             />
 
             <div className="flex justify-end gap-3">

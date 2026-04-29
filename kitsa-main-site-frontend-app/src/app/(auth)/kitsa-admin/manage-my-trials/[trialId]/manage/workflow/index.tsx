@@ -688,14 +688,14 @@ export default function WorkflowTab() {
       label: "Section",
       accessor: "sectionPath",
       renderCell: (row: WorkflowRow) => (
-        <span className="text-sm text-gray-700">{row.sectionPath}</span>
+        <span className="text-sm text-foreground">{row.sectionPath}</span>
       ),
     },
     {
       label: "Stage",
       accessor: "stage",
       renderCell: (row: WorkflowRow) => (
-        <span className="inline-flex items-center rounded-full border border-gray-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-gray-700">
+        <span className="inline-flex items-center rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-semibold text-foreground">
           {row.stage}
         </span>
       ),
@@ -707,22 +707,22 @@ export default function WorkflowTab() {
       renderCell: (row: WorkflowRow) => (
         <div className="flex flex-wrap items-center gap-2">
           {row.assigned.length === 0 ? (
-            <span className="text-xs text-gray-400">—</span>
+            <span className="text-xs text-muted-foreground">—</span>
           ) : (
             row.assigned.map((assignee) => (
               <span
                 key={`${assignee.user_id}:${assignee.org_id}`}
-                className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700"
+                className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs text-foreground"
               >
-                <UserOutlined className="text-[10px] text-blue-500" />
+                <UserOutlined className="text-[10px] text-primary" />
                 <span>
                   {assignee.name}
                   {assignee.org_name ? (
-                    <span className="text-gray-400">{` (${assignee.org_name})`}</span>
+                    <span className="text-muted-foreground">{` (${assignee.org_name})`}</span>
                   ) : null}
                 </span>
                 {removingKeys[`${row.stageId}-${assignee.user_id}`] ? (
-                  <span className="ml-1 text-gray-400">
+                  <span className="ml-1 text-muted-foreground">
                     <LoadingOutlined className="text-[10px] animate-spin" />
                   </span>
                 ) : (
@@ -732,7 +732,7 @@ export default function WorkflowTab() {
                       handleRemoveAssignment(row.stageId, assignee.user_id, assignee.org_id)
                     }
                     disabled={!!addingKey?.startsWith(`${row.stageId}-`)}
-                    className="ml-1 text-gray-400 hover:text-gray-600 disabled:opacity-40"
+                    className="ml-1 text-muted-foreground hover:text-muted-foreground disabled:opacity-40"
                     aria-label="Remove assignee"
                   >
                     <CloseOutlined className="text-[10px]" />
@@ -753,7 +753,7 @@ export default function WorkflowTab() {
               type="button"
               onClick={() => toggleAddAssignee(row.stageId)}
               disabled={!!addingKey?.startsWith(`${row.stageId}-`)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 disabled:opacity-40"
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary disabled:opacity-40"
             >
               <PlusOutlined className="text-[10px]" /> Add
             </button>
@@ -762,7 +762,7 @@ export default function WorkflowTab() {
               <div
                 ref={dropdownMenuRef}
                 style={dropdownStyle}
-                className="rounded-xl border border-gray-200 bg-white shadow-lg"
+                className="rounded-xl border border-border bg-card shadow-lg"
               >
                 <div className="p-2">
                   <TextField
@@ -775,7 +775,7 @@ export default function WorkflowTab() {
                   />
                 </div>
                 <div
-                  className="max-h-48 overflow-y-auto border-t border-gray-100 py-1"
+                  className="max-h-48 overflow-y-auto border-t border-border py-1"
                   onScroll={handlePerRowScroll}
                 >
                   {isPerRowUsersLoading ? (
@@ -783,7 +783,7 @@ export default function WorkflowTab() {
                       <Spin size="small" />
                     </div>
                   ) : availableAssignees.length === 0 ? (
-                    <div className="px-3 py-2 text-xs text-gray-500">
+                    <div className="px-3 py-2 text-xs text-muted-foreground">
                       No matches found.
                     </div>
                   ) : (
@@ -797,22 +797,22 @@ export default function WorkflowTab() {
                             type="button"
                             onClick={() => handleAddAssignment(row.stageId, user)}
                             disabled={addingKey !== null}
-                            className="flex w-full items-start gap-2 px-3 py-2 text-left text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                            className="flex w-full items-start gap-2 px-3 py-2 text-left text-xs text-foreground hover:bg-background disabled:opacity-50"
                           >
                             {isAdding ? (
-                              <LoadingOutlined className="animate-spin text-blue-500 mt-0.5" />
+                              <LoadingOutlined className="animate-spin text-primary mt-0.5" />
                             ) : (
-                              <PlusOutlined className="text-blue-500 mt-0.5" />
+                              <PlusOutlined className="text-primary mt-0.5" />
                             )}
                             <span className="flex flex-col">
                               <span>
                                 {user.name || user.full_name || `User ${user.user_id}`}
                                 {user.email ? (
-                                  <span className="text-gray-400">{` (${user.email})`}</span>
+                                  <span className="text-muted-foreground">{` (${user.email})`}</span>
                                 ) : null}
                               </span>
                               {user.org_name ? (
-                                <span className="text-[10px] text-gray-400">
+                                <span className="text-[10px] text-muted-foreground">
                                   {user.org_name}
                                 </span>
                               ) : null}
@@ -848,7 +848,7 @@ export default function WorkflowTab() {
     >
       <div className="flex items-center gap-3">
         {hasSelection && (
-          <span className="text-sm text-gray-500 whitespace-nowrap">
+          <span className="text-sm text-muted-foreground whitespace-nowrap">
             {selectedStageIds.length} selected
           </span>
         )}
@@ -886,14 +886,14 @@ export default function WorkflowTab() {
 
       {/* Remove Users dropdown */}
       {isRemoveUsersDropdownOpen && (
-        <div className="absolute top-10 right-0 z-40 w-52 rounded-[10px] border border-gray-200 bg-white shadow-lg overflow-hidden">
+        <div className="absolute top-10 right-0 z-40 w-52 rounded-[10px] border border-border bg-card shadow-lg overflow-hidden">
           <button
             type="button"
             onClick={() => {
               setIsRemoveUsersDropdownOpen(false);
               setIsRemoveUsersModalOpen(true);
             }}
-            className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+            className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-foreground hover:bg-muted"
           >
             Remove Users
           </button>

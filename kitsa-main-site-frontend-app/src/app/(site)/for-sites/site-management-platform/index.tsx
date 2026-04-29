@@ -65,23 +65,23 @@ const SiteManagementPlatform = () => {
     <section className="py-20">
       <div className="container mx-auto px-4 max-w-6xl">
         <div className="text-center mb-14">
-          <h2 className="text-h2 font-bold text-primary mb-2 hidden sm:block">
+          <h2 className="text-[40px] leading-[1.3] font-bold text-primary mb-2 hidden sm:block">
             Site Management Platform
           </h2>
-          <h3 className="text-28 font-semibold text-primary mb-2 block sm:hidden">
+          <h3 className="text-[28px] leading-[1.3] font-semibold text-primary mb-2 block sm:hidden">
             Site Management Platform
           </h3>
-          <p className="text-body text-secondary hidden sm:block">
+          <p className="text-base text-secondary hidden sm:block">
             Our comprehensive platform streamlines every aspect of clinical
             trial site management
           </p>
-          <p className="text-body-sm font-normal text-primary block sm:hidden">
+          <p className="text-sm font-normal text-primary block sm:hidden">
             Our comprehensive platform streamlines every aspect of clinical
             trial site management
           </p>
         </div>
 
-        <div className="rounded-[24px] bg-[#FAFAFA] p-8 relative">
+        <div className="rounded-[24px] bg-background p-8 relative">
           {/* Grid container with background line */}
           <div className="relative">
             {/* Background line */}
@@ -144,10 +144,10 @@ const SiteManagementPlatform = () => {
                     </div>
                     <div className="mt-4 mb-4"></div> {/* 16px space */}
                     <div className={`p-6 ${card.bgColor} rounded-[16px] h-fit`}>
-                      <div className="font-bold text-body text-[#717171] figma-hand mb-2">
+                      <div className="font-bold text-base text-[#717171] figma-hand mb-2">
                         {card.number}
                       </div>
-                      <h3 className="font-bold text-body-lg text-primary mt-2">
+                      <h3 className="font-bold text-lg text-primary mt-2">
                         {card.title}
                       </h3>
                     </div>
@@ -198,10 +198,10 @@ const SiteManagementPlatform = () => {
                     </div>
                     <div className="mt-4 mb-4"></div> {/* 16px space */}
                     <div className={`p-6 ${card.bgColor} rounded-[16px] h-fit`}>
-                      <div className="font-bold text-body text-[#717171] figma-hand mb-2">
+                      <div className="font-bold text-base text-[#717171] figma-hand mb-2">
                         {card.number}
                       </div>
-                      <h3 className="font-bold text-body-lg text-primary mt-2">
+                      <h3 className="font-bold text-lg text-primary mt-2">
                         {card.title}
                       </h3>
                     </div>

@@ -68,7 +68,7 @@ export default function UsersTab({
         ) : (
           <>
             {filteredUsers.length === 0 && (
-              <div className="py-6 text-center text-sm text-gray-400">
+              <div className="py-6 text-center text-sm text-muted-foreground">
                 {users.length === 0
                   ? "No users have trial access yet"
                   : "No users match your search"}
@@ -84,8 +84,8 @@ export default function UsersTab({
                   className={`flex items-center gap-3 rounded-xl border px-3 py-2 transition ${
                     selectedUserId === user.user_id &&
                     selectedUserOrgId === user.org_id
-                      ? "border-blue-200 bg-blue-50"
-                      : "border-transparent hover:bg-gray-50"
+                      ? "border-primary/20 bg-primary/5"
+                      : "border-transparent hover:bg-background"
                   }`}
                 >
                   <button
@@ -102,13 +102,13 @@ export default function UsersTab({
                       size="md"
                     />
                     <div>
-                      <div className="text-sm font-semibold text-gray-900">
+                      <div className="text-sm font-semibold text-foreground">
                         {user.name || user.full_name || `User ${user.user_id}`}
                         {user.email ? (
-                          <span className="text-xs font-normal text-gray-400">{` (${user.email})`}</span>
+                          <span className="text-xs font-normal text-muted-foreground">{` (${user.email})`}</span>
                         ) : null}
                       </div>
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-muted-foreground">
                         {user.org_name || `Org ${user.org_id}`}
                       </div>
                     </div>
@@ -133,7 +133,7 @@ export default function UsersTab({
               <button
                 type="button"
                 onClick={onOpenAddModal}
-                className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-800"
+                className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-kitsa-navy"
               >
                 <PlusOutlined /> Add User
               </button>

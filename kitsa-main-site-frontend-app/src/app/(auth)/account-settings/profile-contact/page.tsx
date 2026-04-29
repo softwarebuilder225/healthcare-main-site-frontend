@@ -611,10 +611,10 @@ export default function AccountProfileContactPage() {
   if (isLoading) {
     return (
       <RequireAuth>
-        <div className="bg-white min-h-screen flex items-center justify-center">
+        <div className="bg-card min-h-screen flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-brand mx-auto mb-4"></div>
-            <p className="text-secondary-800">Loading profile information...</p>
+            <p className="text-foreground">Loading profile information...</p>
           </div>
         </div>
       </RequireAuth>
@@ -623,23 +623,23 @@ export default function AccountProfileContactPage() {
 
   return (
     <RequireAuth>
-      <div className="bg-white min-h-screen">
+      <div className="bg-card min-h-screen">
         {/* Breadcrumb */}
         <div className="mx-auto max-w-screen-lg px-4">
           <nav className="flex py-3 text-sm">
             <Link
               href="/account-settings"
-              className="text-label font-medium text-secondary-800 hover:text-[#0057c2]"
+              className="text-label font-medium text-foreground hover:text-[#0057c2]"
             >
               Account Settings
             </Link>
             <span className="mx-2">{">"}</span>
-            <span className="text-label font-medium text-secondary-800">
+            <span className="text-label font-medium text-foreground">
               Profile Contact
             </span>
           </nav>
           <div className="flex justify-between items-center mb-6">
-            <h4 className="text-h4 font-semibold text-secondary-900">
+            <h4 className="text-2xl leading-[1.4] font-semibold text-foreground">
               Profile & Contact
             </h4>
             <Button
@@ -663,7 +663,7 @@ export default function AccountProfileContactPage() {
           <form onSubmit={handleSaveChanges}>
             {/* Personal Information Section */}
             <div className="mb-8">
-              <h2 className="text-body-lg font-medium text-secondary-900 mb-4">
+              <h2 className="text-lg font-medium text-foreground mb-4">
                 Personal Information
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -712,7 +712,7 @@ export default function AccountProfileContactPage() {
                       handleBlur("date_of_birth", personalInfo.date_of_birth)
                     }
                   />
-                  <span className="absolute right-3 top-[32px] text-gray-400 pointer-events-none">
+                  <span className="absolute right-3 top-[32px] text-muted-foreground pointer-events-none">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className="h-5 w-5"
@@ -778,7 +778,7 @@ export default function AccountProfileContactPage() {
 
             {/* Contact Information Section */}
             <div className="mb-8">
-              <h2 className="text-body-lg font-medium text-secondary-900 mb-4">
+              <h2 className="text-lg font-medium text-foreground mb-4">
                 Contact Information
               </h2>
               <div className="grid grid-cols-1 gap-4">

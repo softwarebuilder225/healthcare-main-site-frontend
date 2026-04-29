@@ -38,7 +38,7 @@ export default function SiteSelectionForm({
       <div className="grid grid-cols-12 gap-6">
         {/* Trial ID */}
         <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
+          <label className="block text-sm font-medium text-foreground mb-2">
             Trial ID <span className="text-red-500">*</span>
           </label>
         </div>
@@ -54,7 +54,7 @@ export default function SiteSelectionForm({
 
         {/* Trial Title */}
         <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
+          <label className="block text-sm font-medium text-foreground mb-2">
             Trial Title
           </label>
         </div>
@@ -70,7 +70,7 @@ export default function SiteSelectionForm({
 
         {/* Trial Version Name */}
         <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
+          <label className="block text-sm font-medium text-foreground mb-2">
             Trial Version Name
           </label>
         </div>
@@ -86,7 +86,7 @@ export default function SiteSelectionForm({
 
         {/* Upload Trial */}
         <div className="col-span-3">
-          <label className="block text-sm font-medium text-gray-900 mb-2">
+          <label className="block text-sm font-medium text-foreground mb-2">
             Upload Trial
           </label>
         </div>
@@ -104,7 +104,7 @@ export default function SiteSelectionForm({
                       types={["PDF", "DOC", "DOCX"]}
                       className="flex-1"
                     />
-                    <span className="text-sm text-gray-600 whitespace-nowrap">
+                    <span className="text-sm text-muted-foreground whitespace-nowrap">
                       {file.name
                         ? `File name: ${file.name}`
                         : "no files uploaded yet"}
@@ -125,7 +125,7 @@ export default function SiteSelectionForm({
       </div>
 
       {/* Bottom Update Button */}
-      <div className="flex justify-end mt-8 pt-6 border-t border-gray-200">
+      <div className="flex justify-end mt-8 pt-6 border-t border-border">
         <Button
           variant="secondary"
           title={isAddMode ? "Save Trial" : "Update Trial"}

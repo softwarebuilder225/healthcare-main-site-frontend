@@ -33,10 +33,10 @@ const KeyBenefits = () => {
       <section className="relative pb-4 pt-12 sm:py-16" id="insights">
         <div className="container mx-auto">
           <div className="text-center mb-8 sm:mb-12 mx-auto lg:max-w-[60%] px-6">
-            <h2 className="text-h2 font-bold text-website-100 dark:text-white mx-auto hidden sm:block">
+            <h2 className="text-[40px] leading-[1.3] font-bold text-kitsa-navy dark:text-white mx-auto hidden sm:block">
               Key Benefits
             </h2>
-            <h4 className="text-h4 font-semibold text-website-100 dark:text-white mx-auto block sm:hidden">
+            <h4 className="text-2xl leading-[1.4] font-semibold text-kitsa-navy dark:text-white mx-auto block sm:hidden">
               Key Benefits
             </h4>
           </div>
@@ -53,10 +53,10 @@ const KeyBenefits = () => {
                 }`}
               >
                 <div
-                  className={`border border-gray-200 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${
+                  className={`border border-border rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${
                     hoveredCard === index
-                      ? "shadow-lg transform scale-105 bg-white"
-                      : "bg-white"
+                      ? "shadow-lg transform scale-105 bg-card"
+                      : "bg-card"
                   }`}
                   style={{
                     transformOrigin: "50% 50% 0px",
@@ -65,7 +65,7 @@ const KeyBenefits = () => {
                   <div className="mb-4 w-12 h-12 rounded-[12.8px] flex-shrink-0">
                     {card.imgSrc}
                   </div>
-                  <p className="text-body-lg text-website-400 dark:text-gray-300 mt-auto">
+                  <p className="text-lg text-muted-foreground dark:text-border mt-auto">
                     {card.description}
                   </p>
                 </div>

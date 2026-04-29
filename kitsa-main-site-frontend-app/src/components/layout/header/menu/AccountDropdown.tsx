@@ -84,8 +84,8 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
   return (
     <div className="relative font-roboto" ref={accountMenuRef}>
       <div
-        className={`text-[#344545] flex items-center hover:cursor-pointer ${activeOrganization?.id
-          ? "px-3 py-2 gap-3 rounded-xl hover:bg-gray-50 transition-colors"
+        className={`text-slate-700 flex items-center hover:cursor-pointer ${activeOrganization?.id
+          ? "px-3 py-2 gap-3 rounded-xl hover:bg-slate-100 transition-colors"
           : "h-10 w-10 justify-center overflow-hidden rounded-full"
           }`}
         onClick={() => setAccountNavbarOpen(!accountNavbarOpen)}
@@ -93,7 +93,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
         {activeOrganization?.id ? (
           <>
             <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden ${activeOrganization.logo_url ? "border border-gray-200 bg-white" : "bg-gray-100"
+              className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden ${activeOrganization.logo_url ? "border border-slate-200 bg-card" : "bg-slate-100"
                 }`}
             >
               {activeOrganization.logo_url ? (
@@ -104,14 +104,14 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <Building2 size={20} className="text-gray-400" />
+                <Building2 size={20} className="text-muted-foreground" />
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="font-semibold text-[#344545] text-sm truncate leading-tight">
+              <h3 className="font-semibold text-slate-900 text-sm truncate leading-tight">
                 {activeOrganization?.name}
               </h3>
-              <p className="text-xs text-[#344545] truncate leading-tight mt-0.5">
+              <p className="text-xs text-slate-500 truncate leading-tight mt-0.5">
                 {user?.name || user?.email || ""}
                 {activeOrganization?.role ? (
                   <> · {activeOrganization.role}</>
@@ -120,7 +120,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
             </div>
             <ChevronRight
               size={14}
-              className={`flex-shrink-0 text-gray-400 transition-transform duration-200 ${accountNavbarOpen ? "-rotate-90" : "rotate-90"
+              className={`flex-shrink-0 text-muted-foreground transition-transform duration-200 ${accountNavbarOpen ? "-rotate-90" : "rotate-90"
                 }`}
             />
           </>
@@ -133,7 +133,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
 
       {accountNavbarOpen && (
         <div
-          className="absolute right-0 mt-2 top-full rounded-xl bg-white shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] focus:outline-none z-50 overflow-x-hidden"
+          className="absolute right-0 mt-2 top-full rounded-xl bg-card border border-slate-200 shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] focus:outline-none z-50 overflow-x-hidden"
           style={{
             width: dimensions.width,
             minHeight:
@@ -147,14 +147,14 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
               // Organization Switcher View
               <div className="py-3">
                 {/* Header with back button */}
-                <div className="flex items-center gap-2 px-4 pb-3 border-b border-gray-200">
+                <div className="flex items-center gap-2 px-4 pb-3 border-b border-slate-200">
                   <button
                     onClick={handleBackToMain}
-                    className="p-1 hover:bg-gray-100 rounded"
+                    className="p-1 hover:bg-slate-100 rounded"
                   >
-                    <ChevronLeft className="w-4 h-4 text-gray-500" />
+                    <ChevronLeft className="w-4 h-4 text-slate-500" />
                   </button>
-                  <span className="text-sm font-medium text-gray-700">
+                  <span className="text-sm font-medium text-slate-700">
                     Switch Organization
                   </span>
                 </div>
@@ -167,14 +167,14 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search organizations..."
-                      className="w-full px-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
                     />
                     {/* No Organization option - always visible */}
                     <div className="pt-2">
                       <button
                         className={`flex items-center w-full px-4 py-2 text-left transition-colors group ${isNoOrgActive || updatingActiveOrg
                           ? "cursor-not-allowed"
-                          : "hover:bg-gray-50 cursor-pointer"
+                          : "hover:bg-background cursor-pointer"
                           }`}
                         onClick={() =>
                           !isNoOrgActive &&
@@ -186,21 +186,21 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                         <div className="flex items-center gap-3 w-full">
                           <div className="relative flex-shrink-0">
                             {isNoOrgActive ? (
-                              <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center">
+                              <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
                                 <Check className="w-3 h-3 text-white" />
                               </div>
                             ) : updatingActiveOrg &&
                               selectedOrg === "no-org" ? (
                               <LoaderCircle
                                 size={20}
-                                className="text-blue-500 animate-spin"
+                                className="text-primary animate-spin"
                               />
                             ) : (
-                              <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400"></div>
+                              <div className="w-5 h-5 rounded-full border-2 border-border group-hover:border-foreground/30"></div>
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <span className="text-gray-900 text-sm block truncate">
+                            <span className="text-foreground text-sm block truncate">
                               No Organization
                             </span>
                           </div>
@@ -220,7 +220,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                                 key={org.id}
                                 className={`flex items-center w-full px-4 py-2 text-left transition-colors group ${isDisabled
                                   ? "cursor-not-allowed"
-                                  : "hover:bg-gray-50 cursor-pointer"
+                                  : "hover:bg-background cursor-pointer"
                                   }`}
                                 onClick={() =>
                                   !isDisabled &&
@@ -231,21 +231,21 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                                 <div className="flex items-center gap-3 w-full">
                                   <div className="relative flex-shrink-0">
                                     {isActiveOrg ? (
-                                      <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center">
+                                      <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
                                         <Check className="w-3 h-3 text-white" />
                                       </div>
                                     ) : updatingActiveOrg &&
                                       selectedOrg === org.org_uq_id ? (
                                       <LoaderCircle
                                         size={20}
-                                        className="text-blue-500 animate-spin"
+                                        className="text-primary animate-spin"
                                       />
                                     ) : (
-                                      <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400"></div>
+                                      <div className="w-5 h-5 rounded-full border-2 border-border group-hover:border-foreground/30"></div>
                                     )}
                                   </div>
                                   <div className="min-w-0 flex-1">
-                                    <span className="text-gray-900 text-sm block truncate">
+                                    <span className="text-foreground text-sm block truncate">
                                       {org.name}
                                     </span>
                                   </div>
@@ -269,7 +269,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                             key={org.id}
                             className={`flex items-center w-full px-4 py-2 text-left transition-colors group ${isDisabled
                               ? "cursor-not-allowed"
-                              : "hover:bg-gray-50 cursor-pointer"
+                              : "hover:bg-background cursor-pointer"
                               }`}
                             onClick={() =>
                               !isDisabled &&
@@ -280,21 +280,21 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                             <div className="flex items-center gap-3 w-full">
                               <div className="relative flex-shrink-0">
                                 {isActiveOrg ? (
-                                  <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center">
+                                  <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
                                     <Check className="w-3 h-3 text-white" />
                                   </div>
                                 ) : updatingActiveOrg &&
                                   selectedOrg === org.org_uq_id ? (
                                   <LoaderCircle
                                     size={20}
-                                    className="text-blue-500 animate-spin"
+                                    className="text-primary animate-spin"
                                   />
                                 ) : (
-                                  <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400"></div>
+                                  <div className="w-5 h-5 rounded-full border-2 border-border group-hover:border-foreground/30"></div>
                                 )}
                               </div>
                               <div className="min-w-0 flex-1">
-                                <span className="text-gray-900 text-sm block truncate">
+                                <span className="text-foreground text-sm block truncate">
                                   {org.name}
                                 </span>
                               </div>
@@ -311,7 +311,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
               <div className="py-2">
                 {/* User info card */}
                 <div className="flex items-center gap-3 px-4 py-3">
-                  <div className="w-9 h-9 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0 text-white font-semibold text-sm overflow-hidden">
+                  <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center flex-shrink-0 text-white font-semibold text-sm overflow-hidden">
                     {user?.image ? (
                       <ProfileImage
                         src={user.image}
@@ -324,15 +324,15 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-gray-900 truncate leading-tight">{user?.name || ""}</p>
-                    <p className="text-xs text-gray-500 truncate leading-tight mt-0.5">{user?.email || ""}</p>
+                    <p className="text-sm font-semibold text-foreground truncate leading-tight">{user?.name || ""}</p>
+                    <p className="text-xs text-muted-foreground truncate leading-tight mt-0.5">{user?.email || ""}</p>
                   </div>
                 </div>
 
                 {/* Profile & settings button */}
                 <div className="px-3 pb-3">
                   <button
-                    className="flex items-center justify-center w-full px-3 py-1.5 text-sm text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                    className="flex items-center justify-center w-full px-3 py-1.5 text-sm text-foreground border border-border rounded-lg hover:bg-background transition-colors"
                     onClick={() => {
                       setAccountNavbarOpen(false);
                       router.push("/settings/user-profile");
@@ -342,43 +342,43 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                   </button>
                 </div>
 
-                <div className="border-t border-gray-100" />
+                <div className="border-t border-border" />
 
                 {/* Switch Organization section */}
                 {availableOrganizations?.filter((o) => o.org_uq_id !== "no-org").length > 0 && (
                   <div className="py-2">
-                    <p className="px-4 pt-1 pb-2 text-[12px] font-medium text-gray-700 uppercase tracking-wider">Switch Organization</p>
+                    <p className="px-4 pt-1 pb-2 text-[12px] font-medium text-foreground uppercase tracking-wider">Switch Organization</p>
                     <div className="px-3 pb-2">
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search organizations..."
-                        className="w-full px-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
+                        className="w-full px-3 py-1.5 text-xs border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring bg-background"
                       />
                     </div>
                     <div className="max-h-48 overflow-y-auto">
                       {/* No Organization option */}
                       {!searchQuery.trim() && (
                         <button
-                          className={`flex items-center gap-3 w-full px-4 py-2 text-left transition-colors ${isNoOrgActive || updatingActiveOrg ? "cursor-not-allowed" : "hover:bg-gray-50 cursor-pointer"
+                          className={`flex items-center gap-3 w-full px-4 py-2 text-left transition-colors ${isNoOrgActive || updatingActiveOrg ? "cursor-not-allowed" : "hover:bg-background cursor-pointer"
                             }`}
                           onClick={() => !isNoOrgActive && !updatingActiveOrg && handleOrganizationClick("no-org")}
                           disabled={isNoOrgActive || updatingActiveOrg}
                         >
-                          <div className="w-8 h-8 rounded-lg border border-gray-200 bg-gray-50 flex items-center justify-center flex-shrink-0">
-                            <Building2 size={14} className="text-gray-400" />
+                          <div className="w-8 h-8 rounded-lg border border-border bg-background flex items-center justify-center flex-shrink-0">
+                            <Building2 size={14} className="text-muted-foreground" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-normal text-gray-900 truncate leading-tight">No Organization</p>
+                            <p className="text-sm font-normal text-foreground truncate leading-tight">No Organization</p>
                           </div>
                           {isNoOrgActive && (
                             updatingActiveOrg
-                              ? <LoaderCircle size={16} className="text-blue-500 animate-spin flex-shrink-0" />
-                              : <Check size={16} className="text-blue-500 flex-shrink-0" />
+                              ? <LoaderCircle size={16} className="text-primary animate-spin flex-shrink-0" />
+                              : <Check size={16} className="text-primary flex-shrink-0" />
                           )}
                           {!isNoOrgActive && updatingActiveOrg && selectedOrg === "no-org" && (
-                            <LoaderCircle size={16} className="text-blue-500 animate-spin flex-shrink-0" />
+                            <LoaderCircle size={16} className="text-primary animate-spin flex-shrink-0" />
                           )}
                         </button>
                       )}
@@ -396,15 +396,15 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                             <button
                               key={org.id}
                               className={`flex items-center gap-3 w-full px-4 py-2 text-left transition-colors rounded-lg ${isActiveOrg
-                                ? "bg-blue-50 cursor-not-allowed"
+                                ? "bg-primary/5 cursor-not-allowed"
                                 : isDisabled
                                   ? "cursor-not-allowed opacity-50"
-                                  : "hover:bg-gray-50 cursor-pointer"
+                                  : "hover:bg-background cursor-pointer"
                                 }`}
                               onClick={() => !isDisabled && handleOrganizationClick(org.org_uq_id)}
                               disabled={isDisabled}
                             >
-                              <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden border ${isActiveOrg ? "border-blue-200 bg-blue-50" : "border-gray-200 bg-white"
+                              <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden border ${isActiveOrg ? "border-primary/20 bg-primary/5" : "border-border bg-card"
                                 }`}>
                                 {(() => {
                                   const logoUrl = isActiveOrg ? activeOrganization?.logo_url : org.logo_url;
@@ -416,23 +416,23 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                                       className="w-full h-full object-cover"
                                     />
                                   ) : (
-                                    <span className="text-xs font-semibold text-gray-500">
+                                    <span className="text-xs font-semibold text-muted-foreground">
                                       {org.name?.charAt(0)?.toUpperCase()}
                                     </span>
                                   );
                                 })()}
                               </div>
                               <div className="min-w-0 flex-1">
-                                <p className={`text-sm font-normal truncate leading-tight ${isActiveOrg ? "text-blue-700" : "text-gray-800"}`}>{org.name}</p>
-                                <p className={`text-xs truncate leading-tight ${isActiveOrg ? "text-blue-400" : "text-gray-400"}`}>{org.role}</p>
+                                <p className={`text-sm font-normal truncate leading-tight ${isActiveOrg ? "text-primary" : "text-foreground"}`}>{org.name}</p>
+                                <p className={`text-xs truncate leading-tight ${isActiveOrg ? "text-primary" : "text-muted-foreground"}`}>{org.role}</p>
                               </div>
                               {isActiveOrg && (
                                 updatingActiveOrg
-                                  ? <LoaderCircle size={16} className="text-blue-500 animate-spin flex-shrink-0" />
-                                  : <Check size={16} className="text-blue-500 flex-shrink-0" />
+                                  ? <LoaderCircle size={16} className="text-primary animate-spin flex-shrink-0" />
+                                  : <Check size={16} className="text-primary flex-shrink-0" />
                               )}
                               {!isActiveOrg && updatingActiveOrg && selectedOrg === org.org_uq_id && (
-                                <LoaderCircle size={16} className="text-blue-500 animate-spin flex-shrink-0" />
+                                <LoaderCircle size={16} className="text-primary animate-spin flex-shrink-0" />
                               )}
                             </button>
                           );
@@ -441,12 +441,12 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                   </div>
                 )}
 
-                <div className="border-t border-gray-100" />
+                <div className="border-t border-border" />
 
                 {/* Sign out */}
                 <div className="py-1">
                   <button
-                    className="flex items-center gap-2 w-full px-4 py-2 text-sm text-red-500 hover:bg-gray-50 transition-colors"
+                    className="flex items-center gap-2 w-full px-4 py-2 text-sm text-red-500 hover:bg-background transition-colors"
                     onClick={onLogout}
                   >
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
@@ -459,7 +459,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
             <div className="py-2">
               <Link
                 href="#"
-                className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                className="flex items-center w-full px-4 py-2 text-sm text-foreground hover:text-foreground hover:bg-background rounded-md transition-colors"
                 role="menuitem"
                 onClick={onSignIn}
               >

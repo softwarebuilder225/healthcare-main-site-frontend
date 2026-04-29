@@ -60,7 +60,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
           </div>
         }
       >
-        <p className="text-gray-600">No data available to display.</p>
+        <p className="text-muted-foreground">No data available to display.</p>
       </Modal>
     );
   }
@@ -185,31 +185,31 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                       <button
                         onClick={handleThumbnailPrev}
                         disabled={!canGoPrev}
-                        className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg transition-all ${
+                        className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-card rounded-full p-2 shadow-lg transition-all ${
                           canGoPrev
-                            ? "hover:bg-gray-50 cursor-pointer"
+                            ? "hover:bg-background cursor-pointer"
                             : "opacity-50 cursor-not-allowed"
                         }`}
                         aria-label="Previous thumbnails"
                       >
                         <Icon
                           icon="tabler:chevron-left"
-                          className="w-5 h-5 text-gray-700"
+                          className="w-5 h-5 text-foreground"
                         />
                       </button>
                       <button
                         onClick={handleThumbnailNext}
                         disabled={!canGoNext}
-                        className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg transition-all ${
+                        className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-card rounded-full p-2 shadow-lg transition-all ${
                           canGoNext
-                            ? "hover:bg-gray-50 cursor-pointer"
+                            ? "hover:bg-background cursor-pointer"
                             : "opacity-50 cursor-not-allowed"
                         }`}
                         aria-label="Next thumbnails"
                       >
                         <Icon
                           icon="tabler:chevron-right"
-                          className="w-5 h-5 text-gray-700"
+                          className="w-5 h-5 text-foreground"
                         />
                       </button>
                     </>
@@ -234,7 +234,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                           className="relative group cursor-pointer"
                           onClick={() => togglePhotoSelection(photoId)}
                         >
-                          <div className="aspect-square rounded-lg overflow-hidden border-2 border-transparent group-hover:border-blue-500 transition-all">
+                          <div className="aspect-square rounded-lg overflow-hidden border-2 border-transparent group-hover:border-primary transition-all">
                             {imageUrl ? (
                               <img
                                 src={imageUrl}
@@ -242,15 +242,15 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <div className="w-full h-full bg-gray-200" />
+                              <div className="w-full h-full bg-muted" />
                             )}
                           </div>
                           {/* Checkmark Circle */}
                           <div
                             className={`absolute top-2 left-2 w-6 h-6 rounded-full flex items-center justify-center transition-all ${
                               isSelected
-                                ? "bg-blue-600 opacity-100"
-                                : "bg-white/90 border-2 border-gray-400 opacity-0 group-hover:opacity-100"
+                                ? "bg-primary opacity-100"
+                                : "bg-card/90 border-2 border-border opacity-0 group-hover:opacity-100"
                             }`}
                           >
                             {isSelected && (
@@ -269,7 +269,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                 {/* Import Text */}
                 {selectedPhotos.size > 0 && (
                   <div className="flex justify-center mt-4">
-                    <p className="text-sm text-gray-700">
+                    <p className="text-sm text-foreground">
                       Importing {selectedPhotos.size} photo
                       {selectedPhotos.size > 1 ? "s" : ""}
                     </p>
@@ -294,7 +294,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
             <div className="w-full sm:w-[55%] flex flex-col gap-4">
               {/* Business Name */}
               <div>
-                <h2 className="text-xl font-semibold text-gray-800 mb-2">
+                <h2 className="text-xl font-semibold text-foreground mb-2">
                   {data.name || "N/A"}
                 </h2>
               </div>
@@ -303,10 +303,10 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
               <div className="flex items-start gap-3">
                 <Icon
                   icon="material-symbols:location-on"
-                  className="w-5 h-5 text-gray-600 mt-0.5 flex-shrink-0"
+                  className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0"
                 />
                 <div className="flex-1">
-                  <p className="text-sm text-gray-800">
+                  <p className="text-sm text-foreground">
                     {data.full_address || data.address || "N/A"}
                   </p>
                 </div>
@@ -317,7 +317,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                 <div className="flex items-start gap-3">
                   <Icon
                     icon="material-symbols:language"
-                    className="w-5 h-5 text-gray-600 mt-0.5 flex-shrink-0"
+                    className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0"
                   />
                   <div className="flex-1">
                     <a
@@ -328,7 +328,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                       }
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-blue-600 hover:underline break-all"
+                      className="text-sm text-primary hover:underline break-all"
                     >
                       {data.place_link}
                     </a>
@@ -339,11 +339,11 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
               {/* Phone Number */}
               {data.phone_number && (
                 <div className="flex items-start gap-3">
-                  <PhoneOutlined className="text-gray-600 flex-shrink-0" />
+                  <PhoneOutlined className="text-muted-foreground flex-shrink-0" />
                   <div className="flex-1">
                     <a
                       href={`tel:${data.phone_number}`}
-                      className="text-sm text-blue-600 hover:underline"
+                      className="text-sm text-primary hover:underline"
                     >
                       {data.phone_number}
                     </a>
@@ -357,14 +357,14 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                   {data.emails_and_contacts.emails &&
                     data.emails_and_contacts.emails.length > 0 && (
                       <div className="flex items-start gap-3">
-                        <MailOutlined className="text-gray-600" />
+                        <MailOutlined className="text-muted-foreground" />
                         <div className="flex flex-wrap gap-2">
                           {data.emails_and_contacts.emails.map(
                             (email: string, index: number) => (
                               <a
                                 key={index}
                                 href={`mailto:${email}`}
-                                className="text-sm text-blue-600 hover:underline"
+                                className="text-sm text-primary hover:underline"
                               >
                                 {email}
                               </a>
@@ -376,14 +376,14 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                   {data.emails_and_contacts.phone_numbers &&
                     data.emails_and_contacts.phone_numbers.length > 0 && (
                       <div className="flex items-start gap-3">
-                        <PhoneOutlined className="text-gray-600" />
+                        <PhoneOutlined className="text-muted-foreground" />
                         <div className="flex flex-wrap gap-2">
                           {data.emails_and_contacts.phone_numbers.map(
                             (phone: string, index: number) => (
                               <a
                                 key={index}
                                 href={`tel:${phone}`}
-                                className="text-sm text-blue-600 hover:underline"
+                                className="text-sm text-primary hover:underline"
                               >
                                 {phone}
                               </a>
@@ -460,11 +460,11 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                                 href={data.emails_and_contacts[social.key]}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-1.5 text-sm text-gray-600 hover:underline transition-colors"
+                                className="flex items-center gap-1.5 text-sm text-muted-foreground hover:underline transition-colors"
                                 title={social.label}
                               >
                                 <Icon icon={social.icon} className="w-5 h-5" />
-                                <span className="text-blue-600">
+                                <span className="text-primary">
                                   {social.label}
                                 </span>
                               </a>
@@ -483,18 +483,18 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
           {/* About Section */}
           {(about.summary || Object.keys(aboutDetails).length > 0) && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-800 mb-4">
+              <h3 className="text-lg font-semibold text-foreground mb-4">
                 About
               </h3>
               {about.summary && (
-                <p className="text-sm text-gray-700 mb-4">{about.summary}</p>
+                <p className="text-sm text-foreground mb-4">{about.summary}</p>
               )}
               {Object.keys(aboutDetails).length > 0 && (
                 <div className="space-y-4">
                   {Object.entries(aboutDetails).map(
                     ([category, items]: [string, any]) => (
                       <div key={category}>
-                        <h4 className="text-sm font-semibold text-gray-800 mb-2">
+                        <h4 className="text-sm font-semibold text-foreground mb-2">
                           {category}
                         </h4>
                         {typeof items === "object" && items !== null ? (
@@ -503,7 +503,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                               ([key, value]: [string, any]) => (
                                 <div
                                   key={key}
-                                  className="flex items-center gap-2 text-sm text-gray-700"
+                                  className="flex items-center gap-2 text-sm text-foreground"
                                 >
                                   {value === true && (
                                     <>
@@ -519,7 +519,7 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
                             )}
                           </div>
                         ) : (
-                          <p className="text-sm text-gray-700 ml-4">
+                          <p className="text-sm text-foreground ml-4">
                             {String(items)}
                           </p>
                         )}
@@ -534,12 +534,12 @@ const GoogleMapsDataModal: React.FC<GoogleMapsDataModalProps> = ({
           {/* Subtypes */}
           {data.subtypes && data.subtypes.length > 0 && (
             <div>
-              <h3 className="text-sm font-semibold text-gray-800 mb-2">Type</h3>
+              <h3 className="text-sm font-semibold text-foreground mb-2">Type</h3>
               <div className="flex flex-wrap gap-2">
                 {data.subtypes.map((subtype: string, index: number) => (
                   <span
                     key={index}
-                    className="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full"
+                    className="px-3 py-1 bg-muted text-foreground text-sm rounded-full"
                   >
                     {subtype}
                   </span>

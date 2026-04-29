@@ -22,17 +22,17 @@ type ElementButtonProps = {
 
 export function ElementButton({ icon, title }: ElementButtonProps) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white px-4 py-3 hover:bg-gray-50 transition-colors">
+    <div className="rounded-lg border border-border bg-card px-4 py-3 hover:bg-background transition-colors">
       <div className="flex items-center gap-3">
-        <span className="text-gray-700">{icon}</span>
-        <span className="text-sm font-medium text-gray-800">{title}</span>
+        <span className="text-foreground">{icon}</span>
+        <span className="text-sm font-medium text-foreground">{title}</span>
       </div>
     </div>
   );
 }
 
 export function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-sm font-semibold text-gray-800">{children}</h3>;
+  return <h3 className="text-sm font-semibold text-foreground">{children}</h3>;
 }
 
 export const Toggle: React.FC<{
@@ -41,7 +41,7 @@ export const Toggle: React.FC<{
   disabled?: boolean;
   ariaLabel?: string;
 }> = ({ checked, onChange, disabled, ariaLabel }) => {
-  const baseTrack = checked ? "bg-primary-600" : "bg-gray-200";
+  const baseTrack = checked ? "bg-primary" : "bg-muted";
   return (
     <button
       type="button"
@@ -61,7 +61,7 @@ export const Toggle: React.FC<{
         }`}
     >
       <span
-        className={`${checked ? "translate-x-6" : "translate-x-1"} inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-300 ease-out`}
+        className={`${checked ? "translate-x-6" : "translate-x-1"} inline-block h-4 w-4 transform rounded-full bg-card shadow-sm transition-transform duration-300 ease-out`}
       />
     </button>
   );
@@ -155,8 +155,8 @@ export function SortableWorkflowStepContainer({
       style={style}
       className={
         (selected
-          ? "rounded-lg border border-gray-200 ring-2 ring-primary-600"
-          : "rounded-lg border border-gray-200") + " bg-white"
+          ? "rounded-lg border border-border ring-2 ring-primary-600"
+          : "rounded-lg border border-border") + " bg-card"
       }
       onClick={onSelect}
       role="button"
@@ -168,13 +168,13 @@ export function SortableWorkflowStepContainer({
         }
       }}
     >
-      <div className="flex items-center justify-between px-4 py-1 border-b border-gray-200">
-        <div className="text-sm font-semibold text-gray-800">Step {stepNumber}</div>
+      <div className="flex items-center justify-between px-4 py-1 border-b border-border">
+        <div className="text-sm font-semibold text-foreground">Step {stepNumber}</div>
         <div className="flex items-center gap-2">
           <button
             ref={setActivatorNodeRef}
             type="button"
-            className="text-gray-700 cursor-grab active:cursor-grabbing px-2 py-1"
+            className="text-foreground cursor-grab active:cursor-grabbing px-2 py-1"
             aria-label="Drag step to reorder"
             title="Drag step to reorder"
             onClick={(e) => e.stopPropagation()}
@@ -185,7 +185,7 @@ export function SortableWorkflowStepContainer({
           </button>
           <button
             type="button"
-            className="rounded-full px-2 py-1 text-md bg-white text-red-600 hover:bg-red-50"
+            className="rounded-full px-2 py-1 text-md bg-card text-red-600 hover:bg-red-50"
             aria-label="Delete step"
             title="Delete step"
             onClick={(e) => {
@@ -237,7 +237,7 @@ export function SortableBuiltItem({
       <button
         ref={setActivatorNodeRef}
         type="button"
-        className="text-gray-700 cursor-grab active:cursor-grabbing px-2 py-1"
+        className="text-foreground cursor-grab active:cursor-grabbing px-2 py-1"
         aria-label="Drag to reorder"
         title="Drag to reorder"
         onClick={(e) => e.stopPropagation()}
@@ -248,7 +248,7 @@ export function SortableBuiltItem({
       </button>
       <button
         type="button"
-        className="rounded-full px-2 py-1 text-md bg-white text-red-600 hover:bg-red-50"
+        className="rounded-full px-2 py-1 text-md bg-card text-red-600 hover:bg-red-50"
         aria-label="Delete"
         title="Delete"
         onClick={(e) => {
@@ -269,7 +269,7 @@ export function SortableBuiltItem({
       className={
         (selected
           ? "rounded-lg p-2 ring-2 ring-primary-600"
-          : "rounded-lg p-2 hover:bg-gray-50") +
+          : "rounded-lg p-2 hover:bg-background") +
         " cursor-pointer transition-colors" +
         (className ? ` ${className}` : "")
       }
@@ -286,14 +286,14 @@ export function SortableBuiltItem({
       {item.type === "divider" ? (
         <div className="flex items-center justify-between gap-3">
           <div className="flex-1 py-2">
-            <hr className="border-gray-300" />
+            <hr className="border-border" />
           </div>
           {actions}
         </div>
       ) : (
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold text-gray-900 whitespace-normal break-words leading-snug">
+            <div className="text-sm font-semibold text-foreground whitespace-normal break-words leading-snug">
               {item.label}
               {item.required ? <span className="text-red-600"> *</span> : null}
             </div>
@@ -302,7 +302,7 @@ export function SortableBuiltItem({
               {item.type === "textarea" ? (
                 React.createElement("textarea", {
                   className:
-                    "w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none resize-none",
+                    "w-full rounded-md border border-border px-4 py-3 text-sm text-foreground outline-none resize-none",
                   placeholder: item.placeholder,
                   rows: 4,
                   disabled: true,
@@ -310,30 +310,30 @@ export function SortableBuiltItem({
               ) : item.type === "date_picker" ? (
                 <div className="relative">
                   <input
-                    className="w-full rounded-md border border-gray-300 px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
+                    className="w-full rounded-md border border-border px-4 py-3 pr-10 text-sm text-foreground outline-none"
                     placeholder={item.placeholder}
                     disabled
                   />
-                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                     <CalendarOutlined style={{ fontSize: "12px" }} />
                   </div>
                 </div>
               ) : item.type === "time" ? (
                 <div className="relative">
                   <input
-                    className="w-full rounded-md border border-gray-300 px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
+                    className="w-full rounded-md border border-border px-4 py-3 pr-10 text-sm text-foreground outline-none"
                     placeholder={item.placeholder}
                     disabled
                   />
-                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                     <ClockCircleOutlined style={{ fontSize: "12px" }} />
                   </div>
                 </div>
               ) : item.type === "radio" ? (
                 <div className="py-2 space-y-3">
                   {(item.items && item.items.length ? item.items : []).slice(0, 2).map((opt) => (
-                    <label key={opt} className="flex items-start gap-3 text-sm text-gray-900">
-                      <input type="radio" className="mt-0.5 h-4 w-4 border-gray-300" disabled />
+                    <label key={opt} className="flex items-start gap-3 text-sm text-foreground">
+                      <input type="radio" className="mt-0.5 h-4 w-4 border-border" disabled />
                       <span className="min-w-0 break-words leading-tight">{opt}</span>
                     </label>
                   ))}
@@ -343,11 +343,11 @@ export function SortableBuiltItem({
                   {(item.items && item.items.length ? item.items : []).slice(0, 2).map((opt) => (
                     <label
                       key={opt}
-                      className="flex items-start gap-3 text-sm text-gray-900"
+                      className="flex items-start gap-3 text-sm text-foreground"
                     >
                       <input
                         type="checkbox"
-                        className="mt-0.5 h-4 w-4 rounded border-gray-300"
+                        className="mt-0.5 h-4 w-4 rounded border-border"
                         disabled
                       />
                       <span className="min-w-0 break-words leading-tight">{opt}</span>
@@ -361,7 +361,7 @@ export function SortableBuiltItem({
               ) : item.type === "dropdown" ? (
                 <div className="relative">
                   <select
-                    className="w-full appearance-none rounded-md border border-gray-300 bg-white px-4 py-3 pr-10 text-sm text-gray-900 outline-none"
+                    className="w-full appearance-none rounded-md border border-border bg-card px-4 py-3 pr-10 text-sm text-foreground outline-none"
                     disabled
                     defaultValue={item.items?.[0] ?? ""}
                   >
@@ -372,31 +372,31 @@ export function SortableBuiltItem({
                       </option>
                     ))}
                   </select>
-                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                     <DownOutlined style={{ fontSize: "12px" }} />
                   </div>
                 </div>
               ) : item.type === "checkbox" ? (
                 <div className="py-2">
-                  <label className="flex items-center gap-4 text-sm text-gray-900">
+                  <label className="flex items-center gap-4 text-sm text-foreground">
                     <input
                       type="checkbox"
-                      className="h-4 w-4 rounded border-gray-300"
+                      className="h-4 w-4 rounded border-border"
                       disabled
                     />
-                    <span className="min-w-0 break-words text-gray-400">{item.placeholder || ""}</span>
+                    <span className="min-w-0 break-words text-muted-foreground">{item.placeholder || ""}</span>
                   </label>
                 </div>
               ) : item.type === "upload" ? (
                 <div className="py-2">
-                  <div className="h-28 w-28 rounded-lg border border-gray-200 bg-white flex items-center justify-center">
-                    <CloudUploadOutlined className="text-3xl text-gray-800" />
+                  <div className="h-28 w-28 rounded-lg border border-border bg-card flex items-center justify-center">
+                    <CloudUploadOutlined className="text-3xl text-foreground" />
                   </div>
                 </div>
               ) : (
                 <input
                   type={item.type === "text_field" && item.inputType === "number" ? "number" : "text"}
-                  className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none"
+                  className="w-full rounded-md border border-border px-4 py-3 text-sm text-foreground outline-none"
                   placeholder={item.placeholder}
                   disabled
                 />
@@ -423,10 +423,10 @@ export function FieldsetInput({
   placeholder?: string;
 }) {
   return (
-    <fieldset className="border border-gray-300 rounded-md px-3 py-2">
-      <legend className="px-1 text-xs text-gray-600">{label}</legend>
+    <fieldset className="border border-border rounded-md px-3 py-2">
+      <legend className="px-1 text-xs text-muted-foreground">{label}</legend>
       <input
-        className="w-full bg-transparent text-sm text-gray-900 outline-none"
+        className="w-full bg-transparent text-sm text-foreground outline-none"
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
@@ -445,10 +445,10 @@ export function FieldsetTextarea({
   onChange: (next: string) => void;
 }) {
   return (
-    <fieldset className="border border-gray-300 rounded-md px-3 py-2">
-      <legend className="px-1 text-xs text-gray-600">{label}</legend>
+    <fieldset className="border border-border rounded-md px-3 py-2">
+      <legend className="px-1 text-xs text-muted-foreground">{label}</legend>
       <textarea
-        className="w-full bg-transparent text-sm text-gray-900 outline-none resize-none"
+        className="w-full bg-transparent text-sm text-foreground outline-none resize-none"
         rows={3}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -469,10 +469,10 @@ export function FieldsetSelect<T extends string>({
   options: Array<{ label: string; value: T }>;
 }) {
   return (
-    <fieldset className="border border-gray-300 rounded-md px-3 py-2">
-      <legend className="px-1 text-xs text-gray-600">{label}</legend>
+    <fieldset className="border border-border rounded-md px-3 py-2">
+      <legend className="px-1 text-xs text-muted-foreground">{label}</legend>
       <select
-        className="w-full bg-transparent text-sm text-gray-900 outline-none"
+        className="w-full bg-transparent text-sm text-foreground outline-none"
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
       >

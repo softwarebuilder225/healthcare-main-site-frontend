@@ -254,7 +254,7 @@ export default function CreateSiteModal({
             className="space-y-2"
           >
             {/* Site Information */}
-            <p className="text-sm text-[#6B7280] dark:text-gray-300 mt-1">
+            <p className="text-sm text-[#6B7280] dark:text-border mt-1">
               Please provide your Site Name and Address.
             </p>
 
@@ -281,7 +281,7 @@ export default function CreateSiteModal({
             {watch("site_name") && (
               <div className="mb-4">
                 <div className="flex items-center mb-1 h-6">
-                  <label className="block text-sm text-link-100">
+                  <label className="block text-sm text-muted-foreground">
                     Site Address
                   </label>
                   <span className="text-red-600 ml-1" aria-label="required">
@@ -447,7 +447,7 @@ export default function CreateSiteModal({
             <div className="flex flex-col gap-4">
               <div>
                 <div className="flex items-center mb-2">
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label className="block text-sm font-medium text-foreground">
                     Click on map to select coordinates
                   </label>
                 </div>
@@ -457,7 +457,7 @@ export default function CreateSiteModal({
                   siteName={watch("site_name")}
                   onMapClick={handleMapClick}
                 />
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Click anywhere on the map to set new coordinates, or enter
                   them manually below
                 </p>

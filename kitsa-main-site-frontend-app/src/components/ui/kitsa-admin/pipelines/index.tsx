@@ -78,7 +78,7 @@ export function ParameterConfigurator({
           .map((stage, stageIdx) => (
             <span
               key={stageIdx}
-              className="inline-flex items-center px-2 py-1 rounded text-xs bg-gray-100 text-gray-700"
+              className="inline-flex items-center px-2 py-1 rounded text-xs bg-muted text-foreground"
             >
               {stage.stage_id}
             </span>
@@ -90,7 +90,7 @@ export function ParameterConfigurator({
   const renderParametersTable = () => {
     if (parameters.length === 0) {
       return (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-muted-foreground">
           No parameters configured. Click "Add Parameter" to get started.
         </div>
       );
@@ -98,25 +98,25 @@ export function ParameterConfigurator({
 
     return (
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse border border-gray-300">
-          <thead className="bg-gray-50">
+        <table className="w-full border-collapse border border-border">
+          <thead className="bg-background">
             <tr>
-              <th className="border border-gray-300 px-4 py-2 text-left font-medium text-gray-700">
+              <th className="border border-border px-4 py-2 text-left font-medium text-foreground">
                 Name
               </th>
-              <th className="border border-gray-300 px-4 py-2 text-left font-medium text-gray-700">
+              <th className="border border-border px-4 py-2 text-left font-medium text-foreground">
                 Stages
               </th>
-              <th className="border border-gray-300 px-4 py-2 text-left font-medium text-gray-700">
+              <th className="border border-border px-4 py-2 text-left font-medium text-foreground">
                 Type
               </th>
-              <th className="border border-gray-300 px-4 py-2 text-left font-medium text-gray-700">
+              <th className="border border-border px-4 py-2 text-left font-medium text-foreground">
                 Default
               </th>
-              <th className="border border-gray-300 px-4 py-2 text-left font-medium text-gray-700">
+              <th className="border border-border px-4 py-2 text-left font-medium text-foreground">
                 Choices
               </th>
-              <th className="border border-gray-300 px-4 py-2 text-left font-medium text-gray-700">
+              <th className="border border-border px-4 py-2 text-left font-medium text-foreground">
                 Actions
               </th>
             </tr>
@@ -125,47 +125,47 @@ export function ParameterConfigurator({
             {parameters.map((parameter, index) => (
               <tr
                 key={`${parameter.name}-${index}`}
-                className="hover:bg-gray-50"
+                className="hover:bg-background"
               >
-                <td className="border border-gray-300 px-4 py-2 font-mono text-sm">
+                <td className="border border-border px-4 py-2 font-mono text-sm">
                   {parameter.name}
                 </td>
-                <td className="border border-gray-300 px-4 py-2 font-mono text-sm">
+                <td className="border border-border px-4 py-2 font-mono text-sm">
                   {parameter.stages && parameter.stages.length > 0 ? (
                     renderStagesColumn(parameter.stages)
                   ) : (
-                    <span className="text-gray-400 text-sm">common</span>
+                    <span className="text-muted-foreground text-sm">common</span>
                   )}
                 </td>
-                <td className="border border-gray-300 px-4 py-2">
-                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                <td className="border border-border px-4 py-2">
+                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-kitsa-navy">
                     {parameter.param_type}
                   </span>
                 </td>
-                <td className="border border-gray-300 px-4 py-2 font-mono text-sm">
+                <td className="border border-border px-4 py-2 font-mono text-sm">
                   {String(parameter.default)}
                 </td>
-                <td className="border border-gray-300 px-4 py-2">
+                <td className="border border-border px-4 py-2">
                   {parameter.choices && parameter.choices.length > 0 ? (
                     <div className="flex flex-wrap gap-1">
                       {parameter.choices.map((choice, choiceIndex) => (
                         <span
                           key={choiceIndex}
-                          className="inline-flex items-center px-2 py-1 rounded text-xs bg-gray-100 text-gray-700"
+                          className="inline-flex items-center px-2 py-1 rounded text-xs bg-muted text-foreground"
                         >
                           {choice}
                         </span>
                       ))}
                     </div>
                   ) : (
-                    <span className="text-gray-400 text-sm">—</span>
+                    <span className="text-muted-foreground text-sm">—</span>
                   )}
                 </td>
-                <td className="border border-gray-300 px-4 py-2">
+                <td className="border border-border px-4 py-2">
                   <ActionCell
                     buttons={[
                       {
-                        icon: <EditOutlined className="text-blue-500" />,
+                        icon: <EditOutlined className="text-primary" />,
                         onClick: () => handleEditParameter(parameter, index),
                         ariaLabel: "edit-parameter",
                         disabled,
@@ -190,7 +190,7 @@ export function ParameterConfigurator({
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h4 className="text-md font-medium text-gray-700">Parameters</h4>
+        <h4 className="text-md font-medium text-foreground">Parameters</h4>
         <Button
           startIcon={<PlusOutlined />}
           title="Add Parameter"

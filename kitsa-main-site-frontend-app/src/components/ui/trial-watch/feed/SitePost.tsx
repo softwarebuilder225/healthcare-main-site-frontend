@@ -74,12 +74,12 @@ const SitePost = ({
   };
 
   return (
-    <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
+    <Card className="bg-card border border-border shadow-sm overflow-hidden">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             {/* Avatar */}
-            <div className="relative h-12 w-12 rounded-lg overflow-hidden border border-gray-200 flex-shrink-0">
+            <div className="relative h-12 w-12 rounded-lg overflow-hidden border border-border flex-shrink-0">
               {organization.logo ? (
                 <ProfileImage
                   src={organization.logo}
@@ -92,24 +92,24 @@ const SitePost = ({
                   className="w-full h-full flex items-center justify-center"
                   style={{ backgroundColor: organization.color }}
                 >
-                  <Building2 className="h-6 w-6 text-blue-600" />
+                  <Building2 className="h-6 w-6 text-primary" />
                 </div>
               )}
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-semibold text-gray-900">
+                <span className="font-semibold text-foreground">
                   {organization.name}
                 </span>
                 {organization.verified && (
-                  <CheckCircle2 className="h-4 w-4 text-blue-500" />
+                  <CheckCircle2 className="h-4 w-4 text-primary" />
                 )}
                 <Chip
                   label="Research Site"
                   className="bg-green-100 text-green-700 border-0 !mr-0 rounded-md text-xs"
                 />
               </div>
-              <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
                 <MapPin className="h-3 w-3" />
                 <span>{organization.location}</span>
                 <span>•</span>
@@ -122,10 +122,10 @@ const SitePost = ({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <h3 className="text-lg font-semibold mb-2 text-gray-900">
+        <h3 className="text-lg font-semibold mb-2 text-foreground">
           {site.headline}
         </h3>
-        <p className="text-base mb-4 leading-relaxed text-gray-900">
+        <p className="text-base mb-4 leading-relaxed text-foreground">
           {site.description}
         </p>
 
@@ -134,12 +134,12 @@ const SitePost = ({
           {site.metrics.map((metric, index) => (
             <div
               key={index}
-              className="bg-gray-50 rounded-lg p-3 text-center border border-gray-200"
+              className="bg-background rounded-lg p-3 text-center border border-border"
             >
-              <div className="text-xl font-bold text-blue-600">
+              <div className="text-xl font-bold text-primary">
                 {metric.value}
               </div>
-              <div className="text-xs text-gray-500">{metric.label}</div>
+              <div className="text-xs text-muted-foreground">{metric.label}</div>
             </div>
           ))}
         </div>
@@ -147,8 +147,8 @@ const SitePost = ({
         {/* Capabilities */}
         <div className="mb-4">
           <div className="flex items-center gap-2 mb-2">
-            <Award className="h-4 w-4 text-gray-500" />
-            <span className="text-sm font-medium text-gray-900">
+            <Award className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm font-medium text-foreground">
               Key Capabilities
             </span>
           </div>
@@ -157,7 +157,7 @@ const SitePost = ({
               <Chip
                 key={index}
                 label={capability}
-                className="bg-gray-100 text-gray-700 border-0 !mr-0 rounded-md text-xs"
+                className="bg-muted text-foreground border-0 !mr-0 rounded-md text-xs"
               />
             ))}
           </div>
@@ -166,8 +166,8 @@ const SitePost = ({
         {/* Therapeutic Areas */}
         <div className="mb-4">
           <div className="flex items-center gap-2 mb-2">
-            <Stethoscope className="h-4 w-4 text-gray-500" />
-            <span className="text-sm font-medium text-gray-900">
+            <Stethoscope className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm font-medium text-foreground">
               Therapeutic Focus
             </span>
           </div>
@@ -183,8 +183,8 @@ const SitePost = ({
         </div>
 
         {/* CTA */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-center">
-          <p className="text-sm text-gray-900 mb-2">{site.callToAction}</p>
+        <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 text-center">
+          <p className="text-sm text-foreground mb-2">{site.callToAction}</p>
           <Button
             variant="secondary"
             title="Connect with Site"
@@ -194,12 +194,12 @@ const SitePost = ({
           />
         </div>
 
-        <div className="border-t border-gray-200"></div>
+        <div className="border-t border-border"></div>
       </CardContent>
 
       <CardFooter className="flex flex-col gap-3 pt-0 pb-3">
         {/* Engagement Stats */}
-        <div className="flex flex-wrap sm:justify-center items-center text-sm text-gray-500 w-full gap-1">
+        <div className="flex flex-wrap sm:justify-center items-center text-sm text-muted-foreground w-full gap-1">
           <span className="flex items-center gap-2 px-[10px] py-[3px]">
             <ThumbsUp className="h-4 w-4" />
             {engagement.likes} likes
@@ -218,7 +218,7 @@ const SitePost = ({
           </span>
         </div>
 
-        <div className="border-t border-gray-200 w-full"></div>
+        <div className="border-t border-border w-full"></div>
 
         {/* Action Buttons */}
         <div className="flex flex-wrap sm:flex-nowrap sm:justify-center w-full gap-1">

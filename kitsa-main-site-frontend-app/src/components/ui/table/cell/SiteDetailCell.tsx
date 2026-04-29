@@ -44,7 +44,7 @@ export default function SiteDetailCell({
       <div className="flex-grow pr-0 md:pr-4 flex flex-col justify-center mb-3 md:mb-0">
         {/* Title row */}
         <div className="mb-1">
-          <h2 className="text-[#262626] md:text-base font-semibold md:pr-0 line-clamp-2">
+          <h2 className="text-foreground md:text-base font-semibold md:pr-0 line-clamp-2">
             {name || profile_id}
           </h2>
         </div>

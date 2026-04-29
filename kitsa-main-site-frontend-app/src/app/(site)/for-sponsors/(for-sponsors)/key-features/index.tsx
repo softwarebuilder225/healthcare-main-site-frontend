@@ -57,10 +57,10 @@ const KeyFeatures = () => {
       <div className="container mx-auto">
         <div className="text-center mb-8 sm:mb-12 mx-auto lg:max-w-[60%] px-6">
           {/* Title */}
-          <h2 className="text-h2 font-bold text-website-100 dark:text-white mx-auto hidden sm:block">
+          <h2 className="text-[40px] leading-[1.3] font-bold text-kitsa-navy dark:text-white mx-auto hidden sm:block">
             Key Features
           </h2>
-          <h4 className="text-h4 font-semibold text-website-100 dark:text-white mx-auto block sm:hidden">
+          <h4 className="text-2xl leading-[1.4] font-semibold text-kitsa-navy dark:text-white mx-auto block sm:hidden">
             Key Features
           </h4>
         </div>
@@ -78,12 +78,12 @@ const KeyFeatures = () => {
                 className={`
                   ${
                     isHighlighted
-                      ? "bg-blue-500 text-white"
-                      : "text-gray-700 hover:bg-blue-500 hover:text-white"
+                      ? "bg-primary text-white"
+                      : "text-foreground hover:bg-primary hover:text-white"
                   }
                   ${
                     index !== 0 && !isHighlighted
-                      ? "lg:border-l lg:border-gray-200"
+                      ? "lg:border-l lg:border-border"
                       : ""
                   }
                   p-4 sm:p-6
@@ -105,14 +105,14 @@ const KeyFeatures = () => {
                       ${
                         isHighlighted
                           ? "text-white"
-                          : "text-website-100 group-hover:text-white"
+                          : "text-kitsa-navy group-hover:text-white"
                       }
                     `}
                   />
                 </div>
                 <p
-                  className={`text-sm sm:text-body-lg font-medium leading-relaxed mt-auto ${
-                    isHighlighted ? "text-white" : "text-website-400"
+                  className={`text-sm sm:text-lg font-medium leading-relaxed mt-auto ${
+                    isHighlighted ? "text-white" : "text-muted-foreground"
                   }`}
                 >
                   {feature.title}
@@ -133,7 +133,7 @@ const KeyFeatures = () => {
                 loading="lazy"
                 decoding="async"
               />
-              <div className="absolute top-1 sm:top-2 right-2 sm:right-14 bg-white rounded-lg shadow-xl border z-10 w-32 sm:w-48 lg:w-auto">
+              <div className="absolute top-1 sm:top-2 right-2 sm:right-14 bg-card rounded-lg shadow-xl border z-10 w-32 sm:w-48 lg:w-auto">
                 <img
                   src="/images/Sponsors/demosites.png"
                   alt="demosites"
@@ -157,17 +157,17 @@ const KeyFeatures = () => {
 
           {/* Additional Tools Sidebar */}
           <div className="w-full md:w-80">
-            <h2 className="text-lg font-bold text-website-100 mb-2">
+            <h2 className="text-lg font-bold text-kitsa-navy mb-2">
               Additional Tools
             </h2>
             <div className="grid grid-cols-1 gap-1">
               {additionalTools.map((tool, index) => (
                 <div
                   key={index}
-                  className="p-4 bg-white rounded-[16px] border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
+                  className="p-4 bg-card rounded-[16px] border border-border hover:shadow-md transition-shadow cursor-pointer"
                 >
                   <div className="flex-shrink-0 mb-2">{tool.icon}</div>
-                  <span className="text-sm font-medium text-website-400">
+                  <span className="text-sm font-medium text-muted-foreground">
                     {tool.title}
                   </span>
                 </div>

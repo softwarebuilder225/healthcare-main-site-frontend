@@ -58,7 +58,7 @@ const ContactInfo: React.FC<ContactInfoProps> = ({
     if (!hasValue) return null;
     return (
       <div
-        className={`flex items-center gap-2 text-sm text-gray-700 ${className}`}
+        className={`flex items-center gap-2 text-sm text-foreground ${className}`}
       >
         {icon}
         {shouldShowAsLink && finalHref ? (
@@ -66,12 +66,12 @@ const ContactInfo: React.FC<ContactInfoProps> = ({
             href={finalHref}
             target={linkType === "url" ? "_blank" : undefined}
             rel={linkType === "url" ? "noopener noreferrer" : undefined}
-            className="text-[#1677FF] hover:underline"
+            className="text-primary hover:underline"
           >
             {formattedDisplayValue}
           </a>
         ) : (
-          <span className="text-[#1677FF]">{formattedDisplayValue}</span>
+          <span className="text-primary">{formattedDisplayValue}</span>
         )}
       </div>
     );
@@ -79,25 +79,25 @@ const ContactInfo: React.FC<ContactInfoProps> = ({
 
   // Default mode: icon + title + value
   return (
-    <div className={`flex items-center gap-3 text-gray-700 ${className}`}>
+    <div className={`flex items-center gap-3 text-foreground ${className}`}>
       <span className="w-[16px] h-[16px] flex justify-center items-center">
         {icon}
       </span>
       <div className="flex flex-col min-w-0 flex-1">
         {showTitle && title && (
-          <span className="text-sm text-[#3E3E3E]">{title}</span>
+          <span className="text-sm text-foreground">{title}</span>
         )}
         {shouldShowAsLink && finalHref ? (
           <a
             href={finalHref}
             target={linkType === "url" ? "_blank" : undefined}
             rel={linkType === "url" ? "noopener noreferrer" : undefined}
-            className="text-sm text-[#1677FF] hover:underline break-all"
+            className="text-sm text-primary hover:underline break-all"
           >
             {formattedDisplayValue}
           </a>
         ) : (
-          <span className="text-sm text-[#101828] break-all">
+          <span className="text-sm text-foreground break-all">
             {formattedDisplayValue}
           </span>
         )}

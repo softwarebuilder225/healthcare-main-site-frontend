@@ -9,6 +9,7 @@ import {
 } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import ChipItems from "@/components/ui/ChipItems";
@@ -257,7 +258,7 @@ export default function SiteSelectionDashboardPage({
         const orgs = row?.site?.organizations || [];
 
         if (!Array.isArray(orgs) || orgs.length === 0) {
-          return <span className="text-xs text-gray-500"></span>;
+          return <span className="text-xs text-muted-foreground"></span>;
         }
 
         return (
@@ -427,7 +428,7 @@ export default function SiteSelectionDashboardPage({
                 className="text-red-500 hover:text-red-700 cursor-pointer text-lg p-1 hover:bg-red-50 rounded transition-colors"
                 onClick={() => handleDeleteIconClick(row)}
               />
-              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-background bg-foreground rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
                 Delete Site
               </div>
             </div>
@@ -1027,56 +1028,36 @@ export default function SiteSelectionDashboardPage({
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader
+        label="Site Selection"
+        title={trialDetails?.trial_title || trialDetails?.trial_display_id || "..."}
+      />
+
+      {/* Statistics Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border/60 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md">
+          <p className="text-xs font-semibold text-foreground">Total Sites</p>
+          <p className="shrink-0 rounded-md bg-muted px-2 py-1 text-lg font-semibold tabular-nums text-foreground group-hover:bg-primary/10 group-hover:text-primary">{statistics.totalSites}</p>
+        </div>
+        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border/60 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md">
+          <p className="text-xs font-semibold text-foreground">In Progress</p>
+          <p className="shrink-0 rounded-md bg-muted px-2 py-1 text-lg font-semibold tabular-nums text-foreground group-hover:bg-primary/10 group-hover:text-primary">{statistics.inProgress}</p>
+        </div>
+        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border/60 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md">
+          <p className="text-xs font-semibold text-foreground">Qualified</p>
+          <p className="shrink-0 rounded-md bg-muted px-2 py-1 text-lg font-semibold tabular-nums text-foreground group-hover:bg-primary/10 group-hover:text-primary">{statistics.qualified}</p>
+        </div>
+        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border/60 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md">
+          <p className="text-xs font-semibold text-foreground">Disqualified</p>
+          <p className="shrink-0 rounded-md bg-muted px-2 py-1 text-lg font-semibold tabular-nums text-foreground group-hover:bg-primary/10 group-hover:text-primary">{statistics.disqualified}</p>
+        </div>
+      </div>
+
       <MainCard
         className="relative w-full p-[20px] flex-1"
         border={true}
       >
-        <Breadcrumbs links={breadcrumbLinks} />
-
-        {/* Trial Header Section with Statistics */}
-        <div className="grid grid-cols-12 gap-4 mb-6">
-          {/* Statistics Cards */}
-          <div className="col-span-12">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center hover:shadow-md transition-shadow">
-                <div className="text-2xl font-bold text-blue-600">
-                  {statistics.totalSites}
-                </div>
-                <div className="text-sm text-blue-600 font-medium">
-                  Total Sites
-                </div>
-              </div>
-
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center hover:shadow-md transition-shadow">
-                <div className="text-2xl font-bold text-yellow-600">
-                  {statistics.inProgress}
-                </div>
-                <div className="text-sm text-yellow-600 font-medium">
-                  In Progress
-                </div>
-              </div>
-
-              <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center hover:shadow-md transition-shadow">
-                <div className="text-2xl font-bold text-green-600">
-                  {statistics.qualified}
-                </div>
-                <div className="text-sm text-green-600 font-medium">
-                  Qualified
-                </div>
-              </div>
-
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-center hover:shadow-md transition-shadow">
-                <div className="text-2xl font-bold text-red-600">
-                  {statistics.disqualified}
-                </div>
-                <div className="text-sm text-red-600 font-medium">
-                  Disqualified
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <Table
           id={"site-selection-dashboard-table"}
           columns={columns}
@@ -1105,12 +1086,12 @@ export default function SiteSelectionDashboardPage({
         title="Send Feasibility Form"
         description={
           <div className="space-y-3">
-            <div className="text-sm text-gray-700">
+            <div className="text-sm text-foreground">
               Select the feasibility form to send to{" "}
               {selectedSiteSelectionSiteIds.length} site(s).
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700 block mb-2">
+              <label className="text-sm font-medium text-foreground block mb-2">
                 Site Feasibility Form
               </label>
               <Select

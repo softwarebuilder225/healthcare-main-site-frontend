@@ -106,7 +106,7 @@ export default function ProfileImage({
 
   if (loading) {
     return (
-      <div className={`bg-gray-200 animate-pulse ${className}`}>
+      <div className={`bg-muted animate-pulse ${className}`}>
         <div className="w-full h-full flex items-center justify-center">
           <Spin size="small" />
         </div>

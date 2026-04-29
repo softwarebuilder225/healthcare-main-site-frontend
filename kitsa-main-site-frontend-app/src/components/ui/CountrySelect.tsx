@@ -183,7 +183,7 @@ export const CountrySelect = ({
       />
       {helperText && (
         <p
-          className={`mt-1 text-sm ${error ? "text-destructive" : "text-gray-600"}`}
+          className={`mt-1 text-sm ${error ? "text-destructive" : "text-muted-foreground"}`}
         >
           {helperText}
         </p>

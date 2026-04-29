@@ -121,18 +121,18 @@ export const RemoveBulkAffiliatedGroupsModal = ({
           </div>
         )}
 
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           You are about to remove affiliated groups from{getSiteDisplayText()}.
         </p>
 
         {/* Available Groups */}
         <div className="mb-6">
-          <h4 className="font-medium text-gray-900 mb-3">
+          <h4 className="font-medium text-foreground mb-3">
             Available Affiliated Groups ({availableGroups.length})
           </h4>
-          <div className="bg-gray-50 p-4 rounded-lg min-h-[64px]">
+          <div className="bg-background p-4 rounded-lg min-h-[64px]">
             {availableGroups.length === 0 ? (
-              <p className="text-gray-500 text-sm">No available affiliated groups</p>
+              <p className="text-muted-foreground text-sm">No available affiliated groups</p>
             ) : (
               <ChipItems
                 items={availableGroups}
@@ -147,12 +147,12 @@ export const RemoveBulkAffiliatedGroupsModal = ({
 
         {/* Removed Groups */}
         <div className="mb-2">
-          <h4 className="font-medium text-gray-900 mb-3">
+          <h4 className="font-medium text-foreground mb-3">
             Removed Affiliated Groups ({removedGroups.length})
           </h4>
-          <div className="bg-gray-50 p-4 rounded-lg min-h-[64px]">
+          <div className="bg-background p-4 rounded-lg min-h-[64px]">
             {removedGroups.length === 0 ? (
-              <p className="text-gray-500 text-sm">No removed affiliated groups</p>
+              <p className="text-muted-foreground text-sm">No removed affiliated groups</p>
             ) : (
               <ChipItems
                 items={removedGroups}

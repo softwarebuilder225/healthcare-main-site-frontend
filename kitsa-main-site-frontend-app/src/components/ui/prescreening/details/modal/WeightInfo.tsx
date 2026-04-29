@@ -22,17 +22,17 @@ const WeightInfoModal: React.FC<WeightInfoModalProps> = ({ open, setOpen }) => {
       <div className="flex items-center justify-center min-h-screen p-4">
         {/* Background overlay */}
         <div
-          className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+          className="fixed inset-0 bg-foreground/50 transition-opacity"
           onClick={handleClose}
         />
 
         {/* Modal panel */}
-        <div className="relative z-10 inline-block w-full max-w-xs p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl">
+        <div className="relative z-10 inline-block w-full max-w-xs p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-card shadow-xl rounded-2xl">
           <div className="relative">
             {/* Close button */}
             <button
               onClick={handleClose}
-              className="absolute right-[-20px] top-[-30px] p-2 text-gray-400 hover:text-gray-600 transition-colors"
+              className="absolute right-[-20px] top-[-30px] p-2 text-muted-foreground hover:text-muted-foreground transition-colors"
               aria-label="Close"
             >
               <CloseOutlined className="w-5 h-5" />
@@ -40,14 +40,14 @@ const WeightInfoModal: React.FC<WeightInfoModalProps> = ({ open, setOpen }) => {
 
             <div className="space-y-4 mt-4">
               {/* Header Row */}
-              <div className="flex border-t border-b border-gray-200 p-4">
+              <div className="flex border-t border-b border-border p-4">
                 <div className="w-[50%] flex items-center">
-                  <h6 className="text-sm font-medium text-gray-900">
+                  <h6 className="text-sm font-medium text-foreground">
                     Weight Category
                   </h6>
                 </div>
                 <div className="w-[50%]">
-                  <h6 className="text-sm font-medium text-gray-900">
+                  <h6 className="text-sm font-medium text-foreground">
                     Weight Percentage
                   </h6>
                 </div>
@@ -63,11 +63,11 @@ const WeightInfoModal: React.FC<WeightInfoModalProps> = ({ open, setOpen }) => {
                           className="w-4 h-4 mr-2 rounded"
                           style={{ backgroundColor: option.backgroundColor }}
                         />
-                        <span className="text-gray-700">{option.label}</span>
+                        <span className="text-foreground">{option.label}</span>
                       </div>
                     </div>
                     <div className="w-[50%]">
-                      <span className="text-gray-700">
+                      <span className="text-foreground">
                         {option.percentage}%
                       </span>
                     </div>

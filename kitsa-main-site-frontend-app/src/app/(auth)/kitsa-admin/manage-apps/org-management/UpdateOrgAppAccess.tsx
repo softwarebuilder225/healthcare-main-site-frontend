@@ -107,24 +107,24 @@ const UpdateOrgAppAccessModal: React.FC<UpdateOrgAppAccessModalProps> = ({
     >
       <div className="space-y-6">
         {/* Organization Info */}
-        <div className="bg-blue-50 p-4 rounded-lg">
+        <div className="bg-primary/5 p-4 rounded-lg">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-blue-900 mb-1">
+              <label className="block text-sm font-medium text-kitsa-navy mb-1">
                 Organization Name
               </label>
-              <p className="text-blue-800">
+              <p className="text-kitsa-navy">
                 {organization.org_name || "N/A"}
               </p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-blue-900 mb-1">
+              <label className="block text-sm font-medium text-kitsa-navy mb-1">
                 Organization ID
               </label>
-              <p className="text-blue-800">{organization.org_id}</p>
+              <p className="text-kitsa-navy">{organization.org_id}</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-blue-900 mb-1">
+              <label className="block text-sm font-medium text-kitsa-navy mb-1">
                 Type
               </label>
               <span
@@ -132,7 +132,7 @@ const UpdateOrgAppAccessModal: React.FC<UpdateOrgAppAccessModalProps> = ({
                   organization.org_type === "kitsa"
                     ? "bg-orange-100 text-orange-800"
                     : organization.org_type === "company"
-                    ? "bg-blue-100 text-blue-800"
+                    ? "bg-primary/10 text-kitsa-navy"
                     : "bg-green-100 text-green-800"
                 }`}
               >
@@ -144,12 +144,12 @@ const UpdateOrgAppAccessModal: React.FC<UpdateOrgAppAccessModalProps> = ({
 
         {/* Accessible Apps Section */}
         <div>
-          <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+          <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
             Accessible Apps ({selectedApps.length})
           </h3>
-          <div className="bg-gray-50 p-4 rounded-lg min-h-[80px]">
+          <div className="bg-background p-4 rounded-lg min-h-[80px]">
             {selectedApps.length === 0 ? (
-              <p className="text-gray-500 text-sm">No accessible apps</p>
+              <p className="text-muted-foreground text-sm">No accessible apps</p>
             ) : (
               <ChipItems
                 items={selectedApps.map((app) => app.app_name)}
@@ -169,7 +169,7 @@ const UpdateOrgAppAccessModal: React.FC<UpdateOrgAppAccessModalProps> = ({
 
         {/* Available Apps Table */}
         <div>
-          <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+          <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
             Available Apps ({allApps.length})
           </h3>
           <AppTable

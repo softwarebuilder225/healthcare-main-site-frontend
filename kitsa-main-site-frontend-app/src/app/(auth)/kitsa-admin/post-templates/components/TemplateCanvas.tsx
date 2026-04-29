@@ -51,8 +51,8 @@ function SortableBlock({
         opacity: isDragging ? 0.5 : 1,
       }}
       className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border transition-colors cursor-pointer ${isSelected
-          ? "border-blue-400 bg-blue-50"
-          : "border-gray-200 bg-white hover:border-gray-300"
+          ? "border-primary/50 bg-primary/5"
+          : "border-border bg-card hover:border-border"
         }`}
       onClick={onSelect}
       {...attributes}
@@ -60,14 +60,14 @@ function SortableBlock({
       {/* Drag handle */}
       <span
         {...listeners}
-        className="cursor-grab text-gray-300 hover:text-gray-500 flex-shrink-0"
+        className="cursor-grab text-border hover:text-muted-foreground flex-shrink-0"
         onClick={(e) => e.stopPropagation()}
       >
         <MenuOutlined style={{ fontSize: 12 }} />
       </span>
 
       {/* Expand indicator */}
-      <span className="text-gray-300 flex-shrink-0">
+      <span className="text-border flex-shrink-0">
         {isSelected ? (
           <ChevronDown className="w-3.5 h-3.5" />
         ) : (
@@ -77,10 +77,10 @@ function SortableBlock({
 
       {/* Block info */}
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-semibold text-gray-800 truncate">
+        <p className="text-xs font-semibold text-foreground truncate">
           {block.label || BLOCK_TYPE_LABELS[block.type]}
         </p>
-        <p className="text-[10px] text-gray-400">
+        <p className="text-[10px] text-muted-foreground">
           {BLOCK_TYPE_LABELS[block.type]}
           {block.required && (
             <span className="text-red-400 ml-1">*required</span>
@@ -91,7 +91,7 @@ function SortableBlock({
       {/* Remove */}
       <button
         type="button"
-        className="p-1 rounded text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors flex-shrink-0"
+        className="p-1 rounded text-border hover:text-red-500 hover:bg-red-50 transition-colors flex-shrink-0"
         onClick={(e) => {
           e.stopPropagation();
           onRemove();
@@ -137,8 +137,8 @@ const TemplateCanvas = ({
 
   if (blocks.length === 0) {
     return (
-      <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center">
-        <p className="text-sm text-gray-400">
+      <div className="border-2 border-dashed border-border rounded-xl p-8 text-center">
+        <p className="text-sm text-muted-foreground">
           Click a block type from the palette to add it here
         </p>
       </div>

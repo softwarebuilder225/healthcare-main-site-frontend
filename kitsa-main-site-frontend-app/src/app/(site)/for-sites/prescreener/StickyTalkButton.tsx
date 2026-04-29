@@ -333,7 +333,7 @@ const StickyTalkButton = () => {
     const messageClasses = {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
+      info: "bg-primary/5 border-primary/20 text-kitsa-navy",
       "": "", // Add empty string case
     };
 
@@ -354,7 +354,7 @@ const StickyTalkButton = () => {
       {/* Sticky Talk Button */}
       <button
         onClick={handleClick}
-        className="fixed bottom-20 right-6 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 z-50 flex items-center gap-1"
+        className="fixed bottom-20 right-6 bg-primary hover:bg-primary text-white font-medium rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 z-50 flex items-center gap-1"
         style={{ height: "40px", padding: "8px 18px", fontSize: "14px" }}
       >
         {/* Chat Icon */}
@@ -376,19 +376,19 @@ const StickyTalkButton = () => {
 
       {/* Drawer */}
       <div
-        className={`fixed bottom-20 right-6 w-96 h-[710px] bg-white shadow-xl rounded-lg transform transition-all duration-300 ease-in-out z-50 flex flex-col ${isDrawerOpen
+        className={`fixed bottom-20 right-6 w-96 h-[710px] bg-card shadow-xl rounded-lg transform transition-all duration-300 ease-in-out z-50 flex flex-col ${isDrawerOpen
             ? "translate-y-0 opacity-100"
             : "translate-y-8 opacity-0 pointer-events-none"
           }`}
       >
         {/* Header */}
-        <div className="border-b border-gray-200 p-4 flex items-center justify-between flex-shrink-0">
-          <h2 className="text-lg font-semibold text-gray-900">Get in Touch</h2>
+        <div className="border-b border-border p-4 flex items-center justify-between flex-shrink-0">
+          <h2 className="text-lg font-semibold text-foreground">Get in Touch</h2>
           <button
             onClick={closeDrawer}
-            className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+            className="p-1 hover:bg-muted rounded-full transition-colors"
           >
-            <X className="w-4 h-4 text-gray-500" />
+            <X className="w-4 h-4 text-muted-foreground" />
           </button>
         </div>
 
@@ -402,7 +402,7 @@ const StickyTalkButton = () => {
             <div>
               <label
                 htmlFor="name"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-foreground mb-1"
               >
                 Name *
               </label>
@@ -414,9 +414,9 @@ const StickyTalkButton = () => {
                 value={formData.name}
                 onChange={(e) => handleChange("name", e.target.value)}
                 onBlur={() => handleBlur("name")}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${touched.name && errors.name.error
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary ${touched.name && errors.name.error
                     ? "border-red-500"
-                    : "border-gray-300"
+                    : "border-border"
                   }`}
                 placeholder="Your full name"
               />
@@ -431,7 +431,7 @@ const StickyTalkButton = () => {
             <div>
               <label
                 htmlFor="company_name"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-foreground mb-1"
               >
                 Company *
               </label>
@@ -443,9 +443,9 @@ const StickyTalkButton = () => {
                 value={formData.company_name}
                 onChange={(e) => handleChange("company_name", e.target.value)}
                 onBlur={() => handleBlur("company_name")}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${touched.company_name && errors.company_name.error
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary ${touched.company_name && errors.company_name.error
                     ? "border-red-500"
-                    : "border-gray-300"
+                    : "border-border"
                   }`}
                 placeholder="Your company name"
               />
@@ -460,7 +460,7 @@ const StickyTalkButton = () => {
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-foreground mb-1"
               >
                 Email *
               </label>
@@ -472,9 +472,9 @@ const StickyTalkButton = () => {
                 value={formData.email}
                 onChange={(e) => handleChange("email", e.target.value)}
                 onBlur={() => handleBlur("email")}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${touched.email && errors.email.error
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary ${touched.email && errors.email.error
                     ? "border-red-500"
-                    : "border-gray-300"
+                    : "border-border"
                   }`}
                 placeholder="your.email@example.com"
               />
@@ -489,7 +489,7 @@ const StickyTalkButton = () => {
             <div>
               <label
                 htmlFor="role"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-foreground mb-1"
               >
                 Role *
               </label>
@@ -501,9 +501,9 @@ const StickyTalkButton = () => {
                   onChange={(e) => handleChange("role", e.target.value)}
                   onBlur={() => handleBlur("role")}
                   required
-                  className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none ${touched.role && errors.role.error
+                  className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary appearance-none ${touched.role && errors.role.error
                       ? "border-red-500"
-                      : "border-gray-300"
+                      : "border-border"
                     }`}
                 >
                   <option value="" disabled>
@@ -519,7 +519,7 @@ const StickyTalkButton = () => {
                   <option value="Patient">Patient</option>
                   <option value="Other">Other</option>
                 </select>
-                <div className="pointer-events-none absolute top-1/2 transform -translate-y-1/2 right-3 flex items-center text-gray-400">
+                <div className="pointer-events-none absolute top-1/2 transform -translate-y-1/2 right-3 flex items-center text-muted-foreground">
                   <svg
                     className="fill-current h-4 w-4"
                     xmlns="http://www.w3.org/2000/svg"
@@ -540,7 +540,7 @@ const StickyTalkButton = () => {
             <div>
               <label
                 htmlFor="message"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-foreground mb-1"
               >
                 Message *
               </label>
@@ -552,9 +552,9 @@ const StickyTalkButton = () => {
                 value={formData.message}
                 onChange={(e) => handleChange("message", e.target.value)}
                 onBlur={() => handleBlur("message")}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none ${touched.message && errors.message.error
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary resize-none ${touched.message && errors.message.error
                     ? "border-red-500"
-                    : "border-gray-300"
+                    : "border-border"
                   }`}
                 placeholder="Tell us how we can help you..."
               />
@@ -572,7 +572,7 @@ const StickyTalkButton = () => {
                 disabled={loading}
                 className={`w-full font-medium py-2.5 px-4 rounded-full transition-colors duration-200 ${loading
                     ? "bg-gray-400 cursor-not-allowed"
-                    : "bg-blue-500 hover:bg-blue-600"
+                    : "bg-primary hover:bg-primary"
                   } text-white`}
               >
                 {loading ? "Sending..." : "Send Message"}

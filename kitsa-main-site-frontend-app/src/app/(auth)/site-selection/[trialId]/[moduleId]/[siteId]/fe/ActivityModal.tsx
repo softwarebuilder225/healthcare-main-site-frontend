@@ -467,16 +467,16 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         {/* Activity Type and Priority */}
         <div className="flex items-center gap-4">
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-600 mb-1">
+            <label className="block text-sm font-medium text-muted-foreground mb-1">
               Activity Type
             </label>
-            <p className="text-base text-gray-900 font-medium">
+            <p className="text-base text-foreground font-medium">
               {getActivityTypeLabel()}
             </p>
           </div>
           {activity?.priority && (
             <div>
-              <label className="block text-sm font-medium text-gray-600 mb-1">
+              <label className="block text-sm font-medium text-muted-foreground mb-1">
                 Priority
               </label>
               <Chip
@@ -492,12 +492,12 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
         {/* Activity Date */}
         <div>
-          <label className="block text-sm font-medium text-gray-600 mb-1">
+          <label className="block text-sm font-medium text-muted-foreground mb-1">
             Activity Date
           </label>
           <div className="flex items-center gap-2">
-            <CalendarOutlined className="text-blue-600" />
-            <p className="text-base text-gray-900">
+            <CalendarOutlined className="text-primary" />
+            <p className="text-base text-foreground">
               {activity?.activity_info?.date
                 ? formatDateOnly(activity.activity_info.date)
                 : "Not set"}
@@ -507,10 +507,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
         {/* Last Updated Date */}
         <div>
-          <label className="block text-sm font-medium text-gray-600 mb-1">
+          <label className="block text-sm font-medium text-muted-foreground mb-1">
             Last Updated
           </label>
-          <p className="text-base text-gray-900">
+          <p className="text-base text-foreground">
             {formatDate(activity?.updated_at || activity?.created_at)}
           </p>
         </div>
@@ -518,20 +518,20 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         {/* Created By */}
         {activity?.created_by && (
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">
+            <label className="block text-sm font-medium text-muted-foreground mb-1">
               Created By
             </label>
-            <p className="text-base text-gray-900">{activity.created_by}</p>
+            <p className="text-base text-foreground">{activity.created_by}</p>
           </div>
         )}
 
         {/* Activity Detail */}
-        <div className="border-t border-gray-200 pt-4">
-          <label className="block text-sm font-medium text-gray-600 mb-2">
+        <div className="border-t border-border pt-4">
+          <label className="block text-sm font-medium text-muted-foreground mb-2">
             Activity Detail
           </label>
-          <div className="bg-gray-50 rounded-lg p-4">
-            <p className="text-sm text-gray-900 whitespace-pre-wrap">
+          <div className="bg-background rounded-lg p-4">
+            <p className="text-sm text-foreground whitespace-pre-wrap">
               {activity?.activity_detail}
             </p>
           </div>
@@ -540,11 +540,11 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         {/* Notes */}
         {activity?.notes && (
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-2">
+            <label className="block text-sm font-medium text-muted-foreground mb-2">
               Notes
             </label>
-            <div className="bg-blue-50 rounded-lg p-4">
-              <p className="text-sm text-gray-900 whitespace-pre-wrap">
+            <div className="bg-primary/5 rounded-lg p-4">
+              <p className="text-sm text-foreground whitespace-pre-wrap">
                 {activity.notes}
               </p>
             </div>
@@ -554,18 +554,18 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         {/* Documents */}
         {activity?.documents && activity.documents.length > 0 && (
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-2">
+            <label className="block text-sm font-medium text-muted-foreground mb-2">
               Documents ({activity.documents.length})
             </label>
             <div className="space-y-2">
               {activity.documents.map((doc: any, index: number) => (
                 <div
                   key={index}
-                  className="flex items-center gap-3 p-3 bg-white border border-gray-200 rounded-lg"
+                  className="flex items-center gap-3 p-3 bg-card border border-border rounded-lg"
                 >
                   <FileOutlined className="text-green-600 text-lg flex-shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-gray-900 truncate">
+                    <p className="text-sm font-medium text-foreground truncate">
                       {doc.file_name}
                     </p>
                   </div>
@@ -582,7 +582,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     <div className="px-6 py-6 space-y-6">
       {/* Activity Type */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-foreground mb-2">
           Activity Type <span className="text-red-500">*</span>
         </label>
         <CreateEditableAutocomplete
@@ -614,7 +614,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
       {/* Activity Detail */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-foreground mb-2">
           Activity Detail
         </label>
         <TextField
@@ -634,7 +634,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
       {/* Activity Date */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-foreground mb-2">
           Activity Date
         </label>
         <div className="relative">
@@ -645,7 +645,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             disabled={isSaving}
             min={getTomorrowDate()}
             max="9999-12-31"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+            className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent disabled:bg-muted disabled:cursor-not-allowed"
           />
         </div>
       </div>
@@ -653,7 +653,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       {/* Existing Documents */}
       {existingDocuments.length > 0 && (
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-foreground mb-2">
             Existing Documents (
             {existingDocuments.filter((d) => !d.markedForDeletion).length})
             {existingDocuments.some((d) => d.markedForDeletion) && (
@@ -670,7 +670,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                 className={`border rounded-lg p-3 transition-all ${
                   doc.markedForDeletion
                     ? "bg-red-50 border-red-300 opacity-60"
-                    : "bg-gray-50 border-gray-200"
+                    : "bg-background border-border"
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -687,7 +687,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                         className={`text-sm font-medium truncate ${
                           doc.markedForDeletion
                             ? "text-red-700 line-through"
-                            : "text-gray-900"
+                            : "text-foreground"
                         }`}
                       >
                         {doc.file_name}
@@ -704,7 +704,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                     disabled={isSaving}
                     className={`p-2 rounded transition-colors flex-shrink-0 ml-3 ${
                       doc.markedForDeletion
-                        ? "text-blue-600 hover:bg-blue-50"
+                        ? "text-primary hover:bg-primary/5"
                         : "text-red-500 hover:bg-red-50"
                     }`}
                     aria-label={
@@ -734,7 +734,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       {/* New Documents */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-foreground">
             Add New Documents
           </label>
           {documents.length < 10 && (
@@ -749,7 +749,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           )}
         </div>
         {documents.map((doc) => (
-          <div key={doc.id} className="border rounded-lg p-2 mb-2 bg-gray-50">
+          <div key={doc.id} className="border rounded-lg p-2 mb-2 bg-background">
             <div className="flex gap-2">
               <div className="flex-1">
                 <input
@@ -762,10 +762,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                     )
                   }
                   disabled={isSaving}
-                  className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary/5 file:text-primary hover:file:bg-primary/10"
                 />
                 {doc.file && (
-                  <p className="text-xs text-gray-600 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     {doc.file.name} ({(doc.file.size / 1024).toFixed(2)} KB)
                   </p>
                 )}
@@ -781,7 +781,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             </div>
           </div>
         ))}
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-muted-foreground">
           Max 10 new files. Allowed: {ALLOWED_EXTENSIONS.join(", ")} (Max{" "}
           {MAX_FILE_SIZE / (1024 * 1024)}MB each)
         </p>
@@ -789,7 +789,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
       {/* Priority */}
       <div ref={priorityRefEdit}>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-foreground mb-2">
           Priority
         </label>
         <Select
@@ -812,7 +812,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
       {/* Notes */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-foreground mb-2">
           Notes
         </label>
         <TextField
@@ -834,7 +834,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     <div className="px-6 py-6 space-y-6">
       {/* Activity Type */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-foreground mb-2">
           Activity Type <span className="text-red-500">*</span>
         </label>
         <CreateEditableAutocomplete
@@ -867,7 +867,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
       {/* Activity Detail */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-foreground mb-2">
           Activity Detail
         </label>
         <TextField
@@ -887,7 +887,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
       {/* Activity Date */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-foreground mb-2">
           Activity Date
         </label>
         <div className="relative">
@@ -898,7 +898,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             disabled={isSaving}
             min={getTomorrowDate()}
             max="9999-12-31"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+            className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent disabled:bg-muted disabled:cursor-not-allowed"
           />
         </div>
       </div>
@@ -906,7 +906,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       {/* Documents */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-foreground">
             Documents
           </label>
           {documents.length < 10 && (
@@ -921,7 +921,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           )}
         </div>
         {documents.map((doc) => (
-          <div key={doc.id} className="border rounded-lg p-2 mb-2 bg-gray-50">
+          <div key={doc.id} className="border rounded-lg p-2 mb-2 bg-background">
             <div className="flex gap-2">
               <div className="flex-1">
                 <input
@@ -934,10 +934,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                     )
                   }
                   disabled={isSaving}
-                  className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary/5 file:text-primary hover:file:bg-primary/10"
                 />
                 {doc.file && (
-                  <p className="text-xs text-gray-600 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     {doc.file.name} ({(doc.file.size / 1024).toFixed(2)} KB)
                   </p>
                 )}
@@ -953,7 +953,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             </div>
           </div>
         ))}
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-muted-foreground">
           Max 10 files. Allowed: {ALLOWED_EXTENSIONS.join(", ")} (Max{" "}
           {MAX_FILE_SIZE / (1024 * 1024)}MB each)
         </p>
@@ -961,7 +961,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
       {/* Priority */}
       <div ref={priorityRefAdd}>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-foreground mb-2">
           Priority
         </label>
         <Select

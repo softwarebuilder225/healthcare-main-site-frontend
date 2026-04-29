@@ -379,7 +379,7 @@ export default function PipelineDefinitionsPage() {
                 {value.schedule_type} ({value.schedule_expression})
               </span>
             ) : (
-              <span className="px-2 py-1 border border-dashed border-gray-300 text-gray-400 rounded-full text-xs font-medium">
+              <span className="px-2 py-1 border border-dashed border-border text-muted-foreground rounded-full text-xs font-medium">
                 No schedule
               </span>
             )}
@@ -390,7 +390,7 @@ export default function PipelineDefinitionsPage() {
                 setSelectedRecurringRun(value);
                 setShowRecurringRunModal(true);
               }}
-              className="p-1 hover:text-blue-600 text-blue-500 transition-colors"
+              className="p-1 hover:text-primary text-primary transition-colors"
               aria-label={value ? "Edit recurring run" : "Add recurring run"}
             >
               {value ? <EditOutlined /> : <PlusOutlined />}
@@ -417,7 +417,7 @@ export default function PipelineDefinitionsPage() {
               ariaLabel: "run-pipeline",
             },
             {
-              icon: <EditOutlined className="text-blue-500" />,
+              icon: <EditOutlined className="text-primary" />,
               onClick: () => handleEditButton(row),
               ariaLabel: "edit-pipeline-definition",
             },
@@ -438,15 +438,7 @@ export default function PipelineDefinitionsPage() {
   ];
 
   return (
-    <div className="flex-1 min-h-0">
-      <div className="mb-4 sm:mb-6 flex-shrink-0">
-        <h2 className="text-lg font-medium text-gray-800">
-          Pipeline Definitions
-        </h2>
-        <p className="text-sm text-gray-600 mt-1">
-          Browse all pipeline definitions in the system.
-        </p>
-      </div>
+    <>
       <div className="flex-1 min-h-0">
         <Table
           id={"pipeline-definitions-table"}
@@ -515,6 +507,6 @@ export default function PipelineDefinitionsPage() {
           mode={selectedRecurringRun ? "edit" : "add"}
         />
       )}
-    </div>
+    </>
   );
 }

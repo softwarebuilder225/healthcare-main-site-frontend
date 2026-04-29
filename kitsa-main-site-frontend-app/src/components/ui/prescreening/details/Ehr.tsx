@@ -574,7 +574,7 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
                   return (
                     <div
                       key={index}
-                      className="flex flex-col space-y-1 items-start border-2 border-gray-200 rounded p-2 relative pr-8"
+                      className="flex flex-col space-y-1 items-start border-2 border-border rounded p-2 relative pr-8"
                     >
                       <button
                         className="absolute top-4 right-4 w-4 h-4"
@@ -587,16 +587,16 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
                         {loadingId === item.id ? (
                           <div className="w-4 h-4 border-2 border-green-500 border-t-transparent rounded-full animate-spin"></div>
                         ) : (
-                          <DeleteOutlined className="text-gray-800 text-base" />
+                          <DeleteOutlined className="text-foreground text-base" />
                         )}
                       </button>
                       <div className="flex flex-col space-y-1">{item.text}</div>
                       <div className="flex flex-row space-x-1 items-center w-full">
-                        <span className="text-xs text-gray-500">
+                        <span className="text-xs text-muted-foreground">
                           {formattedDate}
                         </span>
-                        <span className="text-gray-500">&middot;</span>
-                        <span className="text-xs text-gray-500">
+                        <span className="text-muted-foreground">&middot;</span>
+                        <span className="text-xs text-muted-foreground">
                           {item.user_name}
                         </span>
                       </div>

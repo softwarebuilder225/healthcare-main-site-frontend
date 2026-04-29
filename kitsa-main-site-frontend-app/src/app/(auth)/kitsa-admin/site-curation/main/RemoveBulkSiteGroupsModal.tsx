@@ -121,18 +121,18 @@ export const RemoveBulkSiteGroupsModal = ({
           </div>
         )}
 
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           You are about to remove site groups from{getSiteDisplayText()}.
         </p>
 
         {/* Available Site Groups */}
         <div className="mb-6">
-          <h4 className="font-medium text-gray-900 mb-3">
+          <h4 className="font-medium text-foreground mb-3">
             Available Site Groups ({availableSiteGroups.length})
           </h4>
-          <div className="bg-gray-50 p-4 rounded-lg min-h-[64px]">
+          <div className="bg-background p-4 rounded-lg min-h-[64px]">
             {availableSiteGroups.length === 0 ? (
-              <p className="text-gray-500 text-sm">No available site groups</p>
+              <p className="text-muted-foreground text-sm">No available site groups</p>
             ) : (
               <ChipItems
                 items={availableSiteGroups}
@@ -147,12 +147,12 @@ export const RemoveBulkSiteGroupsModal = ({
 
         {/* Removed Site Groups */}
         <div className="mb-2">
-          <h4 className="font-medium text-gray-900 mb-3">
+          <h4 className="font-medium text-foreground mb-3">
             Removed Site Groups ({removedSiteGroups.length})
           </h4>
-          <div className="bg-gray-50 p-4 rounded-lg min-h-[64px]">
+          <div className="bg-background p-4 rounded-lg min-h-[64px]">
             {removedSiteGroups.length === 0 ? (
-              <p className="text-gray-500 text-sm">No removed site groups</p>
+              <p className="text-muted-foreground text-sm">No removed site groups</p>
             ) : (
               <ChipItems
                 items={removedSiteGroups}

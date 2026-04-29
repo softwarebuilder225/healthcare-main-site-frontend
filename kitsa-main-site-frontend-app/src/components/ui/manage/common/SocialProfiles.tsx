@@ -78,7 +78,7 @@ export default function SocialProfiles({
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#007BFF] hover:text-blue-700 transition-colors"
+            className="text-primary hover:text-primary transition-colors"
             title={socialProfileConfig.find((c) => c.key === link.key)?.label}
           >
             <Icon icon={link.icon} className="w-5 h-5" />
@@ -103,21 +103,21 @@ export default function SocialProfiles({
             return (
               <div
                 key={config.key}
-                className="flex items-center gap-3 text-gray-700"
+                className="flex items-center gap-3 text-foreground"
               >
                 <Icon
                   icon={config.icon}
-                  className="w-5 h-5 text-[#007BFF] flex-shrink-0"
+                  className="w-5 h-5 text-primary flex-shrink-0"
                 />
                 <div className="flex flex-col min-w-0 flex-1">
-                  <span className="text-sm text-[#3E3E3E] break-all">
+                  <span className="text-sm text-foreground break-all">
                     {config.label}
                   </span>
                   <a
                     href={normalizeUrl(parsedValue)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-blue-600 hover:underline break-all"
+                    className="text-sm text-primary hover:underline break-all"
                   >
                     {parsedValue}
                   </a>

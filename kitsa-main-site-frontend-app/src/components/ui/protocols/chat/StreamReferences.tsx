@@ -15,11 +15,11 @@ export function StreamReferences({ references }: Props) {
   if (references.length === 0) return null;
 
   return (
-    <div className="mt-3 pt-3 border-t border-gray-200">
+    <div className="mt-3 pt-3 border-t border-border">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900"
+        className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
       >
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -43,7 +43,7 @@ export function StreamReferences({ references }: Props) {
       </button>
 
       {open && (
-        <ul className="mt-2 space-y-1 text-xs text-gray-700 list-disc list-inside">
+        <ul className="mt-2 space-y-1 text-xs text-foreground list-disc list-inside">
           {references.map((ref, idx) => (
             <li key={idx} className="leading-snug">
               <ReactMarkdown
@@ -55,7 +55,7 @@ export function StreamReferences({ references }: Props) {
                       {...props}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 underline hover:text-blue-800"
+                      className="text-primary underline hover:text-kitsa-navy"
                     >
                       {props.children}
                     </a>

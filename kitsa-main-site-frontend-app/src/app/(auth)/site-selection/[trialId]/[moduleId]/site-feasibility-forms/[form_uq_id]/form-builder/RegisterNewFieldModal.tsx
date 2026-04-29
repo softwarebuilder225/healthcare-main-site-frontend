@@ -234,7 +234,7 @@ export function RegisterNewFieldModal({
 
         <div className="mt-4">
           <div className="flex items-center mb-1 h-6">
-            <label className="block text-sm text-link-100">Field Type</label>
+            <label className="block text-sm text-muted-foreground">Field Type</label>
             <span className="text-red-600 ml-1" aria-label="required">
               *
             </span>
@@ -262,16 +262,16 @@ export function RegisterNewFieldModal({
           <label className="flex items-center gap-3 pt-1">
             <input
               type="checkbox"
-              className="h-4 w-4 rounded border-gray-300"
+              className="h-4 w-4 rounded border-border"
               checked={required}
               onChange={(e) => setRequired(e.target.checked)}
             />
-            <span className="text-sm text-gray-800">Required</span>
+            <span className="text-sm text-foreground">Required</span>
           </label>
         </div>
 
-        <div className="mt-6 border-t border-gray-200 pt-5">
-          <div className="text-sm font-semibold text-gray-800">Optional Metadata</div>
+        <div className="mt-6 border-t border-border pt-5">
+          <div className="text-sm font-semibold text-foreground">Optional Metadata</div>
 
           <div className="mt-4">
             <TextField
@@ -344,7 +344,7 @@ export function RegisterNewFieldModal({
 
           {(fieldType === "radio" || fieldType === "checklist" || fieldType === "dropdown") && (
             <div className="mt-6">
-              <div className="text-sm font-semibold text-gray-800">Options</div>
+              <div className="text-sm font-semibold text-foreground">Options</div>
               <div className="mt-3">
                 <div className="flex items-center gap-2">
                   <div className="flex-1">
@@ -382,9 +382,9 @@ export function RegisterNewFieldModal({
                   {options.map((opt, idx) => (
                     <div
                       key={`${opt}-${idx}`}
-                      className="flex items-center justify-between gap-2 rounded-md border border-gray-200 px-3 py-2"
+                      className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2"
                     >
-                      <div className="min-w-0 flex-1 text-sm text-gray-900">{opt}</div>
+                      <div className="min-w-0 flex-1 text-sm text-foreground">{opt}</div>
                       <button
                         type="button"
                         className="text-sm text-red-600 hover:text-red-700"
@@ -396,7 +396,7 @@ export function RegisterNewFieldModal({
                   ))}
                 </div>
               ) : (
-                <div className="mt-2 text-xs text-gray-500">No options added yet.</div>
+                <div className="mt-2 text-xs text-muted-foreground">No options added yet.</div>
               )}
             </div>
           )}

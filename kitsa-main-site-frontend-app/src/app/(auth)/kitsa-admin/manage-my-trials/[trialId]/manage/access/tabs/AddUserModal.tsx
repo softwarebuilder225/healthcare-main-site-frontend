@@ -140,10 +140,10 @@ export default function AddUserModal({ isOpen, trialId, onClose, onSuccess }: Pr
   // ── Custom option renderer ────────────────────────────────────────────────
   const renderOption = (opt: UserOption) => (
     <div className="flex flex-col py-0.5">
-      <span className="text-sm font-medium text-gray-900">{opt.name}</span>
-      <span className="text-xs text-gray-500">
+      <span className="text-sm font-medium text-foreground">{opt.name}</span>
+      <span className="text-xs text-muted-foreground">
         {opt.email}
-        {opt.org_name ? <> &middot; <span className="text-gray-400">{opt.org_name}</span></> : null}
+        {opt.org_name ? <> &middot; <span className="text-muted-foreground">{opt.org_name}</span></> : null}
       </span>
     </div>
   );
@@ -173,7 +173,7 @@ export default function AddUserModal({ isOpen, trialId, onClose, onSuccess }: Pr
 
         {/* ── User autocomplete ────────────────────────────────────────── */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-900">
+          <label className="mb-1.5 block text-sm font-medium text-foreground">
             Select User <span className="text-red-500">*</span>
           </label>
           <Autocomplete
@@ -205,7 +205,7 @@ export default function AddUserModal({ isOpen, trialId, onClose, onSuccess }: Pr
             }}
             menuFooter={
               isLoadingMore ? (
-                <div className="flex items-center justify-center gap-2 text-xs text-gray-500">
+                <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
                   <Spin size="small" />
                   Loading more users...
                 </div>
@@ -217,7 +217,7 @@ export default function AddUserModal({ isOpen, trialId, onClose, onSuccess }: Pr
         {/* ── Role + Owner ─────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-900">
+            <label className="mb-1.5 block text-sm font-medium text-foreground">
               Role
             </label>
             <TextField
@@ -229,12 +229,12 @@ export default function AddUserModal({ isOpen, trialId, onClose, onSuccess }: Pr
             />
           </div>
           <div className="flex items-end pb-2">
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
               <input
                 type="checkbox"
                 checked={isOwner}
                 onChange={(e) => setIsOwner(e.target.checked)}
-                className="h-4 w-4 rounded border-gray-300 accent-blue-600"
+                className="h-4 w-4 rounded border-border accent-blue-600"
               />
               Grant owner access
             </label>

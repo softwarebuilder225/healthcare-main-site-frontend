@@ -148,8 +148,8 @@ const TemplatePreview = ({ template }: TemplatePreviewProps) => {
 
   if (template.blocks.length === 0) {
     return (
-      <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center">
-        <p className="text-sm text-gray-400">
+      <div className="border-2 border-dashed border-border rounded-xl p-8 text-center">
+        <p className="text-sm text-muted-foreground">
           Add blocks to see a live preview
         </p>
       </div>
@@ -157,15 +157,15 @@ const TemplatePreview = ({ template }: TemplatePreviewProps) => {
   }
 
   return (
-    <div className="border border-gray-200 rounded-xl overflow-hidden bg-white">
+    <div className="border border-border rounded-xl overflow-hidden bg-card">
       {/* Fake post header */}
       <div className="flex items-center gap-2.5 px-4 pt-4 pb-2">
-        <div className="h-9 w-9 rounded-full bg-blue-100 flex items-center justify-center text-xs font-semibold text-blue-500">
+        <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary">
           JD
         </div>
         <div>
-          <p className="text-sm font-semibold text-gray-900">John Doe</p>
-          <p className="text-xs text-gray-400">@johndoe &middot; Just now</p>
+          <p className="text-sm font-semibold text-foreground">John Doe</p>
+          <p className="text-xs text-muted-foreground">@johndoe &middot; Just now</p>
         </div>
       </div>
 

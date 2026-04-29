@@ -158,7 +158,7 @@ export default function UserProfileInfoHeader({
                     {isProfilePublicToggling ? (
                       <Spin size="small" />
                     ) : (
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-muted-foreground">
                         {isProfilePublic ? "Public" : "Private"}
                       </span>
                     )}
@@ -180,7 +180,7 @@ export default function UserProfileInfoHeader({
             {editable && (
               <button
                 onClick={onEdit}
-                className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0 mt-1"
+                className="p-1 text-muted-foreground hover:text-muted-foreground transition-colors flex-shrink-0 mt-1"
                 title="Edit profile information"
               >
                 <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
@@ -195,7 +195,7 @@ export default function UserProfileInfoHeader({
               {onEditProfileId && (
                 <button
                   onClick={(e) => { e.stopPropagation(); onEditProfileId(); }}
-                  className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                  className="p-1 text-muted-foreground hover:text-muted-foreground transition-colors"
                   title="Edit profile ID"
                 >
                   <EditOutlined style={{ fontSize: "13px", color: "#4A5565" }} />
@@ -208,7 +208,7 @@ export default function UserProfileInfoHeader({
               <a
                 href={viewProfileHref}
                 onClick={(e) => { e.preventDefault(); router.push(viewProfileHref); }}
-                className="inline-flex items-center gap-1 px-3 py-[3px] text-xs font-medium rounded-full border border-gray-300 bg-white text-gray-800 shadow-sm hover:bg-gray-50 transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-[3px] text-xs font-medium rounded-full border border-border bg-card text-foreground shadow-sm hover:bg-background transition-colors"
               >
                 View Profile
               </a>
@@ -245,7 +245,7 @@ export default function UserProfileInfoHeader({
           {profile.phone_primary && (
             <a
               href={`tel:${profile.phone_primary}`}
-              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#86efac] hover:bg-[#f0fdf4] hover:text-[#15803d] transition-colors"
+              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-card text-[13px] font-medium text-[#374151] hover:border-[#86efac] hover:bg-[#f0fdf4] hover:text-[#15803d] transition-colors"
             >
               <PhoneOutlined style={{ fontSize: "12px", color: "#16a34a" }} />
               {profile.phone_primary}
@@ -254,7 +254,7 @@ export default function UserProfileInfoHeader({
           {profile.email && (
             <a
               href={`mailto:${profile.email}`}
-              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#93c5fd] hover:bg-[#eff6ff] hover:text-[#1d4ed8] transition-colors"
+              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-card text-[13px] font-medium text-[#374151] hover:border-[#93c5fd] hover:bg-[#eff6ff] hover:text-[#1d4ed8] transition-colors"
             >
               <MailOutlined style={{ fontSize: "12px", color: "#2563eb" }} />
               {profile.email}
@@ -265,7 +265,7 @@ export default function UserProfileInfoHeader({
               href={answers.social_profiles.website_url.startsWith("http") ? answers.social_profiles.website_url : `https://${answers.social_profiles.website_url}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#94a3b8] hover:bg-[#f8fafc] hover:text-[#334155] transition-colors"
+              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-card text-[13px] font-medium text-[#374151] hover:border-[#94a3b8] hover:bg-[#f8fafc] hover:text-[#334155] transition-colors"
             >
               <GlobalOutlined style={{ fontSize: "12px", color: "#64748b" }} />
               {answers.social_profiles.website_url.replace(/^https?:\/\//, "")}
@@ -276,7 +276,7 @@ export default function UserProfileInfoHeader({
               href={answers.social_profiles.twitter_profile_url.startsWith("http") ? answers.social_profiles.twitter_profile_url : `https://${answers.social_profiles.twitter_profile_url}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#9ca3af] hover:bg-[#f9fafb] hover:text-[#111827] transition-colors"
+              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-card text-[13px] font-medium text-[#374151] hover:border-[#9ca3af] hover:bg-[#f9fafb] hover:text-[#111827] transition-colors"
             >
               <Icon icon="simple-icons:twitter" style={{ fontSize: "12px", color: "#000000", flexShrink: 0 }} />
               Twitter / X
@@ -287,7 +287,7 @@ export default function UserProfileInfoHeader({
               href={answers.social_profiles.linkedin_profile_url.startsWith("http") ? answers.social_profiles.linkedin_profile_url : `https://${answers.social_profiles.linkedin_profile_url}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#93c5fd] hover:bg-[#eff6ff] hover:text-[#0a66c2] transition-colors"
+              className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-card text-[13px] font-medium text-[#374151] hover:border-[#93c5fd] hover:bg-[#eff6ff] hover:text-[#0a66c2] transition-colors"
             >
               <Icon icon="simple-icons:linkedin" style={{ fontSize: "12px", color: "#0A66C2", flexShrink: 0 }} />
               LinkedIn

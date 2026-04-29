@@ -37,8 +37,8 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
             onClick={toggleSubmenu}
             className={`text-sm font-medium flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${
               pathname === item.href
-                ? "text-[#1677FF] hover:bg-[#911E4224]"
-                : "text-[#344545] dark:text-white hover:bg-[#911E4224] dark:hover:text-[#0057c2]"
+                ? "text-primary bg-slate-100"
+                : "text-slate-700 hover:text-primary hover:bg-slate-100"
             }`}
           >
             {item.label}
@@ -53,8 +53,8 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
             href={item.href}
             className={`text-sm font-medium block w-full px-3 py-2 rounded-md transition-colors duration-200 ${
               pathname === item.href
-                ? "text-[#1677FF] hover:bg-[#911E4224]"
-                : "text-[#344545] dark:text-white hover:bg-[#911E4224] dark:hover:text-[#0057c2]"
+                ? "text-primary bg-slate-100"
+                : "text-slate-700 hover:text-primary hover:bg-slate-100"
             }`}
             onClick={handleClick}
           >
@@ -63,15 +63,15 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
         )}
       </div>
       {item.submenu && submenuOpen && (
-        <div className="pl-4 border-l border-gray-200 mt-1 mb-2 ml-2">
+        <div className="pl-4 border-l border-border mt-1 mb-2 ml-2">
           {item.submenu.map((subItem, index) => (
             <Link
               key={index}
               href={subItem.href}
               className={`text-sm font-medium block py-2 px-3 my-1 rounded-md ${
                 pathname === subItem.href
-                  ? "text-[#1677FF] hover:bg-[#911E4224]"
-                  : "text-[#344545] dark:text-white hover:bg-[#911E4224] dark:hover:text-[#0057c2]"
+                  ? "text-primary bg-slate-100"
+                  : "text-slate-700 hover:text-primary hover:bg-slate-100"
               }`}
               onClick={handleClick}
             >

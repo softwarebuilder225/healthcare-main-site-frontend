@@ -37,31 +37,31 @@ const StatisticsSection: React.FC<{ statistics: any }> = ({ statistics }) => {
       key: "active_trials_count",
       label: "Active Trials",
       value: statistics.active_trials_count,
-      colorClass: "text-[#101828]",
+      colorClass: "text-foreground",
     },
     {
       key: "recruiting_trials_count",
       label: "Recruiting",
       value: statistics.recruiting_trials_count,
-      colorClass: "text-[#101828]",
+      colorClass: "text-foreground",
     },
     {
       key: "total_trials_count",
       label: "Total Trials",
       value: statistics.total_trials_count,
-      colorClass: "text-[#101828]",
+      colorClass: "text-foreground",
     },
     {
       key: "unique_sponsors_count",
       label: "Sponsors",
       value: statistics.unique_sponsors_count,
-      colorClass: "text-[#101828]",
+      colorClass: "text-foreground",
     },
     {
       key: "unique_conditions_count",
       label: "Therapeutic Areas",
       value: statistics.unique_conditions_count,
-      colorClass: "text-[#101828]",
+      colorClass: "text-foreground",
     },
   ];
 
@@ -87,7 +87,7 @@ const StatisticsSection: React.FC<{ statistics: any }> = ({ statistics }) => {
             key={item.key}
             label={item.label}
             value={displayValue}
-            colorClass={item.colorClass || "text-[#101828]"}
+            colorClass={item.colorClass || "text-foreground"}
           />
         );
       })}
@@ -411,7 +411,7 @@ export default function SiteViewPage() {
           className="inline-flex items-center gap-2 transition-colors hover:opacity-80"
         >
           <ArrowLeftOutlined style={{ fontSize: "12px", color: "#4A5565" }} />
-          <span className="text-sm text-gray-600 hover:underline hover:text-gray-600">
+          <span className="text-sm text-muted-foreground hover:underline hover:text-muted-foreground">
             Back
           </span>
         </button> */}
@@ -423,7 +423,7 @@ export default function SiteViewPage() {
             icon="tabler:share"
             style={{ fontSize: "12px", color: "#4A5565" }}
           />
-          <span className="text-sm text-gray-600 hover:underline hover:text-gray-600">
+          <span className="text-sm text-muted-foreground hover:underline hover:text-muted-foreground">
             Share
           </span>
         </button>
@@ -471,12 +471,12 @@ export default function SiteViewPage() {
       </MainCard>
 
       {/* Tabs */}
-      <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
+      <div className="inline-flex items-center text-muted-foreground bg-card border border-border rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
         <button
           onClick={() => setActiveTab("site-details")}
           className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "site-details"
-            ? "text-gray-900 bg-gray-100"
-            : "text-gray-500"
+            ? "text-foreground bg-muted"
+            : "text-muted-foreground"
             }`}
         >
           Site Details
@@ -484,8 +484,8 @@ export default function SiteViewPage() {
         <button
           onClick={() => setActiveTab("trials")}
           className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "trials"
-            ? "text-gray-900 bg-gray-100"
-            : "text-gray-500"
+            ? "text-foreground bg-muted"
+            : "text-muted-foreground"
             }`}
         >
           Trials
@@ -494,8 +494,8 @@ export default function SiteViewPage() {
           <button
             onClick={() => setActiveTab("private")}
             className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "private"
-              ? "text-gray-900 bg-gray-100"
-              : "text-gray-500"
+              ? "text-foreground bg-muted"
+              : "text-muted-foreground"
               }`}
           >
             Private
@@ -518,7 +518,7 @@ export default function SiteViewPage() {
           {siteDetails?.statistics &&
             Object.keys(siteDetails.statistics).length > 0 && (
               <div
-                className={`flex flex-col gap-4 p-5 rounded-xl bg-white relative border border-solid border-[#DDDDDD]`}
+                className={`flex flex-col gap-4 p-5 rounded-xl bg-card relative border border-solid border-border`}
               >
                 <StatisticsSection statistics={siteDetails.statistics} />
               </div>
@@ -536,10 +536,10 @@ export default function SiteViewPage() {
                 rounded="rounded-lg"
               >
                 <div className="flex items-center gap-2 mb-4">
-                  <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center flex-shrink-0">
                     <Icon icon="tabler:users" className="w-4 h-4" />
                   </div>
-                  <h2 className="text-[14px] font-semibold text-gray-800">
+                  <h2 className="text-[14px] font-semibold text-foreground">
                     Primary Contact
                   </h2>
                 </div>
@@ -555,15 +555,15 @@ export default function SiteViewPage() {
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-medium text-gray-800">
+                          <h3 className="font-medium text-foreground">
                             {primaryContact.name}
                           </h3>
-                          <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
+                          <span className="px-2 py-0.5 text-xs font-medium bg-primary/10 text-primary rounded-xl">
                             Primary
                           </span>
                         </div>
                         {primaryContact.role && (
-                          <p className="text-sm text-gray-500">
+                          <p className="text-sm text-muted-foreground">
                             {primaryContact.role}
                           </p>
                         )}
@@ -645,8 +645,8 @@ export default function SiteViewPage() {
             rounded="rounded-lg"
           >
             <div className="flex items-center gap-2 mb-4">
-              <Icon icon="tabler:lock" className="w-4 h-4 text-[#133882]" />
-              <h2 className="text-base font-medium text-[#133882]">
+              <Icon icon="tabler:lock" className="w-4 h-4 text-kitsa-navy" />
+              <h2 className="text-base font-medium text-kitsa-navy">
                 Private Team Members
               </h2>
             </div>
@@ -663,7 +663,7 @@ export default function SiteViewPage() {
                       <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold bg-indigo-500 flex-shrink-0 text-xs">
                         {getInitials(row.full_name || "?")}
                       </div>
-                      <span className="font-medium text-gray-800 text-sm">
+                      <span className="font-medium text-foreground text-sm">
                         {row.display_name || row.full_name || "—"}
                       </span>
                     </div>
@@ -674,7 +674,7 @@ export default function SiteViewPage() {
                   accessor: "department",
                   sortable: true,
                   renderCell: (row: PrivateContact) => (
-                    <span className="text-sm text-gray-600">
+                    <span className="text-sm text-muted-foreground">
                       {row.department || "—"}
                     </span>
                   ),
@@ -684,7 +684,7 @@ export default function SiteViewPage() {
                   accessor: "role",
                   sortable: true,
                   renderCell: (row: PrivateContact) => (
-                    <span className="text-sm text-gray-600">
+                    <span className="text-sm text-muted-foreground">
                       {row.role || "—"}
                     </span>
                   ),
@@ -694,7 +694,7 @@ export default function SiteViewPage() {
                   accessor: "email",
                   sortable: true,
                   renderCell: (row: PrivateContact) => (
-                    <span className="text-sm text-gray-600">
+                    <span className="text-sm text-muted-foreground">
                       {row.email || "—"}
                     </span>
                   ),
@@ -704,7 +704,7 @@ export default function SiteViewPage() {
                   accessor: "phone",
                   sortable: false,
                   renderCell: (row: PrivateContact) => (
-                    <span className="text-sm text-gray-600">
+                    <span className="text-sm text-muted-foreground">
                       {row.phone || row.mobile_phone || "—"}
                     </span>
                   ),

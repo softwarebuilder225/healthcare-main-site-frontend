@@ -14,7 +14,7 @@ export default function NewPostsBanner({ count, onClick }: NewPostsBannerProps) 
       <Button
         onClick={onClick}
         title={`${count} new post${count !== 1 ? "s" : ""}`}
-        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-full shadow-lg border-none"
+        className="bg-primary hover:bg-primary text-white px-4 py-2 rounded-full shadow-lg border-none"
       />
     </div>
   );

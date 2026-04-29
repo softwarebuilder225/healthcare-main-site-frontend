@@ -29,11 +29,11 @@ export default function TemplateBuilderTopBar({
         <button
           type="button"
           onClick={onBack}
-          className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+          className="p-1.5 rounded-lg text-muted-foreground hover:text-muted-foreground hover:bg-muted"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
-        <h2 className="text-base font-semibold text-gray-800">
+        <h2 className="text-base font-semibold text-foreground">
           {isNew ? "New Template" : `Edit: ${name}`}
         </h2>
       </div>

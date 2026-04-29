@@ -254,17 +254,17 @@ const QueryBuilderModal: React.FC<QueryBuilderModalProps> = ({
       <div className="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         {/* Background overlay */}
         <div
-          className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+          className="fixed inset-0 bg-foreground/50 transition-opacity"
           onClick={onClose}
         />
 
         {/* Modal panel */}
-        <div className="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-7xl sm:w-full">
+        <div className="inline-block align-bottom bg-card rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-7xl sm:w-full">
           <div className="relative p-8">
             {/* Close button */}
             <button
               onClick={onClose}
-              className="absolute right-5 top-5 p-2 text-gray-400 hover:text-gray-600 transition-colors"
+              className="absolute right-5 top-5 p-2 text-muted-foreground hover:text-muted-foreground transition-colors"
               aria-label="Close"
             >
               <CloseOutlined className="w-5 h-5" />
@@ -273,7 +273,7 @@ const QueryBuilderModal: React.FC<QueryBuilderModalProps> = ({
             <div className="space-y-6">
               {/* Header */}
               <div>
-                <h2 className="text-xl font-bold text-gray-900">
+                <h2 className="text-xl font-bold text-foreground">
                   {isEditMode ? "Edit Filter" : "Create New Filter"}
                 </h2>
                 <p className="mt-2 text-[#212121] text-sm">
@@ -322,7 +322,7 @@ const QueryBuilderModal: React.FC<QueryBuilderModalProps> = ({
               </div>
 
               {/* Query Display */}
-              <div className="bg-blue-50 border border-gray-200 rounded-lg p-[12px]">
+              <div className="bg-primary/5 border border-border rounded-lg p-[12px]">
                 <p className="text-[#212121] text-sm">
                   {newQueryData?.query_display ||
                     "Your query will appear here as you build it"}

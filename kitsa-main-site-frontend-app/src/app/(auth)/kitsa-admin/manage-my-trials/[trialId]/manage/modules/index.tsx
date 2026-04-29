@@ -872,7 +872,7 @@ export default function ModulesTab({
           <button
             type="button"
             onClick={handleToggleExpandAll}
-            className="inline-flex items-center h-7 px-3 rounded-full bg-gray-100 text-xs font-medium text-gray-600 hover:bg-gray-200 transition-colors"
+            className="inline-flex items-center h-7 px-3 rounded-full bg-muted text-xs font-medium text-muted-foreground hover:bg-muted transition-colors"
           >
             {isAllExpanded ? "Collapse All" : "Expand All"}
           </button>
@@ -880,7 +880,7 @@ export default function ModulesTab({
         <button
           type="button"
           onClick={handleOpenAddModule}
-          className="inline-flex items-center gap-1 h-7 px-3.5 rounded-full bg-blue-50 text-xs font-medium text-[#1677FF] hover:bg-blue-100 transition-colors"
+          className="inline-flex items-center gap-1 h-7 px-3.5 rounded-full bg-primary/5 text-xs font-medium text-primary hover:bg-primary/10 transition-colors"
         >
           <PlusOutlined />
           Add Module
@@ -897,31 +897,31 @@ export default function ModulesTab({
           <Spin size="large" />
         </div>
       ) : modules.length === 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-500">
+        <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
           No components added yet.
         </div>
       ) : (
         modules.map((module) => (
           <div
             key={module.id}
-            className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden"
+            className="rounded-xl border border-border bg-card shadow-sm overflow-hidden"
           >
             {/* ── Module header ── */}
             <div
-              className="flex items-center gap-2 py-1.5 px-4 cursor-pointer hover:bg-gray-50 transition-colors group"
+              className="flex items-center gap-2 py-1.5 px-4 cursor-pointer hover:bg-background transition-colors group"
               onClick={() => toggleExpanded(String(module.id), setExpandedModules)}
             >
-              <span className="text-sm font-mono text-gray-400 w-4 text-center flex-shrink-0 select-none">
+              <span className="text-sm font-mono text-muted-foreground w-4 text-center flex-shrink-0 select-none">
                 {expandedModules.has(String(module.id)) ? "−" : "+"}
               </span>
-              <span className="text-sm font-semibold text-gray-900">{module.name}</span>
-              <span className="text-xs text-gray-500">
+              <span className="text-sm font-semibold text-foreground">{module.name}</span>
+              <span className="text-xs text-muted-foreground">
                 {totalDeliverablesByModule.get(String(module.id)) || 0} deliverables
               </span>
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); handleOpenAddDeliverable(module.id); }}
-                className="inline-flex items-center gap-1 h-5 px-2.5 rounded-full bg-blue-50 text-[10px] font-medium text-[#1677FF] hover:bg-blue-100 transition-colors ml-1"
+                className="inline-flex items-center gap-1 h-5 px-2.5 rounded-full bg-primary/5 text-[10px] font-medium text-primary hover:bg-primary/10 transition-colors ml-1"
               >
                 Add Deliverable
               </button>
@@ -938,7 +938,7 @@ export default function ModulesTab({
 
             {/* ── Expanded deliverables ── */}
             {expandedModules.has(String(module.id)) && (
-              <div className="border-t border-gray-200">
+              <div className="border-t border-border">
                 <DndContext
                   sensors={sensors}
                   collisionDetection={closestCenter}
@@ -952,32 +952,32 @@ export default function ModulesTab({
                       <SortableItem key={deliverable.id} id={deliverable.id}>
                         {({ dragHandleProps, isDragging }) => (
                           <div
-                            className={`${isDragging ? "opacity-50" : ""} ${dIdx < module.deliverables.length - 1 ? "border-b border-gray-100" : ""}`}
+                            className={`${isDragging ? "opacity-50" : ""} ${dIdx < module.deliverables.length - 1 ? "border-b border-border" : ""}`}
                           >
                             {/* Deliverable header row */}
                             <div
-                              className="flex items-center gap-2 py-1.5 px-3 cursor-pointer hover:bg-gray-50 transition-colors group"
+                              className="flex items-center gap-2 py-1.5 px-3 cursor-pointer hover:bg-background transition-colors group"
                               onClick={() => toggleExpanded(deliverable.id, setExpandedDeliverables)}
                             >
                               <button
                                 type="button"
-                                className="cursor-grab touch-none text-gray-300 hover:text-gray-500 active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
+                                className="cursor-grab touch-none text-border hover:text-muted-foreground active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
                                 onClick={(e) => e.stopPropagation()}
                                 {...dragHandleProps}
                               >
                                 <HolderOutlined className="text-xs" />
                               </button>
-                              <span className="text-xs font-mono text-gray-400 w-4 text-center flex-shrink-0 select-none">
+                              <span className="text-xs font-mono text-muted-foreground w-4 text-center flex-shrink-0 select-none">
                                 {expandedDeliverables.has(deliverable.id) ? "−" : "+"}
                               </span>
-                              <span className="text-sm font-medium text-gray-900">{deliverable.name}</span>
-                              <span className="text-xs text-gray-500">
+                              <span className="text-sm font-medium text-foreground">{deliverable.name}</span>
+                              <span className="text-xs text-muted-foreground">
                                 {totalSectionsByDeliverable.get(deliverable.id) || 0} sections
                               </span>
                               <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); handleOpenAddSection(deliverable.id); }}
-                                className="inline-flex items-center gap-1 h-5 px-2.5 rounded-full bg-blue-50 text-[10px] font-medium text-[#1677FF] hover:bg-blue-100 transition-colors ml-1"
+                                className="inline-flex items-center gap-1 h-5 px-2.5 rounded-full bg-primary/5 text-[10px] font-medium text-primary hover:bg-primary/10 transition-colors ml-1"
                               >
                                 Add Section
                               </button>
@@ -994,7 +994,7 @@ export default function ModulesTab({
 
                             {/* Expanded sections (flat rows, stages inline) */}
                             {expandedDeliverables.has(deliverable.id) && (
-                              <div className="ml-7 border-l border-gray-200 bg-gray-50/30">
+                              <div className="ml-7 border-l border-border bg-background/30">
                                 <DndContext
                                   sensors={sensors}
                                   collisionDetection={closestCenter}
@@ -1008,25 +1008,25 @@ export default function ModulesTab({
                                       <SortableItem key={section.id} id={section.id}>
                                         {({ dragHandleProps: sectionDragHandleProps, isDragging: isSectionDragging }) => (
                                           <div
-                                            className={`flex items-center gap-2 py-2 px-4 group${isSectionDragging ? " opacity-50" : ""}${sIdx < deliverable.sections.length - 1 ? " border-b border-gray-100" : ""}`}
+                                            className={`flex items-center gap-2 py-2 px-4 group${isSectionDragging ? " opacity-50" : ""}${sIdx < deliverable.sections.length - 1 ? " border-b border-border" : ""}`}
                                           >
                                             <button
                                               type="button"
-                                              className="cursor-grab touch-none text-gray-300 hover:text-gray-500 active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
+                                              className="cursor-grab touch-none text-border hover:text-muted-foreground active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
                                               {...sectionDragHandleProps}
                                             >
                                               <HolderOutlined className="text-xs" />
                                             </button>
-                                            <span className="text-sm text-gray-900">{section.name}</span>
+                                            <span className="text-sm text-foreground">{section.name}</span>
                                             {section.stages.length > 0 ? (
                                               <div className="flex items-center gap-1 ml-2 flex-wrap">
                                                 {section.stages.map((stage, stIdx) => (
                                                   <span key={stage.id} className="flex items-center gap-1">
-                                                    <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                                                    <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
                                                       {stage.name}
                                                     </span>
                                                     {stIdx < section.stages.length - 1 && (
-                                                      <span className="text-[10px] text-gray-400">→</span>
+                                                      <span className="text-[10px] text-muted-foreground">→</span>
                                                     )}
                                                   </span>
                                                 ))}
@@ -1035,7 +1035,7 @@ export default function ModulesTab({
                                               <button
                                                 type="button"
                                                 onClick={() => handleOpenAddStage(section.id)}
-                                                className="inline-flex items-center gap-1 h-5 px-2.5 rounded-full bg-blue-50 text-[10px] font-medium text-[#1677FF] hover:bg-blue-100 transition-colors ml-2"
+                                                className="inline-flex items-center gap-1 h-5 px-2.5 rounded-full bg-primary/5 text-[10px] font-medium text-primary hover:bg-primary/10 transition-colors ml-2"
                                               >
                                                 Add Workflow
                                               </button>

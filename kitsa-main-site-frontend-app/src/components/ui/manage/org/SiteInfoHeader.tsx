@@ -98,7 +98,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
                   <a
                     href={viewProfileHref}
                     onClick={(e) => { e.preventDefault(); router.push(viewProfileHref!); }}
-                    className="inline-flex items-center gap-1 px-3 py-[3px] text-xs font-medium rounded-full border border-gray-300 bg-white text-gray-800 shadow-sm hover:bg-gray-50 transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-[3px] text-xs font-medium rounded-full border border-border bg-card text-foreground shadow-sm hover:bg-background transition-colors"
                   >
                     View Profile
                   </a>
@@ -112,14 +112,14 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
                 {isProfilePublicToggling ? (
                   <Spin size="small" />
                 ) : (
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-muted-foreground">
                     {isProfilePublic ? "Public" : "Private"}
                   </span>
                 )}
               </>
             ) : (
               <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                isProfilePublic ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"
+                isProfilePublic ? "bg-green-50 text-green-700" : "bg-muted text-muted-foreground"
               }`}>
                 {isProfilePublic ? "Public" : "Private"}
               </span>
@@ -134,7 +134,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); onEditProfileId(); }}
-                  className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
+                  className="p-1.5 text-muted-foreground hover:text-muted-foreground hover:bg-muted rounded-md transition-colors"
                   aria-label="Edit profile ID"
                 >
                   <EditOutlined style={{ fontSize: "11px" }} />
@@ -154,7 +154,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
                 <button
                   type="button"
                   onClick={onImportFromMaps}
-                  className="inline-flex items-center gap-[5px] px-2.5 py-[3px] rounded-full border border-[#e5e7eb] bg-white text-[12px] font-medium text-[#6b7280] hover:bg-[#f0fdf4] hover:border-[#86efac] hover:text-[#15803d] transition-colors"
+                  className="inline-flex items-center gap-[5px] px-2.5 py-[3px] rounded-full border border-[#e5e7eb] bg-card text-[12px] font-medium text-[#6b7280] hover:bg-[#f0fdf4] hover:border-[#86efac] hover:text-[#15803d] transition-colors"
                 >
                   <DownloadOutlined style={{ fontSize: "10px" }} />
                   Import from Maps
@@ -172,7 +172,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
                   href={s.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#c7d2fe] hover:bg-[#f5f3ff] transition-colors"
+                  className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-card text-[13px] font-medium text-[#374151] hover:border-[#c7d2fe] hover:bg-[#f5f3ff] transition-colors"
                 >
                   <Icon icon={s.icon} style={{ fontSize: "13px", color: s.color, flexShrink: 0 }} />
                   {s.label}
@@ -189,7 +189,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
               {phone && (
                 <a
                   href={`tel:${phone}`}
-                  className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#86efac] hover:bg-[#f0fdf4] hover:text-[#15803d] transition-colors"
+                  className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-card text-[13px] font-medium text-[#374151] hover:border-[#86efac] hover:bg-[#f0fdf4] hover:text-[#15803d] transition-colors"
                 >
                   <PhoneOutlined style={{ fontSize: "12px", color: "#16a34a" }} />
                   {phone}
@@ -198,7 +198,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
               {email && (
                 <a
                   href={`mailto:${email}`}
-                  className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#93c5fd] hover:bg-[#eff6ff] hover:text-[#1d4ed8] transition-colors"
+                  className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-card text-[13px] font-medium text-[#374151] hover:border-[#93c5fd] hover:bg-[#eff6ff] hover:text-[#1d4ed8] transition-colors"
                 >
                   <MailOutlined style={{ fontSize: "12px", color: "#2563eb" }} />
                   {email}
@@ -209,7 +209,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
                   href={websiteUrl.startsWith("http") ? websiteUrl : `https://${websiteUrl}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-white text-[13px] font-medium text-[#374151] hover:border-[#94a3b8] hover:bg-[#f8fafc] hover:text-[#334155] transition-colors"
+                  className="inline-flex items-center gap-[6px] px-3 py-[5px] rounded-full border border-[#e5e7eb] bg-card text-[13px] font-medium text-[#374151] hover:border-[#94a3b8] hover:bg-[#f8fafc] hover:text-[#334155] transition-colors"
                 >
                   <GlobalOutlined style={{ fontSize: "12px", color: "#64748b" }} />
                   {websiteUrl.replace(/^https?:\/\//, "")}
@@ -225,7 +225,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
             <button
               type="button"
               onClick={onEdit}
-              className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md transition-colors mt-1"
+              className="p-1.5 text-muted-foreground hover:text-muted-foreground hover:bg-muted rounded-md transition-colors mt-1"
               aria-label="Edit profile information"
             >
               <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />

@@ -35,7 +35,7 @@ export default function FargateResourceSelector({
     <div className="flex flex-col w-full">
       <label
         className={`block text-sm font-medium mb-1 ${
-          error ? "text-red-600" : "text-gray-700"
+          error ? "text-red-600" : "text-foreground"
         }`}
       >
         Fargate Resources

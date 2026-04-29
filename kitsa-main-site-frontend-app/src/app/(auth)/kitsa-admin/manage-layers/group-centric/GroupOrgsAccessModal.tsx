@@ -140,7 +140,7 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
       bodyClassName="p-6"
       footer={
         <div className="flex justify-between items-center w-full">
-          <div className="text-sm text-gray-600">
+          <div className="text-sm text-muted-foreground">
             {selectedOrgs.length === 0
               ? "No organizations will have access to this layer group"
               : `${selectedOrgs.length} organization${selectedOrgs.length === 1 ? '' : 's'} will have access`
@@ -162,25 +162,25 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
     >
       <div className="space-y-6">
         {/* Layer Group Info */}
-        <div className="bg-blue-50 p-4 rounded-lg">
+        <div className="bg-primary/5 p-4 rounded-lg">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-blue-900 mb-1">
+              <label className="block text-sm font-medium text-kitsa-navy mb-1">
                 Group ID
               </label>
-              <p className="text-blue-800 font-mono">{layerGroup.group_id}</p>
+              <p className="text-kitsa-navy font-mono">{layerGroup.group_id}</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-blue-900 mb-1">
+              <label className="block text-sm font-medium text-kitsa-navy mb-1">
                 Group Name
               </label>
-              <p className="text-blue-800 font-medium">{layerGroup.layer_group_name || "N/A"}</p>
+              <p className="text-kitsa-navy font-medium">{layerGroup.layer_group_name || "N/A"}</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-blue-900 mb-1">
+              <label className="block text-sm font-medium text-kitsa-navy mb-1">
                 Current Access
               </label>
-              <p className="text-blue-800">
+              <p className="text-kitsa-navy">
                 <span className="font-semibold">{layerGroup.organization_count}</span>{" "}
                 {layerGroup.organization_count === 1 ? "organization has" : "organizations have"} access
               </p>
@@ -192,15 +192,15 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
         <div className="flex gap-6">
           {/* Available Organizations */}
           <div className="flex-1">
-            <h4 className="font-medium text-gray-900 mb-3">
+            <h4 className="font-medium text-foreground mb-3">
               Available Organizations ({availableOrgs.length})
             </h4>
-            <div className="border border-gray-200 rounded-lg bg-white min-h-[300px] max-h-[400px] overflow-y-auto">
+            <div className="border border-border rounded-lg bg-card min-h-[300px] max-h-[400px] overflow-y-auto">
               {availableOrgs.length === 0 ? (
-                <div className="p-4 text-center text-gray-500">
+                <div className="p-4 text-center text-muted-foreground">
                   <div className="mb-2">
                     <svg
-                      className="w-12 h-12 mx-auto text-gray-300"
+                      className="w-12 h-12 mx-auto text-border"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -220,18 +220,18 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
                 availableOrgs.map((org, index) => (
                   <div
                     key={org.id}
-                    className={`p-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${selectedAvailableIndex === index
-                      ? "bg-blue-50 border-blue-200"
+                    className={`p-3 border-b border-border cursor-pointer hover:bg-background transition-colors ${selectedAvailableIndex === index
+                      ? "bg-primary/5 border-primary/20"
                       : ""
                       }`}
                     onClick={() => setSelectedAvailableIndex(index)}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-900 truncate">
+                        <span className="font-medium text-foreground truncate">
                           {org.name || "Unnamed Organization"}
                         </span>
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-muted-foreground">
                           (ID: {org.id})
                         </span>
                       </div>
@@ -239,7 +239,7 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
                         <span
                           className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${org.org_type === "kitsa"
                             ? "bg-orange-100 text-orange-800"
-                            : "bg-blue-100 text-blue-800"
+                            : "bg-primary/10 text-kitsa-navy"
                             }`}
                         >
                           {org.org_type || "unknown"}
@@ -272,7 +272,7 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
               noGap
             />
 
-            <div className="border-t border-gray-300 my-2"></div>
+            <div className="border-t border-border my-2"></div>
 
             <Button
               variant="primary"
@@ -295,15 +295,15 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
 
           {/* Selected Organizations */}
           <div className="flex-1">
-            <h4 className="font-medium text-gray-900 mb-3">
+            <h4 className="font-medium text-foreground mb-3">
               Organizations with Access ({selectedOrgs.length})
             </h4>
-            <div className="border border-gray-200 rounded-lg bg-white min-h-[300px] max-h-[400px] overflow-y-auto">
+            <div className="border border-border rounded-lg bg-card min-h-[300px] max-h-[400px] overflow-y-auto">
               {selectedOrgs.length === 0 ? (
-                <div className="p-4 text-center text-gray-500">
+                <div className="p-4 text-center text-muted-foreground">
                   <div className="mb-2">
                     <svg
-                      className="w-12 h-12 mx-auto text-gray-300"
+                      className="w-12 h-12 mx-auto text-border"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -323,7 +323,7 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
                 selectedOrgs.map((org, index) => (
                   <div
                     key={org.id}
-                    className={`p-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${selectedSelectedIndex === index
+                    className={`p-3 border-b border-border cursor-pointer hover:bg-background transition-colors ${selectedSelectedIndex === index
                       ? "bg-green-50 border-green-200"
                       : ""
                       }`}
@@ -331,10 +331,10 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-900 truncate">
+                        <span className="font-medium text-foreground truncate">
                           {org.name || "Unnamed Organization"}
                         </span>
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-muted-foreground">
                           (ID: {org.id})
                         </span>
                       </div>
@@ -342,7 +342,7 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
                         <span
                           className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${org.org_type === "kitsa"
                             ? "bg-orange-100 text-orange-800"
-                            : "bg-blue-100 text-blue-800"
+                            : "bg-primary/10 text-kitsa-navy"
                             }`}
                         >
                           {org.org_type || "unknown"}

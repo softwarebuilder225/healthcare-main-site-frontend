@@ -597,7 +597,7 @@ export default function OrganizationModal({
       <form id="org-form" onSubmit={onSubmit} className="flex flex-col gap-6">
         {/* ── Organization Information ─────────────────────────────────── */}
         <div>
-          <h3 className="text-base font-semibold text-gray-900 border-b border-gray-100 pb-3 mb-4">
+          <h3 className="text-base font-semibold text-foreground border-b border-border pb-3 mb-4">
             Organization Information
           </h3>
 
@@ -683,7 +683,7 @@ export default function OrganizationModal({
               />
 
               <div>
-                <label className="block text-sm font-medium text-gray-900 mb-[6px]">
+                <label className="block text-sm font-medium text-foreground mb-[6px]">
                   Organization Type <span className="text-red-500">*</span>
                 </label>
                 {(() => {
@@ -749,7 +749,7 @@ export default function OrganizationModal({
 
         {/* ── Address Information ──────────────────────────────────────── */}
         <div>
-          <h3 className="text-base font-semibold text-gray-900 border-b border-gray-100 pb-3 mb-4">
+          <h3 className="text-base font-semibold text-foreground border-b border-border pb-3 mb-4">
             Address Information
           </h3>
 

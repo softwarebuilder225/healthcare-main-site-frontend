@@ -31,10 +31,10 @@ const ClinicalTrialSoftwareToReduceManualWorkPage = () => {
         <div className="mx-auto p-4 md:p-6 mt-10 md:mt-14">
           <div className="flex flex-col md:flex-row justify-between items-center md:items-center px-0 md:px-6 gap-6 md:gap-0">
             <div className="w-full md:w-auto text-center md:text-left">
-              <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white mx-auto md:mx-0">
+              <h3 className="text-xl md:text-2xl font-bold text-kitsa-navy dark:text-white mx-auto md:mx-0">
                 Save 6 Weeks of Manual Work Per Trial with Clinical Trial Recruitment Software
               </h3>
-              <p className="text-sm md:text-base text-website-100 dark:text-gray-300 mt-1 md:mt-2 mx-auto md:mx-0">
+              <p className="text-sm md:text-base text-kitsa-navy dark:text-border mt-1 md:mt-2 mx-auto md:mx-0">
                 Free your team from manual workloads and reclaim up to 6 weeks per trial with a smarter clinical trial recruitment software.
               </p>
             </div>
@@ -59,12 +59,12 @@ const ClinicalTrialSoftwareToReduceManualWorkPage = () => {
         </div>
       </section>
 
-      <section id="sub-topics-2-pain-points" className="py-8 bg-white">
+      <section id="sub-topics-2-pain-points" className="py-8 bg-card">
         <div className="mx-auto md:w-[90%] px-6">
           <div
             className="text-center mb-4 md:mb-8 mx-auto"
           >
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Manual processes are still the norm in many trial sites, but they come at a steep cost.
             </h2>
           </div>
@@ -80,9 +80,9 @@ const ClinicalTrialSoftwareToReduceManualWorkPage = () => {
                   }`}
               >
                 <div
-                  className={`border border-gray-200 rounded-2xl p-6 h-full flex transition-all duration-300 ease-in-out ${hoveredPainPointsCard === index
-                    ? "shadow-lg transform scale-105 bg-gray-50"
-                    : "bg-gray-50"
+                  className={`border border-border rounded-2xl p-6 h-full flex transition-all duration-300 ease-in-out ${hoveredPainPointsCard === index
+                    ? "shadow-lg transform scale-105 bg-background"
+                    : "bg-background"
                     }`}
                   style={{
                     transformOrigin: "50% 50% 0px",
@@ -97,7 +97,7 @@ const ClinicalTrialSoftwareToReduceManualWorkPage = () => {
                       className="object-contain w-22 h-22"
                     />
                   </div>
-                  <p className="text-lg text-gray-800 font-bold flex items-center">
+                  <p className="text-lg text-foreground font-bold flex items-center">
                     {item.description}
                   </p>
                 </div>

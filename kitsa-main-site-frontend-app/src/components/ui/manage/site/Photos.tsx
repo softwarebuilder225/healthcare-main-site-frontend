@@ -133,8 +133,8 @@ const Photos: React.FC<PhotosProps> = ({
   if (!sliderItems || sliderItems.length === 0) {
     return (
       <div className={`w-full h-[250px] relative ${className}`}>
-        <div className="w-full h-full bg-gray-100 rounded-lg flex items-center justify-center">
-          <p className="text-gray-500 text-sm">No photos or map available</p>
+        <div className="w-full h-full bg-muted rounded-lg flex items-center justify-center">
+          <p className="text-muted-foreground text-sm">No photos or map available</p>
         </div>
       </div>
     );
@@ -150,7 +150,7 @@ const Photos: React.FC<PhotosProps> = ({
       {onEdit && (
         <button
           onClick={onEdit}
-          className="absolute top-0 right-0 p-1 text-gray-400 hover:text-gray-600 transition-colors z-20 bg-white/80 rounded-md"
+          className="absolute top-0 right-0 p-1 text-muted-foreground hover:text-muted-foreground transition-colors z-20 bg-card/80 rounded-md"
           title="Edit photos"
         >
           <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
@@ -158,7 +158,7 @@ const Photos: React.FC<PhotosProps> = ({
       )}
 
       {/* Slider Container */}
-      <div className="relative w-full h-full rounded-lg overflow-hidden border border-gray-200">
+      <div className="relative w-full h-full rounded-lg overflow-hidden border border-border">
         {/* Slides */}
         <div className="relative w-full h-full">
           {sliderItems.map((item, index) => (
@@ -201,7 +201,7 @@ const Photos: React.FC<PhotosProps> = ({
             <button
               type="button"
               onClick={prevSlide}
-              className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 hover:opacity-100 transition-opacity duration-200 shadow-lg z-20"
+              className="absolute left-2 top-1/2 -translate-y-1/2 bg-card/80 hover:bg-card text-foreground rounded-full p-2 opacity-0 group-hover:opacity-100 hover:opacity-100 transition-opacity duration-200 shadow-lg z-20"
               aria-label="Previous slide"
             >
               <Icon icon="tabler:chevron-left" className="w-4 h-4" />
@@ -209,7 +209,7 @@ const Photos: React.FC<PhotosProps> = ({
             <button
               type="button"
               onClick={nextSlide}
-              className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 hover:opacity-100 transition-opacity duration-200 shadow-lg z-20"
+              className="absolute right-2 top-1/2 -translate-y-1/2 bg-card/80 hover:bg-card text-foreground rounded-full p-2 opacity-0 group-hover:opacity-100 hover:opacity-100 transition-opacity duration-200 shadow-lg z-20"
               aria-label="Next slide"
             >
               <Icon icon="tabler:chevron-right" className="w-4 h-4" />
@@ -226,8 +226,8 @@ const Photos: React.FC<PhotosProps> = ({
                 onClick={() => goToSlide(index)}
                 className={`w-2 h-2 rounded-full transition-all duration-200 ${
                   index === currentIndex
-                    ? "bg-white scale-125"
-                    : "bg-white/50 hover:bg-white/75"
+                    ? "bg-card scale-125"
+                    : "bg-card/50 hover:bg-card/75"
                 }`}
                 aria-label={`Go to slide ${index + 1}`}
               />

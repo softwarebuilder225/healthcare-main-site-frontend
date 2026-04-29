@@ -10,20 +10,20 @@ const SponsorHero = () => {
     <section className="main-section" id="pre-screening">
       <div className="container mx-auto px-4 flex flex-col items-center">
         <div className="text-center mb-4 w-full max-w-xl pt-14">
-          <h2 className="text-h2 font-bold text-website-100 dark:text-white hidden sm:block">
+          <h2 className="text-[40px] leading-[1.3] font-bold text-kitsa-navy dark:text-white hidden sm:block">
             Find the Best Sites, Reach New Patient Populations
           </h2>
-          <h3 className="text-28 font-semibold text-website-100 dark:text-white block sm:hidden">
+          <h3 className="text-[28px] leading-[1.3] font-semibold text-kitsa-navy dark:text-white block sm:hidden">
             Find the Best Sites, Reach New Patient Populations
           </h3>
         </div>
         <div className="text-center mb-8 w-full max-w-2xl">
-          <p className="text-body font-normal text-website-400 dark:text-gray/300 mx-auto max-w-4xl mt-4 hidden sm:block">
+          <p className="text-base font-normal text-muted-foreground dark:text-gray/300 mx-auto max-w-4xl mt-4 hidden sm:block">
             Empower rural and community healthcare providers for predictable
             trial success. Kitsa helps sponsors identify the perfect sites for
             their clinical trials.
           </p>
-          <p className="text-body-sm font-normal text-website-400 dark:text-gray/300 mx-auto max-w-2xl mt-4 block sm:hidden">
+          <p className="text-sm font-normal text-muted-foreground dark:text-gray/300 mx-auto max-w-2xl mt-4 block sm:hidden">
             Empower rural and community healthcare providers for predictable
             trial success. Kitsa helps sponsors identify the perfect sites for
             their clinical trials.

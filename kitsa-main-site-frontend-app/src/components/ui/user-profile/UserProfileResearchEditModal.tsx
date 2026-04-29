@@ -289,7 +289,7 @@ export default function UserProfileResearchEditModal({
       size="lg"
       disableBackdropClose={loading}
       disableEscapeClose={loading}
-      bodyClassName="p-6 bg-gray-100"
+      bodyClassName="p-6 bg-muted"
       footer={
         <div className="flex flex-row justify-end gap-3">
           <Button
@@ -326,7 +326,7 @@ export default function UserProfileResearchEditModal({
             return (
               <div
                 key={item.id}
-                className="rounded-xl border border-gray-200 bg-white p-5 relative space-y-4 shadow-sm"
+                className="rounded-xl border border-border bg-card p-5 relative space-y-4 shadow-sm"
               >
                 {/* Header */}
                 <div className="flex items-center justify-between -mb-1">
@@ -422,7 +422,7 @@ export default function UserProfileResearchEditModal({
         <button
           type="button"
           onClick={() => setItems((prev) => [...prev, emptyItem()])}
-          className="mt-4 flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-semibold transition-colors w-full justify-center border-2 border-dashed border-gray-300 rounded-xl py-2.5 bg-white hover:bg-gray-50"
+          className="mt-4 flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-semibold transition-colors w-full justify-center border-2 border-dashed border-border rounded-xl py-2.5 bg-card hover:bg-background"
         >
           <PlusOutlined style={{ fontSize: "14px" }} />
           Add publication

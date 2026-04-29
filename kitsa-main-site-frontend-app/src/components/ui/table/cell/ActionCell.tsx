@@ -4,7 +4,7 @@ interface ActionButton {
   icon: React.ReactNode;
   onClick: () => void;
   ariaLabel: string;
-  color?: string; // e.g., "text-red-500", "text-blue-500"
+  color?: string; // e.g., "text-red-500", "text-primary"
   disabled?: boolean;
   className?: string;
   title?: string;
@@ -39,7 +39,7 @@ const ActionCell: React.FC<ActionCellProps> = ({ buttons }) => (
           disabled={btn.disabled}
           title={btn?.title}
           className={`
-            p-1 rounded-full hover:bg-gray-100 transition
+            p-1 rounded-full hover:bg-muted transition
             focus:outline-none
             ${btn.color || ""}
             ${btn.className || ""}

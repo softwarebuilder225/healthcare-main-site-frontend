@@ -117,8 +117,8 @@ const ToolbarButton = ({
     title={title}
     className={`px-2 py-1.5 rounded text-sm font-medium transition-all duration-150
       ${isActive
-        ? "bg-blue-100 text-blue-700 border border-blue-200"
-        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+        ? "bg-primary/10 text-primary border border-primary/20"
+        : "text-muted-foreground hover:bg-muted hover:text-foreground"
       }
       ${disabled
         ? "opacity-50 cursor-not-allowed"
@@ -130,7 +130,7 @@ const ToolbarButton = ({
   </button>
 );
 
-const Separator = () => <div className="w-px h-6 bg-gray-300 mx-1" />;
+const Separator = () => <div className="w-px h-6 bg-muted-foreground/30 mx-1" />;
 
 // Add a tiny extension to support font-size via textStyle
 const FontSize = Extension.create({
@@ -215,7 +215,7 @@ export default function TiptapEditor({
       Link.configure({
         openOnClick: false,
         HTMLAttributes: {
-          class: "text-blue-600 underline cursor-pointer",
+          class: "text-primary underline cursor-pointer",
         },
       }),
       Image.configure({
@@ -401,7 +401,7 @@ export default function TiptapEditor({
 
 
   if (!editor) {
-    return <div className="animate-pulse bg-gray-200 h-96 rounded-lg" />;
+    return <div className="animate-pulse bg-muted h-96 rounded-lg" />;
   }
 
   const currentFontSize =
@@ -482,13 +482,13 @@ export default function TiptapEditor({
             <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">
               {headerIcon || "📝"}
             </div>
-            <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
+            <h3 className="text-lg font-semibold text-foreground">{title}</h3>
           </div>
         </div>
       )}
 
       {!readOnly && !removeToolbars && (
-        <div className="flex items-center flex-wrap gap-1 p-3 bg-gray-50 border-b border-gray-200">
+        <div className="flex items-center flex-wrap gap-1 p-3 bg-background border-b border-border">
           <ToolbarButton
             onClick={() => editor.chain().focus().undo().run()}
             disabled={!editor.can().undo()}
@@ -534,7 +534,7 @@ export default function TiptapEditor({
               value={currentFontSize}
               onChange={(e) => setFontSize(e.target.value)}
               disabled={readOnly}
-              className="h-8 px-2 rounded border border-gray-300 text-sm bg-white hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="h-8 px-2 rounded border border-border text-sm bg-card hover:border-foreground/30 focus:outline-none focus:ring-2 focus:ring-blue-200"
             >
               <option value="">Default</option>
               <option value="12px">12px</option>
@@ -674,7 +674,7 @@ export default function TiptapEditor({
         </div>
       )}
 
-      <div className="bg-white border border-gray-200 shadow-lg overflow-hidden relative rounded-b-lg">
+      <div className="bg-card border border-border shadow-lg overflow-hidden relative rounded-b-lg">
         <EditorContent editor={editor} className="tiptap-editor" />
       </div>
     </div>

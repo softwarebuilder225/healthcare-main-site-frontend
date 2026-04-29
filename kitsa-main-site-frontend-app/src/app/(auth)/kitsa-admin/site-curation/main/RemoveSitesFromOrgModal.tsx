@@ -142,18 +142,18 @@ export const RemoveSitesFromOrgModal = ({
           </div>
         )}
 
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           You are about to remove selected sites from an organization for{getSiteDisplayText()}.
         </p>
 
         {/* Available Orgs */}
         <div className="mb-6">
-          <h4 className="font-medium text-gray-900 mb-3">
+          <h4 className="font-medium text-foreground mb-3">
             Available Organizations ({availableOrgs.length})
           </h4>
-          <div className="bg-gray-50 p-4 rounded-lg min-h-[64px]">
+          <div className="bg-background p-4 rounded-lg min-h-[64px]">
             {availableOrgs.length === 0 ? (
-              <p className="text-gray-500 text-sm">No available organizations</p>
+              <p className="text-muted-foreground text-sm">No available organizations</p>
             ) : (
               <ChipItems
                 items={availableOrgs.map((o) => o.org_name)}
@@ -168,12 +168,12 @@ export const RemoveSitesFromOrgModal = ({
 
         {/* Removed Organization */}
         <div className="mb-2">
-          <h4 className="font-medium text-gray-900 mb-3">
+          <h4 className="font-medium text-foreground mb-3">
             Removed Organization ({removedOrg ? 1 : 0})
           </h4>
-          <div className="bg-gray-50 p-4 rounded-lg min-h-[64px]">
+          <div className="bg-background p-4 rounded-lg min-h-[64px]">
             {!removedOrg ? (
-              <p className="text-gray-500 text-sm">No organization selected</p>
+              <p className="text-muted-foreground text-sm">No organization selected</p>
             ) : (
               <ChipItems
                 items={[removedOrg.org_name]}

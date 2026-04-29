@@ -2,6 +2,8 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { InlineMessage } from "@/components/ui/InlineMessage";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
 import Spin from "@/components/ui/Spin";
 import UserManagementSection from "./org-users";
 import OrganizationManagementSection from "./org-settings";
@@ -152,7 +154,9 @@ export default function UserManagementPage() {
   }, [pageNotification]);
 
   return (
-    <div className="px-2 py-1 flex-1 font-roboto">
+    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={[{ title: "Manage Organizations", to: "/kitsa-admin/manage-orgs-users/manage-orgs" }, { title: organizationData?.name || String(orgId) }]} />
+      <PageHeader label="Admin" title={organizationData?.name || String(orgId)} />
       {pageNotification && (
         <InlineMessage
           type={pageNotification.type}

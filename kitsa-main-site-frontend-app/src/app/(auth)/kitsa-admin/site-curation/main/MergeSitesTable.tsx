@@ -125,14 +125,14 @@ export default function MergeSitesTable({
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-      <table className="min-w-full divide-y divide-gray-200">
+    <div className="bg-card border border-border rounded-lg overflow-hidden">
+      <table className="min-w-full divide-y divide-border">
         <thead>
-          <tr className="bg-[#f5f5f5]">
+          <tr className="bg-muted">
             {columns.map((col) => (
               <th
                 key={col.accessor}
-                className="px-4 py-3 text-left text-sm text-[#262626] font-bold select-none"
+                className="px-4 py-3 text-left text-sm text-foreground font-bold select-none"
                 style={col.width ? { width: col.width } : undefined}
               >
                 {col.label}
@@ -144,7 +144,7 @@ export default function MergeSitesTable({
           {sortedSites.map((site) => (
             <tr
               key={site.site_id}
-              className="hover:bg-gray-50 border-b border-[#E0E0E0] cursor-pointer"
+              className="hover:bg-background border-b border-border cursor-pointer"
               onClick={() => onSiteSelect(site.site_id)}
             >
               <td className="px-4 py-3">
@@ -153,31 +153,31 @@ export default function MergeSitesTable({
                   name="merge-target-site"
                   checked={selectedSiteId === site.site_id}
                   onChange={() => onSiteSelect(site.site_id)}
-                  className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 focus:ring-2"
+                  className="w-4 h-4 text-primary bg-muted border-border focus:ring-ring focus:ring-2"
                 />
               </td>
-              <td className="px-4 py-3 border-b border-[#E0E0E0]">
+              <td className="px-4 py-3 border-b border-border">
                 {site.site_id}
               </td>
-              <td className="px-4 py-3 border-b border-[#E0E0E0]">
+              <td className="px-4 py-3 border-b border-border">
                 {site.kitsa_id}
               </td>
-              <td className="px-4 py-3 border-b border-[#E0E0E0]">
+              <td className="px-4 py-3 border-b border-border">
                 {site.site_name}
               </td>
-              <td className="px-4 py-3 border-b border-[#E0E0E0]">
+              <td className="px-4 py-3 border-b border-border">
                 {renderLocation(site)}
               </td>
-              <td className="px-4 py-3 border-b border-[#E0E0E0]">
+              <td className="px-4 py-3 border-b border-border">
                 {renderCoordinates(site)}
               </td>
-              <td className="px-4 py-3 border-b border-[#E0E0E0]">
+              <td className="px-4 py-3 border-b border-border">
                 {renderVerifiedStatus(site)}
               </td>
-              <td className="px-4 py-3 border-b border-[#E0E0E0]">
+              <td className="px-4 py-3 border-b border-border">
                 {renderParent(site)}
               </td>
-              <td className="px-4 py-3 border-b border-[#E0E0E0]">
+              <td className="px-4 py-3 border-b border-border">
                 {renderActionType(site)}
               </td>
             </tr>

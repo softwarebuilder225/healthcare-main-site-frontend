@@ -216,7 +216,7 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
         {helperText && (
           <p
             className={`mt-1 text-sm ${
-              error ? "text-red-600" : "text-gray-500"
+              error ? "text-red-600" : "text-muted-foreground"
             }`}
           >
             {helperText}

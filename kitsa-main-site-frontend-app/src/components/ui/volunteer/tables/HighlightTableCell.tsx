@@ -11,10 +11,10 @@ const HighlightTableCell: React.FC<HighlightTableCellProps> = ({
   searchText,
 }) => {
   // Display em dash for empty strings
-  if (text === "") return <span className="text-gray-400">—</span>;
+  if (text === "") return <span className="text-muted-foreground">—</span>;
 
   return (
-    <div className="w-full p-2 text-sm text-gray-900 bg-transparent">
+    <div className="w-full p-2 text-sm text-foreground bg-transparent">
       <HighlightWithinTextarea
         highlight={searchText || null}
         value={text}

@@ -126,7 +126,7 @@ const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
         <form id={formId} onSubmit={handleSubmit}>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 Organization *
               </label>
 
@@ -153,7 +153,7 @@ const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 Trial ID *
               </label>
               <input
@@ -164,12 +164,12 @@ const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
                   setFormData({ ...formData, trial_id: e.target.value })
                 }
                 placeholder="e.g., NCT12345678"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 Version Name *
               </label>
               <input
@@ -180,12 +180,12 @@ const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
                   setFormData({ ...formData, version_name: e.target.value })
                 }
                 placeholder="e.g., v1.0, Initial, Q1-2025"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 Status *
               </label>
               <select
@@ -199,7 +199,7 @@ const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
                       | "archived",
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 <option value="in_progress">In Progress</option>
                 <option value="completed">Completed</option>

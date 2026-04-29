@@ -440,7 +440,7 @@ export default function PipelineDefinitionModal({
     const messageClasses = {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
+      info: "bg-primary/5 border-primary/20 text-kitsa-navy",
       "": "", // Add empty string case
     };
 
@@ -452,7 +452,7 @@ export default function PipelineDefinitionModal({
         <button
           type="button"
           onClick={clearMessage}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
+          className="absolute top-3 right-3 text-current hover:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
           aria-label="Close message"
         >
           <CloseOutlined className="text-sm" />
@@ -519,13 +519,13 @@ export default function PipelineDefinitionModal({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Pipeline Information */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+              <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
                 Pipeline Information
               </h3>
 
               {mode === "add" && (
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                  <label className="block text-sm font-medium text-foreground mb-2">
                     Pipeline Template
                   </label>
                   <Autocomplete
@@ -537,7 +537,7 @@ export default function PipelineDefinitionModal({
                     menuPortalTarget={typeof document !== "undefined" ? document.body : null}
                     menuPosition="fixed"
                   />
-                  <div className="text-xs text-gray-500 mt-1">
+                  <div className="text-xs text-muted-foreground mt-1">
                     Selecting a template will populate the form with predefined
                     values
                   </div>
@@ -615,10 +615,10 @@ export default function PipelineDefinitionModal({
 
           {parameters.length > 0 && (
             <div className="mt-6">
-              <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+              <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
                 Parameters
                 {mode === "edit" && (
-                  <span className="block text-sm font-normal text-gray-500 mt-1">
+                  <span className="block text-sm font-normal text-muted-foreground mt-1">
                     Please edit the parameters in parameter settings
                   </span>
                 )}
@@ -650,9 +650,9 @@ export default function PipelineDefinitionModal({
           )}
 
           <div className="mt-6">
-            <div className="flex items-center justify-between border-b border-gray-200 pb-3 mb-4">
-              <h3 className="text-lg font-bold text-gray-900">Stage definitions</h3>
-              <div className="text-sm text-gray-500">
+            <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
+              <h3 className="text-lg font-bold text-foreground">Stage definitions</h3>
+              <div className="text-sm text-muted-foreground">
                 {stages.length} stage{stages.length !== 1 ? "s" : ""}
               </div>
             </div>

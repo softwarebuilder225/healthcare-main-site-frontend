@@ -238,13 +238,13 @@ export default function AddNewAppModal({
         <div className="flex items-center justify-between w-full">
           <h2
             id="add-app-modal-title"
-            className="text-xl font-semibold text-gray-900"
+            className="text-xl font-semibold text-foreground"
           >
             Add New App
           </h2>
           <button
             onClick={handleCancel}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100"
+            className="text-muted-foreground hover:text-muted-foreground transition-colors p-1 rounded-md hover:bg-muted"
             disabled={loading}
             aria-label="Close modal"
             type="button"
@@ -324,7 +324,7 @@ export default function AddNewAppModal({
 
             {/* Category */}
             <div>
-              <label className="block text-sm text-link-100 mb-2">
+              <label className="block text-sm text-muted-foreground mb-2">
                 Category
               </label>
               <CreatableAutocomplete
@@ -349,7 +349,7 @@ export default function AddNewAppModal({
 
             {/* Type */}
             <div>
-              <label className="block text-sm text-link-100 mb-2">Type</label>
+              <label className="block text-sm text-muted-foreground mb-2">Type</label>
               <CreatableAutocomplete
                 isMulti
                 options={[]}
@@ -466,9 +466,9 @@ export default function AddNewAppModal({
                 <input
                   type="checkbox"
                   {...register("is_featured")}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  className="h-4 w-4 text-primary focus:ring-ring border-border rounded"
                 />
-                <label className="ml-2 block text-sm text-gray-900">
+                <label className="ml-2 block text-sm text-foreground">
                   Featured
                 </label>
               </div>
@@ -477,18 +477,18 @@ export default function AddNewAppModal({
                 <input
                   type="checkbox"
                   {...register("is_active")}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  className="h-4 w-4 text-primary focus:ring-ring border-border rounded"
                 />
-                <label className="ml-2 block text-sm text-gray-900">Active</label>
+                <label className="ml-2 block text-sm text-foreground">Active</label>
               </div>
 
               <div className="flex items-center">
                 <input
                   type="checkbox"
                   {...register("is_verified")}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  className="h-4 w-4 text-primary focus:ring-ring border-border rounded"
                 />
-                <label className="ml-2 block text-sm text-gray-900">
+                <label className="ml-2 block text-sm text-foreground">
                   Verified
                 </label>
               </div>

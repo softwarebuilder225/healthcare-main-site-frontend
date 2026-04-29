@@ -17,12 +17,12 @@ const NotFound = () => {
   }, [router]);
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen bg-gray-50">
+    <div className="flex flex-col items-center justify-center h-screen bg-background">
       {/* Use the same loading spinner as in saved-sites */}
-      <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent mb-4"></div>
+      <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mb-4"></div>
 
-      <h2 className="text-xl font-medium text-gray-700 mb-2">Redirecting...</h2>
-      <p className="text-sm text-gray-500">Taking you to the sites</p>
+      <h2 className="text-xl font-medium text-foreground mb-2">Redirecting...</h2>
+      <p className="text-sm text-muted-foreground">Taking you to the sites</p>
     </div>
   );
 };

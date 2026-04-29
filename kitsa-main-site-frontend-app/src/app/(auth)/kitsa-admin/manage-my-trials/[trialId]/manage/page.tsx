@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
 import { TabPanel, a11yProps } from "@/components/ui/TabPanel";
 import { adminGetTrialDetail } from "@/app/api/kitsa-admin/manage/my-trials";
 import { showErrorToast } from "@/components/ui/Toast";
@@ -60,23 +61,18 @@ export default function ManageMyTrialTabsPage() {
     { title: trialDetails?.trial_id ?? (trialId ? String(trialId) : "") },
   ];
   return (
-    <div className="flex-1 min-h-0">
-      <div className="flex items-start justify-between gap-4">
-        <Breadcrumbs
-          links={breadcrumbLinks}
-          heading={breadcrumbTitle || undefined}
-          subheading={"KScribe Design Studio"}
-        />
-      </div>
+    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader label="Admin" title={breadcrumbTitle || String(trialId)} />
       <div className="mb-4 flex items-center justify-between gap-4">
-        <nav className="inline-flex max-w-full overflow-x-auto rounded-lg bg-gray-100 p-1">
+        <nav className="inline-flex max-w-full overflow-x-auto rounded-lg bg-muted p-1">
           {tabs.map((tab) => (
             <button
               key={tab.index}
               onClick={() => handleTabChange(tab.index)}
               className={`whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium transition-colors duration-200 ${value === tab.index
-                ? "bg-white text-gray-900 shadow-sm border border-gray-200"
-                : "text-gray-700 hover:text-gray-900"
+                ? "bg-card text-foreground shadow-sm border border-border"
+                : "text-foreground hover:text-foreground"
                 }`}
               {...a11yProps(tab.index)}
               type="button"

@@ -222,7 +222,7 @@ export default function TeamsTab({
         ) : (
           <>
             {filteredTeams.length === 0 && !creatingTeam && (
-              <div className="py-6 text-center text-sm text-gray-400">
+              <div className="py-6 text-center text-sm text-muted-foreground">
                 {teams.length === 0
                   ? "No teams yet"
                   : "No teams match your search"}
@@ -233,8 +233,8 @@ export default function TeamsTab({
               <div key={team.id} className="flex flex-col gap-2">
                 <div
                   className={`flex items-center gap-3 rounded-xl border px-3 py-2 transition ${selectedTeamId === team.id
-                    ? "border-blue-200 bg-blue-50"
-                    : "border-transparent hover:bg-gray-50"
+                    ? "border-primary/20 bg-primary/5"
+                    : "border-transparent hover:bg-background"
                     }`}
                 >
                   {editingTeamId === team.id ? (
@@ -262,10 +262,10 @@ export default function TeamsTab({
                         <TeamOutlined />
                       </div>
                       <div>
-                        <div className="text-sm font-semibold text-gray-900">
+                        <div className="text-sm font-semibold text-foreground">
                           {team.name}
                         </div>
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-muted-foreground">
                           {team.members.length} member
                           {team.members.length !== 1 ? "s" : ""}
                         </div>
@@ -301,9 +301,9 @@ export default function TeamsTab({
                       <button
                         type="button"
                         onClick={() => startEditingTeam(team)}
-                        className="flex h-6 w-6 items-center justify-center rounded-full border border-blue-300 text-gray-400 hover:border-blue-600 hover:text-blue-600"
+                        className="flex h-6 w-6 items-center justify-center rounded-full border border-primary/30 text-muted-foreground hover:border-primary hover:text-primary"
                       >
-                        <EditOutlined className="text-[10px] text-blue-600" />
+                        <EditOutlined className="text-[10px] text-primary" />
                       </button>
                       <button
                         type="button"
@@ -317,7 +317,7 @@ export default function TeamsTab({
                 </div>
 
                 {expandedTeamId === team.id && (
-                  <div className="ml-3 border-l border-gray-200 pl-4">
+                  <div className="ml-3 border-l border-border pl-4">
                     {team.members.map((member) => {
                       const memberKey = `${member.user_id}:${member.org_id}`;
                       const isRemoving = removingMemberId === memberKey;
@@ -336,15 +336,15 @@ export default function TeamsTab({
                               size="sm"
                             />
                             <div>
-                              <div className="text-xs font-medium text-gray-700">
+                              <div className="text-xs font-medium text-foreground">
                                 {member.name ||
                                   member.full_name ||
                                   `User ${member.user_id}`}
                                 {member.email ? (
-                                  <span className="text-[10px] font-normal text-gray-400">{` (${member.email})`}</span>
+                                  <span className="text-[10px] font-normal text-muted-foreground">{` (${member.email})`}</span>
                                 ) : null}
                               </div>
-                              <div className="text-[10px] text-gray-400">
+                              <div className="text-[10px] text-muted-foreground">
                                 {member.org_name || `Org ${member.org_id}`}
                               </div>
                             </div>
@@ -368,13 +368,13 @@ export default function TeamsTab({
                     <button
                       type="button"
                       onClick={() => setShowAddMembers((prev) => !prev)}
-                      className="mt-2 inline-flex items-center text-xs font-medium text-blue-600"
+                      className="mt-2 inline-flex items-center text-xs font-medium text-primary"
                     >
                       <PlusOutlined className="px-2" />Add Member
                     </button>
 
                     {showAddMembers && (
-                      <div className="mt-2 space-y-2 rounded-lg bg-gray-50 px-3 py-2">
+                      <div className="mt-2 space-y-2 rounded-lg bg-background px-3 py-2">
                         <TextField
                           placeholder="Search users..."
                           value={addMemberSearch}
@@ -402,7 +402,7 @@ export default function TeamsTab({
                               );
                               if (availableUsers.length === 0) {
                                 return (
-                                  <p className="text-xs text-gray-400">
+                                  <p className="text-xs text-muted-foreground">
                                     No users available
                                   </p>
                                 );
@@ -418,22 +418,22 @@ export default function TeamsTab({
                                         type="button"
                                         disabled={isAdding}
                                         onClick={() => onAddMember(user as ApiUser)}
-                                        className="flex items-center gap-2 text-xs text-gray-700 disabled:opacity-40 w-full"
+                                        className="flex items-center gap-2 text-xs text-foreground disabled:opacity-40 w-full"
                                       >
                                         {isAdding ? (
                                           <LoadingOutlined className="text-[8px]" />
                                         ) : (
-                                          <PlusOutlined className="text-[8px] text-blue-700" />
+                                          <PlusOutlined className="text-[8px] text-primary" />
                                         )}
                                         <div className="text-left">
-                                          <div className="text-xs font-medium text-gray-700">
+                                          <div className="text-xs font-medium text-foreground">
                                             {user.name ||
                                               user.full_name ||
                                               `User ${user.user_id}`} {user.email ? (
-                                                <span className="text-gray-400">{`(${user.email})`}</span>
+                                                <span className="text-muted-foreground">{`(${user.email})`}</span>
                                               ) : null}
                                             {user.org_name ? (
-                                              <span className="text-gray-400">{` • ${user.org_name}`}</span>
+                                              <span className="text-muted-foreground">{` • ${user.org_name}`}</span>
                                             ) : null}
                                           </div>
                                         </div>
@@ -461,7 +461,7 @@ export default function TeamsTab({
               <button
                 type="button"
                 onClick={() => setCreatingTeam(true)}
-                className="inline-flex items-center gap-2 text-sm font-medium text-blue-600"
+                className="inline-flex items-center gap-2 text-sm font-medium text-primary"
               >
                 <PlusOutlined /> Create New Team
               </button>
@@ -496,7 +496,7 @@ export default function TeamsTab({
                       setCreatingTeam(false);
                       setNewTeamName("");
                     }}
-                    className="text-gray-400 hover:text-gray-600"
+                    className="text-muted-foreground hover:text-muted-foreground"
                   >
                     <CloseOutlined />
                   </button>

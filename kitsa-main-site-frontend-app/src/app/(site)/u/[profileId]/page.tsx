@@ -134,20 +134,20 @@ export default function UserProfilePage({
   if (isPrivate) {
     return (
       <div className="w-full flex items-center justify-center py-20 px-4">
-        <div className="w-full max-w-md bg-white border border-gray-200 rounded-2xl shadow-md flex flex-col items-center gap-4 px-8 py-12 text-center">
-          <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
-            <Icon icon="tabler:lock" className="w-8 h-8 text-gray-400" />
+        <div className="w-full max-w-md bg-card border border-border rounded-2xl shadow-md flex flex-col items-center gap-4 px-8 py-12 text-center">
+          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+            <Icon icon="tabler:lock" className="w-8 h-8 text-muted-foreground" />
           </div>
           <div>
-            <h2 className="text-xl font-semibold text-gray-800 mb-1">Private Profile</h2>
-            <p className="text-sm text-gray-500 leading-relaxed">
+            <h2 className="text-xl font-semibold text-foreground mb-1">Private Profile</h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
               This profile is private or is not publicly accessible.
             </p>
           </div>
-          <div className="w-full border-t border-gray-100 pt-4">
+          <div className="w-full border-t border-border pt-4">
             <button
               onClick={() => router.back()}
-              className="inline-flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+              className="inline-flex items-center gap-2 text-sm text-primary hover:text-primary hover:underline transition-colors"
             >
               <Icon icon="tabler:arrow-left" className="w-4 h-4" />
               Go back

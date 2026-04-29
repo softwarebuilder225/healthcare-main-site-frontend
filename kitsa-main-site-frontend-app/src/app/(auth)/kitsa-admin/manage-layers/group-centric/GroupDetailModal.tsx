@@ -24,7 +24,7 @@ const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
 
   const getVisibilityColor = (isPublic: boolean) => {
     return isPublic
-      ? "bg-blue-100 text-blue-800"
+      ? "bg-primary/10 text-kitsa-navy"
       : "bg-yellow-100 text-yellow-800";
   };
 
@@ -49,7 +49,7 @@ const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
     >
       <div className="space-y-4">
         <div className="flex items-center gap-2 mb-2">
-          <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+          <span className="px-3 py-1 bg-primary/10 text-kitsa-navy rounded-full text-sm font-medium">
             {layersCount} {layersCount === 1 ? "Layer" : "Layers"}
           </span>
         </div>
@@ -57,12 +57,12 @@ const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
         {group?.layers && group.layers.length > 0 ? (
           <div className="space-y-4">
             {group.layers.map((layer: any) => (
-              <div key={layer.id} className="border border-gray-200 rounded-lg p-4">
+              <div key={layer.id} className="border border-border rounded-lg p-4">
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex-1">
-                    <h5 className="font-medium text-gray-900">{layer.name}</h5>
-                    <p className="text-sm text-gray-600">ID: {layer.id}</p>
-                    <p className="text-sm text-gray-600">Table: {layer.layer_table_name}</p>
+                    <h5 className="font-medium text-foreground">{layer.name}</h5>
+                    <p className="text-sm text-muted-foreground">ID: {layer.id}</p>
+                    <p className="text-sm text-muted-foreground">Table: {layer.layer_table_name}</p>
                   </div>
                   <div className="flex gap-2">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(layer.is_active)}`}>
@@ -77,38 +77,38 @@ const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
                   {layer.l1_name && (
                     <div>
-                      <label className="block text-xs font-medium text-gray-600">
+                      <label className="block text-xs font-medium text-muted-foreground">
                         {layer.l1_name}
                       </label>
-                      <p className="text-sm text-gray-900">{layer.l1_v_label || layer.l1_v_value}</p>
+                      <p className="text-sm text-foreground">{layer.l1_v_label || layer.l1_v_value}</p>
                     </div>
                   )}
                   {layer.l2_name && (
                     <div>
-                      <label className="block text-xs font-medium text-gray-600">
+                      <label className="block text-xs font-medium text-muted-foreground">
                         {layer.l2_name}
                       </label>
-                      <p className="text-sm text-gray-900">{layer.l2_v_label || layer.l2_v_value}</p>
+                      <p className="text-sm text-foreground">{layer.l2_v_label || layer.l2_v_value}</p>
                     </div>
                   )}
                   {layer.l3_name && (
                     <div>
-                      <label className="block text-xs font-medium text-gray-600">
+                      <label className="block text-xs font-medium text-muted-foreground">
                         {layer.l3_name}
                       </label>
-                      <p className="text-sm text-gray-900">{layer.l3_v_label || layer.l3_v_value}</p>
+                      <p className="text-sm text-foreground">{layer.l3_v_label || layer.l3_v_value}</p>
                     </div>
                   )}
                 </div>
 
                 {layer.map_properties && layer.map_properties.length > 0 && (
                   <div className="mt-3">
-                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                    <label className="block text-xs font-medium text-muted-foreground mb-1">
                       Map Properties
                     </label>
                     <div className="flex flex-wrap gap-1">
                       {layer.map_properties.map((prop: string, index: number) => (
-                        <span key={index} className="px-2 py-1 bg-blue-50 text-blue-700 rounded text-xs">
+                        <span key={index} className="px-2 py-1 bg-primary/5 text-primary rounded text-xs">
                           {prop}
                         </span>
                       ))}
@@ -119,7 +119,7 @@ const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
             ))}
           </div>
         ) : (
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-muted-foreground">
             No layers found for this group.
           </div>
         )}

@@ -9,12 +9,12 @@ const PreScreeningPatientRecruitment = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-0 sm:gap-8">
           {/* Left side content - visible on medium and large screens */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">
-            <h3 className="text-h3 font-semibold text-[#030405] dark:text-white leading-tight lg:leading-tight">
+            <h3 className="text-[32px] leading-[1.3] font-semibold text-foreground dark:text-white leading-tight lg:leading-tight">
               Transform{" "}
               <span className="text-[#0057c2]">Patient Recruitment</span> with
               Precision and Speed
             </h3>
-            <p className="text-body font-normal text-[#525866] dark:text-gray-300 mb-10 mt-4">
+            <p className="text-base font-normal text-[#525866] dark:text-border mb-10 mt-4">
               Streamline your clinical trial recruitment with Kitsa's AI-powered
               pre-screening, ensuring you find eligible patients faster and more
               accurately.
@@ -26,12 +26,12 @@ const PreScreeningPatientRecruitment = () => {
 
           {/* Same content for small screens only - at the top */}
           <div className="flex flex-col justify-center p-6 sm:hidden">
-            <h4 className="text-h4 font-semibold text-[#030405] dark:text-white text-center leading-tight">
+            <h4 className="text-2xl leading-[1.4] font-semibold text-foreground dark:text-white text-center leading-tight">
               Transform{" "}
               <span className="text-[#0057c2]">Patient Recruitment</span> with
               Precision and Speed
             </h4>
-            <p className="text-body-sm font-normal text-[#525866] dark:text-white mb-0 md:mb-10 mt-4 text-center">
+            <p className="text-sm font-normal text-[#525866] dark:text-white mb-0 md:mb-10 mt-4 text-center">
               Streamline your clinical trial recruitment with Kitsa's AI-powered
               pre-screening, ensuring you find eligible patients faster and more
               accurately.
@@ -62,10 +62,10 @@ const PreScreeningPatientRecruitment = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-body-lg font-bold text-[#2b303b]">
+                <h3 className="text-lg font-bold text-[#2b303b]">
                   No Overlooked Patients
                 </h3>
-                <p className="text-body-sm text-[#525866] dark:text-gray-300 mt-1">
+                <p className="text-sm text-[#525866] dark:text-border mt-1">
                   Identify all eligible patients with AI-driven accuracy,
                   ensuring no one is missed
                 </p>
@@ -82,10 +82,10 @@ const PreScreeningPatientRecruitment = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-body-lg font-bold text-[#2b303b]">
+                <h3 className="text-lg font-bold text-[#2b303b]">
                   Accelerated Success
                 </h3>
-                <p className="text-body-sm text-[#525866] dark:text-gray-300 mt-1">
+                <p className="text-sm text-[#525866] dark:text-border mt-1">
                   Start trials sooner with pre-qualified patients ready for
                   enrollment on day zero
                 </p>
@@ -102,10 +102,10 @@ const PreScreeningPatientRecruitment = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-body-lg font-bold text-[#2b303b]">
+                <h3 className="text-lg font-bold text-[#2b303b]">
                   Reduced Workload
                 </h3>
-                <p className="text-body-sm text-[#525866] dark:text-gray-300 mt-1">
+                <p className="text-sm text-[#525866] dark:text-border mt-1">
                   Streamline patient recruitment workflows & allow teams to
                   focus on critical trial activities
                 </p>
@@ -122,10 +122,10 @@ const PreScreeningPatientRecruitment = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-body-lg font-bold text-[#2b303b]">
+                <h3 className="text-lg font-bold text-[#2b303b]">
                   Improved Inclusion
                 </h3>
-                <p className="text-body-sm text-[#525866] dark:text-gray-300 mt-1">
+                <p className="text-sm text-[#525866] dark:text-border mt-1">
                   Enhance trial diversity by identifying & including
                   underrepresented patient populations
                 </p>
@@ -157,7 +157,7 @@ const PreScreeningPatientRecruitment = () => {
               <h3 className="text-base font-medium text-[#2b303b] dark:text-white mb-1">
                 No Overlooked Patients
               </h3>
-              <p className="text-xs text-[#525866] dark:text-gray-300">
+              <p className="text-xs text-[#525866] dark:text-border">
                 Identify all eligible patients with AI-driven accuracy, ensuring
                 no one is missed
               </p>
@@ -185,7 +185,7 @@ const PreScreeningPatientRecruitment = () => {
               <h3 className="text-base font-medium text-[#2b303b] dark:text-white mb-1">
                 Accelerated Success
               </h3>
-              <p className="text-xs text-[#525866] dark:text-gray-300">
+              <p className="text-xs text-[#525866] dark:text-border">
                 Start trials sooner with pre-qualified patients ready for
                 enrollment on day zero
               </p>
@@ -213,7 +213,7 @@ const PreScreeningPatientRecruitment = () => {
               <h3 className="text-base font-medium text-[#2b303b] dark:text-white mb-1">
                 Reduced Workload
               </h3>
-              <p className="text-xs text-[#525866] dark:text-gray-300">
+              <p className="text-xs text-[#525866] dark:text-border">
                 Streamline patient recruitment workflows & allow teams to focus
                 on critical trial activities
               </p>
@@ -241,7 +241,7 @@ const PreScreeningPatientRecruitment = () => {
               <h3 className="text-base font-medium text-[#2b303b] dark:text-white mb-1">
                 Improved Inclusion
               </h3>
-              <p className="text-xs text-[#525866] dark:text-gray-300">
+              <p className="text-xs text-[#525866] dark:text-border">
                 Enhance trial diversity by identifying & including
                 underrepresented patient populations
               </p>

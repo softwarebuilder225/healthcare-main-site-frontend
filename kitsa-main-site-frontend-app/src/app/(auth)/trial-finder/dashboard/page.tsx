@@ -3,6 +3,8 @@ import React from "react";
 import TrialFinderCommon, {
   TrialFinderCommonProps,
 } from "@/components/ui/trial-finder/CommonComponent";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
 import { FilterField } from "@/types";
 
 export default function TrialFinderDashboardPage() {
@@ -219,15 +221,19 @@ export default function TrialFinderDashboardPage() {
   ];
 
   return (
-    <TrialFinderCommon
-      filtersStorageKey={FILTERS_STORAGE_KEY}
-      defaultFilters={defaultFilters}
-      module="trial_finder_dashboard"
-      showBreadcrumbs={true}
-      breadcrumbLinks={breadcrumbLinks}
-      showCharts={true}
-      showSelectableRows={false}
-      buildPayload={buildPayload}
-    />
+    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader label="Trial Finder" title="Dashboard" />
+      <TrialFinderCommon
+        filtersStorageKey={FILTERS_STORAGE_KEY}
+        defaultFilters={defaultFilters}
+        module="trial_finder_dashboard"
+        showBreadcrumbs={false}
+        showCharts={true}
+        showSelectableRows={false}
+        containerClassName=""
+        buildPayload={buildPayload}
+      />
+    </div>
   );
 }

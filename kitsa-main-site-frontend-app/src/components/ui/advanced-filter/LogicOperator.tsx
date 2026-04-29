@@ -27,8 +27,8 @@ const LogicOperator: React.FC<LogicOperatorProps> = ({
         onClick={() => handleChange("AND")}
         className={`px-3 py-1 rounded-lg text-sm font-medium transition-all duration-200 ${
           value === "AND"
-            ? "bg-blue-50 text-blue-600 border border-blue-200"
-            : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+            ? "bg-primary/5 text-primary border border-primary/20"
+            : "bg-card text-foreground border border-border hover:bg-background"
         }`}
         aria-label="AND"
       >
@@ -39,8 +39,8 @@ const LogicOperator: React.FC<LogicOperatorProps> = ({
         onClick={() => handleChange("OR")}
         className={`px-3 py-1 rounded-lg text-sm font-medium transition-all duration-200 ${
           value === "OR"
-            ? "bg-blue-50 text-blue-600 border border-blue-200"
-            : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+            ? "bg-primary/5 text-primary border border-primary/20"
+            : "bg-card text-foreground border border-border hover:bg-background"
         }`}
         aria-label="OR"
       >

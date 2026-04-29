@@ -53,7 +53,7 @@ function SortableRow({
         transition,
         background: isDragging ? "#e0e7ff" : undefined,
       }}
-      className="hover:bg-gray-50"
+      className="hover:bg-background"
       {...attributes}
     >
       <td {...listeners} className="cursor-grab px-2">
@@ -67,7 +67,7 @@ function SortableRow({
         <ActionCell
           buttons={[
             {
-              icon: <EditOutlined className="text-blue-500" />,
+              icon: <EditOutlined className="text-primary" />,
               onClick: () => onEdit(stage),
               ariaLabel: "edit-pipeline-definition",
             },
@@ -110,9 +110,9 @@ export default function DraggableStagesTable({
         items={stages.map((s) => s.stage_id)}
         strategy={verticalListSortingStrategy}
       >
-        <table className="min-w-full divide-y divide-gray-200 rounded-[16px] border border-[#F6F6F6] bg-white">
+        <table className="min-w-full divide-y divide-border rounded-[16px] border border-[#F6F6F6] bg-card">
           <thead>
-            <tr className="bg-[#F6F6F6]">
+            <tr className="bg-muted">
               <th className="w-8"></th>
               <th className="px-4 py-2 text-left text-sm font-bold">ID</th>
               <th className="px-4 py-2 text-left text-sm font-bold">Name</th>

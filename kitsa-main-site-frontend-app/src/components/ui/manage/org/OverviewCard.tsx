@@ -111,7 +111,7 @@ const CustomSlider: React.FC<{
           <button
             type="button"
             onClick={prevSlide}
-            className="inline-flex items-center justify-center border border-gray-200 text-gray-900 shadow-sm absolute rounded-full top-1/2 -translate-y-1/2 left-2 h-8 w-8 bg-white/80 hover:bg-white z-20 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3395FF]"
+            className="inline-flex items-center justify-center border border-border text-foreground shadow-sm absolute rounded-full top-1/2 -translate-y-1/2 left-2 h-8 w-8 bg-card/80 hover:bg-card z-20 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3395FF]"
             aria-label="Previous slide"
           >
             <Icon icon="lucide:arrow-left" className="w-4 h-4 pointer-events-none shrink-0" />
@@ -119,7 +119,7 @@ const CustomSlider: React.FC<{
           <button
             type="button"
             onClick={nextSlide}
-            className="inline-flex items-center justify-center border border-gray-200 text-gray-900 shadow-sm absolute rounded-full top-1/2 -translate-y-1/2 right-2 h-8 w-8 bg-white/80 hover:bg-white z-20 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3395FF]"
+            className="inline-flex items-center justify-center border border-border text-foreground shadow-sm absolute rounded-full top-1/2 -translate-y-1/2 right-2 h-8 w-8 bg-card/80 hover:bg-card z-20 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3395FF]"
             aria-label="Next slide"
           >
             <Icon icon="lucide:arrow-right" className="w-4 h-4 pointer-events-none shrink-0" />
@@ -133,7 +133,7 @@ const CustomSlider: React.FC<{
             <button
               key={index}
               onClick={() => goToSlide(index)}
-              className={`w-2 h-2 rounded-full transition-all duration-200 ${index === currentIndex ? "bg-white scale-125" : "bg-white/50 hover:bg-white/75"
+              className={`w-2 h-2 rounded-full transition-all duration-200 ${index === currentIndex ? "bg-card scale-125" : "bg-card/50 hover:bg-card/75"
                 }`}
               aria-label={`Go to slide ${index + 1}`}
             />
@@ -209,18 +209,18 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
       className={`relative ${onClick ? "cursor-pointer" : ""} ${className}`}
     >
       {/* Section header */}
-      <div className="px-4 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+      <div className="px-4 pt-5 pb-3 flex items-center justify-between border-b border-border">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-            <LayoutList className="w-4 h-4 text-blue-500" />
+          <div className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center flex-shrink-0">
+            <LayoutList className="w-4 h-4 text-primary" />
           </div>
-          <h3 className="text-[14px] font-semibold text-gray-800">{title}</h3>
+          <h3 className="text-[14px] font-semibold text-foreground">{title}</h3>
         </div>
         {onEdit && (
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onEdit(); }}
-            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-1.5 text-muted-foreground hover:text-muted-foreground hover:bg-muted rounded-lg transition-colors"
             title="Edit overview"
             aria-label="Edit overview"
           >

@@ -157,7 +157,7 @@ export default function ProfileIdModal({
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <div className="space-y-4">
           <div>
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="text-sm text-muted-foreground mb-4">
               The Profile ID is used in the organization's URL. It can only
               contain alphanumeric characters (a-z, A-Z, 0-9), hyphens (-),
               and underscores (_).

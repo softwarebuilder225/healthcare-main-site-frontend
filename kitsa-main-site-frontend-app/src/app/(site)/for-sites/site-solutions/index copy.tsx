@@ -74,17 +74,17 @@ const SiteSolutions = () => {
       <section className="relative sm:py-16" id="site-solutions">
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-4 sm:mb-14 mx-auto lg:max-w-60% px-6">
-            <h2 className="text-h2 font-bold text-primary mb-2 hidden sm:block">
+            <h2 className="text-[40px] leading-[1.3] font-bold text-primary mb-2 hidden sm:block">
               Site Solutions
             </h2>
-            <h3 className="text-28 font-semibold text-primary mb-2 block sm:hidden">
+            <h3 className="text-[28px] leading-[1.3] font-semibold text-primary mb-2 block sm:hidden">
               Site Solutions
             </h3>
-            <p className="text-body text-secondary hidden sm:block">
+            <p className="text-base text-secondary hidden sm:block">
               Explore our powerful tools designed specifically for clinical
               trial sites
             </p>
-            <p className="text-body-sm font-normal text-primary block sm:hidden">
+            <p className="text-sm font-normal text-primary block sm:hidden">
               Explore our powerful tools designed specifically for clinical
               trial sites
             </p>
@@ -93,7 +93,7 @@ const SiteSolutions = () => {
           <div className="flex flex-col md:flex-row px-6 gap-8">
             {/* Left section - bullet points - now with vertical centering */}
             <div className="md:w-1/2 flex flex-col justify-center">
-              <h4 className="text-h4 font-semibold text-[#0057c2] mb-8">
+              <h4 className="text-2xl leading-[1.4] font-semibold text-[#0057c2] mb-8">
                 Streamlined Site Management
               </h4>
 
@@ -136,7 +136,7 @@ const SiteSolutions = () => {
                   {sites.map((site) => (
                     <div key={site.id} className="px-3">
                       <div
-                        className="bg-white overflow-hidden border border-secondary-50 relative"
+                        className="bg-card overflow-hidden border border-border/30 relative"
                         style={{
                           height: "272px",
                           maxWidth: "100%",

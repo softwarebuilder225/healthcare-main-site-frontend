@@ -33,12 +33,12 @@ interface UserProfileExpertiseCardProps {
 // ─── Small helpers ────────────────────────────────────────────────────────────
 
 const SectionLabel = ({ text }: { text: string }) => (
-  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">
     {text}
   </p>
 );
 
-const Divider = () => <div className="border-t border-gray-100 my-3" />;
+const Divider = () => <div className="border-t border-border my-3" />;
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -63,21 +63,21 @@ export default function UserProfileExpertiseCard({
     !!certs?.length;
 
   return (
-    <div className="flex flex-col rounded-[12px] bg-white border border-solid border-[#DDDDDD] shadow-md overflow-hidden">
+    <div className="flex flex-col rounded-[12px] bg-card border border-solid border-border shadow-md overflow-hidden">
 
       {/* ── Header ── */}
-      <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+      <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-border">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-            <Sparkles className="h-4 w-4 text-blue-500" />
+          <div className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center flex-shrink-0">
+            <Sparkles className="h-4 w-4 text-primary" />
           </div>
-          <h3 className="text-[14px] font-semibold text-gray-800">Expertise &amp; Skills</h3>
+          <h3 className="text-[14px] font-semibold text-foreground">Expertise &amp; Skills</h3>
         </div>
         {editable && (
           <button
             type="button"
             onClick={onEdit}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-muted-foreground hover:bg-muted transition-colors"
             title="Edit Expertise & Skills"
           >
             <EditOutlined style={{ fontSize: "16px" }} />
@@ -139,30 +139,30 @@ export default function UserProfileExpertiseCard({
                     return (
                       <div
                         key={c.id ?? i}
-                        className={`flex gap-3 ${i > 0 ? "pt-3 mt-3 border-t border-gray-100" : ""}`}
+                        className={`flex gap-3 ${i > 0 ? "pt-3 mt-3 border-t border-border" : ""}`}
                       >
                         {/* Cert icon */}
-                        <div className="flex-shrink-0 w-8 h-8 rounded-md bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-500 select-none">
+                        <div className="flex-shrink-0 w-8 h-8 rounded-md bg-primary/5 border border-primary/20 flex items-center justify-center text-primary select-none">
                           <Award className="h-4 w-4" />
                         </div>
 
                         {/* Details */}
                         <div className="flex-1 min-w-0">
                           {/* Line 1: name */}
-                          <p className="text-sm font-semibold text-gray-900 leading-tight">{c.name}</p>
+                          <p className="text-sm font-semibold text-foreground leading-tight">{c.name}</p>
                           {/* Line 2: issuer · date range */}
                           {(c.issuer || dateRange) && (
-                            <p className="text-xs text-gray-400 mt-0.5">
-                              {c.issuer && <span className="text-gray-500">{c.issuer}</span>}
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              {c.issuer && <span className="text-muted-foreground">{c.issuer}</span>}
                               {c.issuer && dateRange && <span className="mx-1">·</span>}
                               {dateRange && <span>{dateRange}</span>}
                             </p>
                           )}
                           {/* Line 3: credential ID · show credential link */}
                           {(c.credential_id || c.credential_url) && (
-                            <p className="text-xs text-gray-400 mt-0.5 flex items-center gap-1 flex-wrap">
+                            <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1 flex-wrap">
                               {c.credential_id && (
-                                <span>Credential ID: <span className="font-medium text-gray-600">{c.credential_id}</span></span>
+                                <span>Credential ID: <span className="font-medium text-muted-foreground">{c.credential_id}</span></span>
                               )}
                               {c.credential_id && c.credential_url && <span>·</span>}
                               {c.credential_url && (
@@ -170,7 +170,7 @@ export default function UserProfileExpertiseCard({
                                   href={c.credential_url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-0.5 font-medium text-blue-600 hover:text-blue-700 hover:underline"
+                                  className="inline-flex items-center gap-0.5 font-medium text-primary hover:text-primary hover:underline"
                                 >
                                   <LinkOutlined style={{ fontSize: "11px" }} />
                                   Show credential
@@ -194,16 +194,16 @@ export default function UserProfileExpertiseCard({
           </>
         ) : (
           <div className="flex flex-col items-center py-6 gap-2 text-center">
-            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mb-1">
-              <Sparkles className="h-5 w-5 text-gray-400" />
+            <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center mb-1">
+              <Sparkles className="h-5 w-5 text-muted-foreground" />
             </div>
-            <p className="text-sm font-medium text-gray-500">No expertise added yet</p>
-            <p className="text-xs text-gray-400">Add your specializations, skills, and certifications.</p>
+            <p className="text-sm font-medium text-muted-foreground">No expertise added yet</p>
+            <p className="text-xs text-muted-foreground">Add your specializations, skills, and certifications.</p>
             {editable && (
               <button
                 type="button"
                 onClick={onEdit}
-                className="mt-2 text-xs text-blue-500 hover:text-blue-600 font-medium transition-colors"
+                className="mt-2 text-xs text-primary hover:text-primary font-medium transition-colors"
               >
                 + Add expertise
               </button>

@@ -238,7 +238,7 @@ const ForgotPassword: React.FC = () => {
         Reset Your Password
       </h3>
 
-      <p className="mb-8 text-center text-base text-secondary dark:text-body-color-dark">
+      <p className="mb-8 text-center text-base text-secondary dark:text-base-color-dark">
         Enter your email address and we'll send you a link to reset your
         password.
       </p>
@@ -272,7 +272,7 @@ const ForgotPassword: React.FC = () => {
           <button
             type="submit"
             disabled={loader}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${loader ? "opacity-70 cursor-not-allowed" : ""
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary/80 hover:bg-primary active:bg-kitsa-navy ${loader ? "opacity-70 cursor-not-allowed" : ""
               }`}
           >
             {loader ? <Loader /> : "Continue"}
@@ -280,7 +280,7 @@ const ForgotPassword: React.FC = () => {
         </div>
       </form>
 
-      <p className="text-center text-body text-secondary-900">
+      <p className="text-center text-base text-foreground">
         Remember your password?{" "}
         <button
           className="text-[#0057c2] hover:underline"

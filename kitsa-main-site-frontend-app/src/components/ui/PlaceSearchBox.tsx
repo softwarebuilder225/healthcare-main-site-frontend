@@ -461,17 +461,17 @@ const PlaceSearchBox: React.FC<PlaceSearchBoxProps> = ({
         key={`${suggestion.mapbox_id}-${index}`}
         onClick={() => handleSuggestionSelect(suggestion)}
         className={`flex items-start px-3 py-2 cursor-pointer transition-colors ${index === selectedIndex
-            ? "bg-blue-50 border-l-4 border-blue-500"
-            : "hover:bg-gray-50"
+            ? "bg-primary/5 border-l-4 border-primary"
+            : "hover:bg-background"
           }`}
       >
         <span className="mt-0.5 mr-2 text-sm flex-shrink-0">{icon}</span>
         <div className="flex-1 min-w-0">
-          <div className="font-medium text-gray-900 truncate">
+          <div className="font-medium text-foreground truncate">
             {suggestion.name}
           </div>
           {subtext && (
-            <div className="text-xs text-gray-500 break-words leading-tight">
+            <div className="text-xs text-muted-foreground break-words leading-tight">
               {subtext}
             </div>
           )}
@@ -535,7 +535,7 @@ const PlaceSearchBox: React.FC<PlaceSearchBoxProps> = ({
           {query && !isBusy ? (
             <button
               onClick={clearSearch}
-              className="p-1 hover:bg-white hover:bg-opacity-20 rounded-full transition-colors"
+              className="p-1 hover:bg-card hover:bg-opacity-20 rounded-full transition-colors"
               type="button"
               aria-label="Clear search"
             >
@@ -560,7 +560,7 @@ const PlaceSearchBox: React.FC<PlaceSearchBoxProps> = ({
           ref={resultsRef}
           id={`${uniqueId.current}-listbox`}
           role="listbox"
-          className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg max-h-60 overflow-y-auto z-50"
+          className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-2xl shadow-lg max-h-60 overflow-y-auto z-50"
         >
           {suggestions.map((s, i) => renderSuggestionItem(s, i))}
         </div>
@@ -572,7 +572,7 @@ const PlaceSearchBox: React.FC<PlaceSearchBoxProps> = ({
         suggestions.length === 0 &&
         !isBusy &&
         !error && (
-          <div className="absolute top-full left-0 right-0 mt-1 p-3 bg-white border border-gray-200 rounded-lg shadow-lg text-gray-500 text-sm z-50">
+          <div className="absolute top-full left-0 right-0 mt-1 p-3 bg-card border border-border rounded-lg shadow-lg text-muted-foreground text-sm z-50">
             No locations found for &ldquo;{query}&rdquo;
           </div>
         )}

@@ -167,7 +167,7 @@ const SiteAgentContent = ({
           href={row.url || undefined}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
+          className="text-primary hover:text-kitsa-navy hover:underline no-underline"
         >
           {row.title}
         </a>
@@ -598,7 +598,7 @@ const SiteAgentContent = ({
 
   return (
     <div className="flex-1 font-roboto">
-      <MainCard className="flex relative p-0 border border-gray-300 rounded-lg h-[calc(100vh-213px)] min-h-[400px] overflow-hidden">
+      <MainCard className="flex relative p-0 border border-border rounded-lg h-[calc(100vh-213px)] min-h-[400px] overflow-hidden">
         {/* Mobile Overlay */}
         {mobileMenuOpen && (
           <div
@@ -636,7 +636,7 @@ const SiteAgentContent = ({
           {(layoutMode === "both" || layoutMode === "chatOnly") && (
             <div
               className={`flex-1 flex flex-col ${layoutMode === "both" && !rightSidebarCollapsed
-                ? "w-1/2 border-r border-gray-200"
+                ? "w-1/2 border-r border-border"
                 : "w-full"
                 }`}
             >
@@ -692,10 +692,10 @@ const SiteAgentContent = ({
                 ) : (
                   <>
                     {/* Mobile Header */}
-                    <div className="lg:hidden flex items-center justify-between p-4 bg-white border-b flex-shrink-0">
+                    <div className="lg:hidden flex items-center justify-between p-4 bg-card border-b flex-shrink-0">
                       <button
                         onClick={() => setMobileMenuOpen(true)}
-                        className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                        className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
                       >
                         <MenuOutlined className="text-xl" />
                       </button>
@@ -703,9 +703,9 @@ const SiteAgentContent = ({
                     </div>
 
                     {/* Results Header */}
-                    <div className="h-[65px] p-3 false border-b bg-white flex-shrink-0 flex items-center">
+                    <div className="h-[65px] p-3 false border-b bg-card flex-shrink-0 flex items-center">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3 text-sm text-gray-500">
+                        <div className="flex items-center gap-3 text-sm text-muted-foreground">
                           {/* Toggle controls */}
                           <div className="hidden lg:flex items-center gap-2">
                             {layoutMode === "both" && !rightSidebarCollapsed && (
@@ -713,7 +713,7 @@ const SiteAgentContent = ({
                                 {/* Expand to full width */}
                                 <button
                                   onClick={handleExpandResults}
-                                  className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                                  className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
                                   title="Expand results"
                                 >
                                   <ExpandOutlined className="text-sm" />
@@ -723,7 +723,7 @@ const SiteAgentContent = ({
                             {layoutMode === "resultsOnly" && (
                               <button
                                 onClick={handleShowBoth}
-                                className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md"
+                                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md"
                                 title="Restore split view"
                               >
                                 <svg
@@ -740,7 +740,7 @@ const SiteAgentContent = ({
                             )}
                           </div>
 
-                          <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                          <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
                             <span>Research Results</span>
                           </h3>
                         </div>
@@ -751,14 +751,14 @@ const SiteAgentContent = ({
                     </div>
 
                     {/* Tabs + actions */}
-                    <div className="border-b border-gray-200 p-4">
+                    <div className="border-b border-border p-4">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-6 text-sm text-gray-500">
+                        <div className="flex items-center gap-6 text-sm text-muted-foreground">
                           <button
                             onClick={() => setActiveTab("shortlisted-sites")}
                             className={`flex items-center gap-2 pb-2 border-b-2 ${activeTab === "shortlisted-sites"
-                              ? "border-blue-600 text-blue-600"
-                              : "border-transparent hover:text-gray-700"
+                              ? "border-primary text-primary"
+                              : "border-transparent hover:text-foreground"
                               }`}
                           >
                             <span>Shortlisted Sites</span>
@@ -769,8 +769,8 @@ const SiteAgentContent = ({
                               setActiveTab("existing-selected-sites")
                             }
                             className={`flex items-center gap-2 pb-2 border-b-2 ${activeTab === "existing-selected-sites"
-                              ? "border-blue-600 text-blue-600"
-                              : "border-transparent hover:text-gray-700"
+                              ? "border-primary text-primary"
+                              : "border-transparent hover:text-foreground"
                               }`}
                           >
                             <span>Existing Selected Sites</span>
@@ -788,29 +788,29 @@ const SiteAgentContent = ({
                     </div>
 
                     {/* Content */}
-                    <div className="flex-1 p-6 overflow-y-auto bg-gray-50 min-h-0">
+                    <div className="flex-1 p-6 overflow-y-auto bg-background min-h-0">
                       {activeTab === "shortlisted-sites" ? (
                         loadingAgentResults ? (
-                          <div className="border border-gray-200 rounded-lg bg-white p-4">
+                          <div className="border border-border rounded-lg bg-card p-4">
                             {Array.from({ length: 6 }).map((_, i) => (
                               <div
                                 key={i}
                                 className="flex justify-between items-center py-3 border-b last:border-b-0"
                               >
-                                <div className="h-4 w-2/3 bg-gray-200 rounded animate-pulse" />
-                                <div className="h-4 w-16 bg-gray-200 rounded animate-pulse" />
+                                <div className="h-4 w-2/3 bg-muted rounded animate-pulse" />
+                                <div className="h-4 w-16 bg-muted rounded animate-pulse" />
                               </div>
                             ))}
                           </div>
                         ) : (
                           <div className="h-full overflow-auto">
-                            <table className="min-w-full border border-gray-200 rounded-lg">
-                              <thead className="bg-gray-50 sticky top-0 z-10">
+                            <table className="min-w-full border border-border rounded-lg">
+                              <thead className="bg-background sticky top-0 z-10">
                                 <tr>
-                                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
+                                  <th className="px-4 py-3 text-left text-xs font-medium text-foreground border-b border-border">
                                     Document Name
                                   </th>
-                                  <th className="px-4 py-3 text-xs font-medium text-gray-900 border-b border-gray-200 w-40 text-center">
+                                  <th className="px-4 py-3 text-xs font-medium text-foreground border-b border-border w-40 text-center">
                                     In Knowledge Base
                                   </th>
                                 </tr>
@@ -824,18 +824,18 @@ const SiteAgentContent = ({
                                   </tr>
                                 ) : (
                                   agentResults?.map((row, index) => (
-                                    <tr key={index} className="hover:bg-gray-50">
-                                      <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
+                                    <tr key={index} className="hover:bg-background">
+                                      <td className="px-4 py-3 text-sm text-foreground border-b border-border">
                                         <a
                                           href={row.url}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
+                                          className="text-primary hover:text-kitsa-navy hover:underline no-underline"
                                         >
                                           {row.title}
                                         </a>
                                       </td>
-                                      <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200 text-center">
+                                      <td className="px-4 py-3 text-sm text-foreground border-b border-border text-center">
                                         <div className="flex justify-center items-center">
                                           {row.in_kb ? (
                                             <CheckOutlined />
@@ -864,7 +864,7 @@ const SiteAgentContent = ({
                                                 row.id
                                               )
                                                 ? "text-red-500 hover:text-red-700 hover:bg-red-100"
-                                                : "text-blue-500 hover:text-blue-700 hover:bg-blue-100"
+                                                : "text-primary hover:text-primary hover:bg-primary/10"
                                                 }`}
                                             >
                                               {selectedAgentResults.includes(
@@ -919,9 +919,9 @@ const SiteAgentContent = ({
           {/* Results Collapsed Rail (visible when chatOnly OR when both+collapsed) */}
           {(layoutMode === "chatOnly" ||
             (layoutMode === "both" && rightSidebarCollapsed)) && (
-              <div className="hidden lg:block bg-white border-l border-gray-200 transition-all duration-300 ease-in-out w-16">
+              <div className="hidden lg:block bg-card border-l border-border transition-all duration-300 ease-in-out w-16">
                 <div className="flex flex-col h-full">
-                  <div className="h-[65px] flex flex-col items-center p-4 border-b border-gray-200">
+                  <div className="h-[65px] flex flex-col items-center p-4 border-b border-border">
                     <div className="w-8 h-8 bg-[#F0F7FF] rounded-lg flex items-center justify-center">
                       <button
                         onClick={
@@ -929,7 +929,7 @@ const SiteAgentContent = ({
                             ? handleShowResultsFromSidebar
                             : handleExpandResults
                         }
-                        className="py-3 px-[18px] rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
+                        className="py-3 px-[18px] rounded-lg transition-colors duration-200 text-primary hover:text-primary hover:bg-primary/5"
                         title={
                           layoutMode === "chatOnly"
                             ? "Show research results"

@@ -7,6 +7,7 @@ import { EditOutlined, EyeOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
@@ -76,7 +77,7 @@ export default function PreScreeningPage() {
       renderCell: (row: PreScreening) => (
         <Link
           href={`/prescreening/${row.id}/volunteers`}
-          className="text-[#1677FF] hover:underline cursor-pointer font-normal"
+          className="text-primary hover:underline cursor-pointer font-normal"
         >
           {row.trial_identifier}
         </Link>
@@ -103,10 +104,10 @@ export default function PreScreeningPage() {
             <span>{sponsors[0]}</span>
             {sponsors.length > 1 && (
               <>
-                <span className="text-gray-500 ml-1">
+                <span className="text-muted-foreground ml-1">
                   +{sponsors.length - 1} more
                 </span>
-                <div className="absolute bottom-full left-0 mb-2 px-3 py-2 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10 max-w-xs">
+                <div className="absolute bottom-full left-0 mb-2 px-3 py-2 text-xs text-background bg-foreground rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10 max-w-xs">
                   {sponsors.join(", ")}
                 </div>
               </>
@@ -371,11 +372,15 @@ export default function PreScreeningPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={[{ title: "My PreScreenings" }]} />
+      <PageHeader
+        label="Pre-Screening"
+        title="My Pre-Screenings"
+      />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={[{ title: "My PreScreenings", to: "/prescreening" }, { title: "Dashboard" }]} />
         <Table
           id={"pre-screening-table"}
           columns={columns}

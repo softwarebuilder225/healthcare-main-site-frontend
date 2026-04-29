@@ -13,10 +13,10 @@ function DiversityComplianceSolutionsPage() {
         <div className="mx-auto p-4 md:p-6 mt-10 md:mt-14">
           <div className="flex flex-col md:flex-row justify-between items-center md:items-center px-0 md:px-6 gap-6 md:gap-0">
             <div className="w-full md:w-auto text-center md:text-left">
-              <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white mx-auto md:mx-0">
+              <h3 className="text-xl md:text-2xl font-bold text-kitsa-navy dark:text-white mx-auto md:mx-0">
                 Clinical Trial Solutions That Make Diversity and Compliance Effortless
               </h3>
-              <p className="text-sm md:text-base text-website-100 dark:text-gray-300 mt-1 md:mt-2 mx-auto md:mx-0">
+              <p className="text-sm md:text-base text-kitsa-navy dark:text-border mt-1 md:mt-2 mx-auto md:mx-0">
                 Streamline patient recruitment, cut screening failures by 80%, and ensure fully compliant trials with Kitsa.
               </p>
             </div>
@@ -43,11 +43,11 @@ function DiversityComplianceSolutionsPage() {
 
       <section id="diversity-compliance-importance" className="bg-[#EDF6FE]">
         <div className="mx-auto md:w-[90%] p-2">
-          <div className="text-center bg-white rounded-2xl shadow-[0_2px_8px_-2px_rgba(0,0,0,0.1),0_4px_16px_-4px_rgba(0,0,0,0.1)] overflow-hidden p-4">
-            <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+          <div className="text-center bg-card rounded-2xl shadow-[0_2px_8px_-2px_rgba(0,0,0,0.1),0_4px_16px_-4px_rgba(0,0,0,0.1)] overflow-hidden p-4">
+            <h3 className="text-xl md:text-2xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Why Diversity and Compliance Are Critical in Clinical Trial Solutions
             </h3>
-            <p className="text-sm md:text-base text-center text-website-100 dark:text-gray-300 mt-1 md:mt-2 mx-auto max-w-[70%]">
+            <p className="text-sm md:text-base text-center text-kitsa-navy dark:text-border mt-1 md:mt-2 mx-auto max-w-[70%]">
               Conventional trials often miss underrepresented patients due to manual screening and limited site networks, slowing approvals and affecting sponsor confidence. AI-powered clinical trial solutions help expand patient reach, ensure compliance, accelerate clinical trial recruitment, and improve overall trial outcomes.
             </p>
           </div>

@@ -78,7 +78,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
       {/* Site Name with View Profile and Edit buttons */}
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold text-gray-800">{siteName}</h1>
+          <h1 className="text-xl font-semibold text-foreground">{siteName}</h1>
           {isManagePage && onViewProfile && (
             <Button
               variant="quaternary"
@@ -92,7 +92,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
         {isManagePage && onEdit && (
           <button
             onClick={onEdit}
-            className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
+            className="p-1 text-muted-foreground hover:text-muted-foreground transition-colors flex-shrink-0"
             title="Edit profile information"
           >
             <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
@@ -103,7 +103,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
       {/* Profile ID */}
       {isManagePage && profileId && (
         <div className="flex items-center gap-2 mb-2">
-          <p className="text-[#3E3E3E] text-sm">
+          <p className="text-foreground text-sm">
             Profile ID: {String(profileId)}
           </p>
           {isManagePage && onEditProfileId && (
@@ -112,7 +112,7 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
                 e.stopPropagation();
                 onEditProfileId();
               }}
-              className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
+              className="p-1 text-muted-foreground hover:text-muted-foreground transition-colors flex-shrink-0"
               title="Edit profile ID"
             >
               <EditOutlined style={{ fontSize: "14px", color: "#4A5565" }} />
@@ -123,8 +123,8 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
 
       {/* Address */}
       {(fullAddress || locationLine) && (
-        <div className="text-[#3E3E3E] text-sm mb-2 flex items-start gap-2">
-          <EnvironmentOutlined className="text-[#3E3E3E] mt-0.5 flex-shrink-0" />
+        <div className="text-foreground text-sm mb-2 flex items-start gap-2">
+          <EnvironmentOutlined className="text-foreground mt-0.5 flex-shrink-0" />
           <div className="flex-1 min-w-0">
             <span
               className={`break-words leading-relaxed ${
@@ -256,12 +256,12 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
 
       {!isVerified && !isAIEnabled && !isManagePage && (
         <div className="flex gap-2 mb-2">
-          <div className="flex flex-col md:flex-row gap-2 justify-between bg-[#F9FAFC] border border-[#DDDDDD] rounded-[16px] p-4">
+          <div className="flex flex-col md:flex-row gap-2 justify-between bg-background border border-border rounded-[16px] p-4">
             <div className="flex flex-col">
-              <p className="text-sm text-[#133882] font-semibold">
+              <p className="text-sm text-kitsa-navy font-semibold">
                 Claim This Site
               </p>
-              <p className="text-xs text-[#3E3E3E]">
+              <p className="text-xs text-foreground">
                 Are you the site administrator? Claim this site to update
                 information.
               </p>

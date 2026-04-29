@@ -86,7 +86,7 @@ export default function SearchableDropdownField({
 
   return (
     <div ref={containerRef} className="relative">
-      <div className="text-sm font-semibold text-gray-800">{label}</div>
+      <div className="text-sm font-semibold text-foreground">{label}</div>
 
       <div className="mt-2 relative">
         <input
@@ -102,7 +102,7 @@ export default function SearchableDropdownField({
             if (!isOpen) setIsOpen(true);
           }}
           className={
-            "w-full rounded-md border border-gray-200 bg-white px-5 py-3 pr-16 text-sm text-gray-900 outline-none focus:border-website-400 " +
+            "w-full rounded-md border border-border bg-card px-5 py-3 pr-16 text-sm text-foreground outline-none focus:border-website-400 " +
             (disabled ? "opacity-60 cursor-not-allowed" : "")
           }
         />
@@ -113,17 +113,17 @@ export default function SearchableDropdownField({
               type="button"
               aria-label="Clear"
               onClick={onClear}
-              className="p-1 rounded-full text-website-400 hover:bg-gray-100"
+              className="p-1 rounded-full text-muted-foreground hover:bg-muted"
             >
               <CloseOutlined className="text-xs" />
             </button>
           )}
-          <SearchOutlined className="text-website-400 text-base" />
+          <SearchOutlined className="text-muted-foreground text-base" />
         </div>
       </div>
 
       {isOpen && !disabled && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-md shadow-lg z-50 overflow-hidden">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-card border border-border rounded-md shadow-lg z-50 overflow-hidden">
           {filtered.length > 0 ? (
             <div className="max-h-72 overflow-y-auto">
               {filtered.map((opt) => {
@@ -135,8 +135,8 @@ export default function SearchableDropdownField({
                     className={
                       "w-full text-left px-5 py-3 text-sm " +
                       (selected
-                        ? "bg-primary-50 text-gray-900"
-                        : "bg-white text-gray-900 hover:bg-gray-50")
+                        ? "bg-primary/5 text-foreground"
+                        : "bg-card text-foreground hover:bg-background")
                     }
                     onClick={() => {
                       onChange(opt);
@@ -149,22 +149,22 @@ export default function SearchableDropdownField({
               })}
             </div>
           ) : (
-            <div className="p-4 text-sm text-gray-500">No results found</div>
+            <div className="p-4 text-sm text-muted-foreground">No results found</div>
           )}
 
           {onRegisterNew ? (
-            <div className="border-t border-gray-200 py-2">
-              <div className="text-xs text-gray-500 px-2">
+            <div className="border-t border-border py-2">
+              <div className="text-xs text-muted-foreground px-2">
                 Can&apos;t find your field?
               </div>
               <button
                 type="button"
                 disabled={!canRegister || selectedExistingAndQueryUnchanged}
                 className={
-                  "w-full text-left p-2 rounded-md text-primary-600 font-semibold " +
+                  "w-full text-left p-2 rounded-md text-primary font-semibold " +
                   (!canRegister || selectedExistingAndQueryUnchanged
                     ? "opacity-60 cursor-not-allowed"
-                    : "hover:bg-gray-50")
+                    : "hover:bg-background")
                 }
                 onClick={() => {
                   const q = query.trim();

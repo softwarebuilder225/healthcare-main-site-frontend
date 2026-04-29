@@ -6,14 +6,14 @@ const statusStyles: Record<string, string> = {
   in_process: "bg-yellow-100 text-yellow-900",
   error: "bg-red-100 text-red-800",
   success: "bg-green-100 text-green-800",
-  not_started: "bg-gray-400 text-white",
+  not_started: "bg-muted-foreground/60 text-background",
   tag: "bg-[#EDFFFB] text-[#3D8E8F]",
   tag1: "bg-orange-100 text-orange-700",
   active: "bg-green-100 text-green-800",
   prospect: "bg-yellow-100 text-yellow-900",
 
-  draft: "bg-blue-100 text-blue-800",
-  Draft: "bg-blue-100 text-blue-800",
+  draft: "bg-primary/10 text-kitsa-navy",
+  Draft: "bg-primary/10 text-kitsa-navy",
   in_progress: "bg-yellow-100 text-yellow-900",
   In_Progress: "bg-yellow-100 text-yellow-900",
   evaluation_in_progress: "bg-yellow-100 text-yellow-900",
@@ -26,23 +26,23 @@ const statusStyles: Record<string, string> = {
   approved: "bg-green-100 text-green-800",
   APPROVED: "bg-green-100 text-green-800",
   finalized: "bg-green-200 text-green-900",
-  new_request: "bg-gray-400 text-white",
+  new_request: "bg-muted-foreground/60 text-background",
   rejected: "bg-red-100 text-red-800",
   REJECTED: "bg-red-100 text-red-800",
   pending: "bg-yellow-100 text-yellow-900",
   PENDING: "bg-yellow-100 text-yellow-900",
 
   // Site Selection Dashboard specific statuses
-  shortlisted: "bg-blue-100 text-blue-800",
-  Shortlisted: "bg-blue-100 text-blue-800",
+  shortlisted: "bg-primary/10 text-kitsa-navy",
+  Shortlisted: "bg-primary/10 text-kitsa-navy",
   Qualified: "bg-green-100 text-green-800",
   Disqualified: "bg-red-100 text-red-800",
   completed: "bg-purple-100 text-purple-800",
   Completed: "bg-purple-100 text-purple-800",
   archived: "bg-slate-100 text-slate-600",
   Archived: "bg-slate-100 text-slate-600",
-  initialized: "bg-blue-100 text-blue-800",
-  Initialized: "bg-blue-100 text-blue-800",
+  initialized: "bg-primary/10 text-kitsa-navy",
+  Initialized: "bg-primary/10 text-kitsa-navy",
 
   verified: "bg-green-100 text-green-800",
   unverified: "bg-red-100 text-red-800",
@@ -51,7 +51,7 @@ const statusStyles: Record<string, string> = {
   no: "bg-red-100 text-red-800",
   No: "bg-red-100 text-red-800",
 
-  CREATED: "bg-gray-400 text-white",
+  CREATED: "bg-muted-foreground/60 text-background",
   DELETED: "bg-red-100 text-red-800",
   MERGED: "bg-green-100 text-green-800",
   UPDATED: "bg-yellow-100 text-yellow-900",
@@ -63,13 +63,13 @@ const statusStyles: Record<string, string> = {
   merge: "bg-green-100 text-green-800",
 
   // Priority levels
-  low: "bg-gray-100 text-gray-700",
+  low: "bg-muted text-foreground",
   medium: "bg-yellow-100 text-yellow-900",
   high: "bg-orange-100 text-orange-700",
   urgent: "bg-red-100 text-red-800",
 
   // Activity types - Site Feasibility Dashboard
-  note: "bg-blue-100 text-blue-800",
+  note: "bg-primary/10 text-kitsa-navy",
   document_upload: "bg-green-100 text-green-800",
   status_update: "bg-purple-100 text-purple-800",
   meeting_scheduled: "bg-orange-100 text-orange-700",
@@ -109,7 +109,7 @@ const Chip: React.FC<CustomChipProps> = ({
 }) => {
   const base =
     "inline-block rounded-full px-3 py-1 text-xs font-normal mr-1 align-middle";
-  const colorClass = statusStyles[status] || "bg-gray-100 text-gray-700"; // Default fallback color
+  const colorClass = statusStyles[status] || "bg-muted text-foreground"; // Default fallback color
   const borderClass = borderColors[status] || "";
 
   return (

@@ -60,7 +60,7 @@ const DigitalRecruitmentBenefitsCTA = () => {
       >
         <div className="container mx-auto md:w-[90%] px-6">
           <div className="text-center mb-4 md:mb-8 mx-auto px-6">
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Beat recruitment challenges with Kitsa!
             </h2>
           </div>
@@ -79,11 +79,11 @@ const DigitalRecruitmentBenefitsCTA = () => {
 
       <section
         id="sub-topics-1-traditional-limitations"
-        className="pb-4 pt-12 sm:py-16 bg-white"
+        className="pb-4 pt-12 sm:py-16 bg-card"
       >
         <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
-            <h2 className="text-center text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-center text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Drive measurable results with digital-first strategies
             </h2>
           </div>
@@ -100,11 +100,11 @@ const DigitalRecruitmentBenefitsCTA = () => {
                   onMouseLeave={() => setHoveredBenefitIndex(null)}
                   className={`
                       ${isHighlighted
-                      ? "bg-blue-500 text-white"
-                      : "text-gray-700 hover:bg-blue-500 hover:text-white"
+                      ? "bg-primary text-white"
+                      : "text-foreground hover:bg-primary hover:text-white"
                     }
                       ${index !== 0 && !isHighlighted
-                      ? "lg:border-l lg:border-gray-600"
+                      ? "lg:border-l lg:border-foreground/40"
                       : ""
                     }
                       p-4 sm:p-6
@@ -129,8 +129,8 @@ const DigitalRecruitmentBenefitsCTA = () => {
                       className={`
                         w-12 h-12 rounded-[10px] flex items-center justify-center font-semibold text-lg
                         ${isHighlighted
-                          ? "bg-white text-website-100"
-                          : "bg-website-100 text-white"
+                          ? "bg-card text-kitsa-navy"
+                          : "bg-kitsa-navy text-white"
                         }
                         transition-colors duration-300 ease-in-out
                       `}
@@ -139,7 +139,7 @@ const DigitalRecruitmentBenefitsCTA = () => {
                     </div>
                   </div>
                   <p
-                    className={`text-sm sm:text-base font-normal leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-gray-700"
+                    className={`text-sm sm:text-base font-normal leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-foreground"
                       } transition-colors duration-300 ease-in-out`}
                   >
                     {item.title}
@@ -163,20 +163,20 @@ const DigitalRecruitmentBenefitsCTA = () => {
       <section id="seo-pillar-client-highlight" className="py-8 bg-[#EDF6FE]">
         <div className="container mx-auto md:w-[90%] px-6">
           <div className="text-center mb-4 md:mb-8 mx-auto px-6">
-            <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h3 className="text-xl md:text-2xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Client Highlight: Clinical Research Philadelphia
             </h3>
-            <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+            <p className="text-base md:text-lg text-kitsa-navy dark:text-border mt-1 md:mt-2">
               "Kitsa transformed our patient recruitment model. We saw an immediate revenue increase and dramatically cut screening failures."
             </p>
           </div>
         </div>
       </section>
 
-      <section id="seo-pillar-clinical-trial-revenue" className="py-8 bg-[#F6F6F6]">
+      <section id="seo-pillar-clinical-trial-revenue" className="py-8 bg-muted">
         <div className="container mx-auto p-2">
           <div className="text-center mb-4 md:mb-8 mx-auto px-6">
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Increase Your Clinical Trial Revenue by Up to $4M!
             </h2>
           </div>
@@ -196,7 +196,7 @@ const DigitalRecruitmentBenefitsCTA = () => {
       <section id="seo-pillar-faq" className="py-8">
         <div className="container mx-auto p-2">
           <div className="text-center mb-4 md:mb-8 mx-auto px-6">
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               FAQs:
             </h2>
           </div>
@@ -205,24 +205,24 @@ const DigitalRecruitmentBenefitsCTA = () => {
             {digitalRecruitmentFAQs.map((faq, index) => (
               <div key={index} className="mb-4">
                 <div
-                  className="border-b border-gray-300 pb-4 cursor-pointer"
+                  className="border-b border-border pb-4 cursor-pointer"
                   onClick={() =>
                     setOpenFaqIndex(openFaqIndex === index ? null : index)
                   }
                 >
                   <div className="flex justify-between items-start">
-                    <h3 className="text-lg md:text-xl font-semibold text-website-100 pr-4 flex-1">
+                    <h3 className="text-lg md:text-xl font-semibold text-kitsa-navy pr-4 flex-1">
                       {faq.question}
                     </h3>
                     <div className="flex-shrink-0 ml-4">
-                      <span className="text-xl md:text-2xl text-website-100 font-light">
+                      <span className="text-xl md:text-2xl text-kitsa-navy font-light">
                         {openFaqIndex === index ? "-" : "+"}
                       </span>
                     </div>
                   </div>
                   {openFaqIndex === index && (
                     <div className="mt-3 pt-3">
-                      <p className="text-gray-700 text-sm md:text-base leading-relaxed">
+                      <p className="text-foreground text-sm md:text-base leading-relaxed">
                         {faq.answer}
                       </p>
                     </div>

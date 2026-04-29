@@ -211,7 +211,7 @@ const SocialSignIn: React.FC<SocialSignInProps> = ({ onMessage }) => {
         {/* <button
           onClick={() => handleSocialSignIn("facebook")}
           disabled={isAuthenticating || loading}
-          className={`flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 text-white bg-blue-600 hover:bg-blue-700 transition-all duration-200 ${
+          className={`flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 text-white bg-primary hover:bg-primary transition-all duration-200 ${
             (isAuthenticating || loading) ? "opacity-70 cursor-not-allowed" : ""
           }`}
         >

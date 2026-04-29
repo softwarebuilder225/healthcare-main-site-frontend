@@ -6,7 +6,7 @@ import type {
 } from "@/types/post-template";
 
 const textareaCls =
-  "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:bg-gray-50 resize-none";
+  "w-full border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent disabled:opacity-50 disabled:bg-background resize-none";
 
 // ── Form ─────────────────────────────────────────────────────────────────────
 
@@ -26,9 +26,9 @@ export function CalloutForm({
   const cfg = definition.config;
   return (
     <div>
-      <label className="block text-xs font-semibold text-gray-600 mb-1">
+      <label className="block text-xs font-semibold text-muted-foreground mb-1">
         {cfg.calloutLabel ?? definition.label}{" "}
-        <span className="font-normal text-gray-400">(optional)</span>
+        <span className="font-normal text-muted-foreground">(optional)</span>
       </label>
       <textarea
         disabled={disabled}
@@ -55,16 +55,16 @@ export function CalloutDisplay({ definition, value }: CalloutDisplayProps) {
 
   return (
     <div
-      className={`${cfg.bgColor ?? "bg-blue-50"} border ${cfg.borderColor ?? "border-blue-100"} rounded-xl p-3`}
+      className={`${cfg.bgColor ?? "bg-primary/5"} border ${cfg.borderColor ?? "border-primary/20"} rounded-xl p-3`}
     >
       {cfg.calloutLabel && (
         <p
-          className={`text-xs font-semibold ${cfg.labelColor ?? "text-blue-600"} mb-1`}
+          className={`text-xs font-semibold ${cfg.labelColor ?? "text-primary"} mb-1`}
         >
           {cfg.calloutLabel}
         </p>
       )}
-      <p className="text-sm text-gray-700 leading-relaxed">{value}</p>
+      <p className="text-sm text-foreground leading-relaxed">{value}</p>
     </div>
   );
 }

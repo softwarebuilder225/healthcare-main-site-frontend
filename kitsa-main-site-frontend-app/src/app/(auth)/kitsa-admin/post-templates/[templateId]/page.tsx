@@ -81,7 +81,7 @@ export default function TemplateBuilderPage() {
         }`}
       >
         {/* Left: Palette */}
-        <div className="lg:col-span-2 bg-gray-50 rounded-xl p-3 max-h-[70vh] overflow-y-auto">
+        <div className="lg:col-span-2 bg-background rounded-xl p-3 max-h-[70vh] overflow-y-auto">
           <TemplatePalette onAdd={handleAddBlock} disabled={saving} />
         </div>
 
@@ -89,9 +89,9 @@ export default function TemplateBuilderPage() {
         <div
           className={`${
             showPreview ? "lg:col-span-3" : "lg:col-span-4"
-          } rounded-xl border border-gray-100 p-3 max-h-[70vh] overflow-y-auto`}
+          } rounded-xl border border-border p-3 max-h-[70vh] overflow-y-auto`}
         >
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
             Block Order ({blocks.length})
           </p>
           <TemplateCanvas
@@ -107,7 +107,7 @@ export default function TemplateBuilderPage() {
         <div
           className={`${
             showPreview ? "lg:col-span-3" : "lg:col-span-4"
-          } bg-gray-50 rounded-xl p-3 max-h-[70vh] overflow-y-auto`}
+          } bg-background rounded-xl p-3 max-h-[70vh] overflow-y-auto`}
         >
           {selectedBlock ? (
             <BlockPropertyEditor
@@ -115,7 +115,7 @@ export default function TemplateBuilderPage() {
               onChange={handleUpdateBlock}
             />
           ) : (
-            <div className="flex items-center justify-center h-32 text-sm text-gray-400">
+            <div className="flex items-center justify-center h-32 text-sm text-muted-foreground">
               Select a block to edit its properties
             </div>
           )}
@@ -124,7 +124,7 @@ export default function TemplateBuilderPage() {
         {/* Live Preview */}
         {showPreview && (
           <div className="lg:col-span-4 max-h-[70vh] overflow-y-auto">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
               Live Preview
             </p>
             <TemplatePreview template={currentTemplate} />

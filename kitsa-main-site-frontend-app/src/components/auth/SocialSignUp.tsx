@@ -219,7 +219,7 @@ const SocialSignUp: React.FC<SocialSignUpProps> = ({ onMessage }) => {
           type="button" // Changed to button type to prevent form submission
           onClick={() => handleSocialSignUp("facebook")}
           disabled={isAuthenticating || socialLoading}
-          className={`flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 bg-blue-600 hover:bg-blue-700 text-white transition-all duration-200 ${
+          className={`flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 bg-primary hover:bg-primary text-white transition-all duration-200 ${
             (isAuthenticating || socialLoading) ? "opacity-70 cursor-not-allowed" : ""
           }`}
         >

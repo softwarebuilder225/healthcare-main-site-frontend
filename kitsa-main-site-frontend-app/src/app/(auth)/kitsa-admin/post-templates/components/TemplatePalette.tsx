@@ -120,7 +120,7 @@ interface TemplatePaletteProps {
 const TemplatePalette = ({ onAdd, disabled }: TemplatePaletteProps) => {
   return (
     <div className="space-y-1">
-      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
         Block Types
       </p>
       {PALETTE_ITEMS.map((item) => (
@@ -129,16 +129,16 @@ const TemplatePalette = ({ onAdd, disabled }: TemplatePaletteProps) => {
           type="button"
           disabled={disabled}
           onClick={() => onAdd(item.type)}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-sm hover:bg-blue-50 hover:text-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed group"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-sm hover:bg-primary/5 hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed group"
         >
-          <span className="text-gray-400 group-hover:text-blue-500">
+          <span className="text-muted-foreground group-hover:text-primary">
             {item.icon}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-medium text-gray-700 group-hover:text-blue-600 text-xs">
+            <p className="font-medium text-foreground group-hover:text-primary text-xs">
               {item.label}
             </p>
-            <p className="text-[10px] text-gray-400 truncate">
+            <p className="text-[10px] text-muted-foreground truncate">
               {item.description}
             </p>
           </div>

@@ -94,19 +94,19 @@ const FileUploader: React.FC<FileUploaderProps> = ({
   const basePadding = compact ? "p-3" : "p-6";
 
   const dropZoneClasses = twMerge(
-    "border-2 border-dashed border-gray-300 rounded-lg text-center cursor-pointer transition-colors duration-200",
+    "border-2 border-dashed border-border rounded-lg text-center cursor-pointer transition-colors duration-200",
     basePadding,
-    "hover:border-blue-400 hover:bg-blue-50",
-    "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent",
-    isDragOver && "border-blue-400 bg-blue-50",
+    "hover:border-primary/50 hover:bg-primary/5",
+    "focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent",
+    isDragOver && "border-primary/50 bg-primary/5",
     disabled &&
-      "opacity-50 cursor-not-allowed hover:border-gray-300 hover:bg-transparent",
+      "opacity-50 cursor-not-allowed hover:border-border hover:bg-transparent",
     className
   );
 
   const defaultChildren = (
     <div className="space-y-2 text-sm">
-      <div className="text-gray-400">
+      <div className="text-muted-foreground">
         <svg
           className="mx-auto h-8 w-8"
           stroke="currentColor"
@@ -122,13 +122,13 @@ const FileUploader: React.FC<FileUploaderProps> = ({
           />
         </svg>
       </div>
-      <div className="text-gray-600">
-        <span className="font-medium text-blue-600 hover:text-blue-500">
+      <div className="text-muted-foreground">
+        <span className="font-medium text-primary hover:text-primary">
           Click to upload
         </span>{" "}
         or drag and drop
       </div>
-      <div className="text-xs text-gray-500">
+      <div className="text-xs text-muted-foreground">
         {types.join(", ")} files{maxSize !== undefined ? ` up to ${maxSize}MB` : ""}
       </div>
     </div>

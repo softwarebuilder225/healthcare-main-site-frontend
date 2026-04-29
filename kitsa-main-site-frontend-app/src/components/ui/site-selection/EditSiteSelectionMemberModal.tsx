@@ -141,7 +141,7 @@ export default function EditSiteSelectionMemberModal({
     const messageClasses = {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
+      info: "bg-primary/5 border-primary/20 text-kitsa-navy",
       "": "",
     };
 
@@ -153,7 +153,7 @@ export default function EditSiteSelectionMemberModal({
         <button
           type="button"
           onClick={clearMessage}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
+          className="absolute top-3 right-3 text-current hover:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
           aria-label="Close message"
         >
           <CloseOutlined className="text-sm" />
@@ -199,7 +199,7 @@ export default function EditSiteSelectionMemberModal({
 
         <div className="space-y-6">
           {/* User Info (Read-only) */}
-          <div className="bg-gray-50 p-4 rounded-md">
+          <div className="bg-background p-4 rounded-md">
             <div className="flex items-center gap-3">
               <ProfileImage
                 src={
@@ -210,10 +210,10 @@ export default function EditSiteSelectionMemberModal({
                 className="w-10 h-10 rounded-full object-cover border"
               />
               <div>
-                <div className="font-medium text-gray-900">
+                <div className="font-medium text-foreground">
                   {member.details?.name || `User ID: ${member.user_id}`}
                 </div>
-                <div className="text-sm text-gray-500">
+                <div className="text-sm text-muted-foreground">
                   {member.details?.email || "—"}
                 </div>
               </div>
@@ -222,7 +222,7 @@ export default function EditSiteSelectionMemberModal({
 
           {/* Role */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Role <span className="text-red-500">*</span>
             </label>
             <input
@@ -232,7 +232,7 @@ export default function EditSiteSelectionMemberModal({
                 register("role").onChange(e);
                 clearMessage();
               }}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-border rounded-md focus:ring-2 focus:ring-ring focus:border-transparent"
               placeholder="Enter role"
               disabled={isSaving}
             />
@@ -243,7 +243,7 @@ export default function EditSiteSelectionMemberModal({
 
           {/* Permissions */}
           <div className="space-y-3">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-foreground">
               Permissions
             </label>
             <div className="space-y-2">
@@ -255,10 +255,10 @@ export default function EditSiteSelectionMemberModal({
                     register("can_edit").onChange(e);
                     clearMessage();
                   }}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-primary border-border rounded focus:ring-ring"
                   disabled={isSaving}
                 />
-                <span className="text-sm text-gray-700">Can Edit</span>
+                <span className="text-sm text-foreground">Can Edit</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
                 <input
@@ -268,10 +268,10 @@ export default function EditSiteSelectionMemberModal({
                     register("can_manage_team").onChange(e);
                     clearMessage();
                   }}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-primary border-border rounded focus:ring-ring"
                   disabled={isSaving}
                 />
-                <span className="text-sm text-gray-700">Can Manage Team</span>
+                <span className="text-sm text-foreground">Can Manage Team</span>
               </label>
             </div>
           </div>

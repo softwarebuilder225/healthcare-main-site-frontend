@@ -336,8 +336,8 @@ const Header: React.FC = () => {
       setSignInMessage={setSignInMessage}
     >
       <header
-        className={`header fixed top-0 z-50 w-full bg-white dark:bg-gray-600 ${headerHeight}`}
-        style={{ boxShadow: "rgb(0 0 0 / 8%) 0 1px 0" }}
+        className={`header fixed top-0 z-50 w-full bg-[#f3f4f6] border-b border-border/40 ${headerHeight}`}
+        style={{ boxShadow: "none" }}
       >
         <div className="h-full flex items-center">
           <div
@@ -355,7 +355,7 @@ const Header: React.FC = () => {
                   size="medium"
                   onClick={handleClickSiteFinder}
                   variant="secondary"
-                  className="text-white bg-[#007BFF] hover:bg-[#1677ff]"
+                  className="text-white bg-primary hover:bg-primary"
                 />
               </div>
             )}
@@ -369,7 +369,7 @@ const Header: React.FC = () => {
                     size="medium"
                     onClick={handleClickSiteFinder}
                     variant="secondary"
-                    className="text-white bg-[#007BFF] hover:bg-[#1677ff]"
+                    className="text-white bg-primary hover:bg-primary"
                   />
                 </div>
               )}
@@ -418,12 +418,12 @@ const Header: React.FC = () => {
               <div className="flex items-center gap-2 md:hidden">
                 <button
                   onClick={() => setNavbarOpen(!navbarOpen)}
-                  className="p-2 rounded-lg bg-gray-50 ml-2 transition-colors duration-200 hover:bg-gray-100"
+                  className="p-2 rounded-lg bg-slate-100 ml-2 transition-colors duration-200 hover:bg-slate-200"
                   aria-label="Toggle mobile menu"
                 >
-                  <span className="block w-6 h-0.5 bg-gray-900 transition-all duration-200" />
-                  <span className="block w-6 h-0.5 bg-gray-900 mt-1.5 transition-all duration-200" />
-                  <span className="block w-6 h-0.5 bg-gray-900 mt-1.5 transition-all duration-200" />
+                  <span className="block w-6 h-0.5 bg-slate-700 transition-all duration-200" />
+                  <span className="block w-6 h-0.5 bg-slate-700 mt-1.5 transition-all duration-200" />
+                  <span className="block w-6 h-0.5 bg-slate-700 mt-1.5 transition-all duration-200" />
                 </button>
               </div>
             </div>

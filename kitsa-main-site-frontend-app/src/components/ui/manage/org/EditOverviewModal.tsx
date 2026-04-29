@@ -141,7 +141,7 @@ export default function EditOverviewModal({
             />
             {isOverviewField && (
               <div className="mt-1 flex justify-end">
-                <span className="text-[11px] text-gray-400">
+                <span className="text-[11px] text-muted-foreground">
                   {currentLength} / {maxLength}
                 </span>
               </div>
@@ -425,7 +425,7 @@ export default function EditOverviewModal({
 
       {/* Photo Management Section */}
       {onUploadPhotos && (
-        <div className="pt-6 border-t border-gray-200">
+        <div className="pt-6 border-t border-border">
           <PhotoManagement
             photos={photos.filter((p) => !pendingDeleteIds.has(p.photo_id!))}
             maxPhotos={maxPhotos}

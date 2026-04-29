@@ -10,19 +10,19 @@ import type {
 // ── Color helpers ─────────────────────────────────────────────────────────────
 
 const ITEM_COLOR_FORM: Record<string, { selected: string; idle: string }> = {
-  gray: { selected: "bg-gray-600 text-white border-gray-600", idle: "bg-white text-gray-600 border-gray-300 hover:border-gray-500 hover:text-gray-700" },
-  blue: { selected: "bg-blue-600 text-white border-blue-600", idle: "bg-white text-gray-600 border-gray-300 hover:border-blue-400 hover:text-blue-600" },
-  green: { selected: "bg-green-600 text-white border-green-600", idle: "bg-white text-gray-600 border-gray-300 hover:border-green-400 hover:text-green-600" },
-  orange: { selected: "bg-orange-500 text-white border-orange-500", idle: "bg-white text-gray-600 border-gray-300 hover:border-orange-400 hover:text-orange-600" },
-  red: { selected: "bg-red-500 text-white border-red-500", idle: "bg-white text-gray-600 border-gray-300 hover:border-red-400 hover:text-red-600" },
-  purple: { selected: "bg-purple-600 text-white border-purple-600", idle: "bg-white text-gray-600 border-gray-300 hover:border-purple-400 hover:text-purple-600" },
-  teal: { selected: "bg-teal-600 text-white border-teal-600", idle: "bg-white text-gray-600 border-gray-300 hover:border-teal-400 hover:text-teal-600" },
-  pink: { selected: "bg-pink-500 text-white border-pink-500", idle: "bg-white text-gray-600 border-gray-300 hover:border-pink-400 hover:text-pink-600" },
+  gray: { selected: "bg-gray-600 text-white border-foreground/40", idle: "bg-card text-muted-foreground border-border hover:border-gray-500 hover:text-foreground" },
+  blue: { selected: "bg-primary text-white border-primary", idle: "bg-card text-muted-foreground border-border hover:border-primary/50 hover:text-primary" },
+  green: { selected: "bg-green-600 text-white border-green-600", idle: "bg-card text-muted-foreground border-border hover:border-green-400 hover:text-green-600" },
+  orange: { selected: "bg-orange-500 text-white border-orange-500", idle: "bg-card text-muted-foreground border-border hover:border-orange-400 hover:text-orange-600" },
+  red: { selected: "bg-red-500 text-white border-red-500", idle: "bg-card text-muted-foreground border-border hover:border-red-400 hover:text-red-600" },
+  purple: { selected: "bg-purple-600 text-white border-purple-600", idle: "bg-card text-muted-foreground border-border hover:border-purple-400 hover:text-purple-600" },
+  teal: { selected: "bg-teal-600 text-white border-teal-600", idle: "bg-card text-muted-foreground border-border hover:border-teal-400 hover:text-teal-600" },
+  pink: { selected: "bg-pink-500 text-white border-pink-500", idle: "bg-card text-muted-foreground border-border hover:border-pink-400 hover:text-pink-600" },
 };
 
 const ITEM_COLOR_DISPLAY: Record<string, string> = {
-  gray: "bg-gray-100 text-gray-600 border-gray-200",
-  blue: "bg-blue-50 text-blue-600 border-blue-200",
+  gray: "bg-muted text-muted-foreground border-border",
+  blue: "bg-primary/5 text-primary border-primary/20",
   green: "bg-green-50 text-green-600 border-green-200",
   orange: "bg-orange-50 text-orange-600 border-orange-200",
   red: "bg-red-50 text-red-600 border-red-200",
@@ -32,8 +32,8 @@ const ITEM_COLOR_DISPLAY: Record<string, string> = {
 };
 
 const BG_COLOR_MAP: Record<string, { bg: string; border: string; label: string }> = {
-  gray: { bg: "bg-gray-50", border: "border-gray-200", label: "text-gray-800" },
-  blue: { bg: "bg-blue-50", border: "border-blue-100", label: "text-blue-900" },
+  gray: { bg: "bg-background", border: "border-border", label: "text-foreground" },
+  blue: { bg: "bg-primary/5", border: "border-primary/20", label: "text-kitsa-navy" },
   green: { bg: "bg-green-50", border: "border-green-100", label: "text-green-900" },
   orange: { bg: "bg-orange-50", border: "border-orange-100", label: "text-orange-900" },
   red: { bg: "bg-red-50", border: "border-red-100", label: "text-red-900" },
@@ -43,7 +43,7 @@ const BG_COLOR_MAP: Record<string, { bg: string; border: string; label: string }
   amber: { bg: "bg-amber-50", border: "border-amber-100", label: "text-amber-900" },
 };
 
-const DEFAULT_BG = { bg: "bg-white", border: "border-gray-200", label: "text-gray-800" };
+const DEFAULT_BG = { bg: "bg-card", border: "border-border", label: "text-foreground" };
 
 function normalizePreset(o: string | PresetOption): PresetOption {
   return typeof o === "string" ? { label: o } : o;
@@ -74,7 +74,7 @@ export function ChipGroupForm({
 
   return (
     <div>
-      <label className="block text-xs font-semibold text-gray-600 mb-1">
+      <label className="block text-xs font-semibold text-muted-foreground mb-1">
         {cfg.groupLabel}
         {definition.required && <span className="text-red-400"> *</span>}
       </label>
@@ -93,7 +93,7 @@ export function ChipGroupForm({
                   ? isSelected ? colorCls.selected : colorCls.idle
                   : isSelected
                     ? "bg-teal-600 text-white border-teal-600"
-                    : "bg-white text-gray-600 border-gray-300 hover:border-teal-400 hover:text-teal-600"
+                    : "bg-card text-muted-foreground border-border hover:border-teal-400 hover:text-teal-600"
                 }`}
             >
               {Icon && <Icon className="w-3 h-3" />}
@@ -135,8 +135,8 @@ export function ChipGroupDisplay({
         {value.map((label) => {
           const preset = presets.find((p) => p.label === label);
           const colorCls = preset?.color
-            ? ITEM_COLOR_DISPLAY[preset.color] ?? "bg-gray-50 text-gray-700 border-gray-200"
-            : "bg-gray-50 text-gray-700 border-gray-200";
+            ? ITEM_COLOR_DISPLAY[preset.color] ?? "bg-background text-foreground border-border"
+            : "bg-background text-foreground border-border";
           const ItemIcon = preset ? getIcon(preset.icon) : null;
           return (
             <span

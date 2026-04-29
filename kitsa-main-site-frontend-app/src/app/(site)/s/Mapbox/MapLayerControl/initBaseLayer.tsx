@@ -404,20 +404,20 @@ const createPopupHeader = (
   return `
     <div class="flex items-center justify-between mx-3 mt-3 mb-3">
       <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-2xl bg-blue-100 flex items-center justify-center">
+        <div class="w-8 h-8 rounded-2xl bg-primary/10 flex items-center justify-center">
           ${docIcon}
         </div>
       </div>
       <div class="flex items-center gap-2 h-6">
         <button
-          class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer transition-all hover:bg-gray-50 hover:scale-105 favorite-button"
+          class="bg-card border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer transition-all hover:bg-background hover:scale-105 favorite-button"
           data-facility-id="${siteId}"
           data-user-id="${userId || 0}"
         >
           ${heartIcon}
         </button>
         <button
-          class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer transition-all hover:bg-gray-50 hover:scale-105 close-popup-button"
+          class="bg-card border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer transition-all hover:bg-background hover:scale-105 close-popup-button"
         >
           ${closeIcon}
         </button>
@@ -434,7 +434,7 @@ const createAddressSection = (address: string): string => {
   });
 
   return `
-    <div class="flex items-center text-[10px] text-gray-600 gap-2 mx-3 mb-3">
+    <div class="flex items-center text-[10px] text-muted-foreground gap-2 mx-3 mb-3">
       <div class="flex-shrink-0">${mapPinIcon}</div>
       <span>${address}</span>
     </div>
@@ -473,12 +473,12 @@ const createStatsSection = (
   const statRows = statItems
     .map(
       (item, index) => `
-    <div class="flex items-center pb-1.5 ${index === statItems.length - 1 ? 'border-b border-secondary-50' : ''}">
+    <div class="flex items-center pb-1.5 ${index === statItems.length - 1 ? 'border-b border-border/30' : ''}">
       <div class="w-6 flex items-center justify-center mr-3">
         ${item.icon}
       </div>
-      <div class="flex-1 text-xs font-medium text-gray-600">${item.label}</div>
-      <div class="text-xs font-medium text-gray-600 text-right">${item.value}</div>
+      <div class="flex-1 text-xs font-medium text-muted-foreground">${item.label}</div>
+      <div class="text-xs font-medium text-muted-foreground text-right">${item.value}</div>
     </div>
   `
     )
@@ -499,16 +499,16 @@ const createNavigationSection = (
   const chevronRightIcon = renderIcon(ChevronRight, { size: 12 });
 
   return `
-    <div class="mt-4 border-t border-gray-200 pt-3 px-4 pb-4">
-      <div class="text-xs text-gray-500 mb-2">Facility ${currentIndex + 1
+    <div class="mt-4 border-t border-border pt-3 px-4 pb-4">
+      <div class="text-xs text-muted-foreground mb-2">Facility ${currentIndex + 1
     } of ${totalCount} at this location</div>
       <div class="flex justify-between">
-        <button class="bg-gray-100 border-0 rounded px-3 py-1 text-xs text-gray-600 cursor-pointer transition-colors hover:bg-gray-200 flex items-center gap-1" 
+        <button class="bg-muted border-0 rounded px-3 py-1 text-xs text-muted-foreground cursor-pointer transition-colors hover:bg-muted flex items-center gap-1" 
                 data-action="prev" onclick="event.stopPropagation()">
           ${chevronLeftIcon}
           Previous
         </button>
-        <button class="bg-gray-100 border-0 rounded px-3 py-1 text-xs text-gray-600 cursor-pointer transition-colors hover:bg-gray-200 flex items-center gap-1" 
+        <button class="bg-muted border-0 rounded px-3 py-1 text-xs text-muted-foreground cursor-pointer transition-colors hover:bg-muted flex items-center gap-1" 
                 data-action="next" onclick="event.stopPropagation()">
           Next
           ${chevronRightIcon}
@@ -556,7 +556,7 @@ const createPopupContent = (
   // Store data in data attributes instead of inline handlers
   const siteUrl = `/s/${profileId}`;
   return `
-    <a href="${siteUrl}" rel="noopener noreferrer" class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white border border-blue-200 transition-colors hover:bg-gray-50 facility-popup-content" 
+    <a href="${siteUrl}" rel="noopener noreferrer" class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-card border border-primary/20 transition-colors hover:bg-background facility-popup-content" 
          data-facility-id="${siteId}" 
          data-facility-name="${name}" 
          data-profile-id="${profileId}"

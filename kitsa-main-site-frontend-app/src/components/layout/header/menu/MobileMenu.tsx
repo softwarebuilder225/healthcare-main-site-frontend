@@ -134,20 +134,20 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
 
       <div
         ref={mobileMenuRef}
-        className={`lg:hidden fixed top-0 right-0 w-full bg-white shadow-lg transform transition-transform duration-300 max-w-sm font-roboto ${
+        className={`lg:hidden fixed top-0 right-0 w-full bg-card shadow-lg transform transition-transform duration-300 max-w-sm font-roboto ${
           navbarOpen ? "translate-x-0" : "translate-x-full"
         } z-50 overflow-y-auto`}
         style={{ maxHeight: "100vh" }}
       >
         {/* Header */}
-        <div className="flex justify-between items-center p-4 border-b bg-white sticky top-0 z-10">
+        <div className="flex justify-between items-center p-4 border-b border-border bg-card sticky top-0 z-10">
           {isAuthenticated ? (
             <>
               {activeOrganization?.id ? (
-                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg w-full">
+                <div className="flex items-center gap-3 p-3 bg-background rounded-lg w-full border border-border">
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-medium flex-shrink-0 ${
-                      activeOrganization.logo_url ? "border border-gray-200" : "bg-blue-500"
+                      activeOrganization.logo_url ? "border border-border" : "bg-primary"
                     }`}
                   >
                     {activeOrganization.logo_url ? (
@@ -166,10 +166,10 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h4 className="font-medium text-[#344545] text-sm truncate">
+                    <h4 className="font-medium text-slate-800 text-sm truncate">
                       {activeOrganization?.name}
                     </h4>
-                    <p className="text-xs text-gray-500 truncate">
+                    <p className="text-xs text-slate-500 truncate">
                       {activeOrganization?.role}
                     </p>
                   </div>
@@ -180,10 +180,10 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                     <UserAvatar isAuthenticated={isAuthenticated} user={user} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-medium text-gray-900 truncate">
+                    <h3 className="font-medium text-foreground truncate">
                       {user?.name}
                     </h3>
-                    <p className="text-sm text-gray-500 truncate">
+                    <p className="text-sm text-muted-foreground truncate">
                       {user?.email}
                     </p>
                   </div>
@@ -195,7 +195,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
           )}
           <button
             onClick={closeMenu}
-            className="p-2 rounded-full hover:bg-gray-200"
+            className="p-2 rounded-full hover:bg-slate-200"
             aria-label="Close menu"
           >
             <X size={20} />
@@ -207,15 +207,15 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
             // Organization Switcher View
             <div className="px-4 pt-4">
               {/* Header with back button */}
-              <div className="flex items-center gap-2 pb-3 mb-3 border-b border-gray-200">
+              <div className="flex items-center gap-2 pb-3 mb-3 border-b border-border">
                 <button
                   onClick={handleBackToMain}
-                  className="p-1 hover:bg-gray-100 rounded transition-colors"
+                  className="p-1 hover:bg-muted rounded transition-colors"
                   aria-label="Back to main menu"
                 >
-                  <ChevronLeft className="w-4 h-4 text-gray-500" />
+                  <ChevronLeft className="w-4 h-4 text-muted-foreground" />
                 </button>
-                <span className="text-sm font-medium text-gray-700">
+                <span className="text-sm font-medium text-foreground">
                   Switch Organization
                 </span>
               </div>
@@ -228,15 +228,15 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search organizations..."
-                    className="w-full px-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
                   />
                   {/* No Organization option - always visible */}
                   <div className="pt-2">
                     <button
-                      className={`flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100 ${
+                      className={`flex items-center w-full p-3 text-left hover:bg-background rounded-lg transition-colors border border-border ${
                         isNoOrgActive || updatingActiveOrg
                           ? "cursor-not-allowed"
-                          : "hover:bg-gray-50 cursor-pointer"
+                          : "hover:bg-background cursor-pointer"
                       }`}
                       onClick={() =>
                         !isNoOrgActive &&
@@ -248,20 +248,20 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                       <div className="flex items-center gap-3 w-full">
                         <div className="relative flex-shrink-0">
                           {isNoOrgActive ? (
-                            <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
+                            <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
                               <Check className="w-4 h-4 text-white" />
                             </div>
                           ) : updatingActiveOrg && selectedOrg === "no-org" ? (
                             <LoaderCircle
                               size={20}
-                              className="border-blue-500 animate-spin"
+                              className="border-primary animate-spin"
                             />
                           ) : (
-                            <div className="w-6 h-6 rounded-full border-2 border-gray-300"></div>
+                            <div className="w-6 h-6 rounded-full border-2 border-border"></div>
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <span className="text-gray-900 block truncate">
+                          <span className="text-foreground block truncate">
                             No Organization
                           </span>
                         </div>
@@ -278,10 +278,10 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                           return (
                             <button
                               key={org.id}
-                              className={`flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100 ${
+                              className={`flex items-center w-full p-3 text-left hover:bg-background rounded-lg transition-colors border border-border ${
                                 isDisabled
                                   ? "cursor-not-allowed"
-                                  : "hover:bg-gray-50 cursor-pointer"
+                                  : "hover:bg-background cursor-pointer"
                               }`}
                               onClick={() =>
                                 !isDisabled &&
@@ -292,21 +292,21 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                               <div className="flex items-center gap-3 w-full">
                                 <div className="relative flex-shrink-0">
                                   {isActiveOrg ? (
-                                    <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
+                                    <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
                                       <Check className="w-4 h-4 text-white" />
                                     </div>
                                   ) : updatingActiveOrg &&
                                     selectedOrg === org.org_uq_id ? (
                                     <LoaderCircle
                                       size={20}
-                                      className="border-blue-500 animate-spin"
+                                      className="border-primary animate-spin"
                                     />
                                   ) : (
-                                    <div className="w-6 h-6 rounded-full border-2 border-gray-300"></div>
+                                    <div className="w-6 h-6 rounded-full border-2 border-border"></div>
                                   )}
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                  <span className="text-gray-900 block truncate">
+                                  <span className="text-foreground block truncate">
                                     {org.name}
                                   </span>
                                 </div>
@@ -317,12 +317,12 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                       </div>
                     )}
                     {!searchQuery.trim() && (
-                      <p className="px-1 py-2 text-xs text-gray-500">
+                      <p className="px-1 py-2 text-xs text-muted-foreground">
                         Type to search organizations
                       </p>
                     )}
                     {searchQuery.trim() && filteredOrgs.length === 0 && (
-                      <p className="px-1 py-2 text-xs text-gray-500">
+                      <p className="px-1 py-2 text-xs text-muted-foreground">
                         No results
                       </p>
                     )}
@@ -337,10 +337,10 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                     return (
                       <button
                         key={org.id}
-                        className={`flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100 ${
+                        className={`flex items-center w-full p-3 text-left hover:bg-background rounded-lg transition-colors border border-border ${
                           isDisabled
                             ? "cursor-not-allowed"
-                            : "hover:bg-gray-50 cursor-pointer"
+                            : "hover:bg-background cursor-pointer"
                         }`}
                         onClick={() =>
                           !isDisabled && handleOrganizationClick(org.org_uq_id)
@@ -350,7 +350,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                         <div className="flex items-center gap-3 w-full">
                           <div className="relative flex-shrink-0">
                             {activeOrganization?.id === org.id ? (
-                              <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
+                              <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
                                 <Check className="w-4 h-4 text-white" />
                               </div>
                             ) : (
@@ -359,16 +359,16 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                                 selectedOrg === org.org_uq_id ? (
                                   <LoaderCircle
                                     size={20}
-                                    className="border-blue-500 animate-spin"
+                                    className="border-primary animate-spin"
                                   />
                                 ) : (
-                                  <div className="w-6 h-6 rounded-full border-2 border-gray-300"></div>
+                                  <div className="w-6 h-6 rounded-full border-2 border-border"></div>
                                 )}
                               </>
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <span className="text-gray-900 block truncate">
+                            <span className="text-foreground block truncate">
                               {org.name}
                             </span>
                           </div>
@@ -383,16 +383,16 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
             // Main Menu View
             <>
               {isAuthenticated && activeOrganization && (
-                <div className="p-4 border-b border-gray-100">
+                <div className="p-4 border-b border-border">
                   {/* Quick Actions */}
                   <div className="space-y-1">
                     {availableOrganizations.length > 1 && (
                       <button
-                        className="flex font-medium text-sm items-center justify-between w-full p-3 text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
+                        className="flex font-medium text-sm items-center justify-between w-full p-3 text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
                         onClick={handleOrgSwitchClick}
                       >
                         <span>Switch Organization</span>
-                        <ChevronRight className="h-4 w-4 text-gray-400" />
+                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
                       </button>
                     )}
                   </div>
@@ -437,7 +437,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                 </div>
 
                 {/* Login/Logout Button */}
-                <div className="mt-6 border-gray-100">
+                <div className="mt-6 border-border">
                   <Button
                     title={isAuthenticated ? "Sign Out" : "Login"}
                     variant={isAuthenticated ? "primary" : "secondary"}

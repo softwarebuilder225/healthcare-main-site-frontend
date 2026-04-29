@@ -152,17 +152,17 @@ export function RemoveBulkUserModal({
             />
           </div>
         )}
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           You are about to remove users from the selected workflow stages.
         </p>
 
         <div className="mb-6">
-          <h4 className="font-medium text-gray-900 mb-3">
+          <h4 className="font-medium text-foreground mb-3">
             Available Users ({shownAvailable.length})
           </h4>
-          <div className="bg-gray-50 p-4 rounded-lg min-h-[64px]">
+          <div className="bg-background p-4 rounded-lg min-h-[64px]">
             {shownAvailable.length === 0 ? (
-              <p className="text-gray-500 text-sm">No available users</p>
+              <p className="text-muted-foreground text-sm">No available users</p>
             ) : (
               <ChipItems
                 items={shownAvailable}
@@ -180,12 +180,12 @@ export function RemoveBulkUserModal({
         </div>
 
         <div className="mb-2">
-          <h4 className="font-medium text-gray-900 mb-3">
+          <h4 className="font-medium text-foreground mb-3">
             Removed Users ({removedLabels.length})
           </h4>
-          <div className="bg-gray-50 p-4 rounded-lg min-h-[64px]">
+          <div className="bg-background p-4 rounded-lg min-h-[64px]">
             {removedLabels.length === 0 ? (
-              <p className="text-gray-500 text-sm">No removed users</p>
+              <p className="text-muted-foreground text-sm">No removed users</p>
             ) : (
               <ChipItems
                 items={removedLabels}

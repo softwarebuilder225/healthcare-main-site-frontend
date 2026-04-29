@@ -27,7 +27,7 @@ const Logo: React.FC<LogoProps> = ({ isClickable = true, header = true }) => {
   );
 
   const sharedClasses =
-    "flex flex-col items-start text-[#030405] dark:text-white text-2xl font-semibold mr-5 mb-[4px]";
+    "flex flex-col items-start text-foreground dark:text-white text-2xl font-semibold mr-5 mb-[4px]";
 
   if (isClickable) {
     return (

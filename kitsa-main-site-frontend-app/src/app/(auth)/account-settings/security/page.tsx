@@ -215,17 +215,17 @@ export default function AccountSecurityPage() {
           <nav className="flex py-3 text-sm">
             <Link
               href="/account-settings"
-              className="text-label font-medium text-secondary-800 hover:text-[#0057c2]"
+              className="text-label font-medium text-foreground hover:text-[#0057c2]"
             >
               Account Settings
             </Link>
             <span className="mx-2">{">"}</span>
-            <span className="text-label font-medium text-secondary-800">
+            <span className="text-label font-medium text-foreground">
               Security
             </span>
           </nav>
           <div className="flex justify-between items-center mb-6">
-            <h4 className="text-h4 font-semibold text-secondary-900">
+            <h4 className="text-2xl leading-[1.4] font-semibold text-foreground">
               Security
             </h4>
           </div>
@@ -238,8 +238,8 @@ export default function AccountSecurityPage() {
           )}
 
           {/* Password Change Card */}
-          <div className="bg-white rounded-lg shadow-md ring-1 ring-gray-200 p-6 max-w-md">
-            <h2 className="text-body-lg font-medium text-secondary-900 mb-6">
+          <div className="bg-card rounded-lg shadow-md ring-1 ring-gray-200 p-6 max-w-md">
+            <h2 className="text-lg font-medium text-foreground mb-6">
               Change Password
             </h2>
             <form onSubmit={handleSaveChanges}>
@@ -269,7 +269,7 @@ export default function AccountSecurityPage() {
                     handleInputChange("newPassword", e.target.value)
                   }
                 />
-                <p className="text-gray-500 text-xs mt-1">
+                <p className="text-muted-foreground text-xs mt-1">
                   Password must be 8+ characters with uppercase, lowercase, and
                   number
                 </p>

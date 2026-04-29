@@ -185,7 +185,7 @@ const QueryBuilder: React.FC<QueryBuilderProps> = ({
     <div className="w-full space-y-4">
       {/* Header */}
       <div className="flex justify-between items-center">
-        <h3 className="text-base font-medium text-gray-900">
+        <h3 className="text-base font-medium text-foreground">
           Patient Filtering Criteria
         </h3>
         <div>
@@ -206,7 +206,7 @@ const QueryBuilder: React.FC<QueryBuilderProps> = ({
 
       {/* Query Display */}
       <div className="bg-[#F5F8FF] border border-[#E6E6E6] rounded-lg p-[12px] mb-4">
-        <div className="text-sm text-gray-700">
+        <div className="text-sm text-foreground">
           {queryData?.query_display ||
             "Your query will appear here as you build it"}
         </div>
@@ -216,16 +216,16 @@ const QueryBuilder: React.FC<QueryBuilderProps> = ({
       <div className="flex items-center mb-2">
         <div className="w-[4.17%]"></div>
         <div className="w-[22.08%] px-1">
-          <span className="text-sm font-medium text-gray-900">Table</span>
+          <span className="text-sm font-medium text-foreground">Table</span>
         </div>
         <div className="w-[22.08%] px-1">
-          <span className="text-sm font-medium text-gray-900">Column</span>
+          <span className="text-sm font-medium text-foreground">Column</span>
         </div>
         <div className="w-[22.08%] px-1">
-          <span className="text-sm font-medium text-gray-900">Comparator</span>
+          <span className="text-sm font-medium text-foreground">Comparator</span>
         </div>
         <div className="w-[22.08%] px-1">
-          <span className="text-sm font-medium text-gray-900">Value</span>
+          <span className="text-sm font-medium text-foreground">Value</span>
         </div>
         <div className="w-[4.17%]"></div>
         <div className="w-[3.33%]"></div>

@@ -94,23 +94,23 @@ export default function AccountPreferencesPage() {
 
   return (
     <RequireAuth>
-      <div className="bg-white min-h-screen">
+      <div className="bg-card min-h-screen">
         {/* Breadcrumb */}
         <div className="mx-auto max-w-screen-lg px-4">
           <nav className="flex py-3 text-sm">
             <Link
               href="/account-settings"
-              className="text-label font-medium text-secondary-800 hover:text-[#0057c2]"
+              className="text-label font-medium text-foreground hover:text-[#0057c2]"
             >
               Account Settings
             </Link>
             <span className="mx-2">{">"}</span>
-            <span className="text-label font-medium text-secondary-800">
+            <span className="text-label font-medium text-foreground">
               Preferences
             </span>
           </nav>
           <div className="flex justify-between items-center mb-6">
-            <h4 className="text-h4 font-semibold text-secondary-900">
+            <h4 className="text-2xl leading-[1.4] font-semibold text-foreground">
               Preferences
             </h4>
           </div>
@@ -119,8 +119,8 @@ export default function AccountPreferencesPage() {
         <div className="container mx-auto max-w-screen-lg px-4 pb-10">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Notification Preferences Card */}
-            <div className="bg-white rounded-lg shadow-sm border border-secondary-100 p-6">
-              <h2 className="text-body-lg font-semibold text-secondary-900 mb-6">
+            <div className="bg-card rounded-lg shadow-sm border border-border/50 p-6">
+              <h2 className="text-lg font-semibold text-foreground mb-6">
                 Notification Preferences
               </h2>
 
@@ -274,8 +274,8 @@ export default function AccountPreferencesPage() {
             </div>
 
             {/* Privacy Settings Card */}
-            <div className="bg-white rounded-lg shadow-sm border border-secondary-100 p-6">
-              <h2 className="text-body-lg font-medium text-secondary-900 mb-6">
+            <div className="bg-card rounded-lg shadow-sm border border-border/50 p-6">
+              <h2 className="text-lg font-medium text-foreground mb-6">
                 Privacy Settings
               </h2>
 

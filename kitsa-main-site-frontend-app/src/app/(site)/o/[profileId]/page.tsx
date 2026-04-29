@@ -238,20 +238,20 @@ export default function OrganizationViewPage() {
   if (isPrivate) {
     return (
       <div className="w-full flex items-center justify-center py-20 px-4">
-        <div className="w-full max-w-md bg-white border border-[#c8d0de] rounded-2xl shadow-md flex flex-col items-center gap-4 px-8 py-12 text-center">
-          <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
-            <Icon icon="tabler:lock" className="w-8 h-8 text-gray-400" />
+        <div className="w-full max-w-md bg-card border border-[#c8d0de] rounded-2xl shadow-md flex flex-col items-center gap-4 px-8 py-12 text-center">
+          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+            <Icon icon="tabler:lock" className="w-8 h-8 text-muted-foreground" />
           </div>
           <div>
-            <h2 className="text-xl font-semibold text-gray-800 mb-1">Private Organization</h2>
-            <p className="text-sm text-gray-500 leading-relaxed">
+            <h2 className="text-xl font-semibold text-foreground mb-1">Private Organization</h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
               This organization&apos;s profile is not publicly visible.
             </p>
           </div>
-          <div className="w-full border-t border-gray-100 pt-4">
+          <div className="w-full border-t border-border pt-4">
             <button
               onClick={() => router.back()}
-              className="inline-flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+              className="inline-flex items-center gap-2 text-sm text-primary hover:text-primary hover:underline transition-colors"
             >
               <Icon icon="tabler:arrow-left" className="w-4 h-4" />
               Go back
@@ -311,7 +311,7 @@ export default function OrganizationViewPage() {
       <div className="flex items-center justify-end mb-4">
         <button
           onClick={handleShare}
-          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           <Icon icon="tabler:share" className="w-4 h-4" />
           Share
@@ -324,7 +324,7 @@ export default function OrganizationViewPage() {
           {/* Org logo */}
           <div className="relative flex-shrink-0">
             {logoSrc ? (
-              <div className="w-20 h-20 rounded-xl overflow-hidden border border-gray-200">
+              <div className="w-20 h-20 rounded-xl overflow-hidden border border-border">
                 <ProfileImage
                   src={logoSrc}
                   fallbackSrc="/images/site_placeholder.png"
@@ -358,11 +358,11 @@ export default function OrganizationViewPage() {
 
       {/* ── Tabs ── */}
       {(hasAboutContent || orgSites.length > 0) && (
-        <div className="inline-flex items-center text-gray-500 bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
+        <div className="inline-flex items-center text-muted-foreground bg-card border border-border rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
           {hasAboutContent && (
             <button
               onClick={() => setActiveTab("about")}
-              className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "about" ? "text-gray-900 bg-gray-100" : "text-gray-500"
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "about" ? "text-foreground bg-muted" : "text-muted-foreground"
                 }`}
             >
               About
@@ -371,11 +371,11 @@ export default function OrganizationViewPage() {
           {orgSites.length > 0 && (
             <button
               onClick={() => setActiveTab("sites")}
-              className={`inline-flex items-center gap-2 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "sites" ? "text-gray-900 bg-gray-100" : "text-gray-500"
+              className={`inline-flex items-center gap-2 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "sites" ? "text-foreground bg-muted" : "text-muted-foreground"
                 }`}
             >
               Sites
-              <span className="text-xs bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded-full leading-none">
+              <span className="text-xs bg-muted text-muted-foreground px-1.5 py-0.5 rounded-full leading-none">
                 {orgSites.length}
               </span>
             </button>
@@ -398,7 +398,7 @@ export default function OrganizationViewPage() {
           {hasKeyContacts && (
             <ProfileCard>
               <div className="px-[22px] pt-5 pb-1">
-                <h3 className="text-[15px] font-bold text-[#133882]">Key Contacts</h3>
+                <h3 className="text-[15px] font-bold text-kitsa-navy">Key Contacts</h3>
               </div>
               <div className="px-[22px] pb-4 flex flex-col gap-[8px] mt-3">
                 {primaryContacts

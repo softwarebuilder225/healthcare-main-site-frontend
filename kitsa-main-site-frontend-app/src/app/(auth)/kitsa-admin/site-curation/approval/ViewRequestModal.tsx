@@ -106,15 +106,15 @@ export const ViewRequestModal = ({
         return (
           <div className="grid grid-cols-2 gap-6">
             <div>
-              <h4 className="font-semibold text-gray-900 mb-3">Current Name</h4>
-              <div className="p-3 bg-gray-50 rounded-lg">
-                <p className="text-gray-700">{site.current_name || "N/A"}</p>
+              <h4 className="font-semibold text-foreground mb-3">Current Name</h4>
+              <div className="p-3 bg-background rounded-lg">
+                <p className="text-foreground">{site.current_name || "N/A"}</p>
               </div>
             </div>
             <div>
-              <h4 className="font-semibold text-gray-900 mb-3">New Name</h4>
-              <div className="p-3 bg-blue-50 rounded-lg">
-                <p className="text-blue-700">
+              <h4 className="font-semibold text-foreground mb-3">New Name</h4>
+              <div className="p-3 bg-primary/5 rounded-lg">
+                <p className="text-primary">
                   {site.rename_info?.name || "N/A"}
                 </p>
               </div>
@@ -128,27 +128,27 @@ export const ViewRequestModal = ({
             {/* Coordinate Comparison */}
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <h4 className="font-semibold text-gray-900 mb-3">
+                <h4 className="font-semibold text-foreground mb-3">
                   Current Coordinates
                 </h4>
-                <div className="p-3 bg-gray-50 rounded-lg">
-                  <p className="text-gray-700">
+                <div className="p-3 bg-background rounded-lg">
+                  <p className="text-foreground">
                     Latitude: {site.current_latitude || "N/A"}
                   </p>
-                  <p className="text-gray-700">
+                  <p className="text-foreground">
                     Longitude: {site.current_longitude || "N/A"}
                   </p>
                 </div>
               </div>
               <div>
-                <h4 className="font-semibold text-gray-900 mb-3">
+                <h4 className="font-semibold text-foreground mb-3">
                   New Coordinates
                 </h4>
-                <div className="p-3 bg-blue-50 rounded-lg">
-                  <p className="text-blue-700">
+                <div className="p-3 bg-primary/5 rounded-lg">
+                  <p className="text-primary">
                     Latitude: {site.coordinates_info?.latitude || "N/A"}
                   </p>
-                  <p className="text-blue-700">
+                  <p className="text-primary">
                     Longitude: {site.coordinates_info?.longitude || "N/A"}
                   </p>
                 </div>
@@ -177,11 +177,11 @@ export const ViewRequestModal = ({
         return (
           <div className="grid grid-cols-2 gap-6">
             <div>
-              <h4 className="font-semibold text-gray-900 mb-3">
+              <h4 className="font-semibold text-foreground mb-3">
                 Current Location
               </h4>
-              <div className="p-3 bg-gray-50 rounded-lg">
-                <p className="text-gray-700">
+              <div className="p-3 bg-background rounded-lg">
+                <p className="text-foreground">
                   {site?.current_address || ""}{" "}
                   {[site?.current_city, site?.current_state, site?.current_zip]
                     .filter(Boolean)
@@ -191,9 +191,9 @@ export const ViewRequestModal = ({
               </div>
             </div>
             <div>
-              <h4 className="font-semibold text-gray-900 mb-3">New Location</h4>
-              <div className="p-3 bg-blue-50 rounded-lg">
-                <p className="text-gray-700">
+              <h4 className="font-semibold text-foreground mb-3">New Location</h4>
+              <div className="p-3 bg-primary/5 rounded-lg">
+                <p className="text-foreground">
                   {site?.location_info?.current_address || ""}{" "}
                   {[
                     site?.location_info?.city,
@@ -212,7 +212,7 @@ export const ViewRequestModal = ({
       case "delete":
         return (
           <div className="text-center py-4">
-            <p className="text-gray-600">
+            <p className="text-muted-foreground">
               This site will be marked as not visible if approved.
             </p>
           </div>
@@ -250,20 +250,20 @@ export const ViewRequestModal = ({
               <table className="w-full rounded-lg">
                 <thead className="bg-none">
                   <tr>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-900"></th>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-900">
+                    <th className="px-4 py-3 text-left text-sm font-medium text-foreground"></th>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-foreground">
                       <Link
                         href={`/s/${site?.profile_id}`}
-                        className="text-[#1677FF] hover:underline cursor-pointer font-medium"
+                        className="text-primary hover:underline cursor-pointer font-medium"
                         target="_blank"
                       >
                         Child Site
                       </Link>
                     </th>
-                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-900">
+                    <th className="px-4 py-3 text-left text-sm font-medium text-foreground">
                       <Link
                         href={`/s/${site.merge_info?.target_profile_id}`}
-                        className="text-[#1677FF] hover:underline cursor-pointer font-medium"
+                        className="text-primary hover:underline cursor-pointer font-medium"
                         target="_blank"
                       >
                         Parent Site
@@ -271,7 +271,7 @@ export const ViewRequestModal = ({
                     </th>
                   </tr>
                 </thead>
-                <tbody className=" border border-gray-200 divide-y divide-gray-200">
+                <tbody className=" border border-border divide-y divide-border">
                   {[
                     {
                       key: "Name",
@@ -309,15 +309,15 @@ export const ViewRequestModal = ({
                       parent: parentData.coordinates,
                     },
                   ].map((row, index) => (
-                    <tr key={index} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900 border-r border-gray-200 bg-gray-50">
+                    <tr key={index} className="hover:bg-background">
+                      <td className="px-4 py-3 text-sm font-medium text-foreground border-r border-border bg-background">
                         {row.key}
                       </td>
                       <td
-                        className={`px-4 py-3 text-sm border-r border-gray-200 ${
+                        className={`px-4 py-3 text-sm border-r border-border ${
                           isDifferent(row.child, row.parent)
                             ? "bg-yellow-50 text-yellow-800 font-medium"
-                            : "text-gray-700"
+                            : "text-foreground"
                         }`}
                       >
                         {row.child || "N/A"}
@@ -325,8 +325,8 @@ export const ViewRequestModal = ({
                       <td
                         className={`px-4 py-3 text-sm ${
                           isDifferent(row.child, row.parent)
-                            ? "bg-blue-50 text-blue-800 font-medium"
-                            : "text-gray-700"
+                            ? "bg-primary/5 text-kitsa-navy font-medium"
+                            : "text-foreground"
                         }`}
                       >
                         {row.parent || "N/A"}
@@ -356,7 +356,7 @@ export const ViewRequestModal = ({
         );
 
       default:
-        return <p className="text-gray-500">Unknown operation type</p>;
+        return <p className="text-muted-foreground">Unknown operation type</p>;
     }
   };
 
@@ -432,7 +432,7 @@ export const ViewRequestModal = ({
         {/* Rejection Form */}
         {showRejectForm && (
           <div ref={rejectionFormRef}>
-            <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+            <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
               Rejection Reason
             </h3>
             <TextField

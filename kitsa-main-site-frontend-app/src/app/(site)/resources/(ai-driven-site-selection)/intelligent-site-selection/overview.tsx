@@ -119,13 +119,13 @@ const Overview = () => {
 
   return (
     <>
-      <section id="clinical-trial-featured-blogs" className="py-8 bg-white">
+      <section id="clinical-trial-featured-blogs" className="py-8 bg-card">
         <div className="container mx-auto md:w-[80%] px-6">
           <div className="text-center mb-4 md:mb-8 mx-auto px-6">
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Featured Blogs
             </h2>
-            <p className="text-base md:text-lg text-center text-website-100 dark:text-gray-300 mt-1 md:mt-2 mx-auto max-w-[70%]">
+            <p className="text-base md:text-lg text-center text-kitsa-navy dark:text-border mt-1 md:mt-2 mx-auto max-w-[70%]">
               Learn How Clinical Trial Recruitment Strategies Help Unlock New Revenue Channels
             </p>
           </div>
@@ -135,10 +135,10 @@ const Overview = () => {
                 {featuredClinicalTrialBlogs.map((post) => (
                   <Link href={`/blogs/${post.slug}`} key={post.id} className="block">
                     <div
-                      className="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer h-full flex flex-col"
+                      className="bg-card dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer h-full flex flex-col"
                       style={{ maxHeight: "400px" }}
                     >
-                      <div className="bg-gray-100 dark:bg-gray-700 overflow-hidden" style={{ height: "250px" }}>
+                      <div className="bg-muted dark:bg-gray-700 overflow-hidden" style={{ height: "250px" }}>
                         <div className="relative w-full h-full" style={{ height: "250px" }}>
                           <Image
                             src={post.image}
@@ -153,7 +153,7 @@ const Overview = () => {
                         </div>
                       </div>
                       <div className="p-4 flex-grow flex flex-col">
-                        <h3 className="text-base font-bold text-website-100 dark:text-white mb-2">
+                        <h3 className="text-base font-bold text-kitsa-navy dark:text-white mb-2">
                           {post.title}
                         </h3>
                       </div>
@@ -165,7 +165,7 @@ const Overview = () => {
               <div className="text-center py-16">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="h-16 w-16 mx-auto text-gray-300 dark:text-gray-600 mb-4"
+                  className="h-16 w-16 mx-auto text-border dark:text-muted-foreground mb-4"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -177,7 +177,7 @@ const Overview = () => {
                     d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
-                <h3 className="text-xl font-semibold text-website-100 dark:text-white mb-2">
+                <h3 className="text-xl font-semibold text-kitsa-navy dark:text-white mb-2">
                   No Featured Blogs
                 </h3>
               </div>
@@ -189,7 +189,7 @@ const Overview = () => {
       <section id="patient-screening-challenges" className="py-8 bg-[#EDF6FE]">
         <div className="mx-auto md:w-[90%] px-6">
           <div className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[60%] px-6">
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Major Hurdles in Patient Screening for Clinical Trials Sites
             </h2>
           </div>
@@ -205,9 +205,9 @@ const Overview = () => {
                   }`}
               >
                 <div
-                  className={`border border-gray-200 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredChallengeCardIndex === index
-                      ? "shadow-lg transform scale-105 bg-white"
-                      : "bg-white"
+                  className={`border border-border rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredChallengeCardIndex === index
+                      ? "shadow-lg transform scale-105 bg-card"
+                      : "bg-card"
                     }`}
                   style={{ transformOrigin: "50% 50% 0px" }}
                 >
@@ -220,7 +220,7 @@ const Overview = () => {
                       className="object-contain w-12 h-12"
                     />
                   </div>
-                  <p className="text-base text-gray-700 mt-auto">{card.description}</p>
+                  <p className="text-base text-foreground mt-auto">{card.description}</p>
                 </div>
               </div>
             ))}
@@ -231,7 +231,7 @@ const Overview = () => {
       <section id="traditional-clinical-trial-software-limitations" className="pb-4 pt-12 sm:py-16 bg-[#EDF6FE]">
         <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
-            <h2 className="text-center text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-center text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Why Traditional Clinical Trial Software Falls Short
             </h2>
           </div>
@@ -255,8 +255,8 @@ const Overview = () => {
                     }
                   }}
                   className={`
-                    ${isHighlighted ? "bg-blue-500 text-white" : "text-gray-700 hover:bg-blue-500 hover:text-white"}
-                    ${index !== 0 ? "lg:border-l lg:border-gray-600" : ""}
+                    ${isHighlighted ? "bg-primary text-white" : "text-foreground hover:bg-primary hover:text-white"}
+                    ${index !== 0 ? "lg:border-l lg:border-foreground/40" : ""}
                     p-4 sm:p-6
                     rounded-lg lg:rounded-none
                     shadow-sm lg:shadow-none
@@ -289,11 +289,11 @@ const Overview = () => {
                     />
                   </div>
                   <p
-                    className={`text-sm sm:text-base leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-gray-700"
+                    className={`text-sm sm:text-base leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-foreground"
                       }`}
                   >
                     <span
-                      className={`${isHighlighted ? "text-white font-medium" : "text-website-100 font-medium"
+                      className={`${isHighlighted ? "text-white font-medium" : "text-kitsa-navy font-medium"
                         }`}
                     >
                       {item.content.bold}
@@ -310,7 +310,7 @@ const Overview = () => {
       <section id="clinical-trial-software-cta" className="py-8">
         <div className="container mx-auto md:w-[90%] px-6">
           <div className="text-center mb-4 md:mb-8 mx-auto px-6">
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
               Boost trial outcomes with smarter clinical trial software.
             </h2>
           </div>
@@ -326,13 +326,13 @@ const Overview = () => {
         </div>
       </section>
 
-      <section id="kitsa-ai-screening-features" className="sm:py-10 bg-white">
+      <section id="kitsa-ai-screening-features" className="sm:py-10 bg-card">
         <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto md:w-[80%] lg:w-[70%]">
+            <h2 className="text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto md:w-[80%] lg:w-[70%]">
               How Kitsa’s AI-Powered Clinical Trial Solutions Deliver Precision Screening
             </h2>
-            <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2 max-w-[90%]">
+            <p className="text-base md:text-lg text-kitsa-navy dark:text-border mt-1 md:mt-2 max-w-[90%]">
               Kitsa leverages AI-powered clinical trial solutions to streamline patient screening with unmatched accuracy. Using advanced language, medical, and mathematical inferencing, Kitsa identifies the right patients quickly, reduces screening failures, and accelerates recruitment.
             </p>
           </div>
@@ -346,14 +346,14 @@ const Overview = () => {
               <div key={i} className="flex flex-col">
                 <Icon
                   icon="streamline-ultimate:check-square"
-                  className="text-gray-700"
+                  className="text-foreground"
                   width="30"
                   height="30"
                   aria-hidden="true"
                 />
                 <h5 className="mt-4 text-sm md:text-base leading-relaxed">
-                  <span className="text-website-100 font-semibold">{feature.title} </span>
-                  <span className="block text-gray-700 font-normal">{feature.desc}</span>
+                  <span className="text-kitsa-navy font-semibold">{feature.title} </span>
+                  <span className="block text-foreground font-normal">{feature.desc}</span>
                 </h5>
               </div>
             ))}

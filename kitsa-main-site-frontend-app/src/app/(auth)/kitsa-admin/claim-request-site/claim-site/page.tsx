@@ -538,7 +538,7 @@ export default function KitsaAdminClaimSitePage() {
   };
 
   return (
-    <div className="flex-1 min-h-0">
+    <>
       <Table
         id={"claim-site-table"}
         columns={columns}
@@ -587,6 +587,6 @@ export default function KitsaAdminClaimSitePage() {
           loading={loading}
         />
       )}
-    </div>
+    </>
   );
 }

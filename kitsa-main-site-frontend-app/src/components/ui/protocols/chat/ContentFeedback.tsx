@@ -68,16 +68,16 @@ export default function ContentFeedback({
 
   return (
     <>
-      <div className="border-t border-gray-200 bg-white flex-shrink-0">
+      <div className="border-t border-border bg-card flex-shrink-0">
         {/* Feedback Header */}
         <div className="px-6 py-4" style={{ paddingTop: "26.4px", paddingBottom: "26.4px" }}>
           <button
             onClick={() => setFeedbackCollapsed(!feedbackCollapsed)}
-            className="flex items-center gap-2 text-blue-600 hover:text-blue-700 transition-colors"
+            className="flex items-center gap-2 text-primary hover:text-primary transition-colors"
           >
             <MessageOutlined className="text-base" />
             <span className="font-medium">Feedback</span>
-            <span className="text-gray-500 text-sm">
+            <span className="text-muted-foreground text-sm">
               {activeFeedbackItems.length === 0
                 ? "No feedback provided yet"
                 : `${activeFeedbackItems.length} active`}
@@ -108,8 +108,8 @@ export default function ContentFeedback({
                 <button
                   onClick={() => setFeedbackTab("active")}
                   className={`text-sm font-medium pb-2 border-b-2 transition-colors ${feedbackTab === "active"
-                    ? "text-blue-600 border-blue-600"
-                    : "text-gray-500 border-transparent hover:text-gray-700"
+                    ? "text-primary border-primary"
+                    : "text-muted-foreground border-transparent hover:text-foreground"
                     }`}
                 >
                   Active ({activeFeedbackItems.length})
@@ -117,8 +117,8 @@ export default function ContentFeedback({
                 <button
                   onClick={() => setFeedbackTab("resolved")}
                   className={`text-sm font-medium pb-2 border-b-2 transition-colors ${feedbackTab === "resolved"
-                    ? "text-blue-600 border-blue-600"
-                    : "text-gray-500 border-transparent hover:text-gray-700"
+                    ? "text-primary border-primary"
+                    : "text-muted-foreground border-transparent hover:text-foreground"
                     }`}
                 >
                   Resolved ({resolvedFeedbackItems.length})
@@ -134,13 +134,13 @@ export default function ContentFeedback({
             {/* Feedback List */}
             {currentFeedbackItems.length === 0 ? (
               <div className="text-center py-8">
-                <MessageOutlined className="text-3xl text-gray-300 mb-3" />
-                <p className="text-sm text-gray-500 mb-1">
+                <MessageOutlined className="text-3xl text-border mb-3" />
+                <p className="text-sm text-muted-foreground mb-1">
                   {feedbackTab === "active"
                     ? "No active feedback yet"
                     : "No resolved feedback yet"}
                 </p>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-muted-foreground">
                   {feedbackTab === "active"
                     ? "Add feedback to start collaborating"
                     : "Resolved feedback will appear here"}
@@ -149,7 +149,7 @@ export default function ContentFeedback({
             ) : (
               <div className="space-y-3">
                 {/* Feedback Table Header */}
-                <div className="grid grid-cols-12 gap-4 text-xs font-medium text-gray-500 uppercase tracking-wide pb-2 border-b border-gray-200">
+                <div className="grid grid-cols-12 gap-4 text-xs font-medium text-muted-foreground uppercase tracking-wide pb-2 border-b border-border">
                   <div className="col-span-2">Date</div>
                   <div className="col-span-3">User</div>
                   <div className="col-span-2">Role</div>
@@ -161,13 +161,13 @@ export default function ContentFeedback({
                 {currentFeedbackItems.map((feedback) => (
                   <div
                     key={feedback.id}
-                    className="grid grid-cols-12 gap-4 items-start py-3 border-b border-gray-100 last:border-b-0 items-center"
+                    className="grid grid-cols-12 gap-4 items-start py-3 border-b border-border last:border-b-0 items-center"
                   >
-                    <div className="col-span-2 text-sm text-gray-600">
+                    <div className="col-span-2 text-sm text-muted-foreground">
                       {formatRelativeTime(feedback.updated_at)}
                     </div>
                     <div className="col-span-3 flex items-center gap-2">
-                      <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-xs font-medium text-blue-600">
+                      <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center text-xs font-medium text-primary">
                         {feedback.commenter_details
                           .profile_photo_thumbnail_url ? (
                           <ProfileImage
@@ -182,14 +182,14 @@ export default function ContentFeedback({
                           getInitials(feedback.commenter_details.name)
                         )}
                       </div>
-                      <span className="text-sm font-medium text-gray-900">
+                      <span className="text-sm font-medium text-foreground">
                         {feedback.commenter_details.name}
                       </span>
                     </div>
-                    <div className="col-span-2 text-sm text-gray-600">
+                    <div className="col-span-2 text-sm text-muted-foreground">
                       {feedback.commenter_id}
                     </div>
-                    <div className="col-span-4 text-sm text-gray-900">
+                    <div className="col-span-4 text-sm text-foreground">
                       {feedback.comment_text}
                     </div>
                     <div className="col-span-1 flex items-center gap-1">

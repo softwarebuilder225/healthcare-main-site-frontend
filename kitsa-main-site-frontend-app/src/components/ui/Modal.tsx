@@ -157,7 +157,7 @@ export default function Modal({
     >
       <div
         className={`
-          bg-white overflow-hidden w-full border border-gray-200 shadow-lg
+          bg-card overflow-hidden w-full border border-border shadow-lg
           transform transition-all duration-200 ease-out
           flex flex-col relative
           ${getSizeClasses()}
@@ -168,13 +168,13 @@ export default function Modal({
       >
         {/* Modal Header */}
         {showHeader && (
-          <div className={`relative px-6 py-4 min-h-[72px] flex items-center border-b-2 border-gray-200 bg-white flex-shrink-0 ${headerClassName}`}>
+          <div className={`relative px-6 py-4 min-h-[72px] flex items-center border-b-2 border-border bg-card flex-shrink-0 ${headerClassName}`}>
             {customHeader ? (
               customHeader
             ) : (
               <div className="flex items-center gap-3 w-full">
                 {headerIcon && (
-                  <div className="h-10 w-10 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 text-blue-600">
+                  <div className="h-10 w-10 rounded-lg bg-primary/5 border border-primary/20 flex items-center justify-center shrink-0 text-primary">
                     {headerIcon}
                   </div>
                 )}
@@ -182,13 +182,13 @@ export default function Modal({
                   {title && (
                     <h2
                       id="modal-title"
-                      className="tracking-tight text-lg font-semibold leading-tight text-gray-900"
+                      className="tracking-tight text-lg font-semibold leading-tight text-foreground"
                     >
                       {title}
                     </h2>
                   )}
                   {subtitle && (
-                    <p className="text-gray-500 text-sm mt-1 leading-snug">
+                    <p className="text-muted-foreground text-sm mt-1 leading-snug">
                       {subtitle}
                     </p>
                   )}
@@ -198,7 +198,7 @@ export default function Modal({
             {showCloseButton && (
               <button
                 onClick={onClose}
-                className="absolute right-3 top-3 h-6 w-6 flex items-center justify-center rounded-full text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors focus:outline-none"
+                className="absolute right-3 top-3 h-6 w-6 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus:outline-none"
                 aria-label="Close modal"
               >
                 <CloseOutlined style={{ fontSize: "12px" }} />
@@ -209,13 +209,13 @@ export default function Modal({
         )}
 
         {/* Modal Content - Scrollable */}
-        <div className={`flex-1 overflow-y-auto bg-gray-100/50 ${bodyClassName}`}>
+        <div className={`flex-1 overflow-y-auto bg-muted/50 ${bodyClassName}`}>
           {children}
         </div>
 
         {/* Modal Footer */}
         {footer && (
-          <div className="flex flex-col-reverse sm:flex-row sm:justify-end items-center gap-2 px-6 py-4 min-h-[72px] border-t-2 border-gray-200 bg-white flex-shrink-0">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end items-center gap-2 px-6 py-4 min-h-[72px] border-t-2 border-border bg-card flex-shrink-0">
             {footer}
           </div>
         )}

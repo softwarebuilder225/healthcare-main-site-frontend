@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Ctgov from "@/components/ui/protocols/knowledge-base/Ctgov";
 import { myTrialsDetail } from "@/app/api/my-protocols";
 import { getKScribeDeliverables } from "@/app/api/kscribe";
@@ -78,11 +79,12 @@ const KBAddClinicalTrials = () => {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader label="KScribe" title="Clinicaltrials.gov" />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={breadcrumbLinks} />
 
         <div className="space-y-6 mt-4">
           <Ctgov

@@ -312,7 +312,7 @@ const RegisterSite = () => {
     const messageClasses = {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
+      info: "bg-primary/5 border-primary/20 text-kitsa-navy",
       "": "",
     };
 
@@ -324,7 +324,7 @@ const RegisterSite = () => {
         <button
           type="button"
           onClick={clearMessage}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
+          className="absolute top-3 right-3 text-current hover:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
           aria-label="Close message"
         >
           <CloseOutlined className="text-sm" />
@@ -374,7 +374,7 @@ const RegisterSite = () => {
                       <h3 className="text-lg font-bold text-[#212121] dark:text-white">
                         Site Details
                       </h3>
-                      <p className="text-sm text-[#6B7280] dark:text-gray-300 mt-1">
+                      <p className="text-sm text-[#6B7280] dark:text-border mt-1">
                         Please provide your Site Name and Address.
                       </p>
                     </div>
@@ -402,7 +402,7 @@ const RegisterSite = () => {
                     {watch("site_name") && (
                       <div className="mb-4">
                         <div className="flex items-center mb-1 h-6">
-                          <label className="block text-sm text-link-100">
+                          <label className="block text-sm text-muted-foreground">
                             Site Address
                           </label>
                           <span
@@ -569,7 +569,7 @@ const RegisterSite = () => {
                       <h3 className="text-lg font-bold text-[#212121] dark:text-white">
                         Contact Details
                       </h3>
-                      <p className="text-sm text-[#6B7280] dark:text-gray-300 mt-1">
+                      <p className="text-sm text-[#6B7280] dark:text-border mt-1">
                         Provide your contact details for communication regarding
                         this registration.
                       </p>
@@ -672,13 +672,13 @@ const RegisterSite = () => {
                         </h3>
 
                         <div className="flex items-center gap-2 mb-3">
-                          <span className="text-lg font-mono font-bold text-gray-800 dark:text-gray-200">
+                          <span className="text-lg font-mono font-bold text-foreground dark:text-gray-200">
                             {captchaData.question}
                           </span>
                           <button
                             type="button"
                             onClick={refreshCaptcha}
-                            className="text-blue-600 hover:text-blue-800 text-sm flex items-center gap-1 transition-colors duration-200"
+                            className="text-primary hover:text-kitsa-navy text-sm flex items-center gap-1 transition-colors duration-200"
                           >
                             <span>↻</span>
                             <span>New</span>

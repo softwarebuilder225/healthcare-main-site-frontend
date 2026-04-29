@@ -103,7 +103,7 @@ export default function OrgCentricManagementPage() {
       sortable: true,
       renderCell: (row: OrgWithLayerGroupsResponse) => (
         <div className="flex flex-col">
-          <span className="font-medium text-gray-900">
+          <span className="font-medium text-foreground">
             {row.org_name || `Organization ${row.org_id}`}
           </span>
         </div>
@@ -118,7 +118,7 @@ export default function OrgCentricManagementPage() {
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.org_type === "kitsa"
             ? "bg-orange-100 text-orange-800"
             : row.org_type === "company"
-              ? "bg-blue-100 text-blue-800"
+              ? "bg-primary/10 text-kitsa-navy"
               : "bg-green-100 text-green-800"
             }`}
         >
@@ -151,7 +151,7 @@ export default function OrgCentricManagementPage() {
             </div>
           )}
           {row.layer_group_count === 0 && (
-            <span className="text-xs text-gray-500 mt-1">
+            <span className="text-xs text-muted-foreground mt-1">
               No layer groups accessible
             </span>
           )}
@@ -531,16 +531,7 @@ export default function OrgCentricManagementPage() {
   };
 
   return (
-    <div className="flex-1 min-h-0">
-      <div className="mb-4 sm:mb-6 flex-shrink-0">
-        <h2 className="text-lg font-medium text-gray-800">
-          Organization Centric Management
-        </h2>
-        <p className="text-sm text-gray-600 mt-1">
-          Browse and manage organizations in the system. View which layer groups each
-          organization has access to.
-        </p>
-      </div>
+    <>
       <div className="flex-1 min-h-0">
         <Table
           id={"management-orgs-table"}
@@ -577,6 +568,6 @@ export default function OrgCentricManagementPage() {
         onOrgSelect={setSelectedOrgForAdd}
         isSaving={isSaving}
       />
-    </div>
+    </>
   );
 }

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
@@ -83,13 +84,13 @@ export default function KScribeDashboardPage() {
         const label = row.trial_display_id || row.trial_uq_id || row.id;
 
         if (!moduleId) {
-          return <span className="text-gray-500">{label}</span>;
+          return <span className="text-muted-foreground">{label}</span>;
         }
 
         return (
           <Link
             href={`/kscribe/${row.id}/${moduleId}`}
-            className="text-[#1677FF] hover:underline cursor-pointer font-normal"
+            className="text-primary hover:underline cursor-pointer font-normal"
           >
             {label}
           </Link>
@@ -271,17 +272,17 @@ export default function KScribeDashboardPage() {
   };
 
   const breadcrumbLinks = [
-    { title: "KScribe", to: "/kscribe" },
-    { title: "Dashboard" },
+    { title: "KScribe" },
   ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader label="KScribe" title="KScribe" />
       <MainCard
         className="relative w-full p-[20px] flex-1"
         border={true}
       >
-        <Breadcrumbs links={breadcrumbLinks} />
         <Table
           id={"kscribe-trials-table"}
           columns={columns}

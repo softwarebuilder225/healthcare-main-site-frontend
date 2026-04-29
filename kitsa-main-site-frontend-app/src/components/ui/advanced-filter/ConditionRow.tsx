@@ -341,8 +341,8 @@ const ConditionRow: React.FC<ConditionRowProps> = ({
           onClick={() => toggleLeftBracket(index)}
           className={`h-[41.13px] w-[41.13px] rounded-lg border font-bold flex justify-center items-center cursor-pointer transition-colors ${
             leftBrackets.includes(index)
-              ? "border-blue-500 bg-blue-50 text-blue-500"
-              : "border-gray-200 bg-white text-gray-400 hover:border-gray-300"
+              ? "border-primary bg-primary/5 text-primary"
+              : "border-border bg-card text-muted-foreground hover:border-border"
           }`}
         >
           (
@@ -389,8 +389,8 @@ const ConditionRow: React.FC<ConditionRowProps> = ({
           onClick={() => toggleRightBracket(index)}
           className={`h-[41.13px] w-[41.13px] rounded-lg border font-bold flex justify-center items-center cursor-pointer transition-colors ${
             rightBrackets.includes(index)
-              ? "border-blue-500 bg-blue-50 text-blue-500"
-              : "border-gray-200 bg-white text-gray-400 hover:border-gray-300"
+              ? "border-primary bg-primary/5 text-primary"
+              : "border-border bg-card text-muted-foreground hover:border-border"
           }`}
         >
           )
@@ -404,9 +404,9 @@ const ConditionRow: React.FC<ConditionRowProps> = ({
             type="button"
             onClick={() => onDelete(index)}
             aria-label="Remove Condition"
-            className="h-[41.13px] w-[41.13px] rounded-lg border border-gray-200 bg-white hover:bg-gray-50 flex justify-center items-center transition-colors"
+            className="h-[41.13px] w-[41.13px] rounded-lg border border-border bg-card hover:bg-background flex justify-center items-center transition-colors"
           >
-            <DeleteOutlined className="w-4 h-4 text-gray-500 hover:text-red-500" />
+            <DeleteOutlined className="w-4 h-4 text-muted-foreground hover:text-red-500" />
           </button>
         </div>
       )}

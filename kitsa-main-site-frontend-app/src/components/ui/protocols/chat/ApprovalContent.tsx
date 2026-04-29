@@ -120,12 +120,12 @@ export default function ApprovalContent({
     <>
       <div className="flex-1 flex flex-col h-full overflow-hidden">
         {/* Mobile Header */}
-        <div className="lg:hidden flex items-center justify-between gap-2 p-3 bg-white border-b flex-shrink-0">
+        <div className="lg:hidden flex items-center justify-between gap-2 p-3 bg-card border-b flex-shrink-0">
           <button
             onClick={() =>
               onOpenMobileMenu ? onOpenMobileMenu() : setMobileMenuOpen(true)
             }
-            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+            className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
             aria-label="Open menu"
           >
             <MenuOutlined className="text-xl" />
@@ -133,7 +133,7 @@ export default function ApprovalContent({
           {isNarrowMobile && onSwitchToChat ? (
             <button
               onClick={onSwitchToChat}
-              className="min-w-0 py-2 px-3 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200"
+              className="min-w-0 py-2 px-3 text-sm font-medium text-foreground hover:text-foreground hover:bg-muted rounded-lg border border-border"
             >
               Switch to Chat
             </button>
@@ -143,7 +143,7 @@ export default function ApprovalContent({
         </div>
 
         {/* Document Header */}
-        <div className={`h-[65px] p-[13px] border-b bg-white flex-shrink-0`}>
+        <div className={`h-[65px] p-[13px] border-b bg-card flex-shrink-0`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center">
               <div className="flex items-center gap-3 pr-3">
@@ -153,7 +153,7 @@ export default function ApprovalContent({
                     {layoutMode === "both" && (
                       <button
                         onClick={onExpand}
-                        className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                        className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
                         title="Expand Document"
                       >
                         <ExpandOutlined className="text-sm" />
@@ -162,7 +162,7 @@ export default function ApprovalContent({
                     {layoutMode === "approvalOnly" && (
                       <button
                         onClick={onShowBoth}
-                        className="hidden lg:flex p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
+                        className="hidden lg:flex p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors duration-200"
                         title="Show AI Assistant"
                       >
                         <svg
@@ -181,8 +181,8 @@ export default function ApprovalContent({
                   </div>
                 ) : null}
               </div>
-              <div className="flex items-center gap-4 text-sm text-gray-500">
-                <div className="flex items-center gap-2 text-sm text-gray-600">
+              <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <span>Approval workflow</span>
                 </div>
               </div>
@@ -193,8 +193,8 @@ export default function ApprovalContent({
         </div>
 
         <div className="flex items-center justify-between p-2 px-4">
-          <div className="flex items-center gap-4 text-sm text-gray-500">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+          <div className="flex items-center gap-4 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
             </div>
           </div>
 
@@ -235,7 +235,7 @@ export default function ApprovalContent({
         )}
 
         {/* Document Content */}
-        <div className="flex-1 p-6 overflow-y-auto bg-gray-50 min-h-0">
+        <div className="flex-1 p-6 overflow-y-auto bg-background min-h-0">
           <TiptapEditor
             value={content}
             onChange={setContent}

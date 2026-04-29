@@ -124,7 +124,7 @@ export default function SiteCurationApprovalPage() {
       renderCell: (row: any) => (
         <Link
           href={`/s/${row?.profile_id}`}
-          className="text-[#1677FF] hover:underline cursor-pointer"
+          className="text-primary hover:underline cursor-pointer"
           target="_blank"
         >
           {row?.kitsa_id}
@@ -483,7 +483,7 @@ export default function SiteCurationApprovalPage() {
   };
 
   return (
-    <div className="flex-1 min-h-0">
+    <>
       <Table
         id={"site-curation-approval-table"}
         columns={columns}
@@ -509,6 +509,6 @@ export default function SiteCurationApprovalPage() {
         approveLoading={approveLoading}
         rejectLoading={rejectLoading}
       />
-    </div>
+    </>
   );
 }

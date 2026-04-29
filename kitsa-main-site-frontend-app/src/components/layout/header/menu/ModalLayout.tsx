@@ -90,7 +90,7 @@ export const Modal: React.FC<ModalProps> = ({
     >
       <div
         ref={modalRef}
-        className="relative mx-auto w-full max-w-md max-h-[80vh] overflow-y-auto rounded-lg px-8 pt-14 pb-8 text-center bg-white dark:bg-gray-600 bg-opacity-90 backdrop-blur-md"
+        className="relative mx-auto w-full max-w-md max-h-[80vh] overflow-y-auto rounded-lg px-8 pt-14 pb-8 text-center bg-card dark:bg-gray-600 bg-opacity-90 backdrop-blur-md"
         onClick={handleModalClick}
       >
         <button

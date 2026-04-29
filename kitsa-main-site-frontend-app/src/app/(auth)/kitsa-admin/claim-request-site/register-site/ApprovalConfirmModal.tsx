@@ -51,7 +51,7 @@ export default function ApproveRequestModal({
     <div>
       <h2 className="text-xl font-semibold">Site Registration Approval Confirmation</h2>
       <div className="flex items-center mt-2 space-x-4">
-        <span className="text-sm text-gray-600">
+        <span className="text-sm text-muted-foreground">
           Request ID: <span className="font-mono">{requestId}</span>
         </span>
       </div>
@@ -94,7 +94,7 @@ export default function ApproveRequestModal({
             <select
               value={selectedOrgId || ""}
               onChange={(e) => setSelectedOrgId(Number(e.target.value))}
-              className="w-full border rounded p-2 bg-gray-50"
+              className="w-full border rounded p-2 bg-background"
               disabled={loading}
             >
               <option value="" disabled>

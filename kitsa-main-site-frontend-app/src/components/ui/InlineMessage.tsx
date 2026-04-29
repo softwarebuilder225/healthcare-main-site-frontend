@@ -12,7 +12,7 @@ export const InlineMessage = ({
   const bgColor = {
     success: "bg-green-50 border-green-200 text-green-800",
     error: "bg-red-50 border-red-200 text-red-800",
-    info: "bg-blue-50 border-blue-200 text-blue-800",
+    info: "bg-primary/5 border-primary/20 text-kitsa-navy",
   }[type];
 
   return (
@@ -23,7 +23,7 @@ export const InlineMessage = ({
       {onClose && (
         <button
           onClick={onClose}
-          className="text-gray-500 hover:text-gray-700 ml-2"
+          className="text-muted-foreground hover:text-foreground ml-2"
         >
           <CloseOutlined className="text-xs" />
         </button>

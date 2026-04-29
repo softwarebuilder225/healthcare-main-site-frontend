@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { SaveOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
@@ -133,7 +134,7 @@ export default function VolunteerDetailPage({
           border={true}
         >
           <div className="flex items-center justify-center h-64">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
           </div>
         </MainCard>
       </div>
@@ -142,14 +143,15 @@ export default function VolunteerDetailPage({
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader
+        label="My Volunteers"
+        title={volunteerData?.display_demographic_details?.display_name || "Volunteer"}
+      />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs
-          heading={volunteerData?.display_demographic_details?.display_name}
-          links={breadcrumbLinks}
-        />
 
         {/* Volunteer Information Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-4">
@@ -230,7 +232,7 @@ export default function VolunteerDetailPage({
           </div>
         </div>
 
-        <hr className="border-[#F0F0F0] my-4" />
+        <hr className="border-border my-4" />
 
         {/* Patient Details Section */}
         <div className="space-y-4 mb-6">

@@ -29,7 +29,7 @@ export default function TemplateMetadataForm({
 }: TemplateMetadataFormProps) {
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 p-4 bg-gray-50 rounded-xl">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 p-4 bg-background rounded-xl">
         <TextField
           label="Name"
           required
@@ -39,7 +39,7 @@ export default function TemplateMetadataForm({
           placeholder="e.g. Trial Announcement"
         />
         <div>
-          <label className="block text-sm text-link-100 mb-1 h-6">Icon</label>
+          <label className="block text-sm text-muted-foreground mb-1 h-6">Icon</label>
           <Select
             options={ICON_OPTIONS.map((ic) => ({ value: ic, label: ic }))}
             value={icon ? { value: icon, label: icon } : null}
@@ -66,7 +66,7 @@ export default function TemplateMetadataForm({
       </div>
 
       <div className="flex flex-wrap gap-4">
-        <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
+        <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
           <input
             type="checkbox"
             checked={isPublic}
@@ -74,7 +74,7 @@ export default function TemplateMetadataForm({
             className="accent-blue-500"
           />
           Public
-          <span className="text-gray-400">(visible in post creation)</span>
+          <span className="text-muted-foreground">(visible in post creation)</span>
         </label>
       </div>
     </>

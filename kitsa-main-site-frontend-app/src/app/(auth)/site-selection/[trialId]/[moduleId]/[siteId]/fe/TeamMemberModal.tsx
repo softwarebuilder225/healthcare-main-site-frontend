@@ -294,22 +294,22 @@ export default function TeamMemberModal({
     teamMember && (
       <div className="px-6 py-4">
         {/* Header Section */}
-        <div className="pb-6 border-b border-gray-200">
+        <div className="pb-6 border-b border-border">
           <div className="flex items-start justify-between mb-3">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
-                <h3 className="text-2xl font-bold text-gray-900">
+                <h3 className="text-2xl font-bold text-foreground">
                   {teamMember.display_name || teamMember.full_name}
                 </h3>
                 {!teamMember.is_active && <Chip label="Inactive" status="error" />}
                 {teamMember.__private && (
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-gray-200 text-gray-700 font-semibold uppercase">
+                  <span className="text-[10px] px-2 py-0.5 rounded bg-muted text-foreground font-semibold uppercase">
                     Private
                   </span>
                 )}
               </div>
 
-              <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-sm text-gray-600">
+              <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-sm text-muted-foreground">
                 {teamMember.role && (
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="font-medium">Role:</span>
@@ -335,24 +335,24 @@ export default function TeamMemberModal({
 
         {/* Contact Information Section */}
         <div className="mt-6 space-y-4">
-          <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-            <MailOutlined className="text-blue-600" />
+          <h4 className="text-lg font-semibold text-foreground flex items-center gap-2">
+            <MailOutlined className="text-primary" />
             Contact Information
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {teamMember.email && (
-              <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
+              <div className="bg-background rounded-lg p-4 hover:bg-muted transition-colors">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                    <MailOutlined className="text-blue-600" />
+                  <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                    <MailOutlined className="text-primary" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">
+                    <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
                       Email
                     </p>
                     <a
                       href={`mailto:${teamMember.email}`}
-                      className="text-blue-600 hover:text-blue-700 font-medium truncate block"
+                      className="text-primary hover:text-primary font-medium truncate block"
                       title={teamMember.email}
                     >
                       {teamMember.email}
@@ -363,13 +363,13 @@ export default function TeamMemberModal({
             )}
 
             {teamMember.phone && (
-              <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
+              <div className="bg-background rounded-lg p-4 hover:bg-muted transition-colors">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
                     <PhoneOutlined className="text-green-600" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">
+                    <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
                       Phone
                     </p>
                     <a
@@ -385,13 +385,13 @@ export default function TeamMemberModal({
             )}
 
             {teamMember.mobile_phone && (
-              <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
+              <div className="bg-background rounded-lg p-4 hover:bg-muted transition-colors">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
                     <MobileOutlined className="text-purple-600" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">
+                    <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
                       Mobile
                     </p>
                     <a
@@ -411,11 +411,11 @@ export default function TeamMemberModal({
         {/* Credentials Section */}
         {teamMember.credentials?.length > 0 && (
           <div className="mt-6 space-y-4">
-            <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <FileTextOutlined className="text-blue-600" />
+            <h4 className="text-lg font-semibold text-foreground flex items-center gap-2">
+              <FileTextOutlined className="text-primary" />
               Credentials
             </h4>
-            <div className="bg-gray-50 rounded-lg p-4">
+            <div className="bg-background rounded-lg p-4">
               <div className="flex flex-wrap gap-2">
                 {teamMember.credentials.map((cred: string, index: number) => (
                   <Chip key={index} label={cred} status="success" />
@@ -428,11 +428,11 @@ export default function TeamMemberModal({
         {/* Tags Section */}
         {teamMember.tags?.length > 0 && (
           <div className="mt-6 space-y-4">
-            <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <span className="text-blue-600">#</span>
+            <h4 className="text-lg font-semibold text-foreground flex items-center gap-2">
+              <span className="text-primary">#</span>
               Tags
             </h4>
-            <div className="bg-gray-50 rounded-lg p-4">
+            <div className="bg-background rounded-lg p-4">
               <div className="flex flex-wrap gap-2">
                 {teamMember.tags.map((tag: string, index: number) => (
                   <Chip key={index} label={`#${tag}`} status="tag" />
@@ -445,12 +445,12 @@ export default function TeamMemberModal({
         {/* Notes Section */}
         {teamMember.notes && (
           <div className="mt-6 space-y-4">
-            <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+            <h4 className="text-lg font-semibold text-foreground flex items-center gap-2">
               <FileTextOutlined className="text-indigo-600" />
               Notes
             </h4>
             <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
-              <p className="text-gray-700 whitespace-pre-wrap leading-relaxed text-sm">
+              <p className="text-foreground whitespace-pre-wrap leading-relaxed text-sm">
                 {teamMember.notes}
               </p>
             </div>
@@ -460,8 +460,8 @@ export default function TeamMemberModal({
         {/* Social and External Sections */}
         {Object.keys(teamMember.social_profiles || {}).length > 0 && (
           <div className="mt-6 space-y-4">
-            <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <UserOutlined className="text-blue-600" />
+            <h4 className="text-lg font-semibold text-foreground flex items-center gap-2">
+              <UserOutlined className="text-primary" />
               Social Profiles
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -471,10 +471,10 @@ export default function TeamMemberModal({
                   href={String(url)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-2 px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200 group"
+                  className="flex items-center justify-between gap-2 px-4 py-3 bg-background hover:bg-muted rounded-lg transition-colors border border-border group"
                 >
-                  <span className="capitalize font-medium text-gray-900">{platform}</span>
-                  <EyeOutlined className="text-blue-600 group-hover:text-blue-700" />
+                  <span className="capitalize font-medium text-foreground">{platform}</span>
+                  <EyeOutlined className="text-primary group-hover:text-primary" />
                 </a>
               ))}
             </div>
@@ -483,16 +483,16 @@ export default function TeamMemberModal({
 
         {Object.keys(teamMember.external_references || {}).length > 0 && (
           <div className="mt-6 space-y-4">
-            <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <FileOutlined className="text-blue-600" />
+            <h4 className="text-lg font-semibold text-foreground flex items-center gap-2">
+              <FileOutlined className="text-primary" />
               External References
             </h4>
-            <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+            <div className="bg-background rounded-lg p-4 border border-border">
               <div className="space-y-2">
                 {Object.entries(teamMember.external_references).map(([key, value]: [string, any], index) => (
-                  <div key={index} className="flex items-start justify-between py-2 border-b border-gray-200 last:border-0">
-                    <span className="text-sm font-medium text-gray-700 capitalize">{key}:</span>
-                    <span className="text-sm text-gray-600 text-right max-w-[60%]">
+                  <div key={index} className="flex items-start justify-between py-2 border-b border-border last:border-0">
+                    <span className="text-sm font-medium text-foreground capitalize">{key}:</span>
+                    <span className="text-sm text-muted-foreground text-right max-w-[60%]">
                       {String(value)}
                     </span>
                   </div>
@@ -687,7 +687,7 @@ export default function TeamMemberModal({
         {/* Social Profiles (dynamic key/value pairs) */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="text-sm font-semibold text-gray-700">Social Profiles</label>
+            <label className="text-sm font-semibold text-foreground">Social Profiles</label>
             <Button
               variant="primary"
               size="small"
@@ -702,7 +702,7 @@ export default function TeamMemberModal({
           </div>
 
           {socialProfiles.length === 0 && (
-            <div className="text-xs text-gray-500 mb-2">No profiles added.</div>
+            <div className="text-xs text-muted-foreground mb-2">No profiles added.</div>
           )}
 
           <div className="space-y-2">

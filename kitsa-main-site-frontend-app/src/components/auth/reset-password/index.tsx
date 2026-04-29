@@ -316,7 +316,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
         Create New Password
       </h3>
 
-      <p className="mb-8 text-center text-base text-secondary dark:text-body-color-dark">
+      <p className="mb-8 text-center text-base text-secondary dark:text-base-color-dark">
         Please create a new strong password for your account.
       </p>
 
@@ -351,7 +351,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
             <button
               type="button"
               onClick={() => setShowNewPassword(!showNewPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors focus:outline-none"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors focus:outline-none"
               aria-label={showNewPassword ? "Hide password" : "Show password"}
               tabIndex={-1}
             >
@@ -364,7 +364,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
           {/* Password Requirements - Only show when focused or has content */}
           {(isPasswordFocused || formData.newPassword) && (
             <div className="flex flex-col w-full lg:max-w-sm mt-2">
-              <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full animate-in fade-in duration-200">
+              <div className="bg-background rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-muted-foreground w-full animate-in fade-in duration-200">
                 <ul className="space-y-3">
                   <li className="flex items-center gap-2">
                     {passwordLength ? (
@@ -451,7 +451,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors focus:outline-none"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors focus:outline-none"
               aria-label={
                 showConfirmPassword ? "Hide password" : "Show password"
               }
@@ -468,7 +468,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary/80 hover:bg-primary active:bg-kitsa-navy ${
               loading ? "opacity-70 cursor-not-allowed" : ""
             }`}
           >
@@ -477,7 +477,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
         </div>
       </form>
 
-      <p className="text-center text-body text-secondary-900">
+      <p className="text-center text-base text-foreground">
         Remember your password?{" "}
         <button
           className="text-[#0057c2] hover:underline"

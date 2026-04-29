@@ -148,10 +148,10 @@ export default function PreScreeningEditPage({
         <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 mb-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">
+              <h1 className="text-2xl font-bold text-foreground mb-2">
                 Edit Prescreening
               </h1>
-              <p className="text-gray-600">
+              <p className="text-muted-foreground">
                 Update your existing prescreening details
               </p>
             </div>

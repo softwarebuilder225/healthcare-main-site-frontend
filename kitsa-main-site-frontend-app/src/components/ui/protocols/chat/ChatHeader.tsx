@@ -11,7 +11,7 @@ interface ChatHeaderProps {
 
 export default function ChatHeader({ links, title, headingActions }: ChatHeaderProps) {
   return (
-    <div className="flex items-center justify-between bg-white">
+    <div className="flex items-center justify-between bg-card">
       <div className="flex-1 min-w-0">
         <Breadcrumbs links={links} heading={title} headingActions={headingActions} />
       </div>

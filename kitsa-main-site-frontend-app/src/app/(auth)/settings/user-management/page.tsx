@@ -27,7 +27,7 @@ export default function UserManagementPage() {
   }, [pageNotification]);
 
   return (
-    <div className="px-2 py-1 flex-1 font-roboto">
+    <div className="w-full">
       {pageNotification && (
         <InlineMessage
           type={pageNotification.type}
@@ -35,15 +35,18 @@ export default function UserManagementPage() {
           onClose={() => setPageNotification(null)}
         />
       )}
-      <OrganizationManagementSection
-        activeOrganization={activeOrganization}
-        setPageNotification={setPageNotification}
-      />
-      <div className="my-6" />
-      <UserManagementSection
-        activeOrganization={activeOrganization}
-        setPageNotification={setPageNotification}
-      />
+      <MainCard className="p-6 mb-6" border={true} boxShadow={true}>
+        <OrganizationManagementSection
+          activeOrganization={activeOrganization}
+          setPageNotification={setPageNotification}
+        />
+      </MainCard>
+      <MainCard className="p-6" border={true} boxShadow={true}>
+        <UserManagementSection
+          activeOrganization={activeOrganization}
+          setPageNotification={setPageNotification}
+        />
+      </MainCard>
     </div>
   );
 }

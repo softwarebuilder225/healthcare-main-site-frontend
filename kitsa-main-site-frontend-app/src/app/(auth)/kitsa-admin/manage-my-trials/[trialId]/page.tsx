@@ -2,6 +2,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { LoadingOutlined, ArrowLeftOutlined } from "@ant-design/icons";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
 
 import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
@@ -177,42 +179,40 @@ export default function KitsaManagementEditMyTrialPage() {
     setChanged(true);
   };
 
+  const breadcrumbLinks = [
+    { title: "Manage My Trials", to: "/kitsa-admin/manage-my-trials" },
+    { title: myTrial.trial_id || String(trialId) },
+  ];
+
   return (
-    <div className="flex-1 min-h-0">
+    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader
+        label="Admin"
+        title={myTrial.trial_title ? `${myTrial.trial_id}: ${myTrial.trial_title}` : (myTrial.trial_id || "Edit My Trial")}
+        actions={
+          <div className="flex gap-3">
+            <Button
+              title="Back"
+              variant="tertiary"
+              startIcon={<ArrowLeftOutlined />}
+              onClick={handleBack}
+            />
+            <Button
+              variant="primary"
+              title={isSaving ? "Saving..." : "Save"}
+              onClick={handleSave}
+              disabled={isSaving || !changed}
+              endIcon={isSaving ? <LoadingOutlined /> : null}
+              className="px-6"
+            />
+          </div>
+        }
+      />
       {loading ? (
         <Spin size="large" />
       ) : (
         <>
-          {/* Header */}
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 mb-8">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900 mb-2">
-                  Edit My Trial
-                </h1>
-                <p className="text-gray-600">
-                  Update your existing trial details
-                </p>
-              </div>
-              <div className="flex gap-3">
-                <Button
-                  title="Back"
-                  variant="tertiary"
-                  startIcon={<ArrowLeftOutlined />}
-                  onClick={handleBack}
-                />
-                <Button
-                  variant="primary"
-                  title={isSaving ? "Saving..." : "Save"}
-                  onClick={handleSave}
-                  disabled={isSaving || !changed}
-                  endIcon={isSaving ? <LoadingOutlined /> : null}
-                  className="px-6"
-                />
-              </div>
-            </div>
-          </div>
-
           {/* Form */}
           <MyTrialsForm
             trial={myTrial}

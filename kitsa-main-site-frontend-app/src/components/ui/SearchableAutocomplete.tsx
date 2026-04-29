@@ -182,13 +182,13 @@ const SearchableAutocomplete = forwardRef<any, SearchableAutocompleteProps>(
       const { inputValue } = props;
       if (!inputValue || inputValue.length < charLimit) {
         return (
-          <div className="px-4 py-2 text-sm text-gray-500">
+          <div className="px-4 py-2 text-sm text-muted-foreground">
             Type at least {charLimit} characters to search
           </div>
         );
       }
       return (
-        <div className="px-4 py-2 text-sm text-gray-500">
+        <div className="px-4 py-2 text-sm text-muted-foreground">
           No results found for "{inputValue}"
         </div>
       );
@@ -197,7 +197,7 @@ const SearchableAutocomplete = forwardRef<any, SearchableAutocompleteProps>(
     return (
       <div className={`${fullWidth ? "w-full" : ""}`}>
         {label && (
-          <label className="block text-sm text-link-100 mb-1">{label}</label>
+          <label className="block text-sm text-muted-foreground mb-1">{label}</label>
         )}
         <CreatableSelect
           ref={ref}
@@ -229,7 +229,7 @@ const SearchableAutocomplete = forwardRef<any, SearchableAutocompleteProps>(
         {helperText && (
           <p
             className={`mt-1 text-sm ${
-              error ? "text-red-600" : "text-gray-500"
+              error ? "text-red-600" : "text-muted-foreground"
             }`}
           >
             {helperText}

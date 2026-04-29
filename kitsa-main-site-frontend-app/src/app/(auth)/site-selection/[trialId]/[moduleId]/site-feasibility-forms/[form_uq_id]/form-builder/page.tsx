@@ -7,6 +7,7 @@ import SearchableDropdownField, {
   type SearchableDropdownFieldOption,
 } from "@/components/ui/SearchableDropdownField";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
 import Spin from "@/components/ui/Spin";
 import {
   closestCenter,
@@ -1668,6 +1669,7 @@ export default function SiteFeasibilityFormsBuilderPage({
   return (
     <div className="flex-1 min-h-0">
       <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader label="Site Selection" title={formTitle || "Form Builder"} />
       <QuestionBankModal
         isOpen={isQuestionBankOpen}
         onClose={() => setIsQuestionBankOpen(false)}
@@ -1699,16 +1701,16 @@ export default function SiteFeasibilityFormsBuilderPage({
       />
       {isPublishValidationModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-6 py-4">
+          <div className="w-full max-w-md rounded-xl bg-card shadow-xl">
+            <div className="flex items-start justify-between gap-3 border-b border-border px-6 py-4">
               <div>
-                <h2 className="text-base font-semibold text-gray-900">
+                <h2 className="text-base font-semibold text-foreground">
                   Cannot Publish — Unlinked Fields
                 </h2>
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-1 text-sm text-muted-foreground">
                   The following fields are not linked to a question bank entry.
                   Please select an{" "}
-                  <span className="font-medium text-gray-700">
+                  <span className="font-medium text-foreground">
                     Available Field
                   </span>{" "}
                   for each one in the properties panel, then try publishing
@@ -1717,27 +1719,27 @@ export default function SiteFeasibilityFormsBuilderPage({
               </div>
               <button
                 type="button"
-                className="mt-0.5 shrink-0 text-gray-400 hover:text-gray-600"
+                className="mt-0.5 shrink-0 text-muted-foreground hover:text-muted-foreground"
                 onClick={() => setIsPublishValidationModalOpen(false)}
               >
                 <CloseCircleOutlined style={{ fontSize: 18 }} />
               </button>
             </div>
 
-            <ul className="max-h-72 overflow-y-auto divide-y divide-gray-100 px-6 py-2">
+            <ul className="max-h-72 overflow-y-auto divide-y divide-border px-6 py-2">
               {publishValidationErrors.map((err, i) => (
                 <li key={i} className="py-3">
-                  <div className="text-sm font-medium text-gray-800">
+                  <div className="text-sm font-medium text-foreground">
                     {err.fieldLabel}
                   </div>
-                  <div className="mt-0.5 text-xs text-gray-500">
+                  <div className="mt-0.5 text-xs text-muted-foreground">
                     {err.stepHeading}&nbsp;&middot;&nbsp;{err.fieldType}
                   </div>
                 </li>
               ))}
             </ul>
 
-            <div className="flex justify-end border-t border-gray-200 px-6 py-4">
+            <div className="flex justify-end border-t border-border px-6 py-4">
               <Button
                 title="Got it"
                 variant="primary"
@@ -1759,17 +1761,17 @@ export default function SiteFeasibilityFormsBuilderPage({
         <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-medium text-gray-800">
+              <h2 className="text-lg font-medium text-foreground">
                 {formTitle || "Create Feasibility Form"}
               </h2>
               {loading ? (
                 <LoadingOutlined
-                  className="animate-spin text-gray-500"
+                  className="animate-spin text-muted-foreground"
                   title="Loading"
                 />
               ) : null}
             </div>
-            <p className="text-sm text-gray-600 mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Design questions to assess site eligibility for your trial
             </p>
           </div>
@@ -1824,7 +1826,7 @@ export default function SiteFeasibilityFormsBuilderPage({
         */}
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)] 2xl:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)_minmax(20rem,24rem)] gap-4">
           {/* Left: Elements */}
-          <aside className="min-w-0 border border-gray-200 rounded-lg bg-white p-4">
+          <aside className="min-w-0 border border-border rounded-lg bg-card p-4">
             <SectionTitle>Elements</SectionTitle>
 
             <div className="mt-3 space-y-5">
@@ -1859,7 +1861,7 @@ export default function SiteFeasibilityFormsBuilderPage({
 
           {/* Center: Builder (match create page "Built Form" section pattern) */}
           <section className="min-w-0">
-            <div className="border border-dashed border-gray-300 rounded-lg bg-white p-4 flex flex-col">
+            <div className="border border-dashed border-border rounded-lg bg-card p-4 flex flex-col">
               {!initialLoadComplete ? (
                 <div className="flex-1 flex items-center justify-center min-h-[520px]">
                   <Spin size="large" />
@@ -1881,7 +1883,7 @@ export default function SiteFeasibilityFormsBuilderPage({
                     <div className="flex-1 flex items-center justify-center min-h-[420px]">
                       <button
                         type="button"
-                        className="w-full max-w-2xl rounded-lg bg-gray-100 py-16 text-primary-600 hover:bg-gray-200 transition-colors"
+                        className="w-full max-w-2xl rounded-lg bg-muted py-16 text-primary hover:bg-muted transition-colors"
                         onClick={addWorkflowStep}
                       >
                         <div className="flex items-center justify-center gap-2 font-medium">
@@ -1919,7 +1921,7 @@ export default function SiteFeasibilityFormsBuilderPage({
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <div
-                                  className="text-xl font-semibold text-gray-900"
+                                  className="text-xl font-semibold text-foreground"
                                   onClick={() => {
                                     setSelectedStepId(step.id);
                                     setSelectedFieldId(null);
@@ -1927,13 +1929,13 @@ export default function SiteFeasibilityFormsBuilderPage({
                                 >
                                   {step.heading}
                                 </div>
-                                <div className="mt-1 text-sm text-gray-600">
+                                <div className="mt-1 text-sm text-muted-foreground">
                                   {step.subheading}
                                 </div>
 
                                 <BuiltFormDropzone id={dropzoneId}>
                                   {step.items.length === 0 ? (
-                                    <div className="mt-8 flex items-center justify-center py-12 text-gray-600">
+                                    <div className="mt-8 flex items-center justify-center py-12 text-muted-foreground">
                                       <div className="flex items-center gap-2 font-medium">
                                         <PlusOutlined />
                                         <span>Drop Field</span>
@@ -1978,7 +1980,7 @@ export default function SiteFeasibilityFormsBuilderPage({
                       <div className="">
                         <button
                           type="button"
-                          className="w-full rounded-lg bg-gray-100 py-10 text-primary-600 hover:bg-gray-200 transition-colors"
+                          className="w-full rounded-lg bg-muted py-10 text-primary hover:bg-muted transition-colors"
                           onClick={addWorkflowStep}
                         >
                           <div className="flex items-center justify-center gap-2 font-medium">
@@ -1995,19 +1997,19 @@ export default function SiteFeasibilityFormsBuilderPage({
           </section>
 
           {/* Right: Properties */}
-          <aside className="min-w-0 lg:col-span-2 2xl:col-span-1 border border-gray-200 rounded-lg bg-white p-4">
+          <aside className="min-w-0 lg:col-span-2 2xl:col-span-1 border border-border rounded-lg bg-card p-4">
             {selectedItem ? (
               <div data-properties-panel>
                 <SectionTitle>Edit Field Properties</SectionTitle>
 
                 <div className="mt-4 space-y-4">
                   {selectedItem.type === "divider" ? (
-                    <div className="text-sm text-gray-600">
+                    <div className="text-sm text-muted-foreground">
                       Divider has no editable properties.
                     </div>
                   ) : (
                     <>
-                      <div className="-mt-1 text-xs text-gray-500">
+                      <div className="-mt-1 text-xs text-muted-foreground">
                         Field Type:{" "}
                         {paletteTypeLabelByValue[selectedItem.type] ||
                           selectedItem.type}
@@ -2043,7 +2045,7 @@ export default function SiteFeasibilityFormsBuilderPage({
 
                       {didSelectAvailableField &&
                       (selectedFieldOption?.key || draftKey) ? (
-                        <div className="-mt-2 text-xs text-gray-500">
+                        <div className="-mt-2 text-xs text-muted-foreground">
                           Key:{" "}
                           <span className="font-mono">
                             {selectedFieldOption?.key || draftKey}
@@ -2089,11 +2091,11 @@ export default function SiteFeasibilityFormsBuilderPage({
                     <label className="flex items-center gap-3 pt-1">
                       <input
                         type="checkbox"
-                        className="h-4 w-4 rounded border-gray-300"
+                        className="h-4 w-4 rounded border-border"
                         checked={draftRequired}
                         onChange={(e) => setDraftRequired(e.target.checked)}
                       />
-                      <span className="text-sm text-gray-800">Required</span>
+                      <span className="text-sm text-foreground">Required</span>
                     </label>
                   ) : null}
 
@@ -2101,7 +2103,7 @@ export default function SiteFeasibilityFormsBuilderPage({
                     selectedItem.type === "checklist" ||
                     selectedItem.type === "dropdown") && (
                     <div className="pt-1">
-                      <div className="text-sm font-semibold text-gray-800">
+                      <div className="text-sm font-semibold text-foreground">
                         List Items
                       </div>
 
@@ -2152,7 +2154,7 @@ export default function SiteFeasibilityFormsBuilderPage({
                                   />
                                 </div>
                               ) : (
-                                <div className="min-w-0 flex-1 text-sm text-gray-900">
+                                <div className="min-w-0 flex-1 text-sm text-foreground">
                                   {name}
                                 </div>
                               )}
@@ -2161,7 +2163,7 @@ export default function SiteFeasibilityFormsBuilderPage({
                                   <>
                                     <button
                                       type="button"
-                                      className="text-gray-600 hover:text-gray-900"
+                                      className="text-muted-foreground hover:text-foreground"
                                       aria-label="Cancel"
                                       title="Cancel"
                                       onClick={onCancelInlineEditListItem}
@@ -2176,7 +2178,7 @@ export default function SiteFeasibilityFormsBuilderPage({
                                     </button>
                                     <button
                                       type="button"
-                                      className="text-gray-600 hover:text-gray-900"
+                                      className="text-muted-foreground hover:text-foreground"
                                       aria-label="Save"
                                       title="Save"
                                       onClick={onSaveInlineEditListItem}
@@ -2206,7 +2208,7 @@ export default function SiteFeasibilityFormsBuilderPage({
                                 ) : (
                                   <button
                                     type="button"
-                                    className="text-gray-600 hover:text-gray-900"
+                                    className="text-muted-foreground hover:text-foreground"
                                     aria-label="Edit"
                                     title="Edit"
                                     onClick={() =>
@@ -2218,7 +2220,7 @@ export default function SiteFeasibilityFormsBuilderPage({
                                 )}
                                 <button
                                   type="button"
-                                  className={`rounded-full px-2 py-1 text-md bg-white text-red-600 hover:bg-red-50`}
+                                  className={`rounded-full px-2 py-1 text-md bg-card text-red-600 hover:bg-red-50`}
                                   aria-label="Delete"
                                   title="Delete"
                                   onClick={() => onDeleteListItem(idx)}
@@ -2310,11 +2312,11 @@ export default function SiteFeasibilityFormsBuilderPage({
             ) : (
               <div
                 data-properties-panel
-                className="mt-3 rounded-lg bg-secondary-100 border border-gray-200 p-5"
+                className="mt-3 rounded-lg bg-muted border border-border p-5"
               >
-                <div className="text-gray-800">
+                <div className="text-foreground">
                   <div className="text-base font-semibold">Note!</div>
-                  <div className="mt-1 text-sm text-gray-600">
+                  <div className="mt-1 text-sm text-muted-foreground">
                     You need to select a step or a field to edit properties.
                   </div>
                 </div>
@@ -2325,8 +2327,8 @@ export default function SiteFeasibilityFormsBuilderPage({
 
         <DragOverlay>
           {activeDrag ? (
-            <div className="rounded-lg border border-gray-200 bg-white px-4 py-3 shadow-md">
-              <div className="text-sm font-medium text-gray-800">
+            <div className="rounded-lg border border-border bg-card px-4 py-3 shadow-md">
+              <div className="text-sm font-medium text-foreground">
                 {activeDrag.title}
               </div>
             </div>

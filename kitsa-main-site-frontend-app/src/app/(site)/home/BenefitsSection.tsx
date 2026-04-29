@@ -56,20 +56,20 @@ const BenefitsSection = () => {
   const allBenefits = [...sponsorBenefits, ...siteBenefits];
 
   return (
-    <div className="bg-[#EEF7FF] py-16">
+    <div className="bg-hero py-16">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
-          <h2 className="text-h2 font-semibold text-website-100 dark:text-white text-center hidden sm:block">
+          <h2 className="text-[40px] leading-[1.3] font-semibold text-kitsa-navy dark:text-white text-center hidden sm:block">
             How can we help you ?
           </h2>
-          <h3 className="text-28 font-semibold text-website-100 dark:text-white text-center mb-5 block sm:hidden">
+          <h3 className="text-[28px] leading-[1.3] font-semibold text-kitsa-navy dark:text-white text-center mb-5 block sm:hidden">
             How can we help you ?
           </h3>
-          <p className="text-body font-normal text-website-800 dark:text-white/50 mt-4 text-center hidden sm:block">
+          <p className="text-base font-normal text-foreground dark:text-white/50 mt-4 text-center hidden sm:block">
             Kitsa bridges the gap between sponsors and sites, making clinical
             trials more accessible.
           </p>
-          <p className="text-body-sm font-normal text-website-800 dark:text-white/50 text-center block sm:hidden">
+          <p className="text-sm font-normal text-foreground dark:text-white/50 text-center block sm:hidden">
             Kitsa bridges the gap between sponsors and sites, making clinical
             trials more accessible.
           </p>
@@ -78,21 +78,21 @@ const BenefitsSection = () => {
         {/* Sponsor Section */}
         <div className="mb-16">
           <div className="mb-8">
-            <h3 className="text-2xl font-semibold text-website-100 mb-1 hidden sm:block">
+            <h3 className="text-2xl font-semibold text-kitsa-navy mb-1 hidden sm:block">
               Sponsor
             </h3>
-            <h3 className="text-xl font-semibold text-website-100 mb-1 block sm:hidden">
+            <h3 className="text-xl font-semibold text-kitsa-navy mb-1 block sm:hidden">
               Sponsor
             </h3>
-            <p className="text-website-800 hidden sm:block">
+            <p className="text-foreground hidden sm:block">
               Streamline your trial setup process
             </p>
-            <p className="text-sm text-website-800 block sm:hidden">
+            <p className="text-sm text-foreground block sm:hidden">
               Streamline your trial setup process
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-20">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 grid-rows-[auto] items-stretch">
             {sponsorBenefits.map((benefit, index) => (
               <div
                 key={benefit.id}
@@ -100,11 +100,11 @@ const BenefitsSection = () => {
                 onMouseLeave={() => setHoveredCard(null)}
                 onTouchStart={() => setHoveredCard(index)}
                 onTouchEnd={() => setHoveredCard(null)}
-                className={`relative transition-all duration-300 ease-in-out ${hoveredCard === index ? "z-10" : ""
+                className={`relative h-full transition-all duration-300 ease-in-out ${hoveredCard === index ? "z-10" : ""
                   }`}
               >
                 <div
-                  className={`bg-white border border-gray-200 rounded-2xl p-6 h-48 flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === index
+                  className={`bg-card border border-border rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === index
                     ? "shadow-lg transform scale-105"
                     : "shadow-sm"
                     }`}
@@ -132,10 +132,10 @@ const BenefitsSection = () => {
                     </div>
                   </div>
                   <div className="flex flex-col">
-                    <h4 className="text-lg font-semibold text-website-100 mb-1">
+                    <h4 className="text-lg font-semibold text-kitsa-navy mb-1">
                       {benefit.title}
                     </h4>
-                    <p className="text-website-800 text-sm leading-relaxed flex-grow">
+                    <p className="text-foreground text-sm leading-relaxed flex-grow">
                       {benefit.description}
                     </p>
                   </div>
@@ -148,21 +148,21 @@ const BenefitsSection = () => {
         {/* Sites Section */}
         <div className="mb-12">
           <div className="mb-8">
-            <h3 className="text-2xl font-semibold text-website-100 mb-1 hidden sm:block">
+            <h3 className="text-2xl font-semibold text-kitsa-navy mb-1 hidden sm:block">
               Sites
             </h3>
-            <h3 className="text-xl font-semibold text-website-100 mb-1 block sm:hidden">
+            <h3 className="text-xl font-semibold text-kitsa-navy mb-1 block sm:hidden">
               Sites
             </h3>
-            <p className="text-website-400 hidden sm:block">
+            <p className="text-muted-foreground hidden sm:block">
               Maximize your research potential
             </p>
-            <p className="text-sm text-website-400 block sm:hidden">
+            <p className="text-sm text-muted-foreground block sm:hidden">
               Maximize your research potential
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-20">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 grid-rows-[auto] items-stretch">
             {siteBenefits.map((benefit, index) => (
               <div
                 key={benefit.id}
@@ -170,11 +170,11 @@ const BenefitsSection = () => {
                 onMouseLeave={() => setHoveredCard(null)}
                 onTouchStart={() => setHoveredCard(index + 3)}
                 onTouchEnd={() => setHoveredCard(null)}
-                className={`relative transition-all duration-300 ease-in-out ${hoveredCard === index + 3 ? "z-10" : ""
+                className={`relative h-full transition-all duration-300 ease-in-out ${hoveredCard === index + 3 ? "z-10" : ""
                   }`}
               >
                 <div
-                  className={`bg-white border border-gray-200 rounded-2xl p-6 h-48 flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === index + 3
+                  className={`bg-card border border-border rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === index + 3
                     ? "shadow-lg transform scale-105"
                     : "shadow-sm"
                     }`}
@@ -202,10 +202,10 @@ const BenefitsSection = () => {
                     </div>
                   </div>
                   <div className="flex flex-col">
-                    <h4 className="text-lg font-semibold text-website-100 mb-1">
+                    <h4 className="text-lg font-semibold text-kitsa-navy mb-1">
                       {benefit.title}
                     </h4>
-                    <p className="text-website-800 text-sm leading-relaxed flex-grow">
+                    <p className="text-foreground text-sm leading-relaxed flex-grow">
                       {benefit.description}
                     </p>
                   </div>
@@ -218,7 +218,7 @@ const BenefitsSection = () => {
         {/* CTA Button */}
         <div className="text-center">
           <button
-            className="bg-white hover:bg-secondary-50 active:bg-secondary-100 text-sm text-[#133882] rounded-full transition-colors duration-200 inline-flex items-center border-[1px] border-gray-300 shadow-[0px_7px_14px_0px_rgba(0,0,0,0.1)] h-10 px-[22px]"
+            className="bg-card hover:bg-muted active:bg-muted text-sm text-kitsa-navy rounded-full transition-colors duration-200 inline-flex items-center border-[1px] border-border shadow-[0px_7px_14px_0px_rgba(0,0,0,0.1)] h-10 px-[22px]"
             onClick={() => router.push("/l")}
           >
             Launch Search

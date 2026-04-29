@@ -57,7 +57,7 @@ const OrgLogoCell: React.FC<{ row: OrganizationData }> = ({ row }) => {
     );
   }
   return (
-    <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold text-sm border">
+    <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-sm border">
       {initial}
     </div>
   );
@@ -104,7 +104,7 @@ const ProfileIdCell: React.FC<{
     >
       {edit ? (
         /* Float the editor above adjacent columns so it never overlaps/clips */
-        <div className="absolute left-0 top-1/2 -translate-y-1/2 z-50 flex items-center gap-1 bg-white border border-gray-200 rounded-md shadow-xl p-1.5">
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 z-50 flex items-center gap-1 bg-card border border-border rounded-md shadow-xl p-1.5">
           <TextField
             value={value}
             onChange={(e) => setValue(e.target.value)}
@@ -118,7 +118,7 @@ const ProfileIdCell: React.FC<{
               setValue(initial);
               setEdit(false);
             }}
-            className="p-1 flex-shrink-0 hover:bg-gray-100 rounded"
+            className="p-1 flex-shrink-0 hover:bg-muted rounded"
             disabled={saving}
             aria-label="Cancel"
             title="Cancel"
@@ -128,7 +128,7 @@ const ProfileIdCell: React.FC<{
           <button
             type="button"
             onClick={handleSave}
-            className="p-1 flex-shrink-0 hover:bg-gray-100 rounded"
+            className="p-1 flex-shrink-0 hover:bg-muted rounded"
             disabled={saving || !value.trim()}
             aria-label="Save"
             title="Save"
@@ -149,7 +149,7 @@ const ProfileIdCell: React.FC<{
         {value?.trim() ? (
           <Link
             href={`/manage-org/${value.trim()}`}
-            className="text-[#1677FF] hover:underline cursor-pointer min-w-0 flex-1 truncate block"
+            className="text-primary hover:underline cursor-pointer min-w-0 flex-1 truncate block"
             target="_blank"
             rel="noopener noreferrer"
             title={value.trim()}
@@ -157,7 +157,7 @@ const ProfileIdCell: React.FC<{
             {value.trim()}
           </Link>
         ) : (
-          <span className="text-gray-400 min-w-0 flex-1 truncate">—</span>
+          <span className="text-muted-foreground min-w-0 flex-1 truncate">—</span>
         )}
         <button
           type="button"
@@ -375,8 +375,8 @@ export default function OrganizationManagementPage() {
       accessor: "logo_url",
       sortable: false,
       width: "58px",
-      cellClassName: "py-2 px-[9px] border-b border-[#E0E0E0]",
-      headerCellClassName: "py-2 px-[9px] text-left text-sm text-[#262626] font-bold select-none",
+      cellClassName: "py-2 px-[9px] border-b border-border",
+      headerCellClassName: "py-2 px-[9px] text-left text-sm text-foreground font-bold select-none",
       renderCell: (row: OrganizationData) => <OrgLogoCell row={row} />,
     },
     {
@@ -389,7 +389,7 @@ export default function OrganizationManagementPage() {
             {isKitsaAdmin ? (
               <Link
                 href={`/kitsa-admin/manage-orgs-users/manage-orgs/${row?.id}`}
-                className="text-[#1677FF] hover:underline cursor-pointer font-medium"
+                className="text-primary hover:underline cursor-pointer font-medium"
                 target="_blank"
               >
                 {row?.name}
@@ -428,7 +428,7 @@ export default function OrganizationManagementPage() {
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.org_type === "kitsa"
             ? "bg-orange-100 text-orange-800"
-            : "bg-blue-100 text-blue-800"
+            : "bg-primary/10 text-kitsa-navy"
             }`}
         >
           {row.org_type}
@@ -474,13 +474,13 @@ export default function OrganizationManagementPage() {
             }
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 hover:text-blue-800 underline block max-w-[120px] truncate"
+            className="text-primary hover:text-kitsa-navy underline block max-w-[120px] truncate"
             title={row.website}
           >
             {row.website}
           </a>
         ) : (
-          <span className="text-gray-400">No website</span>
+          <span className="text-muted-foreground">No website</span>
         ),
       width: "120px",
     },
@@ -492,13 +492,13 @@ export default function OrganizationManagementPage() {
         row.contact?.email ? (
           <a
             href={`mailto:${row.contact.email}`}
-            className="text-blue-600 hover:text-blue-800 underline block max-w-[140px] truncate"
+            className="text-primary hover:text-kitsa-navy underline block max-w-[140px] truncate"
             title={row.contact.email}
           >
             {row.contact.email}
           </a>
         ) : (
-          <span className="text-gray-400">No email</span>
+          <span className="text-muted-foreground">No email</span>
         ),
       width: "140px",
     },
@@ -510,7 +510,7 @@ export default function OrganizationManagementPage() {
     //     row.contact?.phone ? (
     //       <span>{row.contact.phone}</span>
     //     ) : (
-    //       <span className="text-gray-400">No phone</span>
+    //       <span className="text-muted-foreground">No phone</span>
     //     ),
     // },
     {
@@ -523,7 +523,7 @@ export default function OrganizationManagementPage() {
         const location = [address1, address2, city, state, country, postal_code]
           .filter(Boolean)
           .join(", ");
-        return location || <span className="text-gray-400">No location</span>;
+        return location || <span className="text-muted-foreground">No location</span>;
       },
     },
     {
@@ -579,7 +579,7 @@ export default function OrganizationManagementPage() {
         <ActionCell
           buttons={[
             {
-              icon: <EditOutlined className="text-blue-500" />,
+              icon: <EditOutlined className="text-primary" />,
               onClick: () => handleEditOrganization(row.id),
               ariaLabel: "edit-organization",
               disabled: isEditingDisabled(row),
@@ -850,7 +850,7 @@ export default function OrganizationManagementPage() {
   ];
 
   return (
-    <div className="flex-1 min-h-0">
+    <>
       <div className="flex-1 min-h-0">
         <Table
           id={"organization-management-table"}
@@ -898,6 +898,6 @@ export default function OrganizationManagementPage() {
         organizationName={organizationToDelete?.name || ""}
         loading={isDeleting}
       />
-    </div>
+    </>
   );
 }

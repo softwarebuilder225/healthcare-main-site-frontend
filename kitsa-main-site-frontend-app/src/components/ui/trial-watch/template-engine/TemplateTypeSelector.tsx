@@ -60,10 +60,10 @@ export default function TemplateTypeSelector({
     const Icon = o.template ? (getIcon(o.template.icon) ?? Pencil) : Pencil;
     return (
       <div className="flex items-center gap-2">
-        <Icon className="w-4 h-4 shrink-0 text-blue-500" />
+        <Icon className="w-4 h-4 shrink-0 text-primary" />
         <span>{o.label}</span>
         {o.template?.description && (
-          <span className="text-xs text-gray-400 truncate">
+          <span className="text-xs text-muted-foreground truncate">
             — {o.template.description}
           </span>
         )}
@@ -73,7 +73,7 @@ export default function TemplateTypeSelector({
 
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+      <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
         Post type
       </label>
       <Select

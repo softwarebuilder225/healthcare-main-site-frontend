@@ -13,7 +13,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   isAuthenticated,
   user,
   size = "md",
-  colorClass = "bg-blue-100 text-blue-600",
+  colorClass = "bg-primary/10 text-primary",
 }) => {
   const dim =
     size === "sm"

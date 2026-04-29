@@ -131,7 +131,7 @@ export default function PreScreeningPage() {
       // renderCell: (row: PreScreening) => (
       //   <Link
       //     href={`/prescreening/${row.id}`}
-      //     className="text-[#1677FF] hover:underline cursor-pointer font-normal"
+      //     className="text-primary hover:underline cursor-pointer font-normal"
       //   >
       //     {row.trial_identifier}
       //   </Link>
@@ -158,10 +158,10 @@ export default function PreScreeningPage() {
             <span>{sponsors[0]}</span>
             {sponsors.length > 1 && (
               <>
-                <span className="text-gray-500 ml-1">
+                <span className="text-muted-foreground ml-1">
                   +{sponsors.length - 1} more
                 </span>
-                <div className="absolute bottom-full left-0 mb-2 px-3 py-2 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10 max-w-xs">
+                <div className="absolute bottom-full left-0 mb-2 px-3 py-2 text-xs text-background bg-foreground rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10 max-w-xs">
                   {sponsors.join(", ")}
                 </div>
               </>
@@ -237,7 +237,7 @@ export default function PreScreeningPage() {
               //   icon: (
               //     <div className="group relative">
               //       <EditOutlined className="text-[#1890ff]" />
-              //       <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+              //       <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-background bg-foreground rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
               //         Edit Pre-Screening
               //       </div>
               //     </div>

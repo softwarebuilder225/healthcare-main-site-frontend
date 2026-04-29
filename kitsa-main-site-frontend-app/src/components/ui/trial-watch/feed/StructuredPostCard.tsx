@@ -60,7 +60,7 @@ export default function StructuredPostCard({
     if (parts.length > 0) {
       return (
         <div
-          className="post-content text-sm text-gray-800 leading-relaxed"
+          className="post-content text-sm text-foreground leading-relaxed"
           dangerouslySetInnerHTML={{ __html: parts.join("") }}
         />
       );

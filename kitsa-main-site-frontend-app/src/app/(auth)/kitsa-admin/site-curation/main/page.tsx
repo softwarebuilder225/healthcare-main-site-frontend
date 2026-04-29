@@ -118,17 +118,17 @@ const ExpandedRow = ({
     <div className="flex flex-row px-16 py-5 justify-between">
       <div className="flex gap-6 w-full">
         <div className="flex flex-col gap-2">
-          <h3 className="text-body-sm font-semibold text-[#262626]">Site ID</h3>
+          <h3 className="text-sm font-semibold text-foreground">Site ID</h3>
           {updatedRow.site_id}
         </div>
         <div className="flex flex-col gap-2">
-          <h3 className="text-body-sm font-semibold text-[#262626]">
+          <h3 className="text-sm font-semibold text-foreground">
             Profile ID
           </h3>
           {updatedRow.profile_id}
         </div>
         <div className="flex flex-col gap-2">
-          <h3 className="text-body-sm font-semibold text-[#262626]">
+          <h3 className="text-sm font-semibold text-foreground">
             Team Members
           </h3>
           <UserMultiSelect
@@ -150,7 +150,7 @@ const ExpandedRow = ({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <h3 className="text-body-sm font-semibold text-[#262626]">
+          <h3 className="text-sm font-semibold text-foreground">
             Organization Association
           </h3>
 
@@ -174,7 +174,7 @@ const ExpandedRow = ({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <h3 className="text-body-sm font-semibold text-[#262626]">
+          <h3 className="text-sm font-semibold text-foreground">
             Affiliated Groups
           </h3>
           <TagCell
@@ -195,7 +195,7 @@ const ExpandedRow = ({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <h3 className="text-body-sm font-semibold text-[#262626]">
+          <h3 className="text-sm font-semibold text-foreground">
             Verified Status
           </h3>
           <StatusCell
@@ -218,7 +218,7 @@ const ExpandedRow = ({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <h3 className="text-body-sm font-semibold text-[#262626]">
+          <h3 className="text-sm font-semibold text-foreground">
             EHR Connected
           </h3>
           <StatusCell
@@ -247,7 +247,7 @@ const ExpandedRow = ({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <h3 className="text-body-sm font-semibold text-[#262626]">Notes</h3>
+          <h3 className="text-sm font-semibold text-foreground">Notes</h3>
           <div className="w-[180px]">
             <NoteCell
               row={updatedRow}
@@ -629,7 +629,7 @@ export default function SiteCurationMainPage() {
       renderCell: (row: any) => (
         <Link
           href={`/manage-sites/${row?.profile_id}`}
-          className="text-[#1677FF] hover:underline cursor-pointer"
+          className="text-primary hover:underline cursor-pointer"
           target="_blank"
         >
           {row?.kitsa_id}
@@ -2450,7 +2450,7 @@ export default function SiteCurationMainPage() {
   ];
 
   return (
-    <div className="flex-1 min-h-0">
+    <>
       <div className="flex-1 min-h-0">
         <Table
           id={"site-curation-main-table"}
@@ -2656,6 +2656,6 @@ export default function SiteCurationMainPage() {
         onSave={handleCreateSite}
         loading={newSiteLoading}
       />
-    </div>
+    </>
   );
 }

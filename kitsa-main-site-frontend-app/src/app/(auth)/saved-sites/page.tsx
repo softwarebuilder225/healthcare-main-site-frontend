@@ -6,6 +6,7 @@ import { MailOutlined, PhoneOutlined } from "@ant-design/icons";
 
 import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Table from "@/components/ui/table/Table";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
@@ -25,7 +26,7 @@ const ExpandedRow = ({ row }: { row: any }) => {
       <div className="flex flex-row gap-4 w-full">
         {statistics.conditions && statistics.conditions.length > 0 && (
           <div className="flex flex-col gap-2 w-1/2">
-            <h3 className="text-body-sm font-semibold text-secondary-900">
+            <h3 className="text-sm font-semibold text-foreground">
               Conditions
             </h3>
             <ChipItems items={statistics.conditions} size="small" />
@@ -33,7 +34,7 @@ const ExpandedRow = ({ row }: { row: any }) => {
         )}
         {statistics.sponsors && statistics.sponsors.length > 0 && (
           <div className="flex flex-col gap-2 w-1/3">
-            <h3 className="text-body-sm font-semibold text-secondary-900">
+            <h3 className="text-sm font-semibold text-foreground">
               Sponsors
             </h3>
             <ChipItems
@@ -46,17 +47,17 @@ const ExpandedRow = ({ row }: { row: any }) => {
         {site.email ||
           (site.phone && (
             <div className="flex flex-col gap-2 w-1/6">
-              <h3 className="text-body-sm font-semibold text-secondary-900">
+              <h3 className="text-sm font-semibold text-foreground">
                 Contact
               </h3>
               {site.email && (
-                <div className="flex items-center text-body-sm text-secondary-900">
+                <div className="flex items-center text-sm text-foreground">
                   <MailOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
                   <span className="truncate">{site.email}</span>
                 </div>
               )}
               {site.phone && (
-                <div className="flex items-center text-body-sm text-secondary-900">
+                <div className="flex items-center text-sm text-foreground">
                   <PhoneOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
                   {site.phone}
                 </div>
@@ -158,7 +159,7 @@ export default function SavedSitesPage() {
       label: "Total Trials",
       accessor: "site.statistics.total_trials_count",
       renderCell: (row: any) => (
-        <div className="text-[#262626] text-sm font-semibold">
+        <div className="text-foreground text-sm font-semibold">
           {row?.site?.statistics?.total_trials_count}
         </div>
       ),
@@ -168,7 +169,7 @@ export default function SavedSitesPage() {
       label: "Active Trials",
       accessor: "site.statistics.active_trials_count",
       renderCell: (row: any) => (
-        <div className="text-[#262626] text-sm font-semibold">
+        <div className="text-foreground text-sm font-semibold">
           {row?.site?.statistics?.active_trials_count || 0}
         </div>
       ),
@@ -391,11 +392,12 @@ export default function SavedSitesPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={[{ title: "Saved Sites" }]} />
+      <PageHeader label="Saved Sites" title="Saved Sites" />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={[{ title: "Saved Sites", to: "/saved-sites" }, { title: "Dashboard" }]} />
         <Table
           id={"saved-sites-table"}
           columns={columns}

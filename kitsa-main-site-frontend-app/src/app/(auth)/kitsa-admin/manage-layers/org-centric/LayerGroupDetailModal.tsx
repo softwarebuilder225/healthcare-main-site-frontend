@@ -39,24 +39,24 @@ const LayerGroupDetailModal: React.FC<LayerGroupDetailModalProps> = ({
     >
       <div className="space-y-4">
         {/* Organization Info */}
-        <div className="bg-blue-50 p-4 rounded-lg">
-          <h4 className="font-medium text-blue-900 mb-2">Organization Name:</h4>
-          <p className="text-blue-800">{organizationName}</p>
+        <div className="bg-primary/5 p-4 rounded-lg">
+          <h4 className="font-medium text-kitsa-navy mb-2">Organization Name:</h4>
+          <p className="text-kitsa-navy">{organizationName}</p>
         </div>
 
         {/* Layer Group Basic Info */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-1">
+            <label className="block text-sm font-medium text-foreground mb-1">
               Group ID
             </label>
-            <p className="text-gray-900 bg-gray-50 p-2 rounded">{layerGroup.id}</p>
+            <p className="text-foreground bg-background p-2 rounded">{layerGroup.id}</p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-1">
+            <label className="block text-sm font-medium text-foreground mb-1">
               Group Name
             </label>
-            <p className="text-gray-900 bg-gray-50 p-2 rounded">
+            <p className="text-foreground bg-background p-2 rounded">
               {layerGroup.layer_group_name || "N/A"}
             </p>
           </div>
@@ -65,10 +65,10 @@ const LayerGroupDetailModal: React.FC<LayerGroupDetailModalProps> = ({
         {/* Additional Group Information */}
         {layerGroup.description && (
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-1">
+            <label className="block text-sm font-medium text-foreground mb-1">
               Description
             </label>
-            <p className="text-gray-900 bg-gray-50 p-2 rounded">
+            <p className="text-foreground bg-background p-2 rounded">
               {layerGroup.description}
             </p>
           </div>
@@ -77,7 +77,7 @@ const LayerGroupDetailModal: React.FC<LayerGroupDetailModalProps> = ({
         {/* Group Status (if available) */}
         {layerGroup.is_active !== undefined && (
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-1">
+            <label className="block text-sm font-medium text-foreground mb-1">
               Status
             </label>
             <span
@@ -96,20 +96,20 @@ const LayerGroupDetailModal: React.FC<LayerGroupDetailModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {layerGroup.created_at && (
               <div>
-                <label className="block text-sm font-medium text-gray-900 mb-1">
+                <label className="block text-sm font-medium text-foreground mb-1">
                   Created At
                 </label>
-                <p className="text-gray-900 bg-gray-50 p-2 rounded">
+                <p className="text-foreground bg-background p-2 rounded">
                   {new Date(layerGroup.created_at).toLocaleString()}
                 </p>
               </div>
             )}
             {layerGroup.updated_at && (
               <div>
-                <label className="block text-sm font-medium text-gray-900 mb-1">
+                <label className="block text-sm font-medium text-foreground mb-1">
                   Updated At
                 </label>
-                <p className="text-gray-900 bg-gray-50 p-2 rounded">
+                <p className="text-foreground bg-background p-2 rounded">
                   {new Date(layerGroup.updated_at).toLocaleString()}
                 </p>
               </div>
@@ -120,10 +120,10 @@ const LayerGroupDetailModal: React.FC<LayerGroupDetailModalProps> = ({
         {/* Layer Count (if available) */}
         {layerGroup.layer_count !== undefined && (
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-1">
+            <label className="block text-sm font-medium text-foreground mb-1">
               Layers in Group
             </label>
-            <p className="text-gray-900 bg-gray-50 p-2 rounded">
+            <p className="text-foreground bg-background p-2 rounded">
               {layerGroup.layer_count} {layerGroup.layer_count === 1 ? "layer" : "layers"}
             </p>
           </div>
@@ -131,9 +131,9 @@ const LayerGroupDetailModal: React.FC<LayerGroupDetailModalProps> = ({
 
         {/* Raw Layer Group Data */}
         <div>
-          <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">Raw Layer Group Data</h3>
-          <div className="bg-gray-50 p-4 rounded-lg">
-            <pre className="text-sm text-gray-700 whitespace-pre-wrap">
+          <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">Raw Layer Group Data</h3>
+          <div className="bg-background p-4 rounded-lg">
+            <pre className="text-sm text-foreground whitespace-pre-wrap">
               {JSON.stringify(layerGroup, null, 2)}
             </pre>
           </div>

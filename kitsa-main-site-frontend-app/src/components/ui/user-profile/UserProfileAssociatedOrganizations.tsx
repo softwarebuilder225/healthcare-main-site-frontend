@@ -25,17 +25,17 @@ export default function UserProfileAssociatedOrganizations({
 
   return (
     <ProfileCard>
-      <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
+      <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-border">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-            <Building2 className="h-4 w-4 text-blue-500" />
+          <div className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center flex-shrink-0">
+            <Building2 className="h-4 w-4 text-primary" />
           </div>
-          <h3 className="text-[14px] font-semibold text-gray-800">Associated Organizations</h3>
+          <h3 className="text-[14px] font-semibold text-foreground">Associated Organizations</h3>
         </div>
         {setEditOrgsOpen && (
           <button
             onClick={() => setEditOrgsOpen(true)}
-            className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-600 transition-colors"
+            className="p-1.5 hover:bg-muted rounded-lg text-muted-foreground hover:text-muted-foreground transition-colors"
             title="Edit Associated Organizations"
           >
             <EditOutlined style={{ fontSize: "15px" }} />
@@ -76,7 +76,7 @@ export default function UserProfileAssociatedOrganizations({
           );
         })}
         {orgs.length === 0 && (
-          <p className="text-[14px] text-gray-400">No organizations yet.</p>
+          <p className="text-[14px] text-muted-foreground">No organizations yet.</p>
         )}
       </div>
     </ProfileCard>

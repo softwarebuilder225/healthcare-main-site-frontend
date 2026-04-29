@@ -34,7 +34,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
   const router = useRouter();
 
   const baseStyles =
-    "flex flex-col rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
+    "flex flex-col rounded-[12px] bg-card relative border border-solid border-border shadow-md";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
@@ -64,12 +64,12 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
       className={`${baseStyles} ${interactiveStyles} ${className}`}
       onClick={onClick}
     >
-      <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-gray-100">
+      <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-border">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center flex-shrink-0">
             <Icon icon="tabler:layout-list" className="w-4 h-4" />
           </div>
-          <h3 className="text-[14px] font-semibold text-gray-800">{title}</h3>
+          <h3 className="text-[14px] font-semibold text-foreground">{title}</h3>
         </div>
         {onEdit && (
           <button
@@ -77,7 +77,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
               e.stopPropagation();
               onEdit();
             }}
-            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-1.5 text-muted-foreground hover:text-muted-foreground hover:bg-muted rounded-lg transition-colors"
             title="Edit overview"
           >
             <EditOutlined style={{ fontSize: "14px" }} />
@@ -102,7 +102,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
               }}
             />
           ) : (
-            <div className="text-sm text-gray-500 py-4">
+            <div className="text-sm text-muted-foreground py-4">
               Click "Edit" to add overview content.
             </div>
           )}
@@ -111,7 +111,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
         {/* Affiliated Groups */}
         {(hasAffiliatedGroups || isEditMode) && (
           <div className="mt-4">
-            <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
               Affiliated Groups
             </h4>
             {hasAffiliatedGroups ? (
@@ -121,14 +121,14 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
                     key={idx}
                     href={`/l?ag=${encodeURIComponent(group)}`}
                     onClick={(e) => { e.stopPropagation(); e.preventDefault(); router.push(`/l?ag=${encodeURIComponent(group)}`); }}
-                    className="inline-flex items-center rounded-full px-3 py-1 text-xs font-normal bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer"
+                    className="inline-flex items-center rounded-full px-3 py-1 text-xs font-normal bg-muted text-foreground hover:bg-muted transition-colors cursor-pointer"
                   >
                     {group}
                   </a>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-gray-400 italic">None</p>
+              <p className="text-sm text-muted-foreground italic">None</p>
             )}
           </div>
         )}
@@ -136,7 +136,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
         {/* Associated Organizations */}
         {(hasAssociatedOrgs || isEditMode) && (
           <div className="mt-4">
-            <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
               Associated Organizations
             </h4>
             {hasAssociatedOrgs ? (
@@ -150,14 +150,14 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
                       e.preventDefault();
                       router.push(`/o/${org.profile_id}`);
                     }}
-                    className="inline-flex items-center rounded-full px-3 py-1 text-xs font-normal bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors cursor-pointer"
+                    className="inline-flex items-center rounded-full px-3 py-1 text-xs font-normal bg-primary/5 text-primary hover:bg-primary/10 transition-colors cursor-pointer"
                   >
                     {org.name}
                   </a>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-gray-400 italic">None</p>
+              <p className="text-sm text-muted-foreground italic">None</p>
             )}
           </div>
         )}

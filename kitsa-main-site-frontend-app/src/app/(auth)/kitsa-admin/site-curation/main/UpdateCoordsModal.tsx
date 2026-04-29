@@ -241,15 +241,15 @@ export const UpdateCoordsModal = ({
           </div>
         )}
 
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-muted-foreground mb-4">
           You are about to update the coordinates for{" "}
           <span className="font-semibold">"{kitsaId}"</span>.
         </p>
 
             {/* Current Coordinates Display */}
-            <div className="mb-4 p-3 bg-gray-50 rounded border">
-              <p className="text-sm text-gray-600 mb-1">Current coordinates:</p>
-              <p className="text-sm font-medium text-gray-800">
+            <div className="mb-4 p-3 bg-background rounded border">
+              <p className="text-sm text-muted-foreground mb-1">Current coordinates:</p>
+              <p className="text-sm font-medium text-foreground">
                 {currentLatitude && currentLogitude
                   ? `Latitude: ${currentLatitude}, Longitude: ${currentLogitude}`
                   : "No coordinates available"}
@@ -332,14 +332,14 @@ export const UpdateCoordsModal = ({
             {/* Interactive Map */}
             <div className="mb-4">
               <div className="flex items-center mb-2">
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-foreground">
                   Click on map to select coordinates
                 </label>
               </div>
-              <div className="w-full h-[250px] rounded-lg overflow-hidden border border-gray-200">
+              <div className="w-full h-[250px] rounded-lg overflow-hidden border border-border">
                 <div ref={mapContainerRef} className="w-full h-full" />
               </div>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Click anywhere on the map to set new coordinates, or enter them
                 manually above
               </p>

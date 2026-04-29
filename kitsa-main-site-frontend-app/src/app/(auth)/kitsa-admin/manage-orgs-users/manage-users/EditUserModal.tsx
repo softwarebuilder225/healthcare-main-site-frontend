@@ -560,14 +560,14 @@ export default function EditUserModal({
         <div className="flex justify-center items-center py-12">
           <div className="text-center">
             <Spin size="large" />
-            <p className="mt-4 text-gray-600">Loading user profile...</p>
+            <p className="mt-4 text-muted-foreground">Loading user profile...</p>
           </div>
         </div>
       ) : (
             <form onSubmit={onSubmit} className="space-y-6">
               {/* User Information */}
               <div>
-                <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+                <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
                   Personal Information
                 </h3>
 
@@ -647,7 +647,7 @@ export default function EditUserModal({
 
               {/* Address Information */}
               <div>
-                <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+                <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
                   Address Information
                 </h3>
 

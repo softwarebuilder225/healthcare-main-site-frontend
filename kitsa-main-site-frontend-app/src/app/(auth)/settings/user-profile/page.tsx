@@ -79,7 +79,7 @@ const initialProfile: PersonalInfoFormData = {
 
 // ─── Shared small helpers ─────────────────────────────────────────────────────
 
-const Divider = () => <div className="border-t border-gray-100 my-3" />;
+const Divider = () => <div className="border-t border-border my-3" />;
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
@@ -551,25 +551,25 @@ export default function UserSettingsPage() {
     return (
       <div className="w-full space-y-6 animate-pulse">
         {/* Profile card skeleton */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-md p-6">
+        <div className="bg-card rounded-xl border border-border shadow-md p-6">
           <div className="flex items-center gap-5">
-            <div className="w-20 h-20 rounded-full bg-gray-200 flex-shrink-0" />
+            <div className="w-20 h-20 rounded-full bg-muted flex-shrink-0" />
             <div className="flex-1 space-y-2">
-              <div className="h-5 bg-gray-200 rounded w-48" />
-              <div className="h-4 bg-gray-100 rounded w-32" />
-              <div className="h-4 bg-gray-100 rounded w-56" />
+              <div className="h-5 bg-muted rounded w-48" />
+              <div className="h-4 bg-muted rounded w-32" />
+              <div className="h-4 bg-muted rounded w-56" />
             </div>
           </div>
         </div>
         {/* Tab bar skeleton */}
-        <div className="bg-white rounded-xl border border-gray-200 h-11 w-52" />
+        <div className="bg-card rounded-xl border border-border h-11 w-52" />
         {/* Section cards skeleton */}
         {[180, 220, 160].map((h, i) => (
-          <div key={i} className="bg-white rounded-xl border border-gray-200 shadow-md p-6 space-y-3">
-            <div className="h-4 bg-gray-200 rounded w-28" />
-            <div className="h-3 bg-gray-100 rounded w-full" />
-            <div className="h-3 bg-gray-100 rounded w-5/6" />
-            <div className="h-3 bg-gray-100 rounded w-4/6" />
+          <div key={i} className="bg-card rounded-xl border border-border shadow-md p-6 space-y-3">
+            <div className="h-4 bg-muted rounded w-28" />
+            <div className="h-3 bg-muted rounded w-full" />
+            <div className="h-3 bg-muted rounded w-5/6" />
+            <div className="h-3 bg-muted rounded w-4/6" />
           </div>
         ))}
       </div>
@@ -599,11 +599,11 @@ export default function UserSettingsPage() {
       </ProfileCard>
 
       {/* ── Tabs — same pattern as site profile page ──────────────────────── */}
-      <div className="inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
+      <div className="inline-flex items-center bg-card border border-border rounded-xl p-1 h-auto w-full justify-start shadow-sm mb-6">
         <button
           type="button"
           onClick={() => setActiveTab("user_info")}
-          className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "user_info" ? "text-blue-600 bg-blue-50 shadow-sm" : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"}`}
+          className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "user_info" ? "text-primary bg-primary/5 shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-background"}`}
         >
           <Icon icon="tabler:user" className="w-4 h-4" />
           User Info
@@ -611,7 +611,7 @@ export default function UserSettingsPage() {
         <button
           type="button"
           onClick={() => setActiveTab("security")}
-          className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "security" ? "text-blue-600 bg-blue-50 shadow-sm" : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"}`}
+          className={`inline-flex items-center gap-1.5 justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-all ${activeTab === "security" ? "text-primary bg-primary/5 shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-background"}`}
         >
           <Icon icon="tabler:shield-lock" className="w-4 h-4" />
           Security

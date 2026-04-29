@@ -25,12 +25,12 @@ export default function ChatBoxSkeleton({
   return (
     <div className="flex-1 flex flex-col h-full">
       {/* Mobile Header */}
-      <div className="lg:hidden flex items-center justify-between p-3 bg-white border-b">
+      <div className="lg:hidden flex items-center justify-between p-3 bg-card border-b">
         <button
           onClick={() =>
             onOpenMobileMenu ? onOpenMobileMenu() : setMobileMenuOpen(true)
           }
-          className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+          className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
         >
           <MenuOutlined className="text-xl" />
         </button>
@@ -38,13 +38,13 @@ export default function ChatBoxSkeleton({
       </div>
 
       {/* Header */}
-      <div className={`p-3 ${layoutMode === "chatOnly" && "p-[13.5px]"} border-b bg-white flex-shrink-0`}>
+      <div className={`p-3 ${layoutMode === "chatOnly" && "p-[13.5px]"} border-b bg-card flex-shrink-0`}>
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3 text-sm text-gray-600">
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <div>
-                <h3 className="text-sm font-semibold text-gray-900">KScribe</h3>
-                <div className="h-3 w-40 bg-gray-200 rounded mt-1 animate-pulse" />
+                <h3 className="text-sm font-semibold text-foreground">KScribe</h3>
+                <div className="h-3 w-40 bg-muted rounded mt-1 animate-pulse" />
               </div>
             </div>
           </div>
@@ -53,7 +53,7 @@ export default function ChatBoxSkeleton({
               {layoutMode === "both" && (
                 <button
                   onClick={onExpand}
-                  className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                  className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
                   title="Expand Chat"
                 >
                   <ExpandOutlined className="text-sm" />
@@ -62,7 +62,7 @@ export default function ChatBoxSkeleton({
               {layoutMode === "chatOnly" && (
                 <button
                   onClick={onShowBoth}
-                  className="hidden lg:flex p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md"
+                  className="hidden lg:flex p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md"
                   title="Show approval content"
                 >
                   <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5}>
@@ -76,33 +76,33 @@ export default function ChatBoxSkeleton({
       </div>
 
       {/* Messages Skeleton */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-gray-50">
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-background">
         <div className="text-center py-8">
-          <RobotOutlined className="text-3xl text-gray-300 mb-3" />
-          <p className="text-sm text-gray-500 mb-1">Preparing your chat</p>
-          <p className="text-xs text-gray-400">Loading conversation...</p>
+          <RobotOutlined className="text-3xl text-border mb-3" />
+          <p className="text-sm text-muted-foreground mb-1">Preparing your chat</p>
+          <p className="text-xs text-muted-foreground">Loading conversation...</p>
         </div>
 
         <div className="space-y-3 animate-pulse">
-          <div className="w-2/3 h-4 bg-gray-200 rounded" />
-          <div className="w-1/2 h-4 bg-gray-200 rounded" />
-          <div className="w-3/4 h-4 bg-gray-200 rounded" />
-          <div className="w-2/5 h-4 bg-gray-200 rounded" />
-          <div className="w-1/3 h-4 bg-gray-200 rounded" />
+          <div className="w-2/3 h-4 bg-muted rounded" />
+          <div className="w-1/2 h-4 bg-muted rounded" />
+          <div className="w-3/4 h-4 bg-muted rounded" />
+          <div className="w-2/5 h-4 bg-muted rounded" />
+          <div className="w-1/3 h-4 bg-muted rounded" />
         </div>
       </div>
 
       {/* Input (disabled) */}
-      <div className="p-4 border-t border-gray-200 bg-white flex-shrink-0">
-        <div className="flex items-center gap-2 bg-gray-50 rounded-lg p-2 opacity-60">
+      <div className="p-4 border-t border-border bg-card flex-shrink-0">
+        <div className="flex items-center gap-2 bg-background rounded-lg p-2 opacity-60">
           <input
             type="text"
             disabled
             value=""
             placeholder="Ask anything..."
-            className="flex-1 bg-transparent border-none outline-none text-sm placeholder-gray-500 px-2 py-1"
+            className="flex-1 bg-transparent border-none outline-none text-sm placeholder-muted-foreground px-2 py-1"
           />
-          <div className="bg-gray-300 text-white w-7 h-7 rounded-full" />
+          <div className="bg-muted-foreground/30 text-white w-7 h-7 rounded-full" />
         </div>
       </div>
     </div>

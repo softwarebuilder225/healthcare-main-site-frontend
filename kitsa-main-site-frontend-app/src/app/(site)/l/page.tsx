@@ -430,7 +430,7 @@ export default function ListViewPage() {
           style={{ height: "calc(100vh - 64px)" }}
         >
           {/* Header with White Background and Bottom Border */}
-          <div className={`bg-white border-b border-[#E0E0E0] ${isMobile ? 'pl-3' : 'pl-3'} pr-4 py-3 h-[60px] flex items-center justify-between gap-3`}>
+          <div className={`bg-card border-b border-border ${isMobile ? 'pl-3' : 'pl-3'} pr-4 py-3 h-[60px] flex items-center justify-between gap-3`}>
             <div className="flex items-center gap-2 text-sm">
               {/* Mobile filter trigger */}
               {isMobile && (
@@ -438,15 +438,15 @@ export default function ListViewPage() {
                   onClick={() => {
                     window.dispatchEvent(new CustomEvent("toggle-filter-sidebar"));
                   }}
-                  className="md:hidden flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors border h-10 px-[14px] gap-2 "
+                  className="md:hidden flex items-center bg-card rounded-full hover:bg-background transition-colors border h-10 px-[14px] gap-2 "
                   aria-label="Open filters"
                 >
-                  <Filter className="h-4 w-4 text-gray-700" />
-                  <span className="text-sm font-normal text-[#3E3E3E]">Filters</span>
+                  <Filter className="h-4 w-4 text-foreground" />
+                  <span className="text-sm font-normal text-foreground">Filters</span>
                 </button>
               )}
               <span className="text-muted-foreground sm:inline">Showing</span>
-              <span className="font-semibold text-gray-700">{pagination.total > 100000 ? "100,000+" : pagination.total}</span>
+              <span className="font-semibold text-foreground">{pagination.total > 100000 ? "100,000+" : pagination.total}</span>
               <span className="text-muted-foreground sm:inline">sites</span>
             </div>
             <button
@@ -470,7 +470,7 @@ export default function ListViewPage() {
                 <Spin size="medium" color="#1677ff" />
               </div>
             ) : data.length === 0 && !loading ? (
-              <div className="text-center py-12 text-gray-500 text-sm">
+              <div className="text-center py-12 text-muted-foreground text-sm">
                 No results found.
               </div>
             ) : (
@@ -486,29 +486,29 @@ export default function ListViewPage() {
                     key={site.id}
                     href={`/s/${site.profile_id}`}
                     onClick={(e) => { e.preventDefault(); router.push(`/s/${site.profile_id}`); }}
-                    className="block w-full max-w-full overflow-hidden bg-white border border-[#E0E0E0] rounded-lg p-4 mb-3 relative cursor-pointer hover:border-[#BDBDBD] hover:shadow-md transition-all"
+                    className="block w-full max-w-full overflow-hidden bg-card border border-border rounded-lg p-4 mb-3 relative cursor-pointer hover:border-[#BDBDBD] hover:shadow-md transition-all"
                   >
                     {/* Cards stack vertically on < 1024px, row layout on desktop */}
                     <div className="flex min-w-0 flex-col lg:flex-row items-start lg:items-center gap-3 lg:gap-4 pr-12 lg:pr-0">
                       {/* Part 1: Name + Location (40% on desktop) */}
                       <div className="lg:w-[40%] w-full min-w-0">
-                        <h2 className="text-[#262626] text-sm font-semibold line-clamp-2 lg:truncate">
+                        <h2 className="text-foreground text-sm font-semibold line-clamp-2 lg:truncate">
                           {site.name || site.profile_id}
                         </h2>
-                        <div className="flex items-center gap-1 text-xs text-gray-600 mt-0.5">
-                          <EnvironmentOutlined className="h-3 w-3 flex-shrink-0 text-gray-500" />
+                        <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
+                          <EnvironmentOutlined className="h-3 w-3 flex-shrink-0 text-muted-foreground" />
                           <span className="truncate">{formatAddress(site)}</span>
                         </div>
 
                         {/* Mobile / tablet stats row */}
                         <div className="flex items-center gap-3 mt-2 lg:hidden text-xs">
                           <div className="flex items-center gap-1">
-                            <span className="font-bold text-[#1677FF]">{site.recruiting_trials_count || 0}</span>
-                            <span className="text-gray-500">Active</span>
+                            <span className="font-bold text-primary">{site.recruiting_trials_count || 0}</span>
+                            <span className="text-muted-foreground">Active</span>
                           </div>
                           <div className="flex items-center gap-1">
-                            <span className="font-bold text-[#262626]">{site.total_trials_count || 0}</span>
-                            <span className="text-gray-500">Total</span>
+                            <span className="font-bold text-foreground">{site.total_trials_count || 0}</span>
+                            <span className="text-muted-foreground">Total</span>
                           </div>
                         </div>
 
@@ -540,12 +540,12 @@ export default function ListViewPage() {
                       {/* Part 2: Statistics (20% on desktop - centered) */}
                       <div className="hidden lg:flex lg:w-[20%] items-center justify-center gap-6 flex-shrink-0">
                         <div className="text-center">
-                          <p className="font-bold text-[#262626]">{site.total_trials_count || 0}</p>
-                          <p className="text-xs text-gray-500">Total Trials</p>
+                          <p className="font-bold text-foreground">{site.total_trials_count || 0}</p>
+                          <p className="text-xs text-muted-foreground">Total Trials</p>
                         </div>
                         <div className="text-center">
-                          <p className="font-bold text-[#262626]">{site.recruiting_trials_count || 0}</p>
-                          <p className="text-xs text-gray-500">Active Trials</p>
+                          <p className="font-bold text-foreground">{site.recruiting_trials_count || 0}</p>
+                          <p className="text-xs text-muted-foreground">Active Trials</p>
                         </div>
                       </div>
 
@@ -584,7 +584,7 @@ export default function ListViewPage() {
                             e.preventDefault();
                             toggleFavorite(site, site.is_saved || false);
                           }}
-                          className="hover:bg-gray-100 rounded transition-colors cursor-pointer p-1"
+                          className="hover:bg-muted rounded transition-colors cursor-pointer p-1"
                           aria-label={
                             site.is_saved ? "Remove favorite" : "Add favorite"
                           }
@@ -611,7 +611,7 @@ export default function ListViewPage() {
                             e.preventDefault();
                             router.push(`/s/${site.profile_id}`);
                           }}
-                          className="hover:bg-gray-100 rounded transition-colors cursor-pointer p-1"
+                          className="hover:bg-muted rounded transition-colors cursor-pointer p-1"
                           aria-label="View site details"
                         >
                           <Icon
@@ -641,7 +641,7 @@ export default function ListViewPage() {
                     }))
                   }
                   disabled={pagination.page === 1 || loading}
-                  className="px-3 py-1 text-sm text-gray-700 hover:bg-gray-100 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-3 py-1 text-sm text-foreground hover:bg-muted rounded disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   &lt; Previous
                 </button>
@@ -667,8 +667,8 @@ export default function ListViewPage() {
                           }
                           disabled={loading}
                           className={`w-8 h-8 text-sm rounded-full flex items-center justify-center ${pagination.page === pageNum
-                            ? "bg-blue-500 text-white border-2 border-blue-500"
-                            : "text-gray-700 hover:bg-gray-100 border-2 border-transparent"
+                            ? "bg-primary text-white border-2 border-primary"
+                            : "text-foreground hover:bg-muted border-2 border-transparent"
                             } disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
                         >
                           {pageNum}
@@ -685,7 +685,7 @@ export default function ListViewPage() {
                     }))
                   }
                   disabled={pagination.page >= totalPages || loading}
-                  className="px-3 py-1 text-sm text-gray-700 hover:bg-gray-100 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-3 py-1 text-sm text-foreground hover:bg-muted rounded disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Next &gt;
                 </button>

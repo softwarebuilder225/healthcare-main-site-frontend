@@ -10,6 +10,7 @@ import {
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 
 export default function ProtocolFeasibilityAnalysisStaticPage() {
@@ -1647,31 +1648,29 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader label="KScribe" title={`${trialId}: ${sectionName}`} />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs
-          heading={`${trialId}: ${sectionName}`}
-          links={breadcrumbLinks}
-        />
 
         {!loaded ? (
           <div className="flex items-center justify-center h-64">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
           </div>
         ) : (
           <div className="grid grid-cols-12 gap-4">
             {/* Chat Interface - Left Column */}
             <div className="col-span-12 lg:col-span-8">
               <MainCard
-                className="shadow-none border border-gray-200 rounded-2xl overflow-hidden p-5"
+                className="shadow-none border border-border rounded-2xl overflow-hidden p-5"
                 border={false}
               >
                 <div className="overflow-hidden">
-                  <div className="flex flex-col h-[calc(100vh-300px)] min-h-[600px] overflow-hidden bg-white">
+                  <div className="flex flex-col h-[calc(100vh-300px)] min-h-[600px] overflow-hidden bg-card">
                     {/* Messages Container */}
-                    <div className="flex-grow overflow-auto p-4 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:rounded">
+                    <div className="flex-grow overflow-auto p-4 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-muted-foreground/30 [&::-webkit-scrollbar-thumb]:rounded">
                       {chatHistory.map((chat, index) => (
                         <div
                           key={index}
@@ -1693,8 +1692,8 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                               <div
                                 className={`px-3 py-2 max-w-full w-fit rounded-2xl shadow-none border-none ${
                                   chat.isUser
-                                    ? "bg-blue-500 text-white rounded-br-sm"
-                                    : "bg-gray-100 text-gray-800 rounded-bl-sm"
+                                    ? "bg-primary text-white rounded-br-sm"
+                                    : "bg-muted text-foreground rounded-bl-sm"
                                 }`}
                               >
                                 <div className="whitespace-pre-line leading-relaxed text-sm">
@@ -1729,7 +1728,7 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                                                     ) => (
                                                       <button
                                                         key={suggestionIndex}
-                                                        className="block w-full text-left bg-blue-50 text-blue-600 px-3 py-2 rounded-lg mt-2 border border-blue-200 text-sm cursor-pointer hover:bg-blue-100"
+                                                        className="block w-full text-left bg-primary/5 text-primary px-3 py-2 rounded-lg mt-2 border border-primary/20 text-sm cursor-pointer hover:bg-primary/10"
                                                         onClick={() =>
                                                           setQuery(suggestion)
                                                         }
@@ -1751,7 +1750,7 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                               </div>
                             </div>
                             <div
-                              className={`text-xs text-gray-500 mt-1 ${
+                              className={`text-xs text-muted-foreground mt-1 ${
                                 chat.isUser ? "text-right" : "text-left"
                               }`}
                             >
@@ -1759,7 +1758,7 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                             </div>
                           </div>
                           {chat.isUser && (
-                            <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-medium">
+                            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-sm font-medium">
                               U
                             </div>
                           )}
@@ -1769,7 +1768,7 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                     </div>
 
                     {/* Input Container */}
-                    <div className="border border-gray-200 rounded-2xl bg-white px-4 py-2 pt-2">
+                    <div className="border border-border rounded-2xl bg-card px-4 py-2 pt-2">
                       <form onSubmit={handleSubmit}>
                         <div className="flex items-end gap-2">
                           <div className="flex-1">
@@ -1777,20 +1776,20 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                               value={query}
                               onChange={(e) => setQuery(e.target.value)}
                               placeholder="Type your message..."
-                              className="w-full text-sm px-3.5 py-2 rounded-3xl bg-white border-none outline-none focus:ring-0 focus:border-none resize-none"
+                              className="w-full text-sm px-3.5 py-2 rounded-3xl bg-card border-none outline-none focus:ring-0 focus:border-none resize-none"
                               rows={1}
                             />
 
                             <div className="flex items-center gap-1">
                               <button
-                                className="p-1 text-gray-500 hover:bg-gray-100 rounded-full transition-colors duration-200"
+                                className="p-1 text-muted-foreground hover:bg-muted rounded-full transition-colors duration-200"
                                 type="button"
                                 role="button"
                               >
                                 <PlusOutlined className="text-xl" />
                               </button>
                               <button
-                                className="p-1 text-gray-500 hover:bg-gray-100 rounded-full transition-colors duration-200"
+                                className="p-1 text-muted-foreground hover:bg-muted rounded-full transition-colors duration-200"
                                 type="button"
                                 role="button"
                               >
@@ -1801,7 +1800,7 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                           <button
                             type="submit"
                             disabled={!query.trim()}
-                            className="bg-black text-white w-7 h-7 rounded flex items-center justify-center hover:bg-gray-800 transition-colors duration-200 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed"
+                            className="bg-black text-white w-7 h-7 rounded flex items-center justify-center hover:bg-gray-800 transition-colors duration-200 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed"
                           >
                             <SendOutlined className="text-sm" />
                           </button>
@@ -1816,28 +1815,28 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
             {/* Approval Workspace - Right Column */}
             <div className="col-span-12 lg:col-span-4">
               <MainCard
-                className="shadow-none border border-gray-200 rounded-2xl overflow-hidden p-5"
+                className="shadow-none border border-border rounded-2xl overflow-hidden p-5"
                 border={false}
               >
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-blue-600 font-semibold text-lg cursor-pointer">
+                  <h3 className="text-primary font-semibold text-lg cursor-pointer">
                     Approval Workspace
                   </h3>
                   <Button
                     variant="secondary"
                     title="Add New Version"
-                    className="bg-transparent text-gray-500 border border-gray-200 rounded-2xl font-medium text-sm hover:bg-gray-50"
+                    className="bg-transparent text-muted-foreground border border-border rounded-2xl font-medium text-sm hover:bg-background"
                   />
                 </div>
 
                 {/* Latest Approved Content */}
-                <div className="bg-transparent border border-gray-200 rounded-2xl p-6 mb-6">
+                <div className="bg-transparent border border-border rounded-2xl p-6 mb-6">
                   <div className="space-y-2 mb-2">
-                    <h4 className="font-semibold text-gray-900 text-sm">
+                    <h4 className="font-semibold text-foreground text-sm">
                       Latest Approved Content
                     </h4>
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="bg-gray-200 text-gray-500 rounded-2xl px-2 py-0.5 text-xs font-medium">
+                      <span className="bg-muted text-muted-foreground rounded-2xl px-2 py-0.5 text-xs font-medium">
                         Version 2.1
                       </span>
                       <span className="bg-green-200 text-green-800 rounded-2xl px-2 py-0.5 text-xs font-medium">
@@ -1845,27 +1844,27 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                       </span>
                     </div>
                   </div>
-                  <p className="text-gray-500 text-xs mb-4">June 18, 2025</p>
+                  <p className="text-muted-foreground text-xs mb-4">June 18, 2025</p>
 
                   {sectionId === "1" ? (
                     <div className="space-y-4 text-sm leading-relaxed">
                       <div>
-                        <strong className="text-gray-900 text-xs">
+                        <strong className="text-foreground text-xs">
                           PRIMARY ENDPOINT:
                         </strong>
                       </div>
-                      <ol className="list-decimal space-y-1 text-gray-900 pl-5">
+                      <ol className="list-decimal space-y-1 text-foreground pl-5">
                         <li>
                           Change from baseline in Clinical Dementia Rating-Sum
                           of Boxes (CDR-SB) at Week 52
                         </li>
                       </ol>
                       <div>
-                        <strong className="text-gray-900 text-xs">
+                        <strong className="text-foreground text-xs">
                           KEY SECONDARY ENDPOINTS:
                         </strong>
                       </div>
-                      <ol className="list-decimal space-y-1 text-gray-900 pl-5">
+                      <ol className="list-decimal space-y-1 text-foreground pl-5">
                         <li>
                           Change from baseline in Alzheimer&apos;s Disease
                           Assessment Scale-Cognitive Subscale 14 (ADAS-Cog14) at
@@ -1889,15 +1888,15 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                   ) : sectionId === "3" ? (
                     <div className="space-y-4 text-sm leading-relaxed">
                       <div>
-                        <strong className="text-gray-900">
+                        <strong className="text-foreground">
                           INCLUSION CRITERIA:
                         </strong>
                       </div>
-                      <p className="text-gray-900 mb-2">
+                      <p className="text-foreground mb-2">
                         Participants are eligible to be included in the study
                         only if all of the following criteria apply:
                       </p>
-                      <ul className="list-disc list-inside space-y-1 text-gray-900">
+                      <ul className="list-disc list-inside space-y-1 text-foreground">
                         <li>
                           Male or female participants aged 55 to 85 years,
                           inclusive, at the time of signing the informed consent
@@ -1958,15 +1957,15 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                       </ul>
 
                       <div>
-                        <strong className="text-gray-900">
+                        <strong className="text-foreground">
                           EXCLUSION CRITERIA:
                         </strong>
                       </div>
-                      <p className="text-gray-900 mb-2">
+                      <p className="text-foreground mb-2">
                         Participants are excluded from the study if any of the
                         following criteria apply:
                       </p>
-                      <ul className="list-disc list-inside space-y-1 text-gray-900">
+                      <ul className="list-disc list-inside space-y-1 text-foreground">
                         <li>
                           Body Mass Index (BMI) less than 20 kg/m² or greater
                           than 40 kg/m² at screening.
@@ -2089,13 +2088,13 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                     </div>
                   ) : sectionId === "5" ? (
                     <div className="overflow-x-auto">
-                      <table className="w-full border-collapse border border-gray-300 text-xs">
+                      <table className="w-full border-collapse border border-border text-xs">
                         <thead>
-                          <tr className="bg-gray-50">
+                          <tr className="bg-background">
                             {headers.map((header, index) => (
                               <th
                                 key={index}
-                                className="border border-gray-300 px-2 py-2 text-center font-bold"
+                                className="border border-border px-2 py-2 text-center font-bold"
                               >
                                 {header}
                               </th>
@@ -2109,7 +2108,7 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                                 <tr>
                                   <td
                                     colSpan={headers.length}
-                                    className="bg-blue-50 font-bold border border-gray-300 px-2 py-2 text-sm"
+                                    className="bg-primary/5 font-bold border border-border px-2 py-2 text-sm"
                                   >
                                     {section.section}
                                   </td>
@@ -2119,9 +2118,9 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                                 (procedure, procIndex) => (
                                   <tr key={`${sectionIndex}-${procIndex}`}>
                                     <td
-                                      className={`border border-gray-300 px-2 py-2 ${
+                                      className={`border border-border px-2 py-2 ${
                                         procedure.name === "Visit Window"
-                                          ? "font-bold bg-gray-50"
+                                          ? "font-bold bg-background"
                                           : ""
                                       }`}
                                     >
@@ -2131,7 +2130,7 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                                       (value, valueIndex) => (
                                         <td
                                           key={valueIndex}
-                                          className="border border-gray-300 px-1 py-1 text-center"
+                                          className="border border-border px-1 py-1 text-center"
                                         >
                                           {value}
                                         </td>
@@ -2147,13 +2146,13 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                     </div>
                   ) : (
                     <div className="space-y-4 text-sm leading-relaxed">
-                      <p className="text-gray-900 mb-2">
+                      <p className="text-foreground mb-2">
                         Some text can be here written as per the analysis
                       </p>
                       <div>
-                        <strong className="text-gray-900">Some Title</strong>
+                        <strong className="text-foreground">Some Title</strong>
                       </div>
-                      <p className="text-gray-900 mb-2">
+                      <p className="text-foreground mb-2">
                         Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                         Sed do eiusmod tempor incididunt ut labore et dolore
                         magna aliqua.Lorem ipsum dolor sit amet, consectetur
@@ -2161,9 +2160,9 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                         labore et dolore magna aliqua.
                       </p>
                       <div>
-                        <strong className="text-gray-900">Some Title</strong>
+                        <strong className="text-foreground">Some Title</strong>
                       </div>
-                      <ol className="list-decimal list-inside space-y-1 text-gray-900">
+                      <ol className="list-decimal list-inside space-y-1 text-foreground">
                         <li>
                           Lorem ipsum dolor sit amet, consectetur adipiscing
                           elit.
@@ -2178,9 +2177,9 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                         </li>
                       </ol>
                       <div>
-                        <strong className="text-gray-900">Some Title</strong>
+                        <strong className="text-foreground">Some Title</strong>
                       </div>
-                      <ol className="list-decimal list-inside space-y-1 text-gray-900">
+                      <ol className="list-decimal list-inside space-y-1 text-foreground">
                         <li>
                           Lorem ipsum dolor sit amet, consectetur adipiscing
                           elit.
@@ -2194,7 +2193,7 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                           elit.
                         </li>
                       </ol>
-                      <p className="text-gray-900 mt-2">
+                      <p className="text-foreground mt-2">
                         Some text can be here written as per the analysis
                       </p>
                     </div>
@@ -2202,107 +2201,107 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                 </div>
 
                 {/* Audit Trail */}
-                <div className="bg-transparent border border-gray-200 rounded-2xl p-6">
-                  <h4 className="font-semibold text-gray-900 mb-4 text-sm">
+                <div className="bg-transparent border border-border rounded-2xl p-6">
+                  <h4 className="font-semibold text-foreground mb-4 text-sm">
                     Audit Trail
                   </h4>
                   <div className="pl-2">
-                    <p className="text-gray-500 text-xs font-medium mb-2">
+                    <p className="text-muted-foreground text-xs font-medium mb-2">
                       Today
                     </p>
                     <div className="space-y-1 mb-4">
                       <div className="flex items-center gap-1">
                         <div className="mt-1">
-                          <div className="bg-blue-50 rounded-lg p-2 aspect-square">
-                            <CheckCircleOutlined className="text-blue-500 text-base" />
+                          <div className="bg-primary/5 rounded-lg p-2 aspect-square">
+                            <CheckCircleOutlined className="text-primary text-base" />
                           </div>
                         </div>
                         <div>
-                          <p className="text-gray-900 font-medium text-xs">
+                          <p className="text-foreground font-medium text-xs">
                             Mike Chen marked `Approved`
                             <Button
                               variant="secondary"
                               title="Version 2.1"
-                              className="ml-2 border-transparent bg-gray-100 text-gray-500 rounded-2xl text-xs font-medium px-3 py-1 hover:bg-gray-200 hover:text-[#0958D9]"
+                              className="ml-2 border-transparent bg-muted text-muted-foreground rounded-2xl text-xs font-medium px-3 py-1 hover:bg-muted hover:text-[#0958D9]"
                             />
                             <Button
                               variant="secondary"
                               title="View Version"
-                              className="ml-2 border-transparent bg-[#fb8e6c] text-[#8b5d4f] rounded-2xl text-xs font-medium px-3 py-1 hover:bg-gray-200 hover:text-[#0958D9]"
+                              className="ml-2 border-transparent bg-[#fb8e6c] text-[#8b5d4f] rounded-2xl text-xs font-medium px-3 py-1 hover:bg-muted hover:text-[#0958D9]"
                             />
                           </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-1">
                         <div className="mt-1">
-                          <div className="bg-blue-50 rounded-lg p-2 aspect-square">
-                            <CheckCircleOutlined className="text-blue-500 text-base" />
+                          <div className="bg-primary/5 rounded-lg p-2 aspect-square">
+                            <CheckCircleOutlined className="text-primary text-base" />
                           </div>
                         </div>
                         <div>
-                          <p className="text-gray-900 font-medium text-xs">
+                          <p className="text-foreground font-medium text-xs">
                             Sarah Johnson submitted for `Approval`
                             <Button
                               variant="secondary"
                               title="Version 2.0"
-                              className="ml-2 border-transparent bg-gray-100 text-gray-500 rounded-2xl text-xs font-medium px-3 py-1 hover:bg-gray-200 hover:text-[#0958D9]"
+                              className="ml-2 border-transparent bg-muted text-muted-foreground rounded-2xl text-xs font-medium px-3 py-1 hover:bg-muted hover:text-[#0958D9]"
                             />
                             <Button
                               variant="secondary"
                               title="View Version"
-                              className="ml-2 border-transparent bg-[#fb8e6c] text-[#8b5d4f] rounded-2xl text-xs font-medium px-3 py-1 hover:bg-gray-200 hover:text-[#0958D9]"
+                              className="ml-2 border-transparent bg-[#fb8e6c] text-[#8b5d4f] rounded-2xl text-xs font-medium px-3 py-1 hover:bg-muted hover:text-[#0958D9]"
                             />
                           </p>
                         </div>
                       </div>
                     </div>
 
-                    <hr className="border-gray-200 my-4" />
+                    <hr className="border-border my-4" />
 
-                    <p className="text-gray-500 text-xs font-medium mt-4 mb-2">
+                    <p className="text-muted-foreground text-xs font-medium mt-4 mb-2">
                       10 Jun, 2025
                     </p>
                     <div className="space-y-1">
                       <div className="flex items-center gap-1">
                         <div className="mt-1">
-                          <div className="bg-blue-50 rounded-lg p-2 aspect-square">
-                            <CheckCircleOutlined className="text-blue-500 text-base" />
+                          <div className="bg-primary/5 rounded-lg p-2 aspect-square">
+                            <CheckCircleOutlined className="text-primary text-base" />
                           </div>
                         </div>
                         <div>
-                          <p className="text-gray-900 font-medium text-xs">
+                          <p className="text-foreground font-medium text-xs">
                             Sarah Johnson marked `In Review`
                             <Button
                               variant="secondary"
                               title="Version 2.0"
-                              className="ml-2 border-transparent bg-gray-100 text-gray-500 rounded-2xl text-xs font-medium px-3 py-1 hover:bg-gray-200 hover:text-[#0958D9]"
+                              className="ml-2 border-transparent bg-muted text-muted-foreground rounded-2xl text-xs font-medium px-3 py-1 hover:bg-muted hover:text-[#0958D9]"
                             />
                             <Button
                               variant="secondary"
                               title="View Version"
-                              className="ml-2 border-transparent bg-[#fb8e6c] text-[#8b5d4f] rounded-2xl text-xs font-medium px-3 py-1 hover:bg-gray-200 hover:text-[#0958D9]"
+                              className="ml-2 border-transparent bg-[#fb8e6c] text-[#8b5d4f] rounded-2xl text-xs font-medium px-3 py-1 hover:bg-muted hover:text-[#0958D9]"
                             />
                           </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-1">
                         <div className="mt-1">
-                          <div className="bg-blue-50 rounded-lg p-2 aspect-square">
-                            <CheckCircleOutlined className="text-blue-500 text-base" />
+                          <div className="bg-primary/5 rounded-lg p-2 aspect-square">
+                            <CheckCircleOutlined className="text-primary text-base" />
                           </div>
                         </div>
                         <div>
-                          <p className="text-gray-900 font-medium text-xs">
+                          <p className="text-foreground font-medium text-xs">
                             John Smith changed status to `Draft`
                             <Button
                               variant="secondary"
                               title="Version 1.9"
-                              className="ml-2 border-transparent bg-gray-100 text-gray-500 rounded-2xl text-xs font-medium px-3 py-1 hover:bg-gray-200 hover:text-[#0958D9]"
+                              className="ml-2 border-transparent bg-muted text-muted-foreground rounded-2xl text-xs font-medium px-3 py-1 hover:bg-muted hover:text-[#0958D9]"
                             />
                             <Button
                               variant="secondary"
                               title="View Version"
-                              className="ml-2 border-transparent bg-[#fb8e6c] text-[#8b5d4f] rounded-2xl text-xs font-medium px-3 py-1 hover:bg-gray-200 hover:text-[#0958D9]"
+                              className="ml-2 border-transparent bg-[#fb8e6c] text-[#8b5d4f] rounded-2xl text-xs font-medium px-3 py-1 hover:bg-muted hover:text-[#0958D9]"
                             />
                           </p>
                         </div>

@@ -94,7 +94,7 @@ export const MergeSitesModal = ({
           </div>
         )}
 
-        <h3 className="text-lg font-medium text-gray-900 mb-4">
+        <h3 className="text-lg font-medium text-foreground mb-4">
           Select the parent site to merge into and provide a reason:
         </h3>
 

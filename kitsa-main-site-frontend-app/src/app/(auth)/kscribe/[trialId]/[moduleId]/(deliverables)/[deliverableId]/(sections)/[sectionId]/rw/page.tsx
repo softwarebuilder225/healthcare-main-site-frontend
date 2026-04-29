@@ -1178,7 +1178,7 @@ export default function ResearchWorkflowPage() {
   const chatColumnWidthClass = isResearchView
     ? "w-full min-w-0 flex-shrink-0"
     : !isNarrowMobile && layoutMode === "both" && hasRightPanel
-      ? "w-1/2 border-r border-gray-200 min-w-0 flex-shrink-0"
+      ? "w-1/2 border-r border-border min-w-0 flex-shrink-0"
       : "w-full min-w-0";
 
   const approvalColumnWidthClass = isReviewView
@@ -1189,8 +1189,8 @@ export default function ResearchWorkflowPage() {
 
   const workspaceTabClass = (active: boolean) =>
     `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 ${active
-      ? "bg-blue-50 text-blue-600"
-      : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+      ? "bg-primary/5 text-primary"
+      : "text-muted-foreground hover:text-foreground hover:bg-background"
     }`;
 
   return (
@@ -1204,7 +1204,7 @@ export default function ResearchWorkflowPage() {
           title={section ? section.section_name : undefined}
           headingActions={
             <div
-              className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5"
+              className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-border bg-card p-0.5"
               role="tablist"
               aria-label="Workspace mode"
             >
@@ -1243,7 +1243,7 @@ export default function ResearchWorkflowPage() {
         />
 
         {/* Always render the full layout; show skeletons while loading */}
-        <MainCard className="flex relative p-0 border border-gray-300 rounded-lg h-[calc(100vh-213px)] min-h-[400px] overflow-hidden">
+        <MainCard className="flex relative p-0 border border-border rounded-lg h-[calc(100vh-213px)] min-h-[400px] overflow-hidden">
           {/* Mobile Overlay */}
           {mobileMenuOpen && (
             <div
@@ -1283,7 +1283,7 @@ export default function ResearchWorkflowPage() {
           {/* Main Content Area */}
           <div className="flex-1 flex min-w-0">
             {showReviewEmpty && (
-              <div className="flex-1 flex flex-col items-center justify-center bg-gray-50 text-center text-gray-500 text-sm p-8 min-h-[200px] min-w-0">
+              <div className="flex-1 flex flex-col items-center justify-center bg-background text-center text-muted-foreground text-sm p-8 min-h-[200px] min-w-0">
                 <p>No approval workflow is available for this section.</p>
               </div>
             )}
@@ -1328,7 +1328,7 @@ export default function ResearchWorkflowPage() {
                     <button
                       type="button"
                       onClick={handleOpenMobileMenuFromChat}
-                      className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
                       aria-label="Open menu"
                     >
                       <MenuOutlined className="text-xl" />
@@ -1343,7 +1343,7 @@ export default function ResearchWorkflowPage() {
                             handleWorkspaceViewChange("review");
                             setMobileActiveSection("approval");
                           }}
-                          className="min-w-0 py-2 px-3 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200"
+                          className="min-w-0 py-2 px-3 text-sm font-medium text-foreground hover:text-foreground hover:bg-muted rounded-lg border border-border"
                         >
                           Review
                         </button>
@@ -1351,7 +1351,7 @@ export default function ResearchWorkflowPage() {
                         <button
                           type="button"
                           onClick={() => setMobileActiveSection("approval")}
-                          className="min-w-0 py-2 px-3 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg border border-gray-200"
+                          className="min-w-0 py-2 px-3 text-sm font-medium text-foreground hover:text-foreground hover:bg-muted rounded-lg border border-border"
                         >
                           Approval Workflow
                         </button>
@@ -1370,7 +1370,7 @@ export default function ResearchWorkflowPage() {
                             type="button"
                             onClick={handleExpandChat}
                             title="Expand chat"
-                            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                            className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
                           >
                             <ExpandOutlined className="text-sm" />
                           </button>
@@ -1380,7 +1380,7 @@ export default function ResearchWorkflowPage() {
                             type="button"
                             onClick={handleShowBoth}
                             title="Show both panels"
-                            className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
+                            className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors duration-200"
                           >
                             <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5}>
                               <path d="M13 4l-6 6 6 6" />
@@ -1584,15 +1584,15 @@ export default function ResearchWorkflowPage() {
       {/* Feedback Modal */}
       {showFeedbackModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
+          <div className="bg-card rounded-lg shadow-xl max-w-md w-full">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-900">
+                <h3 className="text-lg font-semibold text-foreground">
                   Add Feedback
                 </h3>
                 <button
                   onClick={() => setShowFeedbackModal(false)}
-                  className="text-gray-400 hover:text-gray-600"
+                  className="text-muted-foreground hover:text-muted-foreground"
                 >
                   <svg
                     className="w-6 h-6"
@@ -1609,14 +1609,14 @@ export default function ResearchWorkflowPage() {
                   </svg>
                 </button>
               </div>
-              <p className="text-gray-600 text-sm mb-4">
+              <p className="text-muted-foreground text-sm mb-4">
                 Provide your insights and suggestions for improvement here.
               </p>
               <textarea
                 value={newFeedback}
                 onChange={(e) => setNewFeedback(e.target.value)}
                 placeholder="Add feedback here..."
-                className="w-full h-32 p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full h-32 p-3 border border-border rounded-lg resize-none focus:ring-2 focus:ring-ring focus:border-transparent"
               />
               <div className="flex justify-end gap-3 mt-4">
                 <Button

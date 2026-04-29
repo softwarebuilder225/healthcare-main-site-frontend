@@ -194,7 +194,7 @@ export default function AddOrgModal({
 
               <div>
                 <div className="flex mb-1">
-                  <label className="block text-sm text-link-100">
+                  <label className="block text-sm text-muted-foreground">
                     Organization Type
                   </label>
                   <span className="text-red-600 ml-1" aria-label="required">

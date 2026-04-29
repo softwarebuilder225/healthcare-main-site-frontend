@@ -69,12 +69,12 @@ const CloudFrontImage: React.FC<CloudFrontImageProps> = ({
   if (hasError) {
     return (
       <div
-        className="flex items-center justify-center bg-gray-100 border-2 border-dashed border-gray-300 text-gray-500 p-4"
+        className="flex items-center justify-center bg-muted border-2 border-dashed border-border text-muted-foreground p-4"
         {...imgProps}
       >
         <div className="text-center">
           <svg
-            className="mx-auto h-8 w-8 text-gray-400 mb-1"
+            className="mx-auto h-8 w-8 text-muted-foreground mb-1"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -91,7 +91,7 @@ const CloudFrontImage: React.FC<CloudFrontImageProps> = ({
             <div className="text-xs text-red-500 mt-1 space-y-1">
               <p>Attempts: {loadAttempts}</p>
               <p className="break-all">URL: {currentSrc.substring(0, 50)}...</p>
-              <p className="text-blue-600">
+              <p className="text-primary">
                 💡 Check browser Network tab for details
               </p>
             </div>

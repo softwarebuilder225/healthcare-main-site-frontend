@@ -25,32 +25,32 @@ const DocumentInfoBox: React.FC<DocumentInfoBoxProps> = ({
   const hasMetadata = doc_title || doc_type || doc_date;
 
   return (
-    <div className="mb-3 border border-gray-200 rounded-lg p-3 bg-white text-sm">
+    <div className="mb-3 border border-border rounded-lg p-3 bg-card text-sm">
       {hasMetadata && (
         <table className="w-full mb-2 text-xs">
           <tbody>
             {doc_title && (
               <tr>
-                <td className="font-semibold text-gray-500 pr-3 py-0.5 w-24">
+                <td className="font-semibold text-muted-foreground pr-3 py-0.5 w-24">
                   Title
                 </td>
-                <td className="text-gray-800">{doc_title}</td>
+                <td className="text-foreground">{doc_title}</td>
               </tr>
             )}
             {doc_type && (
               <tr>
-                <td className="font-semibold text-gray-500 pr-3 py-0.5 w-24">
+                <td className="font-semibold text-muted-foreground pr-3 py-0.5 w-24">
                   Type
                 </td>
-                <td className="text-gray-800">{doc_type}</td>
+                <td className="text-foreground">{doc_type}</td>
               </tr>
             )}
             {doc_date && (
               <tr>
-                <td className="font-semibold text-gray-500 pr-3 py-0.5 w-24">
+                <td className="font-semibold text-muted-foreground pr-3 py-0.5 w-24">
                   Date
                 </td>
-                <td className="text-gray-800">{doc_date}</td>
+                <td className="text-foreground">{doc_date}</td>
               </tr>
             )}
           </tbody>
@@ -59,7 +59,7 @@ const DocumentInfoBox: React.FC<DocumentInfoBoxProps> = ({
       <div
         role="button"
         tabIndex={0}
-        className="flex items-center cursor-pointer select-none text-blue-600 hover:underline"
+        className="flex items-center cursor-pointer select-none text-primary hover:underline"
         onClick={() => onOpenDocument(s3_key)}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") onOpenDocument(s3_key);

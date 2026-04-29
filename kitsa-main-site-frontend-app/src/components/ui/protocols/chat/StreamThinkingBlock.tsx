@@ -18,7 +18,7 @@ export function StreamThinkingBlock({ blocks }: Props) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 py-1 text-xs text-gray-500 hover:text-gray-800 transition-colors"
+        className="flex items-center gap-2 py-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
       >
         <ChevronRight
           className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-90" : ""}`}
@@ -28,8 +28,8 @@ export function StreamThinkingBlock({ blocks }: Props) {
       </button>
 
       {open && (
-        <div className="ml-[22px] mt-1.5 pl-4 border-l-2 border-gray-200">
-          <p className="text-xs text-gray-500 leading-relaxed whitespace-pre-wrap">{fullText}</p>
+        <div className="ml-[22px] mt-1.5 pl-4 border-l-2 border-border">
+          <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">{fullText}</p>
         </div>
       )}
     </div>

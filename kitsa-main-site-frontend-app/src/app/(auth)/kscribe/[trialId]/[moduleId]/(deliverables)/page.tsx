@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { SaveOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
@@ -182,7 +183,7 @@ export default function MyTrialDeliverablesPage() {
       accessor: "description",
       hidden: true,
       renderCell: (row: DeliverableRow, value: any) => (
-        <span className="text-sm text-gray-800">
+        <span className="text-sm text-foreground">
           {value || (row as any).deliverable_description || row.description || ""}
         </span>
       ),
@@ -192,7 +193,7 @@ export default function MyTrialDeliverablesPage() {
       label: "Regulatory Stage",
       accessor: "stage",
       renderCell: (row: DeliverableRow) => (
-        <span className="text-sm text-gray-800">{row.stage || ""}</span>
+        <span className="text-sm text-foreground">{row.stage || ""}</span>
       ),
       sortable: true,
     },
@@ -201,7 +202,7 @@ export default function MyTrialDeliverablesPage() {
       accessor: "category",
       hidden: true,
       renderCell: (row: DeliverableRow) => (
-        <span className="text-sm text-gray-800">{row.category || ""}</span>
+        <span className="text-sm text-foreground">{row.category || ""}</span>
       ),
       sortable: true,
     },
@@ -305,26 +306,26 @@ export default function MyTrialDeliverablesPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader
+        label="KScribe Design Studio"
+        title={
+          !trialDetails
+            ? "..."
+            : trialDetails.trial_title
+              ? `${trialDetails.trial_id || trialDetails?.trial_display_id}: ${trialDetails.trial_title}`
+              : trialDetails.trial_id || trialDetails?.trial_display_id || "..."
+        }
+      />
       <MainCard
         className="relative w-full p-[20px] flex-1"
         border={true}
       >
-        <Breadcrumbs
-          links={breadcrumbLinks}
-          heading={
-            !trialDetails
-              ? undefined
-              : trialDetails.trial_title
-                ? `${trialDetails.trial_id || trialDetails?.trial_display_id}: ${trialDetails.trial_title}`
-                : trialDetails.trial_id || trialDetails?.trial_display_id
-          }
-          subheading={"KScribe Design Studio"}
-        />
 
         {/* Trial Header */}
         <div className="grid grid-cols-12 gap-4 mb-6">
           <div className="col-span-12">
-            <hr className="border-gray-300 my-3" />
+            <hr className="border-border my-3" />
           </div>
 
           <div className="col-span-12 lg:col-span-9">
@@ -332,7 +333,7 @@ export default function MyTrialDeliverablesPage() {
               Array.isArray(trialDetails?.conditions) && (
                 <div className="flex items-start gap-2">
                   <div className="flex-shrink-0">
-                    <h6 className="text-sm font-medium text-gray-900 whitespace-nowrap">
+                    <h6 className="text-sm font-medium text-foreground whitespace-nowrap">
                       Conditions:
                     </h6>
                   </div>
@@ -349,7 +350,7 @@ export default function MyTrialDeliverablesPage() {
                           />
                         ))}
                       {trialDetails.conditions.length > 15 && (
-                        <span className="text-xs text-gray-500">
+                        <span className="text-xs text-muted-foreground">
                           +{trialDetails.conditions.length - 15} more
                         </span>
                       )}

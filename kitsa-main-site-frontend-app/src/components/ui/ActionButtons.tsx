@@ -123,7 +123,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
       {anchorEl && (
         <div
           ref={dropdownRef}
-          className="absolute top-10 right-0 z-40 min-w-[var(--radix-dropdown-menu-trigger-width,160px)] overflow-hidden rounded-md border border-border bg-white shadow-md"
+          className="absolute top-10 right-0 z-40 min-w-[var(--radix-dropdown-menu-trigger-width,160px)] overflow-hidden rounded-md border border-border bg-card shadow-md"
           style={{ minWidth: minWidth }}
         >
           <div className="py-1">

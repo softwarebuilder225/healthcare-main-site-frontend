@@ -245,15 +245,15 @@ export const UpdateLocationModal = ({
           )}
 
           <div>
-            <p className="text-sm text-gray-500 mb-2 text-center">
+            <p className="text-sm text-muted-foreground mb-2 text-center">
               You are about to update the location for{" "}
               <span className="font-semibold">"{kitsaId}"</span>.
             </p>
 
             {/* Current Location Display */}
-            <div className="mb-4 p-3 bg-gray-50 rounded border text-center">
-              <p className="text-sm text-gray-600 mb-1">Current location:</p>
-              <p className="text-sm font-medium text-gray-800">
+            <div className="mb-4 p-3 bg-background rounded border text-center">
+              <p className="text-sm text-muted-foreground mb-1">Current location:</p>
+              <p className="text-sm font-medium text-foreground">
                 {[
                   currentLocation.address,
                   currentLocation.address2,
@@ -277,7 +277,7 @@ export const UpdateLocationModal = ({
               }}
             >
               <div className="flex items-center mb-1 h-6">
-                <label className="block text-sm text-gray-700">
+                <label className="block text-sm text-foreground">
                   Address Search
                 </label>
                 <span className="text-red-600 ml-1" aria-label="required">
@@ -447,7 +447,7 @@ export const UpdateLocationModal = ({
                   !isNaN(parseFloat(longitude)) && (
                     <div>
                       <div className="flex items-center mb-2">
-                        <label className="block text-sm font-medium text-gray-700">
+                        <label className="block text-sm font-medium text-foreground">
                           Click on map to select coordinates
                         </label>
                       </div>
@@ -457,7 +457,7 @@ export const UpdateLocationModal = ({
                         siteName={kitsaId}
                         onMapClick={handleMapClick}
                       />
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="text-xs text-muted-foreground mt-1">
                         Click anywhere on the map to set new coordinates, or
                         enter them manually below
                       </p>

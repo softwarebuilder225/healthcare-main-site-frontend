@@ -5,6 +5,7 @@ import { DeleteOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
@@ -93,7 +94,7 @@ export default function MyTrialDataHubPage({
       renderCell: (row: HubRow) => (
         <button
           type="button"
-          className="text-sm text-[#1677ff] hover:underline font-medium"
+          className="text-sm text-primary hover:underline font-medium"
           onClick={() => handleOpenDocument(row)}
         >
           {row.title}
@@ -143,7 +144,7 @@ export default function MyTrialDataHubPage({
       accessor: "category",
       sortable: true,
       renderCell: (row: HubRow) => (
-        <span className="text-sm text-gray-800">{row.category}</span>
+        <span className="text-sm text-foreground">{row.category}</span>
       ),
     },
     {
@@ -151,7 +152,7 @@ export default function MyTrialDataHubPage({
       accessor: "source",
       sortable: true,
       renderCell: (row: HubRow) => (
-        <span className="text-sm text-gray-800">{row.source}</span>
+        <span className="text-sm text-foreground">{row.source}</span>
       ),
     },
     {
@@ -213,7 +214,7 @@ export default function MyTrialDataHubPage({
       accessor: "file_size_bytes",
       sortable: false,
       renderCell: (row: HubRow) => (
-        <span className="text-sm text-gray-600">
+        <span className="text-sm text-muted-foreground">
           {formatFileSize(row.file_size_bytes)}
         </span>
       ),
@@ -282,7 +283,7 @@ export default function MyTrialDataHubPage({
                   className="h-4 w-8"
                 />
                 {isSaving && (
-                  <span className="animate-spin text-[#1677ff] text-xs">
+                  <span className="animate-spin text-primary text-xs">
                     <Icon icon="mdi:loading" width="14" height="14" />
                   </span>
                 )}
@@ -333,21 +334,21 @@ export default function MyTrialDataHubPage({
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader
+        label="Data Hub"
+        title={
+          !trialDetails
+            ? "..."
+            : trialDetails.trial_title
+              ? `${trialDetails.trial_id || trialDetails?.trial_display_id}: ${trialDetails.trial_title}`
+              : trialDetails.trial_id || trialDetails?.trial_display_id || "..."
+        }
+      />
       <MainCard
         className="relative w-full p-[20px] flex-1"
         border={true}
       >
-        <Breadcrumbs
-          links={breadcrumbLinks}
-          heading={
-            !trialDetails
-              ? undefined
-              : trialDetails.trial_title
-                ? `${trialDetails.trial_id || trialDetails?.trial_display_id}: ${trialDetails.trial_title}`
-                : trialDetails.trial_id || trialDetails?.trial_display_id
-          }
-          subheading="Data Hub"
-        />
 
         {/* Tabs + Upload button */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -362,14 +363,14 @@ export default function MyTrialDataHubPage({
                     setActiveTab(t.key as "deliverable" | "all")
                   }
                   className={`whitespace-nowrap py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${isActive
-                    ? "border-blue-500 text-blue-600"
-                    : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-[#212121] hover:text-foreground hover:border-border"
                     }`}
                 >
                   {t.label}
                   {typeof t.count === "number" && (
                     <span
-                      className={`ml-2 text-xs ${isActive ? "text-blue-500" : "text-gray-400"
+                      className={`ml-2 text-xs ${isActive ? "text-primary" : "text-muted-foreground"
                         }`}
                     >
                       ({t.count})
@@ -395,7 +396,7 @@ export default function MyTrialDataHubPage({
           </div>
         ) : (
           <div className="space-y-6">
-            <section className="border border-gray-200 rounded-lg p-4 mt-4">
+            <section className="border border-border rounded-lg p-4 mt-4">
               {activeTab === "all" && (
                 <Table
                   id="document-hub-table-all"

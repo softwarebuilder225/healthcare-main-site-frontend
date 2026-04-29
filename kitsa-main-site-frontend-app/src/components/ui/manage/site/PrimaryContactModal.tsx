@@ -263,7 +263,7 @@ export default function PrimaryContactModal({
         type="button"
         onClick={() => onRemove(index)}
         disabled={loading}
-        className="mt-[7px] p-1.5 text-gray-300 hover:text-red-400 transition-colors rounded flex-shrink-0 disabled:opacity-40"
+        className="mt-[7px] p-1.5 text-border hover:text-red-400 transition-colors rounded flex-shrink-0 disabled:opacity-40"
         aria-label="Remove contact"
       >
         <DeleteOutlined style={{ fontSize: "12px" }} />
@@ -305,7 +305,7 @@ export default function PrimaryContactModal({
       <div className="space-y-5">
         <div>
           <div className="flex items-center justify-between mb-1">
-            <h3 className="text-[11px] font-semibold text-[#133882] uppercase tracking-wider">
+            <h3 className="text-[11px] font-semibold text-kitsa-navy uppercase tracking-wider">
               Primary Contact
             </h3>
             {primaryContacts.length < MAX_PRIMARY && (
@@ -321,7 +321,7 @@ export default function PrimaryContactModal({
             )}
           </div>
           {primaryContacts.length === 0 ? (
-            <p className="text-[12px] text-gray-400 py-2">No primary contacts added.</p>
+            <p className="text-[12px] text-muted-foreground py-2">No primary contacts added.</p>
           ) : (
             <div>
               {primaryContacts.map((contact, index) =>
@@ -333,7 +333,7 @@ export default function PrimaryContactModal({
 
         <div className="border-t border-[#f1f4f9] pt-5">
           <div className="flex items-center justify-between mb-1">
-            <h3 className="text-[11px] font-semibold text-[#133882] uppercase tracking-wider">
+            <h3 className="text-[11px] font-semibold text-kitsa-navy uppercase tracking-wider">
               Secondary Contact
             </h3>
             {secondaryContacts.length < MAX_SECONDARY && (
@@ -349,7 +349,7 @@ export default function PrimaryContactModal({
             )}
           </div>
           {secondaryContacts.length === 0 ? (
-            <p className="text-[12px] text-gray-400 py-2">No secondary contacts added.</p>
+            <p className="text-[12px] text-muted-foreground py-2">No secondary contacts added.</p>
           ) : (
             <div>
               {secondaryContacts.map((contact, index) =>

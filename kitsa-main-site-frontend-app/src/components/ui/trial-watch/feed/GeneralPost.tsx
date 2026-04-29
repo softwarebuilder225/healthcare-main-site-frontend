@@ -123,9 +123,9 @@ const ImageCarousel = ({ images }: { images: CarouselImage[] }) => {
             {idx + 1} / {images.length}
           </span>
           {/* Progress track */}
-          <div className="flex-1 h-1 rounded-full bg-white/30 overflow-hidden">
+          <div className="flex-1 h-1 rounded-full bg-card/30 overflow-hidden">
             <div
-              className="h-full rounded-full bg-white transition-all duration-300 ease-in-out"
+              className="h-full rounded-full bg-card transition-all duration-300 ease-in-out"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -168,7 +168,7 @@ const ImageCarousel = ({ images }: { images: CarouselImage[] }) => {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + images.length) % images.length); }}
-            className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-colors"
+            className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-card/15 hover:bg-card/30 text-white flex items-center justify-center transition-colors"
             aria-label="Previous"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -176,7 +176,7 @@ const ImageCarousel = ({ images }: { images: CarouselImage[] }) => {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % images.length); }}
-            className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-colors"
+            className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-card/15 hover:bg-card/30 text-white flex items-center justify-center transition-colors"
             aria-label="Next"
           >
             <ChevronRight className="w-6 h-6" />
@@ -285,7 +285,7 @@ const CommentRow = ({
     <div className={`flex gap-2.5 ${isNested ? "ml-9" : ""}`}>
       {/* Left column: avatar + vertical thread line */}
       <div className="flex flex-col items-center flex-shrink-0" style={{ width: 28 }}>
-        <div className="h-7 w-7 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 overflow-hidden flex-shrink-0">
+        <div className="h-7 w-7 rounded-full bg-muted flex items-center justify-center text-xs font-semibold text-muted-foreground overflow-hidden flex-shrink-0">
           {comment.author_photo_url ? (
             <img
               src={comment.author_photo_url}
@@ -298,34 +298,34 @@ const CommentRow = ({
         </div>
         {/* Vertical connector line — only while replies are open */}
         {repliesVisible && (
-          <div className="w-0.5 flex-1 bg-gray-200 mt-1 rounded-full" />
+          <div className="w-0.5 flex-1 bg-muted mt-1 rounded-full" />
         )}
       </div>
 
       <div className="flex-1 min-w-0">
         {/* Name row */}
         <div className="flex items-start justify-between gap-1">
-          <span className="text-sm font-semibold text-gray-900 leading-tight">
+          <span className="text-sm font-semibold text-foreground leading-tight">
             {comment.author_name || "Unknown"}
           </span>
           <div className="flex items-center gap-1.5 flex-shrink-0 ml-2 mt-0.5">
             {comment.is_edited && (
-              <span className="text-xs text-gray-400">(edited)</span>
+              <span className="text-xs text-muted-foreground">(edited)</span>
             )}
-            <span className="text-xs text-gray-400 whitespace-nowrap">
+            <span className="text-xs text-muted-foreground whitespace-nowrap">
               {comment.created_at ? formatRelativeTime(comment.created_at) : ""}
             </span>
             {/* ··· menu */}
             <div className="relative" ref={menuRef}>
               <button
                 onClick={() => setShowMenu((v) => !v)}
-                className="text-gray-400 hover:text-gray-600 p-0.5 rounded transition-colors"
+                className="text-muted-foreground hover:text-muted-foreground p-0.5 rounded transition-colors"
                 title="More options"
               >
                 <MoreHorizontal className="h-4 w-4" />
               </button>
               {showMenu && (
-                <div className="absolute right-0 top-6 bg-white border border-gray-200 rounded-lg shadow-lg z-20 min-w-[110px] py-1">
+                <div className="absolute right-0 top-6 bg-card border border-border rounded-lg shadow-lg z-20 min-w-[110px] py-1">
                   {isOwner ? (
                     <button
                       onClick={() => {
@@ -339,7 +339,7 @@ const CommentRow = ({
                   ) : (
                     <button
                       onClick={() => setShowMenu(false)}
-                      className="w-full text-left px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                      className="w-full text-left px-3 py-1.5 text-sm text-foreground hover:bg-background transition-colors"
                     >
                       Report
                     </button>
@@ -353,7 +353,7 @@ const CommentRow = ({
         {/* Comment text — truncated to 3 lines with "…more" */}
         <p
           ref={textRef}
-          className={`text-sm text-gray-800 break-words mt-0.5 leading-snug${!expanded && needsTruncation ? " line-clamp-3" : ""
+          className={`text-sm text-foreground break-words mt-0.5 leading-snug${!expanded && needsTruncation ? " line-clamp-3" : ""
             }`}
         >
           {comment.content}
@@ -361,7 +361,7 @@ const CommentRow = ({
         {needsTruncation && !expanded && (
           <button
             onClick={() => setExpanded(true)}
-            className="text-xs text-gray-500 hover:text-blue-600 transition-colors"
+            className="text-xs text-muted-foreground hover:text-primary transition-colors"
           >
             …more
           </button>
@@ -369,15 +369,15 @@ const CommentRow = ({
 
         {/* Actions: Like · Reply */}
         <div className="flex items-center gap-0.5 mt-1.5">
-          <button className="text-xs font-semibold text-gray-500 hover:text-blue-600 transition-colors px-1 py-0.5 flex items-center gap-1">
+          <button className="text-xs font-semibold text-muted-foreground hover:text-primary transition-colors px-1 py-0.5 flex items-center gap-1">
             <ThumbsUp className="h-3 w-3" />
             {comment.like_count > 0 && <span>{comment.like_count}</span>}
             Like
           </button>
-          <span className="text-gray-300 text-xs select-none mx-0.5">·</span>
+          <span className="text-border text-xs select-none mx-0.5">·</span>
           <button
             onClick={() => onReply(replyTargetId, comment.author_name || "user")}
-            className="text-xs font-semibold text-gray-500 hover:text-blue-600 transition-colors px-1 py-0.5"
+            className="text-xs font-semibold text-muted-foreground hover:text-primary transition-colors px-1 py-0.5"
           >
             Reply{!isNested && comment.reply_count > 0 ? ` ${comment.reply_count}` : ""}
           </button>
@@ -387,7 +387,7 @@ const CommentRow = ({
         {hasReplies && (
           <button
             onClick={() => setShowReplies((v) => !v)}
-            className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 mt-1.5 transition-colors"
+            className="flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary mt-1.5 transition-colors"
           >
             <CornerDownRight className="h-3 w-3" />
             {showReplies
@@ -805,7 +805,7 @@ const GeneralPost = ({
   return (
     <div ref={postRef}>
       <Card
-        className={`bg-white shadow-sm overflow-visible ${isRepostType ? "border-2 border-teal-400" : "border border-gray-200"
+        className={`bg-card shadow-sm overflow-visible ${isRepostType ? "border-2 border-teal-400" : "border border-border"
           }`}
       >
         <CardHeader className="pb-3">
@@ -814,7 +814,7 @@ const GeneralPost = ({
               {/* Avatar */}
               <Link
                 href={`/o/${post.author.username_or_slug}`}
-                className="relative h-12 w-12 rounded-full overflow-hidden border border-gray-200 flex-shrink-0 block hover:opacity-90 transition-opacity"
+                className="relative h-12 w-12 rounded-full overflow-hidden border border-border flex-shrink-0 block hover:opacity-90 transition-opacity"
                 aria-label={`View ${post.author.name}'s profile`}
               >
                 {post.author.profile_photo_url ? (
@@ -825,7 +825,7 @@ const GeneralPost = ({
                     fallbackSrc=""
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center font-semibold text-sm bg-gray-100 text-gray-600">
+                  <div className="w-full h-full flex items-center justify-center font-semibold text-sm bg-muted text-muted-foreground">
                     {initials}
                   </div>
                 )}
@@ -836,15 +836,15 @@ const GeneralPost = ({
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <a
                     href={`/o/${post.author.username_or_slug}`}
-                    className="font-semibold text-gray-900 hover:text-[#1677FF] hover:underline leading-tight"
+                    className="font-semibold text-foreground hover:text-primary hover:underline leading-tight"
                   >
                     {post.author.name}
                   </a>
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-muted-foreground">
                     @{post.author.username_or_slug}
                   </span>
-                  <span className="text-gray-300 text-xs">·</span>
-                  <span className="text-xs text-gray-400 whitespace-nowrap">
+                  <span className="text-border text-xs">·</span>
+                  <span className="text-xs text-muted-foreground whitespace-nowrap">
                     {postedAt}
                   </span>
 
@@ -888,7 +888,7 @@ const GeneralPost = ({
               {/* Reposter's optional quote text */}
               {quoteText && (
                 <div
-                  className="post-content text-gray-900 leading-relaxed"
+                  className="post-content text-foreground leading-relaxed"
                   dangerouslySetInnerHTML={{ __html: formatContent(quoteText) }}
                 />
               )}
@@ -910,10 +910,10 @@ const GeneralPost = ({
                 const origImages = (origPost.media ?? []).filter((m) => m.media_type === "image");
                 const origVideos = (origPost.media ?? []).filter((m) => m.media_type === "video");
                 return (
-                  <div className="border border-gray-300 rounded-xl overflow-hidden">
+                  <div className="border border-border rounded-xl overflow-hidden">
                     {/* Author row */}
                     <div className="flex items-center gap-2.5 px-3 pt-3 pb-2">
-                      <div className="h-9 w-9 rounded-full bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 overflow-hidden flex-shrink-0">
+                      <div className="h-9 w-9 rounded-full bg-muted flex items-center justify-center text-xs font-semibold text-muted-foreground overflow-hidden flex-shrink-0">
                         {origPost.author?.profile_photo_url ? (
                           <img
                             src={origPost.author.profile_photo_url}
@@ -925,10 +925,10 @@ const GeneralPost = ({
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-gray-900 truncate">
+                        <p className="text-sm font-semibold text-foreground truncate">
                           {origPost.author?.name}
                         </p>
-                        <p className="text-xs text-gray-500 truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           @{origPost.author?.username_or_slug}
                           {origPostedAt ? ` · ${origPostedAt}` : ""}
                         </p>
@@ -945,7 +945,7 @@ const GeneralPost = ({
                     ) : (
                       <div className="px-3 pb-3">
                         <div
-                          className="post-content text-sm text-gray-800 leading-relaxed line-clamp-4"
+                          className="post-content text-sm text-foreground leading-relaxed line-clamp-4"
                           dangerouslySetInnerHTML={{ __html: origPost.content ?? "" }}
                         />
                       </div>
@@ -987,7 +987,7 @@ const GeneralPost = ({
             <div>
               <div
                 ref={contentRef}
-                className={`post-content text-gray-900 leading-relaxed ${!isExpanded && needsTruncation ? "line-clamp-3" : ""
+                className={`post-content text-foreground leading-relaxed ${!isExpanded && needsTruncation ? "line-clamp-3" : ""
                   }`}
                 dangerouslySetInnerHTML={{
                   __html: formatContent(
@@ -1000,7 +1000,7 @@ const GeneralPost = ({
               {needsTruncation && !isExpanded && (
                 <button
                   onClick={() => setIsExpanded(true)}
-                  className="text-gray-500 hover:underline mt-1"
+                  className="text-muted-foreground hover:underline mt-1"
                 >
                   ... more
                 </button>
@@ -1069,7 +1069,7 @@ const GeneralPost = ({
                 <Chip
                   key={index}
                   label={`#${tag}`}
-                  className="bg-blue-100 text-blue-700 border-0 !mr-0 rounded-md text-xs"
+                  className="bg-primary/10 text-primary border-0 !mr-0 rounded-md text-xs"
                 />
               ))}
             </div>
@@ -1102,11 +1102,11 @@ const GeneralPost = ({
 
           {/* ── Inline comment section ── */}
           {showComments && (
-            <div className="border-t border-gray-100 pt-3 space-y-3">
+            <div className="border-t border-border pt-3 space-y-3">
               {/* Comment input — LinkedIn pill style */}
               <div className="flex gap-2.5 items-start">
                 {/* Current user avatar */}
-                <div className="flex-shrink-0 h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center text-xs font-semibold text-white overflow-hidden mt-0.5">
+                <div className="flex-shrink-0 h-8 w-8 rounded-full bg-primary flex items-center justify-center text-xs font-semibold text-white overflow-hidden mt-0.5">
                   {user?.image ? (
                     <img
                       src={user.image}
@@ -1129,7 +1129,7 @@ const GeneralPost = ({
                 <div className="flex-1 min-w-0">
                   {/* Replying-to badge */}
                   {replyTo && (
-                    <div className="flex items-center gap-1 text-xs text-blue-600 mb-1.5 ml-0.5">
+                    <div className="flex items-center gap-1 text-xs text-primary mb-1.5 ml-0.5">
                       <CornerDownRight className="h-3 w-3 flex-shrink-0" />
                       <span>
                         Replying to{" "}
@@ -1137,7 +1137,7 @@ const GeneralPost = ({
                       </span>
                       <button
                         onClick={() => setReplyTo(null)}
-                        className="ml-1 text-gray-400 hover:text-gray-600 transition-colors"
+                        className="ml-1 text-muted-foreground hover:text-muted-foreground transition-colors"
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -1145,14 +1145,14 @@ const GeneralPost = ({
                   )}
 
                   {/* Pill input row */}
-                  <div className="flex items-center gap-2 border border-gray-300 rounded-full px-4 py-2 focus-within:border-blue-400 focus-within:ring-1 focus-within:ring-blue-100 transition-all bg-white">
+                  <div className="flex items-center gap-2 border border-border rounded-full px-4 py-2 focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-blue-100 transition-all bg-card">
                     <textarea
                       ref={commentInputRef}
                       value={commentText}
                       onChange={(e) => setCommentText(e.target.value)}
                       placeholder="Add a comment…"
                       rows={1}
-                      className="flex-1 text-sm bg-transparent resize-none focus:outline-none placeholder-gray-400 leading-5"
+                      className="flex-1 text-sm bg-transparent resize-none focus:outline-none placeholder-muted-foreground leading-5"
                       style={{ minHeight: "20px", maxHeight: "80px" }}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" && !e.shiftKey) {
@@ -1165,7 +1165,7 @@ const GeneralPost = ({
                       <button
                         onClick={handleSubmitComment}
                         disabled={isSubmittingComment}
-                        className="flex-shrink-0 text-blue-600 hover:text-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+                        className="flex-shrink-0 text-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
                         title="Post comment"
                       >
                         <Send className="h-4 w-4" />
@@ -1177,11 +1177,11 @@ const GeneralPost = ({
 
               {/* Comments list */}
               {commentsLoading ? (
-                <div className="text-center text-sm text-gray-500 py-2">
+                <div className="text-center text-sm text-muted-foreground py-2">
                   Loading comments...
                 </div>
               ) : comments.length === 0 ? (
-                <div className="text-center text-sm text-gray-400 py-2">
+                <div className="text-center text-sm text-muted-foreground py-2">
                   No comments yet. Be the first!
                 </div>
               ) : (
@@ -1201,7 +1201,7 @@ const GeneralPost = ({
                   {hasMoreComments && (
                     <button
                       onClick={handleLoadMoreComments}
-                      className="text-sm font-semibold text-blue-600 hover:underline py-1"
+                      className="text-sm font-semibold text-primary hover:underline py-1"
                     >
                       Load more comments
                     </button>

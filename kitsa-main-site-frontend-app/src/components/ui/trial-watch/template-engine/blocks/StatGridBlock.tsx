@@ -7,7 +7,7 @@ import type {
 } from "@/types/post-template";
 
 const inputCls =
-  "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:bg-gray-50";
+  "w-full border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent disabled:opacity-50 disabled:bg-background";
 
 const GRID_COLS: Record<number, string> = {
   2: "grid-cols-2",
@@ -38,13 +38,13 @@ export function StatGridForm({
 
   return (
     <div>
-      <label className="block text-xs font-semibold text-gray-600 mb-1">
+      <label className="block text-xs font-semibold text-muted-foreground mb-1">
         {definition.label}
       </label>
       <div className={`grid ${GRID_COLS[cfg.columns] ?? "grid-cols-2"} gap-3`}>
         {cfg.stats.map((stat) => (
           <div key={stat.key}>
-            <label className="text-xs text-gray-500 mb-1 block">
+            <label className="text-xs text-muted-foreground mb-1 block">
               {stat.label}
             </label>
             <input
@@ -84,17 +84,17 @@ export function StatGridDisplay({
         return (
           <div
             key={stat.key}
-            className="border border-gray-200 rounded-xl p-3 flex items-center gap-2.5 bg-white"
+            className="border border-border rounded-xl p-3 flex items-center gap-2.5 bg-card"
           >
             {Icon && (
-              <div className="p-1.5 bg-blue-50 rounded-lg flex-shrink-0">
-                <Icon className={`w-4 h-4 ${stat.iconColor ?? "text-blue-500"}`} />
+              <div className="p-1.5 bg-primary/5 rounded-lg flex-shrink-0">
+                <Icon className={`w-4 h-4 ${stat.iconColor ?? "text-primary"}`} />
               </div>
             )}
             <div>
-              <p className="text-xs text-gray-500">{stat.label}</p>
+              <p className="text-xs text-muted-foreground">{stat.label}</p>
               <p
-                className={`text-sm font-bold ${stat.valueColor ?? "text-gray-900"}`}
+                className={`text-sm font-bold ${stat.valueColor ?? "text-foreground"}`}
               >
                 {value[stat.key]}
               </p>

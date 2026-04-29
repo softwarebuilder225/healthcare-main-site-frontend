@@ -134,7 +134,7 @@ export default function RerunModal({
       }
     >
       <div className="space-y-4">
-          <div className="grid grid-cols-12 gap-4 font-semibold text-sm text-gray-600 border-b pb-2">
+          <div className="grid grid-cols-12 gap-4 font-semibold text-sm text-muted-foreground border-b pb-2">
             <div className="col-span-4">Stages</div>
             <div className="col-span-8">
               <Autocomplete
@@ -155,7 +155,7 @@ export default function RerunModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-12 gap-4 font-semibold text-sm text-gray-600 border-b pb-2">
+          <div className="grid grid-cols-12 gap-4 font-semibold text-sm text-muted-foreground border-b pb-2">
             <div className="col-span-4">Stages</div>
             <div className="col-span-8">
               <FargateResourceSelector
@@ -166,7 +166,7 @@ export default function RerunModal({
           </div>
 
           {/* Header Row */}
-          <div className="grid grid-cols-12 gap-4 font-semibold text-sm text-gray-600 border-b pb-2">
+          <div className="grid grid-cols-12 gap-4 font-semibold text-sm text-muted-foreground border-b pb-2">
             <div className="col-span-4">Parameter</div>
             <div className="col-span-4">Used In Stages</div>
             <div className="col-span-4">Value</div>
@@ -181,11 +181,11 @@ export default function RerunModal({
               {/* Name + Type */}
               <div className="col-span-4">
                 <div className="font-medium">{param.parameter_name}</div>
-                <div className="text-xs text-gray-500">{param.param_type}</div>
+                <div className="text-xs text-muted-foreground">{param.param_type}</div>
               </div>
 
               {/* Stages */}
-              <div className="col-span-4 text-gray-500">
+              <div className="col-span-4 text-muted-foreground">
                 {getStageNames(param.stages) || "common"}
               </div>
 
@@ -197,7 +197,7 @@ export default function RerunModal({
                     value={param.parameter_value}
                     onChange={(e) => handleInputChange(index, e.target.value)}
                     disabled={loading}
-                    className="border border-gray-300 rounded px-3 py-1 w-full"
+                    className="border border-border rounded px-3 py-1 w-full"
                   />
                 )}
                 {param.param_type === "number" && (
@@ -206,7 +206,7 @@ export default function RerunModal({
                     value={param.parameter_value}
                     onChange={(e) => handleInputChange(index, e.target.value)}
                     disabled={loading}
-                    className="border border-gray-300 rounded px-3 py-1 w-full"
+                    className="border border-border rounded px-3 py-1 w-full"
                   />
                 )}
                 {param.param_type === "select" && (
@@ -214,7 +214,7 @@ export default function RerunModal({
                     value={param.parameter_value}
                     onChange={(e) => handleInputChange(index, e.target.value)}
                     disabled={loading}
-                    className="border border-gray-300 rounded px-3 py-1 w-full"
+                    className="border border-border rounded px-3 py-1 w-full"
                   >
                     {param.choices?.map((choice, idx) => (
                       <option key={idx} value={choice}>

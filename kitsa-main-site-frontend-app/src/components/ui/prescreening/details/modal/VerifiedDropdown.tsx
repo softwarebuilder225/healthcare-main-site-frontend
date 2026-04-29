@@ -80,11 +80,11 @@ const VerifiedDropdown: React.FC<VerifiedDropdownProps> = ({
         case "unmet":
           return "bg-green-500 text-white";
         case "unprocessed":
-          return "bg-blue-500 text-white";
+          return "bg-primary text-white";
         case "undetermined":
           return "bg-amber-500 text-white";
         default:
-          return "bg-gray-500 text-white";
+          return "bg-muted-foreground text-background";
       }
     } else {
       switch (value) {
@@ -93,7 +93,7 @@ const VerifiedDropdown: React.FC<VerifiedDropdownProps> = ({
         case "unmet":
           return "bg-red-500 text-white";
         case "unprocessed":
-          return "bg-blue-500 text-white";
+          return "bg-primary text-white";
         case "undetermined":
           return "bg-amber-500 text-white";
         default:
@@ -110,11 +110,11 @@ const VerifiedDropdown: React.FC<VerifiedDropdownProps> = ({
         case "unmet":
           return "text-green-500";
         case "unprocessed":
-          return "text-blue-500";
+          return "text-primary";
         case "undetermined":
           return "text-amber-500";
         default:
-          return "text-gray-500";
+          return "text-muted-foreground";
       }
     } else {
       switch (value) {
@@ -123,11 +123,11 @@ const VerifiedDropdown: React.FC<VerifiedDropdownProps> = ({
         case "unmet":
           return "text-red-500";
         case "unprocessed":
-          return "text-blue-500";
+          return "text-primary";
         case "undetermined":
           return "text-amber-500";
         default:
-          return "text-gray-500";
+          return "text-muted-foreground";
       }
     }
   };
@@ -157,12 +157,12 @@ const VerifiedDropdown: React.FC<VerifiedDropdownProps> = ({
 
       {/* Dropdown Menu */}
       {isDropdownOpen && (
-        <div className="absolute top-full left-0 mt-1 w-32 bg-white border border-gray-200 rounded-lg shadow-lg z-50">
+        <div className="absolute top-full left-0 mt-1 w-32 bg-card border border-border rounded-lg shadow-lg z-50">
           {options.map((option) => (
             <button
               key={option.value}
               onClick={() => handleSelect(option.value)}
-              className={`w-full px-3 py-2 text-left text-sm hover:bg-gray-50 transition-colors ${getMenuItemColor(
+              className={`w-full px-3 py-2 text-left text-sm hover:bg-background transition-colors ${getMenuItemColor(
                 option.value
               )}`}
             >

@@ -5,6 +5,7 @@ import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
@@ -132,12 +133,12 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
             href={`https://clinicaltrials.gov/study/${row.nct_id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#1677FF] hover:underline font-normal"
+            className="text-primary hover:underline font-normal"
           >
             {row.nct_id}
           </a>
         ) : (
-          <span className="text-gray-400">—</span>
+          <span className="text-muted-foreground">—</span>
         ),
       width: "140px",
     },
@@ -151,7 +152,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
             href={row.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
+            className="text-primary hover:text-kitsa-navy hover:underline no-underline"
           >
             {row.title}
           </a>
@@ -562,11 +563,12 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader label="KScribe" title="Knowledge Base" />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={breadcrumbLinks} />
 
         <Table
           id={"knowledge-base-table"}

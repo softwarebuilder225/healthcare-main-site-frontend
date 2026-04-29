@@ -125,7 +125,7 @@ export default function ManageAppsListPage() {
             </div>
           )}
           {row.org_app_count === 0 && (
-            <span className="text-xs text-gray-500 mt-1">
+            <span className="text-xs text-muted-foreground mt-1">
               No apps accessible
             </span>
           )}
@@ -412,7 +412,7 @@ export default function ManageAppsListPage() {
   };
 
   return (
-    <div className="flex-1 min-h-0">
+    <>
       <Table
         id={"manage-apps-org-app-table"}
         columns={columns}
@@ -442,6 +442,6 @@ export default function ManageAppsListPage() {
         app={selectedApp}
         organizationName={selectedOrgName}
       />
-    </div>
+    </>
   );
 }

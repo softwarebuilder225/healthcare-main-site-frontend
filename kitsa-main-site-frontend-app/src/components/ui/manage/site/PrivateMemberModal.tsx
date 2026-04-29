@@ -257,7 +257,7 @@ export default function PrivateMemberModal({
     >
       <div className="px-6 py-4 space-y-4 max-h-[60vh] overflow-y-auto">
         {/* Private notice */}
-        <p className="text-xs text-gray-400 flex items-center gap-1">
+        <p className="text-xs text-muted-foreground flex items-center gap-1">
           <Icon icon="tabler:eye-off" className="w-3.5 h-3.5 flex-shrink-0" />
           This information is private — visible only to sponsors &amp; Kitsa
           admins.
@@ -269,11 +269,11 @@ export default function PrivateMemberModal({
           return (
             <div
               key={entry._id}
-              className="border border-gray-200 rounded-lg p-4 space-y-3"
+              className="border border-border rounded-lg p-4 space-y-3"
             >
               {/* Card header */}
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                   {isEditing ? "Team Member" : `Entry ${idx + 1}`}
                 </span>
                 {!isEditing && (
@@ -281,7 +281,7 @@ export default function PrivateMemberModal({
                     type="button"
                     onClick={() => removeEntry(entry._id)}
                     disabled={loading}
-                    className="flex items-center gap-1 text-xs text-gray-500 hover:text-red-500 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1 text-xs text-muted-foreground hover:text-red-500 transition-colors disabled:opacity-50"
                   >
                     <Icon icon="tabler:trash" className="w-3.5 h-3.5" />
                     Remove
@@ -421,7 +421,7 @@ export default function PrivateMemberModal({
             type="button"
             onClick={addEntry}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 py-2.5 border border-dashed border-gray-300 rounded-lg text-sm font-semibold text-gray-700 hover:border-gray-400 hover:text-gray-900 transition-colors disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 py-2.5 border border-dashed border-border rounded-lg text-sm font-semibold text-foreground hover:border-foreground/30 hover:text-foreground transition-colors disabled:opacity-50"
           >
             <PlusOutlined />
             Add Another Member

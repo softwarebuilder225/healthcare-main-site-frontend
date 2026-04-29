@@ -12,11 +12,11 @@ function Toggle({
     <button
       type="button"
       onClick={onChange}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${checked ? "bg-primary" : "bg-gray-300"
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${checked ? "bg-primary" : "bg-muted-foreground/30"
         }`}
     >
       <span
-        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${checked ? "translate-x-6" : "translate-x-1"
+        className={`inline-block h-4 w-4 transform rounded-full bg-card shadow transition-transform ${checked ? "translate-x-6" : "translate-x-1"
           }`}
       />
     </button>
@@ -44,11 +44,11 @@ export default function UserNotificationSettings({
   notifications,
   setNotifications,
 }: UserNotificationSettingsProps) {
-  const Divider = () => <div className="border-t border-gray-100 my-3" />;
+  const Divider = () => <div className="border-t border-border my-3" />;
 
   return (
     <ProfileCard>
-      <h3 className="flex text-sm px-5 font-semibold uppercase tracking-wide text-website-100 dark:text-primary-300 items-center">
+      <h3 className="flex text-sm px-5 font-semibold uppercase tracking-wide text-kitsa-navy dark:text-primary/60 items-center">
         Notification Preferences
       </h3>
       <div className="px-5">
@@ -72,7 +72,7 @@ export default function UserNotificationSettings({
           <div key={key}>
             {i > 0 && <Divider />}
             <div className="flex items-center justify-between py-1">
-              <span className="text-sm text-gray-700">{label}</span>
+              <span className="text-sm text-foreground">{label}</span>
               <Toggle
                 checked={notifications[key]}
                 onChange={() =>

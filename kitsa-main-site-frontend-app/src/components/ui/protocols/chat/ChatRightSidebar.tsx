@@ -114,7 +114,7 @@ export default function ChatRightSideBar({
     mobileMenuOpen && mobileSidebarTarget === "right";
   return (
     <div
-      className={`bg-white border-l border-gray-200 transition-transform duration-300 ease-in-out ${rightSidebarCollapsed ? "w-16" : "w-96"
+      className={`bg-card border-l border-border transition-transform duration-300 ease-in-out ${rightSidebarCollapsed ? "w-16" : "w-96"
         } fixed right-0 inset-y-0 z-50 lg:z-auto transform lg:relative lg:translate-x-0 ${showAsMobileOverlay ? "translate-x-0" : "translate-x-full"
         } ${showAsMobileOverlay
           ? "pointer-events-auto"
@@ -125,12 +125,12 @@ export default function ChatRightSideBar({
         {/* Sidebar Header */}
         {rightSidebarCollapsed ? (
           <div
-            className={`h-[65px] flex flex-col items-center p-4 border-b border-gray-200`}
+            className={`h-[65px] flex flex-col items-center p-4 border-b border-border`}
           >
             <div className="w-8 h-8 bg-[#F0F7FF] rounded-lg flex items-center justify-center">
               <button
                 onClick={handleExpandButtonClick}
-                className="py-3 px-[18px] rounded-lg transition-colors duration-200 text-blue-500 hover:text-blue-600 hover:bg-blue-50"
+                className="py-3 px-[18px] rounded-lg transition-colors duration-200 text-primary hover:text-primary hover:bg-primary/5"
                 title={
                   layoutMode === "chatOnly"
                     ? "Show approval content"
@@ -143,11 +143,11 @@ export default function ChatRightSideBar({
           </div>
         ) : (
           <div
-            className={`flex items-center justify-between p-[13px] border-b border-gray-200`}
+            className={`flex items-center justify-between p-[13px] border-b border-border`}
           >
             <button
               onClick={() => setRightSidebarCollapsed(!rightSidebarCollapsed)}
-              className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md transition-colors duration-200"
+              className="p-2 text-muted-foreground hover:text-muted-foreground hover:bg-muted rounded-md transition-colors duration-200"
               title="Collapse comments"
             >
               <svg
@@ -166,8 +166,8 @@ export default function ChatRightSideBar({
               <button
                 onClick={() => setActiveTab("comments")}
                 className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${activeTab === "comments"
-                  ? "bg-blue-50 text-blue-600 border border-blue-200"
-                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                  ? "bg-primary/5 text-primary border border-primary/20"
+                  : "text-muted-foreground hover:text-foreground hover:bg-background"
                   }`}
               >
                 <MessageOutlined className="text-sm" />
@@ -176,8 +176,8 @@ export default function ChatRightSideBar({
               <button
                 onClick={() => setActiveTab("activity")}
                 className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${activeTab === "activity"
-                  ? "bg-blue-50 text-blue-600 border border-blue-200"
-                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                  ? "bg-primary/5 text-primary border border-primary/20"
+                  : "text-muted-foreground hover:text-foreground hover:bg-background"
                   }`}
               >
                 <ClockCircleOutlined className="text-sm" />
@@ -202,8 +202,8 @@ export default function ChatRightSideBar({
           >
             {comments.length > 0 && (
               <div className="relative">
-                <div className="w-2 h-2 bg-blue-500 rounded-full mb-1"></div>
-                <div className="text-xs text-gray-500 font-medium">
+                <div className="w-2 h-2 bg-primary rounded-full mb-1"></div>
+                <div className="text-xs text-muted-foreground font-medium">
                   {comments.length}
                 </div>
               </div>
@@ -219,18 +219,18 @@ export default function ChatRightSideBar({
                     <div className="text-center py-16">
                       {rightSidebarCollapsed ? (
                         <>
-                          <LoadingOutlined className="text-xl text-gray-400 mb-3 animate-spin" />
-                          <p className="text-gray-500 text-[10px]">
+                          <LoadingOutlined className="text-xl text-muted-foreground mb-3 animate-spin" />
+                          <p className="text-muted-foreground text-[10px]">
                             Loading...
                           </p>
                         </>
                       ) : (
                         <>
-                          <LoadingOutlined className="text-2xl text-gray-400 mb-3 animate-spin" />
-                          <p className="text-gray-500 text-sm">
+                          <LoadingOutlined className="text-2xl text-muted-foreground mb-3 animate-spin" />
+                          <p className="text-muted-foreground text-sm">
                             Loading comments...
                           </p>
-                          <p className="text-gray-400 text-xs">Please wait</p>
+                          <p className="text-muted-foreground text-xs">Please wait</p>
                         </>
                       )}
                     </div>
@@ -265,14 +265,14 @@ export default function ChatRightSideBar({
 
                 {/* Add Comment Section */}
                 {!loading && selectedText && (
-                  <div className="border-t border-gray-200 p-6 bg-gray-50">
+                  <div className="border-t border-border p-6 bg-background">
                     <div className="space-y-4">
                       <div>
-                        <div className="text-sm font-medium text-gray-700 mb-2">
+                        <div className="text-sm font-medium text-foreground mb-2">
                           Selected text
                         </div>
-                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-2">
-                          <div className="text-sm text-gray-800 italic">
+                        <div className="bg-primary/5 border border-primary/20 rounded-xl p-2">
+                          <div className="text-sm text-foreground italic">
                             "{selectedText}"
                           </div>
                         </div>
@@ -283,7 +283,7 @@ export default function ChatRightSideBar({
                           readOnly={saving}
                           onChange={(e) => setNewComment(e.target.value)}
                           placeholder="Add your comment..."
-                          className="w-full h-24 p-3 border border-gray-300 rounded-xl resize-none text-sm placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                          className="w-full h-24 p-3 border border-border rounded-xl resize-none text-sm placeholder-muted-foreground focus:ring-2 focus:ring-ring focus:border-primary transition-colors"
                         />
                       </div>
                       <div className="flex justify-end gap-3">
@@ -313,9 +313,9 @@ export default function ChatRightSideBar({
               <div className="p-6">
                 {loading ? (
                   <div className="text-center py-12">
-                    <LoadingOutlined className="text-2xl text-gray-400 mb-3 animate-spin" />
-                    <p className="text-gray-500 text-sm">Loading activity...</p>
-                    <p className="text-gray-400 text-xs">Please wait</p>
+                    <LoadingOutlined className="text-2xl text-muted-foreground mb-3 animate-spin" />
+                    <p className="text-muted-foreground text-sm">Loading activity...</p>
+                    <p className="text-muted-foreground text-xs">Please wait</p>
                   </div>
                 ) : (
                   <div className="space-y-6">

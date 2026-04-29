@@ -103,9 +103,9 @@ const ImageCarousel = ({ images }: { images: CarouselImage[] }) => {
             {idx + 1} / {images.length}
           </span>
           {/* Progress track */}
-          <div className="flex-1 h-1 rounded-full bg-white/30 overflow-hidden">
+          <div className="flex-1 h-1 rounded-full bg-card/30 overflow-hidden">
             <div
-              className="h-full rounded-full bg-white transition-all duration-300 ease-in-out"
+              className="h-full rounded-full bg-card transition-all duration-300 ease-in-out"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -145,7 +145,7 @@ const ImageCarousel = ({ images }: { images: CarouselImage[] }) => {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + images.length) % images.length); }}
-            className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-colors"
+            className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-card/15 hover:bg-card/30 text-white flex items-center justify-center transition-colors"
             aria-label="Previous"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -153,7 +153,7 @@ const ImageCarousel = ({ images }: { images: CarouselImage[] }) => {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % images.length); }}
-            className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-colors"
+            className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-card/15 hover:bg-card/30 text-white flex items-center justify-center transition-colors"
             aria-label="Next"
           >
             <ChevronRight className="w-6 h-6" />
@@ -215,9 +215,9 @@ export default function PreviewMediaGrid({ items }: PreviewMediaGridProps) {
           {docs.map((doc, i) => (
             <div
               key={`d-${i}`}
-              className="flex items-center gap-2 p-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700"
+              className="flex items-center gap-2 p-2 bg-background border border-border rounded-lg text-sm text-foreground"
             >
-              <FileText className="w-4 h-4 text-gray-400 flex-shrink-0" />
+              <FileText className="w-4 h-4 text-muted-foreground flex-shrink-0" />
               <span className="truncate">{doc.name ?? "document"}</span>
             </div>
           ))}

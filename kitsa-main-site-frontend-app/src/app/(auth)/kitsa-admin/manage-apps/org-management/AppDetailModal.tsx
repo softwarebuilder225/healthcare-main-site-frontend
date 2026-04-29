@@ -39,26 +39,26 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
     >
       <div className="space-y-4">
           {/* Organization Info */}
-          <div className="bg-blue-50 p-4 rounded-lg">
-            <h4 className="font-medium text-blue-900 mb-2">
+          <div className="bg-primary/5 p-4 rounded-lg">
+            <h4 className="font-medium text-kitsa-navy mb-2">
               Organization Name:
             </h4>
-            <p className="text-blue-800">{organizationName}</p>
+            <p className="text-kitsa-navy">{organizationName}</p>
           </div>
 
           {/* App Basic Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-900 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 App ID
               </label>
-              <p className="text-gray-900 bg-gray-50 p-2 rounded">{app.id}</p>
+              <p className="text-foreground bg-background p-2 rounded">{app.id}</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-900 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 App Name
               </label>
-              <p className="text-gray-900 bg-gray-50 p-2 rounded">
+              <p className="text-foreground bg-background p-2 rounded">
                 {app.app_name || "N/A"}
               </p>
             </div>
@@ -66,15 +66,15 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-900 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 App Unique Name ID
               </label>
-              <p className="text-gray-900 bg-gray-50 p-2 rounded">
+              <p className="text-foreground bg-background p-2 rounded">
                 {app.app_uq_name_id || "N/A"}
               </p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-900 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 Access Level
               </label>
               <span
@@ -82,8 +82,8 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
                   app.access_level === "premium"
                     ? "bg-purple-100 text-purple-800"
                     : app.access_level === "basic"
-                    ? "bg-blue-100 text-blue-800"
-                    : "bg-gray-100 text-gray-800"
+                    ? "bg-primary/10 text-kitsa-navy"
+                    : "bg-muted text-foreground"
                 }`}
               >
                 {app.access_level || "Unknown"}
@@ -93,7 +93,7 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
 
           {/* App Status */}
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-1">
+            <label className="block text-sm font-medium text-foreground mb-1">
               Status
             </label>
             <span
@@ -112,20 +112,20 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {app.subscription_start && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-900 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Subscription Start
                   </label>
-                  <p className="text-gray-900 bg-gray-50 p-2 rounded">
+                  <p className="text-foreground bg-background p-2 rounded">
                     {new Date(app.subscription_start).toLocaleString()}
                   </p>
                 </div>
               )}
               {app.subscription_end && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-900 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Subscription End
                   </label>
-                  <p className="text-gray-900 bg-gray-50 p-2 rounded">
+                  <p className="text-foreground bg-background p-2 rounded">
                     {new Date(app.subscription_end).toLocaleString()}
                   </p>
                 </div>
@@ -136,14 +136,14 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
           {/* Tags */}
           {app.tags && app.tags.length > 0 && (
             <div>
-              <label className="block text-sm font-medium text-gray-900 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 Tags
               </label>
               <div className="flex flex-wrap gap-1">
                 {app.tags.map((tag: string, index: number) => (
                   <span
                     key={index}
-                    className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800"
+                    className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-muted text-foreground"
                   >
                     {tag}
                   </span>
@@ -155,10 +155,10 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
           {/* Notes */}
           {app.notes && (
             <div>
-              <label className="block text-sm font-medium text-gray-900 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 Notes
               </label>
-              <p className="text-gray-900 bg-gray-50 p-2 rounded">
+              <p className="text-foreground bg-background p-2 rounded">
                 {app.notes}
               </p>
             </div>
@@ -166,9 +166,9 @@ const AppDetailModal: React.FC<AppDetailModalProps> = ({
 
           {/* Raw App Data */}
           <div>
-            <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">Raw App Data</h3>
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <pre className="text-sm text-gray-700 whitespace-pre-wrap">
+            <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">Raw App Data</h3>
+            <div className="bg-background p-4 rounded-lg">
+              <pre className="text-sm text-foreground whitespace-pre-wrap">
                 {JSON.stringify(app, null, 2)}
               </pre>
             </div>

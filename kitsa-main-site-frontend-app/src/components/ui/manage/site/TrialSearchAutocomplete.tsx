@@ -220,12 +220,12 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
         onClick={() => handleResultSelect(trial)}
         className={`flex items-start px-3 py-2 cursor-pointer transition-colors ${
           index === selectedIndex
-            ? "bg-blue-50 border-l-4 border-blue-500"
-            : "hover:bg-gray-50"
+            ? "bg-primary/5 border-l-4 border-primary"
+            : "hover:bg-background"
         }`}
       >
         <div className="flex-1 min-w-0">
-          <div className="font-medium text-gray-900 text-sm">{trial}</div>
+          <div className="font-medium text-foreground text-sm">{trial}</div>
         </div>
       </div>
     );
@@ -277,7 +277,7 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
           {query && !isLoading ? (
             <button
               onClick={clearSearch}
-              className="p-1 hover:bg-white hover:bg-opacity-20 rounded-full transition-colors"
+              className="p-1 hover:bg-card hover:bg-opacity-20 rounded-full transition-colors"
               type="button"
             >
               <X size={14} color="#4B679F" />
@@ -292,7 +292,7 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
       {isOpen && results.length > 0 && (
         <div
           ref={resultsRef}
-          className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg max-h-80 overflow-y-auto z-50"
+          className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-2xl shadow-lg max-h-80 overflow-y-auto z-50"
         >
           {results.map((trial, index) => renderResultItem(trial, index))}
         </div>
@@ -304,7 +304,7 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
         results.length === 0 &&
         !isLoading &&
         !error && (
-          <div className="absolute top-full left-0 right-0 mt-1 p-3 bg-white border border-gray-200 rounded-lg shadow-lg text-gray-500 text-sm z-0">
+          <div className="absolute top-full left-0 right-0 mt-1 p-3 bg-card border border-border rounded-lg shadow-lg text-muted-foreground text-sm z-0">
             No trials found for "{query}"
           </div>
         )}

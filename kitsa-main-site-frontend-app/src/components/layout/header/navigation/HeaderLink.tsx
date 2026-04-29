@@ -97,8 +97,8 @@ const HeaderLink: React.FC<{
         href={item.href}
         className={`flex gap-1 font-roboto items-center px-2 py-[0.47rem] rounded-md transition-colors duration-300 font-medium text-sm ${
           (pathname + "/").includes(item.href + "/")
-            ? "text-[#1677FF] hover:bg-[#911E4224]"
-            : "text-[#344545] hover:bg-[#911E4224] dark:text-white dark:hover:text-[#0057c2]"
+            ? "text-primary hover:bg-slate-100"
+            : "text-slate-700 hover:text-primary hover:bg-slate-100"
         }`}
         style={{
           paddingLeft: level > 0 ? `${8 + level * 16}px` : undefined,
@@ -122,7 +122,7 @@ const HeaderLink: React.FC<{
             level === 0
               ? `absolute ${
                   align === "right" ? "right-0" : "left-0"
-                } mt-2 min-w-52 w-max max-w-80 bg-white dark:bg-gray-700 shadow-lg rounded-lg transition-opacity duration-300 z-50`
+                } mt-2 min-w-52 w-max max-w-80 bg-card border border-slate-200 shadow-lg rounded-lg transition-opacity duration-300 z-50`
               : "transition-all duration-300 overflow-hidden"
           } ${submenuOpen ? "opacity-100 visible" : "opacity-0 invisible"}`}
           style={

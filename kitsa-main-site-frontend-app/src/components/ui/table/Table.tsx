@@ -253,7 +253,7 @@ export function LeftDrawer({
                 <div className="flex flex-wrap items-center gap-2 mt-1">
                   <input
                     type="number"
-                    className="flex-1 border border-gray-300 rounded-[10px] w-20 h-[41px] px-2"
+                    className="flex-1 border border-border rounded-[10px] w-20 h-[41px] px-2"
                     value={filter.value ?? 0}
                     min={filter.min ?? 0}
                     max={filter.max ?? 10000}
@@ -267,7 +267,7 @@ export function LeftDrawer({
 
                   <button
                     type="button"
-                    className="border border-gray-300 rounded-[10px] w-9 h-[41px] flex items-center justify-center text-lg disabled:opacity-50"
+                    className="border border-border rounded-[10px] w-9 h-[41px] flex items-center justify-center text-lg disabled:opacity-50"
                     onClick={() => {
                       const newFilters = [...filters];
                       const val = Number(filter.value) || 0;
@@ -282,7 +282,7 @@ export function LeftDrawer({
 
                   <button
                     type="button"
-                    className="border border-gray-300 rounded-[10px] w-9 h-[41px] flex items-center justify-center text-lg disabled:opacity-50"
+                    className="border border-border rounded-[10px] w-9 h-[41px] flex items-center justify-center text-lg disabled:opacity-50"
                     onClick={() => {
                       const newFilters = [...filters];
                       const val = Number(filter.value) || 0;
@@ -462,7 +462,7 @@ export function LeftDrawer({
                           )}
                         />
                         {/* Marks */}
-                        <div className="flex justify-between text-xs text-gray-500 mt-1">
+                        <div className="flex justify-between text-xs text-muted-foreground mt-1">
                           {Array.from(
                             {
                               length: Math.floor((MAX - MIN) / markerStep) + 1,
@@ -494,7 +494,7 @@ export function LeftDrawer({
               {filter.type === "datetimerange" && (
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs text-gray-600">
+                    <label className="text-xs text-muted-foreground">
                       Start Date & Time
                     </label>
                     <DateTimePicker
@@ -518,7 +518,7 @@ export function LeftDrawer({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs text-gray-600">
+                    <label className="text-xs text-muted-foreground">
                       End Date & Time
                     </label>
                     <DateTimePicker
@@ -588,7 +588,7 @@ export function LeftDrawer({
                 )}
               {filter.type === "boolean" && (
                 <div className="flex items-center gap-3 mt-2">
-                  <label className="text-sm text-gray-600">No</label>
+                  <label className="text-sm text-muted-foreground">No</label>
                   <div className="relative inline-block w-12 h-6 transition duration-200 ease-in-out">
                     <input
                       type="checkbox"
@@ -601,11 +601,11 @@ export function LeftDrawer({
                       }}
                     />
                     <label
-                      className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors duration-200 ${filter.value === true ? "bg-blue-600" : "bg-gray-300"
+                      className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors duration-200 ${filter.value === true ? "bg-primary" : "bg-muted-foreground/30"
                         }`}
                     >
                       <span
-                        className={`block h-4 w-4 rounded-full bg-white shadow transform transition-transform duration-200 ${filter.value === true
+                        className={`block h-4 w-4 rounded-full bg-card shadow transform transition-transform duration-200 ${filter.value === true
                           ? "translate-x-6"
                           : "translate-x-1"
                           }`}
@@ -613,7 +613,7 @@ export function LeftDrawer({
                       />
                     </label>
                   </div>
-                  <label className="text-sm text-gray-600">Yes</label>
+                  <label className="text-sm text-muted-foreground">Yes</label>
                 </div>
               )}
               {filter.showNot && (
@@ -1317,7 +1317,7 @@ export default function Table<T extends object>({
                       return (
                         <React.Fragment key={rowKey}>
                           <tr
-                            className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${expandableRows ? "cursor-pointer" : ""
+                            className={`hover:bg-background border-b border-border ${expandableRows ? "cursor-pointer" : ""
                               } ${isRowDraggable ? "draggable" : ""} ${rowIsLoading ? "opacity-80" : ""
                               }`}
                             onClick={
@@ -1396,7 +1396,7 @@ export default function Table<T extends object>({
                                       e.stopPropagation();
                                       handleRowSelect(rowKey, e.target.checked);
                                     }}
-                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 focus:ring-2"
+                                    className="w-4 h-4 text-primary bg-muted border-border focus:ring-ring focus:ring-2"
                                   />
                                 )}
                               </td>
@@ -1404,7 +1404,7 @@ export default function Table<T extends object>({
 
                             {expandableRows && (
                               <td
-                                className="pl-4 border-b border-[#E0E0E0]"
+                                className="pl-4 border-b border-border"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <button onClick={() => handleExpand(rowKey)}>
@@ -1424,7 +1424,7 @@ export default function Table<T extends object>({
                             {visibleColumns.map((col) => (
                               <td
                                 key={col.accessor as string}
-                                className={col.cellClassName ?? "px-4 py-2 border-b border-[#E0E0E0]"}
+                                className={col.cellClassName ?? "px-4 py-2 border-b border-border"}
                                 style={
                                   col.width ? { width: col.width, minWidth: col.width, maxWidth: col.width } : undefined
                                 }
@@ -1483,7 +1483,7 @@ export default function Table<T extends object>({
                                     (isRowDraggable ? 1 : 0) +
                                     1
                                   }
-                                  className="bg-gray-50 border-b border-[#E0E0E0]"
+                                  className="bg-background border-b border-border"
                                 >
                                   {renderExpandedRow(row)}
                                 </td>

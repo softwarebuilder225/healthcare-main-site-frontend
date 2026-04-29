@@ -71,7 +71,7 @@ export interface StatDefinition {
   key: string;
   label: string;
   icon?: string; // lucide icon name
-  iconColor?: string; // tailwind class e.g. "text-blue-500"
+  iconColor?: string; // tailwind class e.g. "text-primary"
   valueColor?: string;
   placeholder?: string;
 }

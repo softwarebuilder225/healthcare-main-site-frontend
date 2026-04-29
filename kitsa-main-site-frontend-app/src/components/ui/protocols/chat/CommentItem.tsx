@@ -79,15 +79,15 @@ export default function CommentItem({
   return (
     <div
       className={`p-3 rounded-xl transition-all duration-200 cursor-pointer ${isSelected
-        ? "border-2 border-blue-500 bg-blue-50 shadow-md"
-        : "border border-secondary-100 hover:border-gray-300 hover:shadow-sm"
+        ? "border-2 border-primary bg-primary/5 shadow-md"
+        : "border border-border/50 hover:border-border hover:shadow-sm"
         }`}
       onClick={handleCommentClick}
     >
       {/* Main Comment */}
       <div className="flex gap-3">
         <div className="flex-shrink-0">
-          <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-medium">
+          <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-xs font-medium">
             {comment.commenter_details.profile_photo_thumbnail_url ? (
               <ProfileImage
                 src={comment.commenter_details.profile_photo_thumbnail_url}
@@ -102,10 +102,10 @@ export default function CommentItem({
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
-              <span className="font-medium text-gray-900 text-sm">
+              <span className="font-medium text-foreground text-sm">
                 {comment.commenter_details.name}
               </span>
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-muted-foreground">
                 {formatRelativeTime(comment.created_at)}
               </span>
               {comment.is_resolved && (
@@ -124,7 +124,7 @@ export default function CommentItem({
               <button
                 onClick={handleResolve}
                 disabled={saving}
-                className={`p-1 rounded hover:bg-gray-100 transition-colors ${comment.is_resolved ? "text-green-600" : "text-gray-500"
+                className={`p-1 rounded hover:bg-muted transition-colors ${comment.is_resolved ? "text-green-600" : "text-muted-foreground"
                   }`}
                 title={
                   comment.is_resolved
@@ -145,7 +145,7 @@ export default function CommentItem({
                   setShowDeleteModal(true);
                 }}
                 disabled={saving}
-                className="p-1 rounded hover:bg-red-50 text-gray-500 hover:text-red-600 transition-colors"
+                className="p-1 rounded hover:bg-red-50 text-muted-foreground hover:text-red-600 transition-colors"
                 title="Delete comment"
               >
                 <DeleteOutlined className="text-sm" />
@@ -155,12 +155,12 @@ export default function CommentItem({
 
           {/* Selected Text - if comment has selected text metadata */}
           {comment.anchor_data?.highlighted_text && (
-            <div className="mb-2 p-2 bg-gray-50 border-l-2 border-gray-300 rounded text-xs text-gray-600 italic">
+            <div className="mb-2 p-2 bg-background border-l-2 border-border rounded text-xs text-muted-foreground italic">
               "{comment.anchor_data.highlighted_text}"
             </div>
           )}
 
-          <p className="text-sm text-gray-700 leading-relaxed mb-2">
+          <p className="text-sm text-foreground leading-relaxed mb-2">
             {comment.comment_text}
           </p>
 
@@ -169,7 +169,7 @@ export default function CommentItem({
             <div className="flex items-center gap-2 mb-2">
               <button
                 onClick={handleToggleExpand}
-                className="text-xs text-blue-600 hover:text-blue-700 font-medium transition-colors duration-200 flex items-center gap-1"
+                className="text-xs text-primary hover:text-primary font-medium transition-colors duration-200 flex items-center gap-1"
               >
                 {isExpanded ? (
                   <>
@@ -195,7 +195,7 @@ export default function CommentItem({
               setReplyToComment(comment.id);
             }}
             disabled={saving}
-            className="text-xs text-blue-600 hover:text-blue-700 font-medium transition-colors duration-200"
+            className="text-xs text-primary hover:text-primary font-medium transition-colors duration-200"
           >
             Reply
           </button>
@@ -209,7 +209,7 @@ export default function CommentItem({
                   readOnly={saving}
                   onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Add your reply..."
-                  className="w-full h-20 p-3 border border-gray-300 rounded-lg resize-none text-sm placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  className="w-full h-20 p-3 border border-border rounded-lg resize-none text-sm placeholder-muted-foreground focus:ring-2 focus:ring-ring focus:border-primary transition-colors"
                 />
                 <div className="flex justify-end gap-2">
                   <Button
@@ -235,7 +235,7 @@ export default function CommentItem({
 
       {/* Replies Section - threaded conversation style */}
       {hasReplies && isExpanded && (
-        <div className="ml-11 space-y-4 border-l-2 border-gray-100 pl-4">
+        <div className="ml-11 space-y-4 border-l-2 border-border pl-4">
           {comment.replies!.map((reply: SectionComment) => (
             <CommentReply
               key={reply.id}

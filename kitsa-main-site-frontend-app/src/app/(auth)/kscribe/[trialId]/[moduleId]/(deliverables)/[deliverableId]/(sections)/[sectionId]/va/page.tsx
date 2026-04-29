@@ -526,7 +526,7 @@ export default function KScribeValidatePage() {
           title="Protocol Validation"
         />
 
-        <MainCard className="flex relative p-0 border border-gray-300 rounded-lg h-[calc(100vh-213px)] min-h-[400px] overflow-hidden">
+        <MainCard className="flex relative p-0 border border-border rounded-lg h-[calc(100vh-213px)] min-h-[400px] overflow-hidden">
           {/* Mobile Overlay */}
           {mobileMenuOpen && (
             <div
@@ -564,8 +564,8 @@ export default function KScribeValidatePage() {
           {/* Main Content */}
           <div className="flex-1 flex flex-col min-w-0">
             {conversationsLoading && (
-              <div className="flex-1 flex flex-col items-center justify-center gap-3 text-gray-500 text-sm">
-                <span className="inline-block h-8 w-8 border-2 border-gray-200 border-t-blue-500 rounded-full animate-spin" aria-hidden />
+              <div className="flex-1 flex flex-col items-center justify-center gap-3 text-muted-foreground text-sm">
+                <span className="inline-block h-8 w-8 border-2 border-border border-t-blue-500 rounded-full animate-spin" aria-hidden />
                 <p>Connecting to validator…</p>
               </div>
             )}
@@ -609,7 +609,7 @@ export default function KScribeValidatePage() {
                   <button
                     type="button"
                     onClick={handleOpenMobileMenu}
-                    className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                    className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
                     aria-label="Open menu"
                   >
                     <MenuOutlined className="text-xl" />

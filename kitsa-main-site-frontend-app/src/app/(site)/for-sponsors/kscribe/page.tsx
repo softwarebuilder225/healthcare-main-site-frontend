@@ -105,10 +105,10 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
             <div className="space-y-4 sm:space-y-6">
               <Chip
                 label="Protocol Designer"
-                className="bg-blue-100 text-[#0057C2] px-3 py-1 rounded-full text-sm w-fit"
+                className="bg-primary/10 text-[#0057C2] px-3 py-1 rounded-full text-sm w-fit"
               />
               <div className="space-y-4 sm:space-y-6">
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-website-100 leading-tight">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-kitsa-navy leading-tight">
                   KScribe Delivers Near-Final
                   <br className="hidden md:inline" />
                   Protocols in Hours
@@ -143,10 +143,10 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
           {/* Section Header */}
           <div className="text-center mb-8 sm:mb-12 lg:mb-16 max-w-4xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-website-100 mb-4 sm:mb-6">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-kitsa-navy mb-4 sm:mb-6">
               Reimagine Protocol Development with KScribe
             </h2>
-            <p className="text-sm sm:text-base lg:text-lg text-gray-700 leading-relaxed">
+            <p className="text-sm sm:text-base lg:text-lg text-foreground leading-relaxed">
               KScribe delivers ready-to-review protocols within a fully compliant, ring-fenced environment. Your IP remains encrypted, confidential, and never exposed - ensuring agentic AI accelerates your work without compromising ownership or compliance.
             </p>
           </div>
@@ -167,17 +167,17 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
               >
                 <div
                   className={`
-                    border border-gray-200 rounded-2xl p-4 sm:p-6 h-full flex flex-col
-                    transition-all duration-300 ease-in-out bg-white
+                    border border-border rounded-2xl p-4 sm:p-6 h-full flex flex-col
+                    transition-all duration-300 ease-in-out bg-card
                     ${hoveredCard === index ? "shadow-lg transform scale-105" : "shadow-sm"}
                   `}
                 >
                   <div className="flex items-start justify-between mb-4 sm:mb-6">
                     <div className="flex-1">
-                      <h3 className="text-xl sm:text-2xl font-bold text-website-100 mb-2">
+                      <h3 className="text-xl sm:text-2xl font-bold text-kitsa-navy mb-2">
                         {card.percentage}
                       </h3>
-                      <h4 className="text-sm sm:text-base font-semibold text-gray-700">
+                      <h4 className="text-sm sm:text-base font-semibold text-foreground">
                         {card.title}
                       </h4>
                     </div>
@@ -185,7 +185,7 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
                       {card.imgSrc}
                     </div>
                   </div>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                  <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
                     {card.description}
                   </p>
                 </div>
@@ -210,7 +210,7 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             {/* Left Content */}
             <div className="space-y-4 sm:space-y-6">
-              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-website-100">
+              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-kitsa-navy">
                 Streamline your Protocol
                 <br />
                 Workflow in Four Steps
@@ -280,7 +280,7 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
                   {/* Step Content */}
                   <div
                     className={`
-                      flex-1 bg-white rounded-lg p-2.5 sm:p-3
+                      flex-1 bg-card rounded-lg p-2.5 sm:p-3
                       transition-all duration-500 ease-in-out
                       ${activeStep === index
                         ? 'shadow-lg transform translate-x-1'
@@ -291,7 +291,7 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
                     <h3 className="text-xs sm:text-sm font-bold text-[#0057C2] mb-1">
                       {step.title}
                     </h3>
-                    <p className="text-xs text-gray-700 leading-relaxed">
+                    <p className="text-xs text-foreground leading-relaxed">
                       {step.description}
                     </p>
                   </div>
@@ -302,15 +302,15 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
         </div>
       </section>
 
-      <section className="bg-white py-12 flex justify-center">
+      <section className="bg-card py-12 flex justify-center">
         <div className="bg-[#EDF6FE] pt-12 rounded-[50px] w-full md:w-[90%]">
           <div className="container mx-auto">
             <div className="mb-8 sm:mb-12 px-6">
               {/* Title */}
-              <h2 className="text-center text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+              <h2 className="text-center text-2xl md:text-3xl font-bold text-kitsa-navy dark:text-white md:mx-0 mx-auto">
                 Why Choose Kitsa Protocol Designer for your Trials?
               </h2>
-              <p className="text-center text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+              <p className="text-center text-base md:text-lg text-kitsa-navy dark:text-border mt-1 md:mt-2">
                 Kitsa Protocol Designer delivers ready-to-review protocols in hours, giving your team a competitive edge. It minimizes costly amendments by catching issues early, learning from past revisions, and benchmarking against competitor trials. Built on the latest research and data, every protocol is accurate.
               </p>
             </div>

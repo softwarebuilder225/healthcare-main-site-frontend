@@ -1,6 +1,6 @@
 import React, { ReactNode } from "react";
-import Image from "next/image";
 import { EditOutlined } from "@ant-design/icons";
+import { Users } from "lucide-react";
 
 import ChipItems from "@/components/ui/ChipItems";
 
@@ -15,6 +15,14 @@ interface TeamCardProps {
   showEditIcon?: boolean;
 }
 
+const SectionLabel = ({ text }: { text: string }) => (
+  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+    {text}
+  </p>
+);
+
+const Divider = () => <div className="border-t border-border my-3" />;
+
 const TeamCard: React.FC<TeamCardProps> = ({
   className = "",
   onClick,
@@ -25,16 +33,11 @@ const TeamCard: React.FC<TeamCardProps> = ({
   onEditClick,
   showEditIcon = false,
 }) => {
-  const baseStyles =
-    "flex flex-col gap-4 pb-4 rounded-[12px] bg-white relative border border-solid border-[#DDDDDD] shadow-md";
-
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
-  // Get team data from qa data
   const teamData = qaData?.team_expertise;
   const hasData = teamData && Object.keys(teamData).length > 0;
 
-  // Don't render if team_expertise is empty (unless showWhenEmpty is true)
   if (!showWhenEmpty && (!teamData || Object.keys(teamData).length === 0)) {
     return null;
   }
@@ -44,93 +47,99 @@ const TeamCard: React.FC<TeamCardProps> = ({
   const totalCrc = teamData?.total_crc;
   const languagesSpoken = teamData?.languages_spoken;
 
-  // Build languages array (standard first, then custom) and deduplicate
   const languagesArray: string[] = [];
   if (languagesSpoken?.standard) {
-    const deduplicatedStandard = Array.from(
-      new Set(languagesSpoken.standard)
-    ) as string[];
-    languagesArray.push(...deduplicatedStandard);
+    languagesArray.push(...(Array.from(new Set(languagesSpoken.standard)) as string[]));
   }
   if (languagesSpoken?.custom) {
-    const deduplicatedCustom = Array.from(
-      new Set(languagesSpoken.custom)
-    ) as string[];
-    languagesArray.push(...deduplicatedCustom);
+    languagesArray.push(...(Array.from(new Set(languagesSpoken.custom)) as string[]));
   }
+
+  const stats = [
+    { value: totalTeam, label: "Team Members" },
+    { value: totalPi, label: "Principal Investigators" },
+    { value: totalCrc, label: "Clinical Research Coordinators" },
+  ].filter((s) => s.value !== undefined && s.value !== null && s.value !== "");
+
+  const hasContent = stats.length > 0 || languagesArray.length > 0;
 
   return (
     <div
-      className={`${baseStyles} ${interactiveStyles} ${className}`}
+      className={`flex flex-col rounded-[12px] bg-card border border-solid border-border shadow-md overflow-hidden transition-shadow duration-200 hover:shadow-lg ${interactiveStyles} ${className}`}
       onClick={onClick}
     >
-      <div className="px-4 pt-4 pb-3 flex items-center justify-between border-b border-gray-100">
+      {/* Header */}
+      <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-border">
         <div className="flex items-center gap-2">
           {icon && (
-            <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-primary/5 flex items-center justify-center flex-shrink-0">
               {icon}
             </div>
           )}
-          <h3 className="text-[14px] font-semibold text-gray-800">{title}</h3>
+          <h3 className="text-[14px] font-semibold text-foreground">{title}</h3>
         </div>
         {showEditIcon && onEditClick && (
           <button
             onClick={(e) => { e.stopPropagation(); onEditClick(); }}
-            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-muted-foreground hover:bg-muted transition-colors"
             title={`Edit ${title}`}
           >
             <EditOutlined style={{ fontSize: "14px" }} />
           </button>
         )}
       </div>
-      <div className="flex flex-col sm:flex-row">
-        <div className="flex flex-wrap gap-2 sm:w-[75%]">
-          {hasData && (
-            <>
-              {totalTeam && (
-                <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] flex-shrink-0 min-w-[120px]">
-                  <div className="text-base font-semibold text-[#101828]">
-                    {totalTeam}
-                  </div>
-                  <div className="text-sm font-medium text-[#4A5565]">
-                    Team Members
-                  </div>
+
+      {/* Body */}
+      <div className="px-6 py-4">
+        {hasContent ? (
+          <>
+            {/* Stats */}
+            {stats.length > 0 && (
+              <div>
+                <SectionLabel text="Team Overview" />
+                <div className="flex flex-wrap gap-3">
+                  {stats.map((s) => (
+                    <div
+                      key={s.label}
+                      className="flex flex-col gap-0.5 px-4 py-3 rounded-lg border border-border bg-background min-w-[110px]"
+                    >
+                      <span className="text-xl font-bold text-foreground">{s.value}</span>
+                      <span className="text-xs font-medium text-muted-foreground">{s.label}</span>
+                    </div>
+                  ))}
                 </div>
-              )}
-              {totalPi && (
-                <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] flex-shrink-0 min-w-[140px]">
-                  <div className="text-base font-semibold text-[#101828]">
-                    {totalPi}
-                  </div>
-                  <div className="text-sm font-medium text-[#4A5565]">
-                    Principal Investigators
-                  </div>
-                </div>
-              )}
-              {totalCrc && (
-                <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] flex-shrink-0 min-w-[180px]">
-                  <div className="text-base font-semibold text-[#101828]">
-                    {totalCrc}
-                  </div>
-                  <div className="text-sm font-medium text-[#4A5565]">
-                    Clinical Research Coordinator
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-      {languagesArray.length > 0 && (
-        <div className="flex flex-col sm:flex-row">
-          <h3 className="p-4 text-sm font-medium text-[#3E3E3E] w-full sm:w-[25%] flex">
-            <div className="pl-0 sm:pl-[22px]">Languages Spoken</div>
-          </h3>
-          <div className="flex items-center flex-1 text-left px-4 sm:px-0">
-            <ChipItems items={languagesArray} size="medium" />
+              </div>
+            )}
+
+            {stats.length > 0 && languagesArray.length > 0 && <Divider />}
+
+            {/* Languages */}
+            {languagesArray.length > 0 && (
+              <div>
+                <SectionLabel text="Languages Spoken" />
+                <ChipItems items={languagesArray} size="small" />
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="flex flex-col items-center py-6 gap-2 text-center">
+            <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center mb-1">
+              <Users className="h-5 w-5 text-muted-foreground" />
+            </div>
+            <p className="text-sm font-medium text-muted-foreground">No team data added yet</p>
+            <p className="text-xs text-muted-foreground">Add team members, PIs, and languages spoken.</p>
+            {showEditIcon && onEditClick && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); onEditClick(); }}
+                className="mt-2 text-xs text-primary hover:text-primary font-medium transition-colors"
+              >
+                + Add team info
+              </button>
+            )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };

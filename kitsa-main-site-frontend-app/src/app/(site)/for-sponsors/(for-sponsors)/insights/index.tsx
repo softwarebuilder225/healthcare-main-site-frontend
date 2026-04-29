@@ -35,17 +35,17 @@ const InsightsByNumbers = () => {
       <section className="relative pb-4 pt-12 sm:py-16" id="insights">
         <div className="container mx-auto">
           <div className="text-center mb-8 sm:mb-12 mx-auto lg:max-w-[60%] px-6">
-            <h2 className="text-h2 font-bold text-website-100 dark:text-white mx-auto hidden sm:block">
+            <h2 className="text-[40px] leading-[1.3] font-bold text-kitsa-navy dark:text-white mx-auto hidden sm:block">
               Insights by Numbers
             </h2>
-            <h4 className="text-h4 font-semibold text-website-100 dark:text-white mx-auto block sm:hidden">
+            <h4 className="text-2xl leading-[1.4] font-semibold text-kitsa-navy dark:text-white mx-auto block sm:hidden">
               Insights by Numbers
             </h4>
-            <p className="text-body font-normal text-website-400 dark:text-gray-300 mt-2 hidden sm:block">
+            <p className="text-base font-normal text-muted-foreground dark:text-border mt-2 hidden sm:block">
               Kitsa's extensive network delivers unprecedented access to
               clinical trial sites and patient populations
             </p>
-            <p className="text-base font-normal text-website-400 dark:text-gray-300 mt-2 block sm:hidden">
+            <p className="text-base font-normal text-muted-foreground dark:text-border mt-2 block sm:hidden">
               Kitsa's extensive network delivers unprecedented access to
               clinical trial sites and patient populations
             </p>
@@ -63,10 +63,10 @@ const InsightsByNumbers = () => {
                 }`}
               >
                 <div
-                  className={`border border-gray-200 rounded-2xl p-6 transition-all duration-300 ease-in-out ${
+                  className={`border border-border rounded-2xl p-6 transition-all duration-300 ease-in-out ${
                     hoveredCard === index
-                      ? "shadow-lg transform scale-105 bg-white"
-                      : "bg-white"
+                      ? "shadow-lg transform scale-105 bg-card"
+                      : "bg-card"
                   }`}
                   style={{
                     transformOrigin: "50% 50% 0px",
@@ -75,10 +75,10 @@ const InsightsByNumbers = () => {
                   <div className="mb-4 w-12 h-12 rounded-[12.8px]">
                     {card.imgSrc}
                   </div>
-                  <h3 className="text-[30px] font-semibold text-website-100 mb-2">
+                  <h3 className="text-[30px] font-semibold text-kitsa-navy mb-2">
                     {card.title}
                   </h3>
-                  <p className="text-body-lg text-website-400 dark:text-gray-300">
+                  <p className="text-lg text-muted-foreground dark:text-border">
                     {card.description}
                   </p>
                 </div>

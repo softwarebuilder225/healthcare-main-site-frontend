@@ -168,7 +168,7 @@ export function StreamMessageList({
               </button>
             ) : (
               <div
-                className={`h-5 w-5 rounded-full border-2 border-gray-200 border-t-gray-500 ${
+                className={`h-5 w-5 rounded-full border-2 border-border border-t-gray-500 ${
                   isLoadingOlder ? "animate-spin" : "opacity-0"
                 }`}
                 aria-hidden="true"
@@ -185,15 +185,15 @@ export function StreamMessageList({
               fill="none"
               stroke="currentColor"
               strokeWidth={1.5}
-              className="text-gray-300 mb-3"
+              className="text-border mb-3"
             >
               <circle cx="12" cy="12" r="10" />
               <path d="M8 14s1.5 2 4 2 4-2 4-2" />
               <line x1="9" y1="9" x2="9.01" y2="9" />
               <line x1="15" y1="9" x2="15.01" y2="9" />
             </svg>
-            <p className="text-sm text-gray-500 mb-1">No messages yet</p>
-            <p className="text-xs text-gray-400">Ask anything about the protocol</p>
+            <p className="text-sm text-muted-foreground mb-1">No messages yet</p>
+            <p className="text-xs text-muted-foreground">Ask anything about the protocol</p>
           </div>
         )}
         {displayItems.map((item, idx) => {

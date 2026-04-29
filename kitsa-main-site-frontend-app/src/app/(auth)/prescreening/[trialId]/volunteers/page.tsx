@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 // import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
@@ -560,11 +561,12 @@ export default function PrescreeningDetailsPage({
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader label="Pre-Screening" title={heading} />
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs heading={heading} links={breadcrumbLinks} />
 
         {preScreening && (
           <div className="space-y-4">
@@ -608,7 +610,7 @@ export default function PrescreeningDetailsPage({
             </div>
 
             {/* Divider */}
-            <hr className="border-gray-300 my-6" />
+            <hr className="border-border my-6" />
 
             {/* Content Section */}
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">

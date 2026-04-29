@@ -59,12 +59,12 @@ export default function MyTrialsForm({
 
       {/* Section: Identification */}
       <div>
-        <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+        <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
           Identification
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Trial ID <span className="text-red-500">*</span>
             </label>
             <TextField
@@ -77,7 +77,7 @@ export default function MyTrialsForm({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Version Name
             </label>
             <TextField
@@ -89,7 +89,7 @@ export default function MyTrialsForm({
             />
           </div>
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Trial Identifiers
             </label>
             <CreatableAutocomplete
@@ -108,12 +108,12 @@ export default function MyTrialsForm({
 
       {/* Section: Titles */}
       <div>
-        <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+        <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
           Titles
         </h3>
         <div className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Trial Title
             </label>
             <TextField
@@ -125,7 +125,7 @@ export default function MyTrialsForm({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Official Title
             </label>
             <TextField
@@ -141,12 +141,12 @@ export default function MyTrialsForm({
 
       {/* Section: Clinical Details */}
       <div>
-        <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+        <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
           Clinical Details
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Phase
             </label>
             <TextField
@@ -158,7 +158,7 @@ export default function MyTrialsForm({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Study Type
             </label>
             <TextField
@@ -170,7 +170,7 @@ export default function MyTrialsForm({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Study Duration
             </label>
             <TextField
@@ -182,7 +182,7 @@ export default function MyTrialsForm({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Target Enrollment
             </label>
             <TextField
@@ -196,7 +196,7 @@ export default function MyTrialsForm({
             />
           </div>
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Conditions
             </label>
             <CreatableAutocomplete
@@ -211,7 +211,7 @@ export default function MyTrialsForm({
             />
           </div>
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Interventions
             </label>
             <CreatableAutocomplete
@@ -230,12 +230,12 @@ export default function MyTrialsForm({
 
       {/* Section: Sponsors */}
       <div>
-        <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+        <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
           Sponsors
         </h3>
         <div className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Primary Sponsors
             </label>
             <CreatableAutocomplete
@@ -250,7 +250,7 @@ export default function MyTrialsForm({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               All Sponsors
             </label>
             <CreatableAutocomplete
@@ -269,12 +269,12 @@ export default function MyTrialsForm({
 
       {/* Section: Description */}
       <div>
-        <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+        <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
           Description
         </h3>
         <div className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Brief Summary
             </label>
             <RichTextEditor
@@ -284,7 +284,7 @@ export default function MyTrialsForm({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Detailed Description
             </label>
             <RichTextEditor
@@ -298,12 +298,12 @@ export default function MyTrialsForm({
 
       {/* Section: Management */}
       <div>
-        <h3 className="text-lg font-bold text-gray-900 border-b border-gray-200 pb-3 mb-4">
+        <h3 className="text-lg font-bold text-foreground border-b border-border pb-3 mb-4">
           Management
         </h3>
         <div className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Status
             </label>
             <Select
@@ -315,7 +315,7 @@ export default function MyTrialsForm({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Tags
             </label>
             <CreatableAutocomplete
@@ -332,7 +332,7 @@ export default function MyTrialsForm({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Notes
             </label>
             <TextField
@@ -348,7 +348,7 @@ export default function MyTrialsForm({
 
           {!isAdmin && (
             <div>
-              <label className="block text-sm font-medium text-gray-900 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Upload Trial Documents
               </label>
               <div className="space-y-2">
@@ -361,7 +361,7 @@ export default function MyTrialsForm({
                         types={["PDF", "DOC", "DOCX"]}
                         className="flex-1"
                       />
-                      <span className="text-sm text-gray-600 whitespace-nowrap">
+                      <span className="text-sm text-muted-foreground whitespace-nowrap">
                         {file.name ? `File name: ${file.name}` : "no files uploaded yet"}
                       </span>
                     </div>

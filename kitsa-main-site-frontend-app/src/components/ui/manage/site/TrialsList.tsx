@@ -130,7 +130,7 @@ export default function TrialsList({
   if (trials.length === 0) {
     return (
       <MainCard className="p-6" border={true}>
-        <p className="text-sm text-gray-500 text-center py-8">
+        <p className="text-sm text-muted-foreground text-center py-8">
           No trials found
         </p>
       </MainCard>
@@ -144,7 +144,7 @@ export default function TrialsList({
           <h2 className="text-lg font-medium text-[#212121]">
             Clinical Trials
           </h2>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             {trials.length} trial{trials.length !== 1 ? "s" : ""} associated
           </p>
         </div>
@@ -178,7 +178,7 @@ export default function TrialsList({
           return (
             <div
               key={trial.nct_id}
-              className="flex items-center gap-4 py-4 px-2 hover:bg-gray-50 transition-colors rounded-xl"
+              className="flex items-center gap-4 py-4 px-2 hover:bg-background transition-colors rounded-xl"
             >
               <div className="flex-shrink-0">
                 {getTrialHref ? (
@@ -186,17 +186,17 @@ export default function TrialsList({
                     href={trialHref}
                     target={linkTarget}
                     rel={linkRel}
-                    className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center hover:bg-blue-200 transition-colors"
+                    className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors"
                   >
-                    <FileText size={20} className="text-blue-600" />
+                    <FileText size={20} className="text-primary" />
                   </Link>
                 ) : (
                   <a
                     href={trialHref}
                     rel={linkRel}
-                    className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center hover:bg-blue-200 transition-colors"
+                    className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors"
                   >
-                    <FileText size={20} className="text-blue-600" />
+                    <FileText size={20} className="text-primary" />
                   </a>
                 )}
               </div>
@@ -208,7 +208,7 @@ export default function TrialsList({
                     href={trialHref}
                     target={linkTarget}
                     rel={linkRel}
-                    className="text-base font-medium text-gray-800 hover:text-blue-600 hover:underline"
+                    className="text-base font-medium text-foreground hover:text-primary hover:underline"
                   >
                     {trial.nct_id}
                   </Link>
@@ -216,14 +216,14 @@ export default function TrialsList({
                   <a
                     href={trialHref}
                     rel={linkRel}
-                    className="text-base font-medium text-gray-800 hover:text-blue-600 hover:underline"
+                    className="text-base font-medium text-foreground hover:text-primary hover:underline"
                   >
                     {trial.nct_id}
                   </a>
                 )}
                 {/* Trial Title */}
                 <div className="flex-1 min-w-0 mt-1">
-                  <p className="text-sm text-gray-500 line-clamp-2">
+                  <p className="text-sm text-muted-foreground line-clamp-2">
                     {trialTitle}
                   </p>
                 </div>

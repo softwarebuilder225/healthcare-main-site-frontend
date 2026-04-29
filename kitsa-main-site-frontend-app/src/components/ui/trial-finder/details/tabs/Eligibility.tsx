@@ -53,7 +53,7 @@ const TabEligibility: React.FC<TabEligibilityProps> = ({ data }) => {
         {data?.criteria ? (
           <>
             <div
-              className="mt-3 text-sm text-gray-800 leading-relaxed space-y-2"
+              className="mt-3 text-sm text-foreground leading-relaxed space-y-2"
               dangerouslySetInnerHTML={{
                 __html: expanded
                   ? formatCriteria(data.criteria)
@@ -65,7 +65,7 @@ const TabEligibility: React.FC<TabEligibilityProps> = ({ data }) => {
             {data.criteria.length > 500 &&
               (expanded ? (
                 <button
-                  className="mt-2 text-sm text-blue-600 hover:text-blue-700 transition-colors font-medium flex items-center"
+                  className="mt-2 text-sm text-primary hover:text-primary transition-colors font-medium flex items-center"
                   onClick={toggleExpansion}
                 >
                   <MinusOutlined className="mr-1" />
@@ -73,7 +73,7 @@ const TabEligibility: React.FC<TabEligibilityProps> = ({ data }) => {
                 </button>
               ) : (
                 <button
-                  className="mt-2 text-sm text-blue-600 hover:text-blue-700 transition-colors font-medium flex items-center"
+                  className="mt-2 text-sm text-primary hover:text-primary transition-colors font-medium flex items-center"
                   onClick={toggleExpansion}
                 >
                   <PlusOutlined className="mr-1" />
@@ -82,7 +82,7 @@ const TabEligibility: React.FC<TabEligibilityProps> = ({ data }) => {
               ))}
           </>
         ) : (
-          <div className="text-sm text-gray-800">___</div>
+          <div className="text-sm text-foreground">___</div>
         )}
       </>
     );
@@ -95,11 +95,11 @@ const TabEligibility: React.FC<TabEligibilityProps> = ({ data }) => {
         <div className="space-y-6">
           {/* Ages Eligible for Study */}
           <div className="space-y-2">
-            <h5 className="text-sm font-medium text-gray-900">
+            <h5 className="text-sm font-medium text-foreground">
               Ages Eligible for Study
             </h5>
-            <hr className="border-[#F0F0F0]" />
-            <h6 className="text-sm text-gray-800">
+            <hr className="border-border" />
+            <h6 className="text-sm text-foreground">
               {data && (
                 <>
                   {typeof data.maximum_age === "number"
@@ -114,11 +114,11 @@ const TabEligibility: React.FC<TabEligibilityProps> = ({ data }) => {
           {/* Accepts Healthy Volunteers */}
           {data && data.healthy_volunteers && (
             <div className="space-y-2">
-              <h5 className="text-sm font-medium text-gray-900">
+              <h5 className="text-sm font-medium text-foreground">
                 Accepts Healthy Volunteers
               </h5>
-              <hr className="border-[#F0F0F0]" />
-              <h6 className="text-sm text-gray-800">
+              <hr className="border-border" />
+              <h6 className="text-sm text-foreground">
                 {data.healthy_volunteers}
               </h6>
             </div>
@@ -127,11 +127,11 @@ const TabEligibility: React.FC<TabEligibilityProps> = ({ data }) => {
           {/* Study Population */}
           {data && data.population && (
             <div className="space-y-2">
-              <h5 className="text-sm font-medium text-gray-900">
+              <h5 className="text-sm font-medium text-foreground">
                 Study Population
               </h5>
-              <hr className="border-[#F0F0F0]" />
-              <h6 className="text-sm text-gray-800">{data.population}</h6>
+              <hr className="border-border" />
+              <h6 className="text-sm text-foreground">{data.population}</h6>
             </div>
           )}
         </div>
@@ -140,22 +140,22 @@ const TabEligibility: React.FC<TabEligibilityProps> = ({ data }) => {
         <div className="space-y-6">
           {data && data.gender && (
             <div className="space-y-2">
-              <h5 className="text-sm font-medium text-gray-900">
+              <h5 className="text-sm font-medium text-foreground">
                 Sexes Eligible Study
               </h5>
-              <hr className="border-[#F0F0F0]" />
-              <h6 className="text-sm text-gray-800">{data.gender}</h6>
+              <hr className="border-border" />
+              <h6 className="text-sm text-foreground">{data.gender}</h6>
             </div>
           )}
 
           {/* Gender Description */}
           {data && data.gender_description && (
             <div className="space-y-2">
-              <h5 className="text-sm font-medium text-gray-900">
+              <h5 className="text-sm font-medium text-foreground">
                 Gender Description
               </h5>
-              <hr className="border-[#F0F0F0]" />
-              <h6 className="text-sm text-gray-800">
+              <hr className="border-border" />
+              <h6 className="text-sm text-foreground">
                 {data.gender_description}
               </h6>
             </div>
@@ -165,10 +165,10 @@ const TabEligibility: React.FC<TabEligibilityProps> = ({ data }) => {
 
       {/* Full Width Section - Eligibility Criteria Description */}
       <div className="mt-6 space-y-2">
-        <h5 className="text-sm font-medium text-gray-900">
+        <h5 className="text-sm font-medium text-foreground">
           Eligibility Criteria Description
         </h5>
-        <hr className="border-[#F0F0F0]" />
+        <hr className="border-border" />
         {renderCriteria()}
       </div>
     </div>
