@@ -8,6 +8,7 @@ import { PenLine } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import Spin from "@/components/ui/Spin";
+import PageHeader from "@/components/ui/PageHeader";
 import { showSuccessToast, showErrorToast } from "@/components/ui/Toast";
 import {
   adminListPostTemplates,
@@ -64,18 +65,23 @@ export default function PostTemplatesPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-muted-foreground">
-          {templates.length} template{templates.length !== 1 ? "s" : ""}
-        </p>
-        <Button
-          variant="secondary"
-          title="New Template"
-          size="small"
-          startIcon={<PlusOutlined />}
-          onClick={() => router.push("/kitsa-admin/post-templates/new")}
-        />
-      </div>
+      <PageHeader
+        label="Content Management"
+        title="Post Templates"
+        actions={
+          <Button
+            title="New Template"
+            size="sm"
+            startIcon={<PlusOutlined />}
+            onClick={() => router.push("/kitsa-admin/post-templates/new")}
+            className="gap-1.5 rounded-full bg-gradient-to-r from-[hsl(210_65%_57%)] to-[hsl(160_35%_52%)] px-5 text-xs text-white shadow-sm hover:opacity-95"
+          />
+        }
+      />
+
+      <p className="text-sm text-muted-foreground mb-4">
+        {templates.length} template{templates.length !== 1 ? "s" : ""}
+      </p>
 
       <div className="grid gap-3">
         {templates.map((tmpl) => {

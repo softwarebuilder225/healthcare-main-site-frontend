@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import PageHeader from "@/components/ui/PageHeader";
+import MainCard from "@/components/ui/MainCard";
 import {
   DeleteOutlined,
   PlusOutlined,
@@ -307,25 +308,31 @@ export default function ManageMyTrialsPage() {
     }
   };
 
-  const buttons = [
-    {
-      icon: <PlusOutlined />,
-      onClick: () => {
-        setShowNewModal(true);
-      },
-      ariaLabel: "add-trial",
-      title: "Add New Trial",
-      variant: "primary" as const,
-    },
+  const breadcrumbLinks = [
+    { title: "Kitsa", to: "/" },
+    { title: "Manage My Trials" },
   ];
-
-  const breadcrumbLinks = [{ title: "Manage My Trials" }];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <Breadcrumbs links={breadcrumbLinks} />
-      <PageHeader label="Admin" title="Manage My Trials" />
-      <div className="flex-1 min-h-0">
+      <PageHeader
+        label="Trial Management"
+        title="Manage My Trials"
+        actions={
+          <Button
+            title="New Trial"
+            size="sm"
+            startIcon={<PlusOutlined />}
+            onClick={() => setShowNewModal(true)}
+            className="gap-1.5 rounded-full bg-gradient-to-r from-[hsl(210_65%_57%)] to-[hsl(160_35%_52%)] px-5 text-xs text-white shadow-sm hover:opacity-95"
+          />
+        }
+      />
+      <MainCard
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
+        border={true}
+      >
         <Table
           id={"my-trials-table"}
           columns={columns}
@@ -335,13 +342,12 @@ export default function ManageMyTrialsPage() {
           onSearch={setSearch}
           pagination={pagination}
           filters={filters}
-          buttons={buttons}
           onFilterChange={handleFilterChange}
           onApplyFilters={handleApplyFilters}
           onResetFilters={handleResetFilters}
           onRemoveFilter={handleRemoveFilter}
         />
-      </div>
+      </MainCard>
       <AddMyTrialModal
         isOpen={showNewModal}
         onClose={() => setShowNewModal(false)}

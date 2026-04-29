@@ -1,6 +1,8 @@
 // Updated UserManagementPage.tsx - Complete with inline message handling and edit permissions
 "use client";
 import React, { useEffect, useState, useRef } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   DeleteOutlined,
   EditOutlined,
@@ -11,6 +13,9 @@ import {
 } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
+import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
+import Button from "@/components/ui/Button";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { useAuth } from "@/components/contexts/AuthContext";
@@ -38,6 +43,7 @@ import { USER_ROLE_TYPES } from "@/constants";
 import { showSuccessToast } from "@/components/ui/Toast";
 
 export default function UserManagementPage() {
+  const pathname = usePathname();
   const { user, fetchUserOrgData } = useAuth();
 
   const activeOrganization = localStorage.getItem("active-org")
@@ -829,70 +835,96 @@ export default function UserManagementPage() {
     return !hasUserWithOrg;
   };
 
-  const menuItems = [
+  const isAddUserDisabled =
+    !["admin", "superadmin"].includes(activeOrganization.role) ||
+    !activeOrganization?.id;
+
+  const tableButtons = [
     {
-      id: "add-user",
-      label: "Add User",
-      buttonType: "primary" as const,
-      customIcon: <PlusOutlined />,
-      onClick: handleClickAddUser,
-      disabled:
-        !["admin", "superadmin"].includes(activeOrganization.role) ||
-        !activeOrganization?.id,
-    },
-    {
-      id: "delete-user",
-      label: "Delete User",
-      buttonType: "primary" as const,
-      onClick: handleRemoveUser,
+      icon: <DeleteOutlined />,
+      onClick: () => handleRemoveUser(0),
+      ariaLabel: "delete-user",
+      title: "Delete User",
+      variant: "ghost" as const,
       disabled: !isDeleteButtonEnabled(),
     },
   ];
 
-  // Define the buttons for the table
-  const tableButtons = [
-    {
-      type: "ActionButton",
-      title: "Actions",
-      menuItems: menuItems,
-      defaultSelected: "add-user",
-    },
+  const tabs = [
+    { name: "Organization Management", href: "/kitsa-admin/manage-orgs-users/manage-orgs" },
+    { name: "Users Management", href: "/kitsa-admin/manage-orgs-users/manage-users" },
   ];
 
   return (
     <>
-      {/* Page-level message banner */}}
-      {pageMessage && (
-        <InlineMessage
-          type={pageMessage.type}
-          message={pageMessage.text}
-          onClose={() => setPageMessage(null)}
-        />
-      )}
+      <PageHeader
+        label="Organizations & Users"
+        title="User Management"
+        actions={
+          <Button
+            title="New User"
+            size="sm"
+            startIcon={<PlusOutlined />}
+            onClick={handleClickAddUser}
+            disabled={isAddUserDisabled}
+            className="gap-1.5 rounded-full bg-gradient-to-r from-[hsl(210_65%_57%)] to-[hsl(160_35%_52%)] px-5 text-xs text-white shadow-sm hover:opacity-95 disabled:opacity-50"
+          />
+        }
+      />
+      <MainCard
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
+        border={true}
+      >
+        <div className="border-b border-border/70 mb-2 md:mb-4">
+          <div className="flex min-w-0 items-end justify-center gap-8 overflow-x-auto">
+            {tabs.map((tab) => (
+              <Link key={tab.name} href={tab.href}>
+                <span
+                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${pathname?.startsWith(tab.href)
+                    ? "border-b-2 border-primary font-bold text-primary"
+                    : "font-semibold text-muted-foreground hover:text-foreground"
+                    }`}
+                >
+                  {tab.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
 
-      <div className="flex-1 min-h-0">
-        <Table
-          id={"user-management-table"}
-          columns={columns}
-          data={data}
-          loading={loading}
-          searchValue={search}
-          onSearch={setSearch}
-          pagination={pagination}
-          filters={filters}
-          buttons={tableButtons}
-          onFilterChange={handleFilterChange}
-          onApplyFilters={handleApplyFilters}
-          onResetFilters={handleResetFilters}
-          onRemoveFilter={handleRemoveFilter}
-          searchPlaceholder="Search users..."
-          selectableRows={true}
-          isMultipleSelectable={false}
-          selectedRows={selectedRows}
-          onRowSelectionChange={handleRowSelectionChange}
-          onFilteredDataChange={setFilteredData}
-        />
-      </div>
+        {/* Page-level message banner */}
+        {pageMessage && (
+          <InlineMessage
+            type={pageMessage.type}
+            message={pageMessage.text}
+            onClose={() => setPageMessage(null)}
+          />
+        )}
+
+        <div className="flex-1 min-h-0">
+          <Table
+            id={"user-management-table"}
+            columns={columns}
+            data={data}
+            loading={loading}
+            searchValue={search}
+            onSearch={setSearch}
+            pagination={pagination}
+            filters={filters}
+            buttons={tableButtons}
+            onFilterChange={handleFilterChange}
+            onApplyFilters={handleApplyFilters}
+            onResetFilters={handleResetFilters}
+            onRemoveFilter={handleRemoveFilter}
+            searchPlaceholder="Search users..."
+            selectableRows={true}
+            isMultipleSelectable={false}
+            selectedRows={selectedRows}
+            onRowSelectionChange={handleRowSelectionChange}
+            onFilteredDataChange={setFilteredData}
+          />
+        </div>
+      </MainCard>
 
       {/* Add Modal */}
       <AddUserModal

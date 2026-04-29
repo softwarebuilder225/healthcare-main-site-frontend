@@ -1,8 +1,13 @@
 "use client";
 import React, { useEffect, useState, useRef, useCallback } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { EditOutlined, PlusOutlined } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
+import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
+import Button from "@/components/ui/Button";
 import ChipItems from "@/components/ui/ChipItems";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { showSuccessToast } from "@/components/ui/Toast";
@@ -19,6 +24,7 @@ import { OrganizationInfo } from "@/types/org";
 import { convertOrgFilterOptions } from "@/utils";
 
 export default function OrgCentricManagementPage() {
+  const pathname = usePathname();
   const [activeOrganization, setActiveOrganization] = useState<any>(null);
 
   // Prevent duplicate calls
@@ -480,20 +486,6 @@ export default function OrgCentricManagementPage() {
     setIsOrgLayerGroupsModalOpen(true);
   };
 
-  // Define the Add buttons for the table
-  const tableButtons = [
-    {
-      icon: <PlusOutlined />,
-      onClick: handleAddNew,
-      ariaLabel: "add-new",
-      title: "Add New",
-      variant: "primary" as const,
-      disabled:
-        !["admin", "superadmin"].includes(activeOrganization?.role) ||
-        !activeOrganization?.org_uq_id,
-    },
-  ];
-
   const closeOrgLayerGroupsModal = () => {
     setIsOrgLayerGroupsModalOpen(false);
     setSelectedOrganization(null);
@@ -504,22 +496,17 @@ export default function OrgCentricManagementPage() {
   const handleUpdateOrgLayerGroupsAccess = async (selectedLayerGroups: any[]) => {
     setIsSaving(true);
     try {
-      // Determine which organization to use - either selected for edit or selected for add
       const targetOrg = isAddMode ? selectedOrgForAdd : selectedOrganization;
-      
       if (!targetOrg) {
         console.error("No organization selected");
         return;
       }
-
       const responseData = await updateOrgLayerAccess({
         target_group_ids: selectedLayerGroups.map((group) => group.id),
-        target_org_id: targetOrg.org_id || targetOrg.id, // Handle both formats
+        target_org_id: targetOrg.org_id || targetOrg.id,
       });
-      
       if (responseData?.status === "success") {
         showSuccessToast(responseData?.message);
-        // Refresh the data after successful update
         await fetchOrgCentricData(false);
         closeOrgLayerGroupsModal();
       }
@@ -530,26 +517,70 @@ export default function OrgCentricManagementPage() {
     }
   };
 
+  // Define the Add buttons for the table
+  const isAddButtonDisabled =
+    !["admin", "superadmin"].includes(activeOrganization?.role) ||
+    !activeOrganization?.org_uq_id;
+
+  const tabs = [
+    { name: "Group Centric Management", href: "/kitsa-admin/manage-layers/group-centric" },
+    { name: "Org Centric Management", href: "/kitsa-admin/manage-layers/org-centric" },
+  ];
+
   return (
     <>
-      <div className="flex-1 min-h-0">
-        <Table
-          id={"management-orgs-table"}
-          columns={columns}
-          data={data}
-          loading={loading}
-          searchValue={search}
-          onSearch={handleSearch}
-          pagination={pagination}
-          filters={filters}
-          buttons={tableButtons}
-          onFilterChange={handleFilterChange}
-          onApplyFilters={handleApplyFilters}
-          onResetFilters={handleResetFilters}
-          onRemoveFilter={handleRemoveFilter}
-          searchPlaceholder="Search organizations..."
-        />
-      </div>
+      <PageHeader
+        label="Layer Management"
+        title="Org-Centric Layers"
+        actions={
+          <Button
+            title="New Layer"
+            size="sm"
+            startIcon={<PlusOutlined />}
+            onClick={handleAddNew}
+            disabled={isAddButtonDisabled}
+            className="gap-1.5 rounded-full bg-gradient-to-r from-[hsl(210_65%_57%)] to-[hsl(160_35%_52%)] px-5 text-xs text-white shadow-sm hover:opacity-95 disabled:opacity-50"
+          />
+        }
+      />
+      <MainCard
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
+        border={true}
+      >
+        <div className="border-b border-border/70 mb-2 md:mb-4">
+          <div className="flex min-w-0 items-end justify-center gap-8 overflow-x-auto">
+            {tabs.map((tab) => (
+              <Link key={tab.name} href={tab.href}>
+                <span
+                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${pathname?.startsWith(tab.href)
+                      ? "border-b-2 border-primary font-bold text-primary"
+                      : "font-semibold text-muted-foreground hover:text-foreground"
+                    }`}
+                >
+                  {tab.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="flex-1 min-h-0">
+          <Table
+            id={"management-orgs-table"}
+            columns={columns}
+            data={data}
+            loading={loading}
+            searchValue={search}
+            onSearch={handleSearch}
+            pagination={pagination}
+            filters={filters}
+            onFilterChange={handleFilterChange}
+            onApplyFilters={handleApplyFilters}
+            onResetFilters={handleResetFilters}
+            onRemoveFilter={handleRemoveFilter}
+            searchPlaceholder="Search organizations..."
+          />
+        </div>
+      </MainCard>
       {/* Layer Group Details Modal (Chip click) */}
       <LayerGroupDetailModal
         isOpen={isLayerGroupDetailModalOpen}

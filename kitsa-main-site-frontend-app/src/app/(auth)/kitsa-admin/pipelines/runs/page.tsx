@@ -2,7 +2,11 @@
 import React, { useEffect, useState } from "react";
 import { EyeOutlined, ReloadOutlined, StopOutlined } from "@ant-design/icons";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Table from "@/components/ui/table/Table";
+import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { FilterField } from "@/types";
 import { filterPipelineRuns, rerunPipeline } from "@/app/api/pipelines/runs";
@@ -20,6 +24,7 @@ import RunDetailsModal from "./RunDetailsModal";
 import { formatRelativeTime } from "@/utils";
 
 export default function PipelineRunsPage() {
+  const pathname = usePathname();
   const [data, setData] = useState<PipelineRun[]>([]);
   const [loading, setLoading] = useState(false);
   const FILTERS_STORAGE_KEY = "pipeline-runs-table-filters";
@@ -349,21 +354,47 @@ export default function PipelineRunsPage() {
 
   return (
     <>
-      <div className="flex-1 min-h-0">
-        <Table
-          id={"pipeline-runs-table"}
-          columns={columns}
-          data={data}
-          loading={loading}
-          filters={filters}
-          pagination={pagination}
-          searchPlaceholder="search pipeline runs..."
-          onFilterChange={handleFilterChange}
-          onApplyFilters={handleApplyFilters}
-          onResetFilters={handleResetFilters}
-          onRemoveFilter={handleRemoveFilter}
-        />
-      </div>
+      <PageHeader label="Pipeline Management" title="Pipeline Jobs" />
+      <MainCard
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
+        border={true}
+      >
+        <div className="border-b border-border/70 mb-2 md:mb-4">
+          <div className="flex min-w-0 items-end justify-center gap-8 overflow-x-auto">
+            {[
+              { name: "Pipelines", href: "/kitsa-admin/pipelines/definitions" },
+              { name: "Jobs", href: "/kitsa-admin/pipelines/runs" },
+            ].map((tab) => (
+              <Link key={tab.name} href={tab.href}>
+                <span
+                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${
+                    pathname?.startsWith(tab.href)
+                      ? "border-b-2 border-primary font-bold text-primary"
+                      : "font-semibold text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {tab.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="flex-1 min-h-0">
+          <Table
+            id={"pipeline-runs-table"}
+            columns={columns}
+            data={data}
+            loading={loading}
+            filters={filters}
+            pagination={pagination}
+            searchPlaceholder="search pipeline runs..."
+            onFilterChange={handleFilterChange}
+            onApplyFilters={handleApplyFilters}
+            onResetFilters={handleResetFilters}
+            onRemoveFilter={handleRemoveFilter}
+          />
+        </div>
+      </MainCard>
       {!!selectedRun && (
         <RerunModal
           isOpen={showRerunModal}

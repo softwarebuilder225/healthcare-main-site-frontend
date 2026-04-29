@@ -1,7 +1,11 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import Table from "@/components/ui/table/Table";
+import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
@@ -24,6 +28,7 @@ import RequestDetailsModal from "../modal/RequestDetailsModal";
 import { formatDate } from "@/utils";
 
 export default function KitsaAdminClaimSitePage() {
+  const pathname = usePathname();
   const FILTERS_STORAGE_KEY = "claim-site-table-filters";
 
   const activeOrganization = localStorage.getItem("active-org")
@@ -537,21 +542,49 @@ export default function KitsaAdminClaimSitePage() {
     }
   };
 
+  const tabs = [
+    { name: "Claim site", href: "/kitsa-admin/claim-request-site/claim-site" },
+    { name: "Register site", href: "/kitsa-admin/claim-request-site/register-site" },
+  ];
+
   return (
     <>
-      <Table
-        id={"claim-site-table"}
-        columns={columns}
-        data={data}
-        loading={loading}
-        filters={filters}
-        pagination={pagination}
-        searchPlaceholder="Search..."
-        onFilterChange={handleFilterChange}
-        onApplyFilters={handleApplyFilters}
-        onResetFilters={handleResetFilters}
-        onRemoveFilter={handleRemoveFilter}
-      />
+      <PageHeader label="Site Onboarding" title="Claim Site" />
+      <MainCard
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
+        border={true}
+      >
+        <div className="border-b border-border/70 mb-2 md:mb-4">
+          <div className="flex min-w-0 items-end justify-center gap-8 overflow-x-auto">
+            {tabs.map((tab) => (
+              <Link key={tab.name} href={tab.href}>
+                <span
+                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${
+                    pathname?.startsWith(tab.href)
+                      ? "border-b-2 border-primary font-bold text-primary"
+                      : "font-semibold text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {tab.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <Table
+          id={"claim-site-table"}
+          columns={columns}
+          data={data}
+          loading={loading}
+          filters={filters}
+          pagination={pagination}
+          searchPlaceholder="Search..."
+          onFilterChange={handleFilterChange}
+          onApplyFilters={handleApplyFilters}
+          onResetFilters={handleResetFilters}
+          onRemoveFilter={handleRemoveFilter}
+        />
+      </MainCard>
 
       {/* Request Details Modal */}
       <RequestDetailsModal

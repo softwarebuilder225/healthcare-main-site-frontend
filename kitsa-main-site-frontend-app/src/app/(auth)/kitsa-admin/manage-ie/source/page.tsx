@@ -3,8 +3,12 @@
 import React, { useEffect, useState } from "react";
 import { PlusOutlined, EyeOutlined, DeleteOutlined } from "@ant-design/icons";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import Table from "@/components/ui/table/Table";
+import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
+import Button from "@/components/ui/Button";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
@@ -30,6 +34,7 @@ import CriteriaOrganizationsModal from "@/components/ui/ie/CriteriaOrganzationsM
 import CriteriaOrganizationsUpdateModal from "@/components/ui/ie/CriteriaOrganzationsUpdateModal";
 
 export default function ManageIESourceDashboard() {
+  const pathname = usePathname();
   const FILTERS_STORAGE_KEY = "manage-ie-source-table-filters";
 
   const defaultFilters: FilterField[] = [
@@ -142,7 +147,7 @@ export default function ManageIESourceDashboard() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -325,7 +330,7 @@ export default function ManageIESourceDashboard() {
       console.error(error);
       showErrorToast(
         error?.message ||
-          `Failed to ${mode === "add" ? "create" : "update"} an IE Source`
+        `Failed to ${mode === "add" ? "create" : "update"} an IE Source`
       );
     } finally {
       setSaving(false);
@@ -459,13 +464,13 @@ export default function ManageIESourceDashboard() {
         status: isReset
           ? []
           : (filters.find((f) => f.key === "status")?.value || []).map(
-              (v: any) => v.value
-            ),
+            (v: any) => v.value
+          ),
         tags: isReset
           ? []
           : (filters.find((f) => f.key === "tags")?.value || []).map(
-              (v: any) => v.value
-            ),
+            (v: any) => v.value
+          ),
         page: pagination.page - 1,
         limit: pagination.pageSize,
       };
@@ -539,11 +544,11 @@ export default function ManageIESourceDashboard() {
           f.key === "tags"
             ? availableTags
             : f.key === "org_id"
-            ? organizations.map((org) => ({
+              ? organizations.map((org) => ({
                 label: org.name,
                 value: org.org_id,
               }))
-            : [],
+              : [],
       }))
     );
     if (typeof window !== "undefined") {
@@ -558,47 +563,75 @@ export default function ManageIESourceDashboard() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
-            }
+            ...f,
+            value:
+              f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+          }
           : f
       )
     );
   };
 
-  const buttons = [
-    {
-      icon: <PlusOutlined />,
-      onClick: () => {
-        setSelectedCriteria(null);
-        setShowModal(true);
-      },
-      ariaLabel: "add-trial",
-      title: "Add New Trial",
-      variant: "primary" as const,
-    },
+  const tabs = [
+    { name: "IE Source Management", href: "/kitsa-admin/manage-ie/source" },
+    { name: "PreScreening Management", href: "/kitsa-admin/manage-ie/prescreenings" },
   ];
 
   return (
     <>
-      <div className="flex-1 min-h-0">
-        <Table
-          id={"my-trials-table"}
-          columns={columns}
-          data={data}
-          loading={loading}
-          searchValue={search}
-          onSearch={setSearch}
-          pagination={pagination}
-          filters={filters}
-          buttons={buttons}
-          onFilterChange={handleFilterChange}
-          onApplyFilters={handleApplyFilters}
-          onResetFilters={handleResetFilters}
-          onRemoveFilter={handleRemoveFilter}
-        />
-      </div>
+      <PageHeader
+        label="Inclusion & Exclusion"
+        title="IE Source Management"
+        actions={
+          <Button
+            title="New Trial"
+            size="sm"
+            startIcon={<PlusOutlined />}
+            onClick={() => {
+              setSelectedCriteria(null);
+              setShowModal(true);
+            }}
+            className="gap-1.5 rounded-full bg-gradient-to-r from-[hsl(210_65%_57%)] to-[hsl(160_35%_52%)] px-5 text-xs text-white shadow-sm hover:opacity-95"
+          />
+        }
+      />
+      <MainCard
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
+        border={true}
+      >
+        <div className="border-b border-border/70 mb-2 md:mb-4">
+          <div className="flex min-w-0 items-end justify-center gap-8 overflow-x-auto">
+            {tabs.map((tab) => (
+              <Link key={tab.name} href={tab.href}>
+                <span
+                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${pathname?.startsWith(tab.href)
+                      ? "border-b-2 border-primary font-bold text-primary"
+                      : "font-semibold text-muted-foreground hover:text-foreground"
+                    }`}
+                >
+                  {tab.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="flex-1 min-h-0">
+          <Table
+            id={"my-trials-table"}
+            columns={columns}
+            data={data}
+            loading={loading}
+            searchValue={search}
+            onSearch={setSearch}
+            pagination={pagination}
+            filters={filters}
+            onFilterChange={handleFilterChange}
+            onApplyFilters={handleApplyFilters}
+            onResetFilters={handleResetFilters}
+            onRemoveFilter={handleRemoveFilter}
+          />
+        </div>
+      </MainCard>
       {selectedSourceItem && (
         <ConfirmModal
           isOpen={showDeleteModal}

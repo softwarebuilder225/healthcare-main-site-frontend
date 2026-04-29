@@ -2,10 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
+import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
@@ -25,6 +27,7 @@ import Spin from "@/components/ui/Spin";
 
 export default function PreScreeningPage() {
   const router = useRouter();
+  const pathname = usePathname();
   const FILTERS_STORAGE_KEY = "manage-screening-table-filters";
 
   const defaultFilters: FilterField[] = [
@@ -482,22 +485,50 @@ export default function PreScreeningPage() {
     );
   };
 
+  const tabs = [
+    { name: "IE Source Management", href: "/kitsa-admin/manage-ie/source" },
+    { name: "PreScreening Management", href: "/kitsa-admin/manage-ie/prescreenings" },
+  ];
+
   return (
     <>
-      <Table
-        id={"pre-screening-table"}
-        columns={columns}
-        data={data}
-        loading={loading}
-        searchValue={search}
-        onSearch={setSearch}
-        pagination={pagination}
-        filters={filters}
-        onFilterChange={handleFilterChange}
-        onApplyFilters={handleApplyFilters}
-        onResetFilters={handleResetFilters}
-        onRemoveFilter={handleRemoveFilter}
-      />
+      <PageHeader label="Inclusion & Exclusion" title="Pre-Screening Management" />
+      <MainCard
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
+        border={true}
+      >
+        <div className="border-b border-border/70 mb-2 md:mb-4">
+          <div className="flex min-w-0 items-end justify-center gap-8 overflow-x-auto">
+            {tabs.map((tab) => (
+              <Link key={tab.name} href={tab.href}>
+                <span
+                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${
+                    pathname?.startsWith(tab.href)
+                      ? "border-b-2 border-primary font-bold text-primary"
+                      : "font-semibold text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {tab.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <Table
+          id={"pre-screening-table"}
+          columns={columns}
+          data={data}
+          loading={loading}
+          searchValue={search}
+          onSearch={setSearch}
+          pagination={pagination}
+          filters={filters}
+          onFilterChange={handleFilterChange}
+          onApplyFilters={handleApplyFilters}
+          onResetFilters={handleResetFilters}
+          onRemoveFilter={handleRemoveFilter}
+        />
+      </MainCard>
       {selectedItem && (
         <ConfirmModal
           isOpen={showDeleteConfirmModal}

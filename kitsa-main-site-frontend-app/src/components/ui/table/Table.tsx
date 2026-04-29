@@ -9,7 +9,7 @@ import {
 import { PanelLeftClose, PanelLeftOpen, ArrowUpDown, ArrowUp, ArrowDown, Search, ChevronDown } from "lucide-react";
 import { Range } from "react-range";
 
-import Button from "@/components/ui/Button";
+import Button, { ButtonVariant } from "@/components/ui/Button";
 import MainCard from "@/components/ui/MainCard";
 import TextField from "@/components/ui/TextField";
 import Select from "@/components/ui/Select";
@@ -60,7 +60,7 @@ type ButtonProps = {
   onClick?: () => void;
   ariaLabel?: string;
   title?: string;
-  variant?: "primary" | "secondary" | "tertiary" | "quaternary";
+  variant?: string | undefined;
   disabled?: boolean;
   className?: string;
   menuItems?: MenuItem[];
@@ -215,420 +215,420 @@ export function LeftDrawer({
                 <div className={`${filter.showNot ? "flex-1" : ""}`}>
                   {/* label removed — now shown in DrawerSection header */}
                   {false && (<></>)}
-                {filter.type === "text" && (
-                  <TextField
-                    variant="primary"
-                    type="text"
-                    value={filter.value || ""}
-                    onChange={(e) => {
-                      const newFilters = [...filters];
-                      newFilters[idx].value = e.target.value;
-                      onChange(newFilters);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        onApply();
-                      }
-                    }}
-                    placeholder={filter.placeholder || ""}
-                  />
-                )}
-                {filter.type === "autocomplete" && (
-                  <Autocomplete
-                    isMulti
-                    options={filter.options || []}
-                    value={filter.value}
-                    onChange={(newValue) => {
-                      const newFilters = [...filters];
-                      newFilters[idx].value = newValue;
-                      onChange(newFilters);
-                    }}
-                    placeholder={filter.placeholder || ""}
-                    className="min-w-[200px]"
-                  />
-                )}
-              </div>
-              {filter.type === "number" && (
-                <div className="flex flex-wrap items-center gap-2 mt-1">
-                  <input
-                    type="number"
-                    className="flex-1 border border-border rounded-[10px] w-20 h-[41px] px-2"
-                    value={filter.value ?? 0}
-                    min={filter.min ?? 0}
-                    max={filter.max ?? 10000}
-                    onChange={(e) => {
-                      const newFilters = [...filters];
-                      newFilters[idx].value =
-                        e.target.value === "" ? "" : Number(e.target.value);
-                      onChange(newFilters);
-                    }}
-                  />
-
-                  <button
-                    type="button"
-                    className="border border-border rounded-[10px] w-9 h-[41px] flex items-center justify-center text-lg disabled:opacity-50"
-                    onClick={() => {
-                      const newFilters = [...filters];
-                      const val = Number(filter.value) || 0;
-                      newFilters[idx].value = Math.max(0, val - 1);
-                      onChange(newFilters);
-                    }}
-                    disabled={Number(filter.value) <= (filter.min ?? 0)}
-                    tabIndex={-1}
-                  >
-                    <MinusOutlined style={{ color: "#595959" }} />
-                  </button>
-
-                  <button
-                    type="button"
-                    className="border border-border rounded-[10px] w-9 h-[41px] flex items-center justify-center text-lg disabled:opacity-50"
-                    onClick={() => {
-                      const newFilters = [...filters];
-                      const val = Number(filter.value) || 0;
-                      newFilters[idx].value = Math.min(
-                        val + 1,
-                        filter.max ?? 10000
-                      );
-                      onChange(newFilters);
-                    }}
-                    disabled={Number(filter.value) >= (filter.max ?? 10000)}
-                    tabIndex={-1}
-                  >
-                    <PlusOutlined style={{ color: "#595959" }} />
-                  </button>
-                </div>
-              )}
-              {filter.type === "creatableautocomplete" && (
-                <div onClick={(e) => e.stopPropagation()}>
-                  <CreatableAutocomplete
-                    isMulti
-                    options={filter.options || []}
-                    value={filter.value}
-                    onChange={(newValue) => {
-                      const newFilters = [...filters];
-                      newFilters[idx].value = newValue;
-                      onChange(newFilters);
-                    }}
-                    placeholder={filter.placeholder}
-                    className="min-w-[200px]"
-                    isClearable={true}
-                    isSearchable={true}
-                  />
-                </div>
-              )}
-              {filter.type === "searchableautocomplete" && (
-                <div onClick={(e) => e.stopPropagation()}>
-                  <SearchableAutocomplete
-                    isMulti
-                    searchableOptions={filter.searchableOptions || []}
-                    charLimit={filter.charLimit || 3}
-                    value={filter.value}
-                    onChange={(newValue) => {
-                      const newFilters = [...filters];
-                      newFilters[idx].value = newValue;
-                      onChange(newFilters);
-                    }}
-                    placeholder={filter.placeholder}
-                    className="min-w-[200px]"
-                    isClearable={true}
-                    isSearchable={true}
-                  />
-                </div>
-              )}
-              {filter.type === "select" && (
-                <Select
-                  options={filter.options || []}
-                  value={
-                    filter.options?.find((opt) => opt.value === filter.value) ||
-                    null
-                  }
-                  onChange={(selected) => {
-                    const newFilters = [...filters];
-                    newFilters[idx].value =
-                      typeof selected === "object" &&
-                        selected !== null &&
-                        "value" in selected
-                        ? selected.value
-                        : "";
-                    onChange(newFilters);
-                  }}
-                  isClearable={true}
-                />
-              )}
-              {filter.type === "range" && (
-                <div className="w-full mt-2">
-                  {(() => {
-                    const STEP = filter.step ?? 1;
-                    const MIN = filter.min ?? 0;
-                    const MAX = filter.max ?? 100;
-                    const markerStep = filter.marker_step ?? 10;
-                    return (
-                      <>
-                        <label className="block font-medium text-sm mb-1">
-                          {filter.label} (
-                          {Array.isArray(filter.value) &&
-                            filter.value[0] !== null
-                            ? filter.value[0]
-                            : MIN}{" "}
-                          -{" "}
-                          {Array.isArray(filter.value) &&
-                            filter.value[1] !== null
-                            ? filter.value[1]
-                            : MAX}
-                          )
-                        </label>
-                        <Range
-                          values={
-                            Array.isArray(filter.value) &&
-                              filter.value[0] !== null &&
-                              filter.value[1] !== null
-                              ? filter.value
-                              : [MIN, MAX]
-                          }
-                          step={STEP}
-                          min={MIN}
-                          max={MAX}
-                          onChange={(vals) => {
-                            const newFilters = [...filters];
-                            newFilters[idx].value = vals;
-                            onChange(newFilters);
-                          }}
-                          renderTrack={({ props, children }) => {
-                            // Calculate left and width for the colored track
-                            const left =
-                              (((Array.isArray(filter.value) &&
-                                filter.value[0] !== null
-                                ? filter.value[0]
-                                : MIN) -
-                                MIN) /
-                                (MAX - MIN)) *
-                              100;
-                            const right =
-                              (((Array.isArray(filter.value) &&
-                                filter.value[1] !== null
-                                ? filter.value[1]
-                                : MAX) -
-                                MIN) /
-                                (MAX - MIN)) *
-                              100;
-                            return (
-                              <div
-                                {...props}
-                                style={{
-                                  ...props.style,
-                                  height: "4px",
-                                  width: "100%",
-                                  background: "#FFE0D1", // light orange rail
-                                  borderRadius: "4px",
-                                  position: "relative",
-                                }}
-                              >
-                                {/* Track (selected range) */}
-                                <div
-                                  style={{
-                                    position: "absolute",
-                                    height: "4px",
-                                    borderRadius: "4px",
-                                    background: "#FF5722",
-                                    left: `${left}%`,
-                                    width: `${right - left}%`,
-                                    top: 0,
-                                    zIndex: 1,
-                                  }}
-                                />
-                                {children}
-                              </div>
-                            );
-                          }}
-                          renderThumb={({ props }) => (
-                            <div
-                              {...props}
-                              key={props.key}
-                              style={{
-                                ...props.style,
-                                height: "15px",
-                                width: "15px",
-                                borderRadius: "50%",
-                                background: "#fff",
-                                border: "3px solid #FF5722",
-                                boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                zIndex: 2,
-                              }}
-                            />
-                          )}
-                        />
-                        {/* Marks */}
-                        <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                          {Array.from(
-                            {
-                              length: Math.floor((MAX - MIN) / markerStep) + 1,
-                            },
-                            (_, i) => MIN + i * markerStep
-                          ).map((val) => (
-                            <span key={val}>{val}</span>
-                          ))}
-                        </div>
-                      </>
-                    );
-                  })()}
-                </div>
-              )}
-              {filter.type === "date" && (
-                <DateTimePicker
-                  key={`${filter.key}-${filter.value || "empty"}`}
-                  value={filter.value || ""}
-                  minDate={filter.min_date || ""}
-                  maxDate={filter.max_date || ""}
-                  dateOnly={true}
-                  onChange={(newValue) => {
-                    const newFilters = [...filters];
-                    newFilters[idx].value = newValue;
-                    onChange(newFilters);
-                  }}
-                />
-              )}
-              {filter.type === "datetimerange" && (
-                <div className="flex flex-col gap-2">
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs text-muted-foreground">
-                      Start Date & Time
-                    </label>
-                    <DateTimePicker
-                      key={`${filter.key}-start-${filter.value?.start_date_time || "empty"
-                        }`}
-                      value={filter.value?.start_date_time || ""}
-                      minDate={filter.min_date || ""}
-                      maxDate={filter.max_date || ""}
-                      onChange={(newValue) => {
-                        const newFilters = [...filters];
-                        const currentValue = newFilters[idx].value || {
-                          start_date_time: "",
-                          end_date_time: "",
-                        };
-                        newFilters[idx].value = {
-                          ...currentValue,
-                          start_date_time: newValue,
-                        };
-                        onChange(newFilters);
-                      }}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs text-muted-foreground">
-                      End Date & Time
-                    </label>
-                    <DateTimePicker
-                      key={`${filter.key}-end-${filter.value?.end_date_time || "empty"
-                        }`}
-                      value={filter.value?.end_date_time || ""}
-                      minDate={
-                        filter.value?.start_date_time || filter.min_date || ""
-                      }
-                      maxDate={filter.max_date || ""}
-                      onChange={(newValue) => {
-                        const newFilters = [...filters];
-                        const currentValue = newFilters[idx].value || {
-                          start_date_time: "",
-                          end_date_time: "",
-                        };
-                        newFilters[idx].value = {
-                          ...currentValue,
-                          end_date_time: newValue,
-                        };
-                        onChange(newFilters);
-                      }}
-                    />
-                  </div>
-                </div>
-              )}
-              {filter.type === "checkbox" &&
-                Array.isArray(filter.options) &&
-                filter.options.length > 0 && (
-                  <div
-                    className={`flex ${filter.horizontal
-                      ? "flex-wrap justify-between flex-row gap-4"
-                      : "flex-col gap-2"
-                      } mt-1`}
-                  >
-                    {filter.options.map((opt, optIdx) => (
-                      <label
-                        key={opt.value}
-                        className="flex items-center gap-2 cursor-pointer text-sm font-normal"
-                      >
-                        <Checkbox
-                          checked={
-                            Array.isArray(filter.value)
-                              ? filter.value.includes(opt.value)
-                              : false
-                          }
-                          onChange={() => {
-                            const newFilters = [...filters];
-                            let newValue: any[] = Array.isArray(filter.value)
-                              ? [...filter.value]
-                              : [];
-                            if (newValue.includes(opt.value)) {
-                              newValue = newValue.filter(
-                                (v) => v !== opt.value
-                              );
-                            } else {
-                              newValue.push(opt.value);
-                            }
-                            newFilters[idx].value = newValue;
-                            onChange(newFilters);
-                          }}
-                        />
-                        {opt.label}
-                      </label>
-                    ))}
-                  </div>
-                )}
-              {filter.type === "boolean" && (
-                <div className="flex items-center gap-3 mt-2">
-                  <label className="text-sm text-muted-foreground">No</label>
-                  <div className="relative inline-block w-12 h-6 transition duration-200 ease-in-out">
-                    <input
-                      type="checkbox"
-                      className="opacity-0 w-0 h-0"
-                      checked={filter.value === true}
+                  {filter.type === "text" && (
+                    <TextField
+                      variant="primary"
+                      type="text"
+                      value={filter.value || ""}
                       onChange={(e) => {
                         const newFilters = [...filters];
-                        newFilters[idx].value = e.target.checked;
+                        newFilters[idx].value = e.target.value;
+                        onChange(newFilters);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          onApply();
+                        }
+                      }}
+                      placeholder={filter.placeholder || ""}
+                    />
+                  )}
+                  {filter.type === "autocomplete" && (
+                    <Autocomplete
+                      isMulti
+                      options={filter.options || []}
+                      value={filter.value}
+                      onChange={(newValue) => {
+                        const newFilters = [...filters];
+                        newFilters[idx].value = newValue;
+                        onChange(newFilters);
+                      }}
+                      placeholder={filter.placeholder || ""}
+                      className="min-w-[200px]"
+                    />
+                  )}
+                </div>
+                {filter.type === "number" && (
+                  <div className="flex flex-wrap items-center gap-2 mt-1">
+                    <input
+                      type="number"
+                      className="flex-1 border border-border rounded-[10px] w-20 h-[41px] px-2"
+                      value={filter.value ?? 0}
+                      min={filter.min ?? 0}
+                      max={filter.max ?? 10000}
+                      onChange={(e) => {
+                        const newFilters = [...filters];
+                        newFilters[idx].value =
+                          e.target.value === "" ? "" : Number(e.target.value);
                         onChange(newFilters);
                       }}
                     />
-                    <label
-                      className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors duration-200 ${filter.value === true ? "bg-primary" : "bg-muted-foreground/30"
-                        }`}
+
+                    <button
+                      type="button"
+                      className="border border-border rounded-[10px] w-9 h-[41px] flex items-center justify-center text-lg disabled:opacity-50"
+                      onClick={() => {
+                        const newFilters = [...filters];
+                        const val = Number(filter.value) || 0;
+                        newFilters[idx].value = Math.max(0, val - 1);
+                        onChange(newFilters);
+                      }}
+                      disabled={Number(filter.value) <= (filter.min ?? 0)}
+                      tabIndex={-1}
                     >
-                      <span
-                        className={`block h-4 w-4 rounded-full bg-card shadow transform transition-transform duration-200 ${filter.value === true
-                          ? "translate-x-6"
-                          : "translate-x-1"
-                          }`}
-                        style={{ marginTop: "2px" }}
-                      />
-                    </label>
+                      <MinusOutlined style={{ color: "#595959" }} />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="border border-border rounded-[10px] w-9 h-[41px] flex items-center justify-center text-lg disabled:opacity-50"
+                      onClick={() => {
+                        const newFilters = [...filters];
+                        const val = Number(filter.value) || 0;
+                        newFilters[idx].value = Math.min(
+                          val + 1,
+                          filter.max ?? 10000
+                        );
+                        onChange(newFilters);
+                      }}
+                      disabled={Number(filter.value) >= (filter.max ?? 10000)}
+                      tabIndex={-1}
+                    >
+                      <PlusOutlined style={{ color: "#595959" }} />
+                    </button>
                   </div>
-                  <label className="text-sm text-muted-foreground">Yes</label>
-                </div>
-              )}
-              {filter.showNot && (
-                <label className="flex font-medium items-center gap-2 text-xs mt-5">
-                  NOT
-                  <Checkbox
-                    checked={!!filter.not}
-                    onChange={(e) => {
+                )}
+                {filter.type === "creatableautocomplete" && (
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <CreatableAutocomplete
+                      isMulti
+                      options={filter.options || []}
+                      value={filter.value}
+                      onChange={(newValue) => {
+                        const newFilters = [...filters];
+                        newFilters[idx].value = newValue;
+                        onChange(newFilters);
+                      }}
+                      placeholder={filter.placeholder}
+                      className="min-w-[200px]"
+                      isClearable={true}
+                      isSearchable={true}
+                    />
+                  </div>
+                )}
+                {filter.type === "searchableautocomplete" && (
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <SearchableAutocomplete
+                      isMulti
+                      searchableOptions={filter.searchableOptions || []}
+                      charLimit={filter.charLimit || 3}
+                      value={filter.value}
+                      onChange={(newValue) => {
+                        const newFilters = [...filters];
+                        newFilters[idx].value = newValue;
+                        onChange(newFilters);
+                      }}
+                      placeholder={filter.placeholder}
+                      className="min-w-[200px]"
+                      isClearable={true}
+                      isSearchable={true}
+                    />
+                  </div>
+                )}
+                {filter.type === "select" && (
+                  <Select
+                    options={filter.options || []}
+                    value={
+                      filter.options?.find((opt) => opt.value === filter.value) ||
+                      null
+                    }
+                    onChange={(selected) => {
                       const newFilters = [...filters];
-                      newFilters[idx].not = e.target.checked;
+                      newFilters[idx].value =
+                        typeof selected === "object" &&
+                          selected !== null &&
+                          "value" in selected
+                          ? selected.value
+                          : "";
+                      onChange(newFilters);
+                    }}
+                    isClearable={true}
+                  />
+                )}
+                {filter.type === "range" && (
+                  <div className="w-full mt-2">
+                    {(() => {
+                      const STEP = filter.step ?? 1;
+                      const MIN = filter.min ?? 0;
+                      const MAX = filter.max ?? 100;
+                      const markerStep = filter.marker_step ?? 10;
+                      return (
+                        <>
+                          <label className="block font-medium text-sm mb-1">
+                            {filter.label} (
+                            {Array.isArray(filter.value) &&
+                              filter.value[0] !== null
+                              ? filter.value[0]
+                              : MIN}{" "}
+                            -{" "}
+                            {Array.isArray(filter.value) &&
+                              filter.value[1] !== null
+                              ? filter.value[1]
+                              : MAX}
+                            )
+                          </label>
+                          <Range
+                            values={
+                              Array.isArray(filter.value) &&
+                                filter.value[0] !== null &&
+                                filter.value[1] !== null
+                                ? filter.value
+                                : [MIN, MAX]
+                            }
+                            step={STEP}
+                            min={MIN}
+                            max={MAX}
+                            onChange={(vals) => {
+                              const newFilters = [...filters];
+                              newFilters[idx].value = vals;
+                              onChange(newFilters);
+                            }}
+                            renderTrack={({ props, children }) => {
+                              // Calculate left and width for the colored track
+                              const left =
+                                (((Array.isArray(filter.value) &&
+                                  filter.value[0] !== null
+                                  ? filter.value[0]
+                                  : MIN) -
+                                  MIN) /
+                                  (MAX - MIN)) *
+                                100;
+                              const right =
+                                (((Array.isArray(filter.value) &&
+                                  filter.value[1] !== null
+                                  ? filter.value[1]
+                                  : MAX) -
+                                  MIN) /
+                                  (MAX - MIN)) *
+                                100;
+                              return (
+                                <div
+                                  {...props}
+                                  style={{
+                                    ...props.style,
+                                    height: "4px",
+                                    width: "100%",
+                                    background: "#FFE0D1", // light orange rail
+                                    borderRadius: "4px",
+                                    position: "relative",
+                                  }}
+                                >
+                                  {/* Track (selected range) */}
+                                  <div
+                                    style={{
+                                      position: "absolute",
+                                      height: "4px",
+                                      borderRadius: "4px",
+                                      background: "#FF5722",
+                                      left: `${left}%`,
+                                      width: `${right - left}%`,
+                                      top: 0,
+                                      zIndex: 1,
+                                    }}
+                                  />
+                                  {children}
+                                </div>
+                              );
+                            }}
+                            renderThumb={({ props }) => (
+                              <div
+                                {...props}
+                                key={props.key}
+                                style={{
+                                  ...props.style,
+                                  height: "15px",
+                                  width: "15px",
+                                  borderRadius: "50%",
+                                  background: "#fff",
+                                  border: "3px solid #FF5722",
+                                  boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  zIndex: 2,
+                                }}
+                              />
+                            )}
+                          />
+                          {/* Marks */}
+                          <div className="flex justify-between text-xs text-muted-foreground mt-1">
+                            {Array.from(
+                              {
+                                length: Math.floor((MAX - MIN) / markerStep) + 1,
+                              },
+                              (_, i) => MIN + i * markerStep
+                            ).map((val) => (
+                              <span key={val}>{val}</span>
+                            ))}
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                )}
+                {filter.type === "date" && (
+                  <DateTimePicker
+                    key={`${filter.key}-${filter.value || "empty"}`}
+                    value={filter.value || ""}
+                    minDate={filter.min_date || ""}
+                    maxDate={filter.max_date || ""}
+                    dateOnly={true}
+                    onChange={(newValue) => {
+                      const newFilters = [...filters];
+                      newFilters[idx].value = newValue;
                       onChange(newFilters);
                     }}
                   />
-                </label>
-              )}
+                )}
+                {filter.type === "datetimerange" && (
+                  <div className="flex flex-col gap-2">
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs text-muted-foreground">
+                        Start Date & Time
+                      </label>
+                      <DateTimePicker
+                        key={`${filter.key}-start-${filter.value?.start_date_time || "empty"
+                          }`}
+                        value={filter.value?.start_date_time || ""}
+                        minDate={filter.min_date || ""}
+                        maxDate={filter.max_date || ""}
+                        onChange={(newValue) => {
+                          const newFilters = [...filters];
+                          const currentValue = newFilters[idx].value || {
+                            start_date_time: "",
+                            end_date_time: "",
+                          };
+                          newFilters[idx].value = {
+                            ...currentValue,
+                            start_date_time: newValue,
+                          };
+                          onChange(newFilters);
+                        }}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs text-muted-foreground">
+                        End Date & Time
+                      </label>
+                      <DateTimePicker
+                        key={`${filter.key}-end-${filter.value?.end_date_time || "empty"
+                          }`}
+                        value={filter.value?.end_date_time || ""}
+                        minDate={
+                          filter.value?.start_date_time || filter.min_date || ""
+                        }
+                        maxDate={filter.max_date || ""}
+                        onChange={(newValue) => {
+                          const newFilters = [...filters];
+                          const currentValue = newFilters[idx].value || {
+                            start_date_time: "",
+                            end_date_time: "",
+                          };
+                          newFilters[idx].value = {
+                            ...currentValue,
+                            end_date_time: newValue,
+                          };
+                          onChange(newFilters);
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+                {filter.type === "checkbox" &&
+                  Array.isArray(filter.options) &&
+                  filter.options.length > 0 && (
+                    <div
+                      className={`flex ${filter.horizontal
+                        ? "flex-wrap justify-between flex-row gap-4"
+                        : "flex-col gap-2"
+                        } mt-1`}
+                    >
+                      {filter.options.map((opt, optIdx) => (
+                        <label
+                          key={opt.value}
+                          className="flex items-center gap-2 cursor-pointer text-sm font-normal"
+                        >
+                          <Checkbox
+                            checked={
+                              Array.isArray(filter.value)
+                                ? filter.value.includes(opt.value)
+                                : false
+                            }
+                            onChange={() => {
+                              const newFilters = [...filters];
+                              let newValue: any[] = Array.isArray(filter.value)
+                                ? [...filter.value]
+                                : [];
+                              if (newValue.includes(opt.value)) {
+                                newValue = newValue.filter(
+                                  (v) => v !== opt.value
+                                );
+                              } else {
+                                newValue.push(opt.value);
+                              }
+                              newFilters[idx].value = newValue;
+                              onChange(newFilters);
+                            }}
+                          />
+                          {opt.label}
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                {filter.type === "boolean" && (
+                  <div className="flex items-center gap-3 mt-2">
+                    <label className="text-sm text-muted-foreground">No</label>
+                    <div className="relative inline-block w-12 h-6 transition duration-200 ease-in-out">
+                      <input
+                        type="checkbox"
+                        className="opacity-0 w-0 h-0"
+                        checked={filter.value === true}
+                        onChange={(e) => {
+                          const newFilters = [...filters];
+                          newFilters[idx].value = e.target.checked;
+                          onChange(newFilters);
+                        }}
+                      />
+                      <label
+                        className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors duration-200 ${filter.value === true ? "bg-primary" : "bg-muted-foreground/30"
+                          }`}
+                      >
+                        <span
+                          className={`block h-4 w-4 rounded-full bg-card shadow transform transition-transform duration-200 ${filter.value === true
+                            ? "translate-x-6"
+                            : "translate-x-1"
+                            }`}
+                          style={{ marginTop: "2px" }}
+                        />
+                      </label>
+                    </div>
+                    <label className="text-sm text-muted-foreground">Yes</label>
+                  </div>
+                )}
+                {filter.showNot && (
+                  <label className="flex font-medium items-center gap-2 text-xs mt-5">
+                    NOT
+                    <Checkbox
+                      checked={!!filter.not}
+                      onChange={(e) => {
+                        const newFilters = [...filters];
+                        newFilters[idx].not = e.target.checked;
+                        onChange(newFilters);
+                      }}
+                    />
+                  </label>
+                )}
               </div>
             </DrawerSection>
           ))}
@@ -1074,7 +1074,7 @@ export default function Table<T extends object>({
               <>
                 {headerButton && (
                   <Button
-                    variant={headerButton.variant}
+                    variant={headerButton.variant as ButtonVariant}
                     title={headerButton.title || ""}
                     onClick={headerButton.onClick}
                     startIcon={headerButton.icon}
@@ -1106,7 +1106,7 @@ export default function Table<T extends object>({
                   ) : (
                     <Button
                       key={`${button.title || "button"}-${index}`}
-                      variant={button.variant}
+                      variant={button.variant as ButtonVariant}
                       title={button.title || ""}
                       onClick={button.onClick}
                       startIcon={button.icon}
@@ -1205,296 +1205,296 @@ export default function Table<T extends object>({
             {/* Table */}
             <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
               <div className="overflow-x-auto">
-              <table className="min-w-full">
-                <thead>
-                  <tr className="border-b border-border bg-muted/55">
-                    {selectableRows && (
-                      <th className="w-8 px-5 py-3.5">
-                        {isMultipleSelectable ? (
-                          <Checkbox
-                            ref={selectAllCheckboxRef}
-                            checked={isAllSelected}
-                            onChange={(e) => handleSelectAll(e.target.checked)}
-                          />
-                        ) : (
-                          <></>
-                        )}
-                      </th>
-                    )}
-                    {expandableRows && <th className="w-8"></th>}
-                    {isRowDraggable && <th className="w-4 px-2 py-3.5"></th>}
-                    {visibleColumns.map((col) => (
-                      <th
-                        key={col.accessor as string}
-                        className={col.headerCellClassName ?? `px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-foreground/70 select-none whitespace-nowrap`}
-                        style={col.width ? { width: col.width, minWidth: col.width, maxWidth: col.width } : undefined}
-                      >
-                        {col.sortable ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (sortBy !== col.accessor) {
-                                setSortBy(col.accessor as string);
-                                setSortDirection("asc");
-                              } else if (sortDirection === "asc") {
-                                setSortDirection("desc");
-                              } else if (sortDirection === "desc") {
-                                setSortBy(null);
-                                setSortDirection(null);
-                              } else {
-                                setSortDirection("asc");
-                              }
-                            }}
-                            className="flex items-center gap-1 text-left hover:text-foreground uppercase"
-                          >
-                            {col.label}
-                            {sortBy === col.accessor ? (
-                              sortDirection === "asc"
-                                ? <ArrowUp className="h-3 w-3 shrink-0" />
-                                : <ArrowDown className="h-3 w-3 shrink-0" />
-                            ) : (
-                              <ArrowUpDown className="h-3 w-3 shrink-0" />
-                            )}
-                          </button>
-                        ) : (
-                          <span>{col.label}</span>
-                        )}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-
-                <tbody className="font-normal text-sm">
-                  {loading ? (
-                    <tr>
-                      <td
-                        colSpan={
-                          visibleColumns.length +
-                          (expandableRows ? 1 : 0) +
-                          (selectableRows ? 1 : 0) +
-                          (isRowDraggable ? 1 : 0)
-                        }
-                        className="text-center py-8"
-                      >
-                        <Spin size="medium" color="#1677ff" />
-                      </td>
-                    </tr>
-                  ) : data.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={
-                          visibleColumns.length +
-                          (expandableRows ? 1 : 0) +
-                          (selectableRows ? 1 : 0) +
-                          (isRowDraggable ? 1 : 0)
-                        }
-                      >
-                        <div className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-                            <Search className="h-4 w-4 text-muted-foreground" />
-                          </div>
-                          <p className="text-sm font-medium text-foreground">No data found</p>
-                          <p className="text-xs text-muted-foreground">Try adjusting your search or clearing filters.</p>
-                          {onResetFilters && (
+                <table className="min-w-full">
+                  <thead>
+                    <tr className="border-b border-border bg-muted/55">
+                      {selectableRows && (
+                        <th className="w-8 px-5 py-3.5">
+                          {isMultipleSelectable ? (
+                            <Checkbox
+                              ref={selectAllCheckboxRef}
+                              checked={isAllSelected}
+                              onChange={(e) => handleSelectAll(e.target.checked)}
+                            />
+                          ) : (
+                            <></>
+                          )}
+                        </th>
+                      )}
+                      {expandableRows && <th className="w-8"></th>}
+                      {isRowDraggable && <th className="w-4 px-2 py-3.5"></th>}
+                      {visibleColumns.map((col) => (
+                        <th
+                          key={col.accessor as string}
+                          className={col.headerCellClassName ?? `px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-foreground/70 select-none whitespace-nowrap`}
+                          style={col.width ? { width: col.width, minWidth: col.width, maxWidth: col.width } : undefined}
+                        >
+                          {col.sortable ? (
                             <button
                               type="button"
-                              onClick={onResetFilters}
-                              className="mt-2 inline-flex h-8 items-center rounded-md border border-border bg-background px-4 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-muted"
+                              onClick={() => {
+                                if (sortBy !== col.accessor) {
+                                  setSortBy(col.accessor as string);
+                                  setSortDirection("asc");
+                                } else if (sortDirection === "asc") {
+                                  setSortDirection("desc");
+                                } else if (sortDirection === "desc") {
+                                  setSortBy(null);
+                                  setSortDirection(null);
+                                } else {
+                                  setSortDirection("asc");
+                                }
+                              }}
+                              className="flex items-center gap-1 text-left hover:text-foreground uppercase"
                             >
-                              Clear filters
+                              {col.label}
+                              {sortBy === col.accessor ? (
+                                sortDirection === "asc"
+                                  ? <ArrowUp className="h-3 w-3 shrink-0" />
+                                  : <ArrowDown className="h-3 w-3 shrink-0" />
+                              ) : (
+                                <ArrowUpDown className="h-3 w-3 shrink-0" />
+                              )}
                             </button>
+                          ) : (
+                            <span>{col.label}</span>
                           )}
-                        </div>
-                      </td>
+                        </th>
+                      ))}
                     </tr>
-                  ) : (
-                    searchedAndSortedData.map((row: any, idx: number) => {
-                      const rowKey =
-                        getRowId?.(row, idx) ?? row.id ?? row.uuid ?? String(idx);
-                      const rowIsLoading = isRowLoading(rowKey);
-                      const disableDnD = rowIsLoading || disableDnDGlobal;
+                  </thead>
 
-                      return (
-                        <React.Fragment key={rowKey}>
-                          <tr
-                            className={`hover:bg-background border-b border-border ${expandableRows ? "cursor-pointer" : ""
-                              } ${isRowDraggable ? "draggable" : ""} ${rowIsLoading ? "opacity-80" : ""
-                              }`}
-                            onClick={
-                              expandableRows
-                                ? () => handleExpand(rowKey)
-                                : undefined
-                            }
-                            draggable={isRowDraggable && !disableDnD}
-                            onDragStart={
-                              isRowDraggable && !disableDnD
-                                ? (e) => {
-                                  e.stopPropagation();
-                                  handleDragStart(rowKey);
-                                }
-                                : undefined
-                            }
-                            onDragOver={
-                              isRowDraggable && !disableDnD
-                                ? (e) => {
-                                  e.stopPropagation();
-                                  handleDragOver(e, rowKey);
-                                }
-                                : undefined
-                            }
-                            onDrop={
-                              isRowDraggable && !disableDnD
-                                ? (e) => {
-                                  e.stopPropagation();
-                                  handleDrop(e, rowKey);
-                                }
-                                : undefined
-                            }
-                          >
-                            {isRowDraggable && (
-                              <td
-                                className={`px-2 py-2 select-none ${rowIsLoading || disableDnDGlobal
-                                  ? "cursor-not-allowed"
-                                  : "cursor-grab"
-                                  }`}
-                                title={
-                                  rowIsLoading
-                                    ? "Reordering..."
-                                    : disableDnDGlobal
-                                      ? "Reorder in progress…"
-                                      : "Drag to reorder"
-                                }
-                                onClick={(e) => e.stopPropagation()}
+                  <tbody className="font-normal text-sm">
+                    {loading ? (
+                      <tr>
+                        <td
+                          colSpan={
+                            visibleColumns.length +
+                            (expandableRows ? 1 : 0) +
+                            (selectableRows ? 1 : 0) +
+                            (isRowDraggable ? 1 : 0)
+                          }
+                          className="text-center py-8"
+                        >
+                          <Spin size="medium" color="#1677ff" />
+                        </td>
+                      </tr>
+                    ) : data.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={
+                            visibleColumns.length +
+                            (expandableRows ? 1 : 0) +
+                            (selectableRows ? 1 : 0) +
+                            (isRowDraggable ? 1 : 0)
+                          }
+                        >
+                          <div className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
+                              <Search className="h-4 w-4 text-muted-foreground" />
+                            </div>
+                            <p className="text-sm font-medium text-foreground">No data found</p>
+                            <p className="text-xs text-muted-foreground">Try adjusting your search or clearing filters.</p>
+                            {onResetFilters && (
+                              <button
+                                type="button"
+                                onClick={onResetFilters}
+                                className="mt-2 inline-flex h-8 items-center rounded-md border border-border bg-background px-4 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-muted"
                               >
-                                {rowIsLoading ? (
-                                  <Spin size={16} color="#1677ff" />
-                                ) : (
-                                  "⋮⋮"
-                                )}
-                              </td>
+                                Clear filters
+                              </button>
                             )}
+                          </div>
+                        </td>
+                      </tr>
+                    ) : (
+                      searchedAndSortedData.map((row: any, idx: number) => {
+                        const rowKey =
+                          getRowId?.(row, idx) ?? row.id ?? row.uuid ?? String(idx);
+                        const rowIsLoading = isRowLoading(rowKey);
+                        const disableDnD = rowIsLoading || disableDnDGlobal;
 
-                            {selectableRows && (
-                              <td
-                                className="px-4 py-2"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                {isMultipleSelectable ? (
-                                  <Checkbox
-                                    checked={!!selectedRows[rowKey]}
-                                    onChange={(e) => {
-                                      e.stopPropagation();
-                                      handleRowSelect(rowKey, e.target.checked);
-                                    }}
-                                  />
-                                ) : (
-                                  <input
-                                    type="radio"
-                                    name={`${id}-row-selection`}
-                                    checked={!!selectedRows[rowKey]}
-                                    onChange={(e) => {
-                                      e.stopPropagation();
-                                      handleRowSelect(rowKey, e.target.checked);
-                                    }}
-                                    className="w-4 h-4 text-primary bg-muted border-border focus:ring-ring focus:ring-2"
-                                  />
-                                )}
-                              </td>
-                            )}
-
-                            {expandableRows && (
-                              <td
-                                className="pl-4 border-b border-border"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <button onClick={() => handleExpand(rowKey)}>
-                                  {expandedRows[rowKey] ? (
-                                    <CaretDownOutlined
-                                      style={{ fontSize: 12, color: "#0000008a" }}
-                                    />
+                        return (
+                          <React.Fragment key={rowKey}>
+                            <tr
+                              className={`hover:bg-background border-b border-border ${expandableRows ? "cursor-pointer" : ""
+                                } ${isRowDraggable ? "draggable" : ""} ${rowIsLoading ? "opacity-80" : ""
+                                }`}
+                              onClick={
+                                expandableRows
+                                  ? () => handleExpand(rowKey)
+                                  : undefined
+                              }
+                              draggable={isRowDraggable && !disableDnD}
+                              onDragStart={
+                                isRowDraggable && !disableDnD
+                                  ? (e) => {
+                                    e.stopPropagation();
+                                    handleDragStart(rowKey);
+                                  }
+                                  : undefined
+                              }
+                              onDragOver={
+                                isRowDraggable && !disableDnD
+                                  ? (e) => {
+                                    e.stopPropagation();
+                                    handleDragOver(e, rowKey);
+                                  }
+                                  : undefined
+                              }
+                              onDrop={
+                                isRowDraggable && !disableDnD
+                                  ? (e) => {
+                                    e.stopPropagation();
+                                    handleDrop(e, rowKey);
+                                  }
+                                  : undefined
+                              }
+                            >
+                              {isRowDraggable && (
+                                <td
+                                  className={`px-2 py-2 select-none ${rowIsLoading || disableDnDGlobal
+                                    ? "cursor-not-allowed"
+                                    : "cursor-grab"
+                                    }`}
+                                  title={
+                                    rowIsLoading
+                                      ? "Reordering..."
+                                      : disableDnDGlobal
+                                        ? "Reorder in progress…"
+                                        : "Drag to reorder"
+                                  }
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  {rowIsLoading ? (
+                                    <Spin size={16} color="#1677ff" />
                                   ) : (
-                                    <CaretRightOutlined
-                                      style={{ fontSize: 12, color: "#0000008a" }}
-                                    />
+                                    "⋮⋮"
                                   )}
-                                </button>
-                              </td>
-                            )}
+                                </td>
+                              )}
 
-                            {visibleColumns.map((col) => (
-                              <td
-                                key={col.accessor as string}
-                                className={col.cellClassName ?? "px-4 py-2 border-b border-border"}
-                                style={
-                                  col.width ? { width: col.width, minWidth: col.width, maxWidth: col.width } : undefined
-                                }
-                              >
-                                {col.editable && onEditCell ? (
-                                  col.renderCell ? (
-                                    <div onClick={(e) => e.stopPropagation()}>
-                                      {col.renderCell(
-                                        row,
-                                        row[col.accessor as keyof typeof row],
-                                        (val) =>
-                                          onEditCell(row, col, val, rowKey as any)
-                                      )}
-                                    </div>
-                                  ) : (
-                                    <input
-                                      className="input input-sm"
-                                      value={
-                                        row[
-                                        col.accessor as keyof typeof row
-                                        ] as any
-                                      }
+                              {selectableRows && (
+                                <td
+                                  className="px-4 py-2"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  {isMultipleSelectable ? (
+                                    <Checkbox
+                                      checked={!!selectedRows[rowKey]}
                                       onChange={(e) => {
                                         e.stopPropagation();
-                                        onEditCell(
-                                          row,
-                                          col,
-                                          e.target.value,
-                                          rowKey as any
-                                        );
+                                        handleRowSelect(rowKey, e.target.checked);
                                       }}
-                                      onClick={(e) => e.stopPropagation()}
                                     />
-                                  )
-                                ) : col.renderCell ? (
-                                  col.renderCell(
-                                    row,
-                                    row[col.accessor as keyof typeof row],
-                                    () => { }
-                                  )
-                                ) : (
-                                  (row[col.accessor as keyof typeof row] as any)
-                                )}
-                              </td>
-                            ))}
-                          </tr>
-
-                          {expandableRows &&
-                            expandedRows[rowKey] &&
-                            renderExpandedRow && (
-                              <tr>
-                                <td
-                                  colSpan={
-                                    visibleColumns.length +
-                                    (selectableRows ? 1 : 0) +
-                                    (isRowDraggable ? 1 : 0) +
-                                    1
-                                  }
-                                  className="bg-background border-b border-border"
-                                >
-                                  {renderExpandedRow(row)}
+                                  ) : (
+                                    <input
+                                      type="radio"
+                                      name={`${id}-row-selection`}
+                                      checked={!!selectedRows[rowKey]}
+                                      onChange={(e) => {
+                                        e.stopPropagation();
+                                        handleRowSelect(rowKey, e.target.checked);
+                                      }}
+                                      className="w-4 h-4 text-primary bg-muted border-border focus:ring-ring focus:ring-2"
+                                    />
+                                  )}
                                 </td>
-                              </tr>
-                            )}
-                        </React.Fragment>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
+                              )}
+
+                              {expandableRows && (
+                                <td
+                                  className="pl-4 border-b border-border"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <button onClick={() => handleExpand(rowKey)}>
+                                    {expandedRows[rowKey] ? (
+                                      <CaretDownOutlined
+                                        style={{ fontSize: 12, color: "#0000008a" }}
+                                      />
+                                    ) : (
+                                      <CaretRightOutlined
+                                        style={{ fontSize: 12, color: "#0000008a" }}
+                                      />
+                                    )}
+                                  </button>
+                                </td>
+                              )}
+
+                              {visibleColumns.map((col) => (
+                                <td
+                                  key={col.accessor as string}
+                                  className={col.cellClassName ?? "px-4 py-2 border-b border-border"}
+                                  style={
+                                    col.width ? { width: col.width, minWidth: col.width, maxWidth: col.width } : undefined
+                                  }
+                                >
+                                  {col.editable && onEditCell ? (
+                                    col.renderCell ? (
+                                      <div onClick={(e) => e.stopPropagation()}>
+                                        {col.renderCell(
+                                          row,
+                                          row[col.accessor as keyof typeof row],
+                                          (val) =>
+                                            onEditCell(row, col, val, rowKey as any)
+                                        )}
+                                      </div>
+                                    ) : (
+                                      <input
+                                        className="input input-sm"
+                                        value={
+                                          row[
+                                          col.accessor as keyof typeof row
+                                          ] as any
+                                        }
+                                        onChange={(e) => {
+                                          e.stopPropagation();
+                                          onEditCell(
+                                            row,
+                                            col,
+                                            e.target.value,
+                                            rowKey as any
+                                          );
+                                        }}
+                                        onClick={(e) => e.stopPropagation()}
+                                      />
+                                    )
+                                  ) : col.renderCell ? (
+                                    col.renderCell(
+                                      row,
+                                      row[col.accessor as keyof typeof row],
+                                      () => { }
+                                    )
+                                  ) : (
+                                    (row[col.accessor as keyof typeof row] as any)
+                                  )}
+                                </td>
+                              ))}
+                            </tr>
+
+                            {expandableRows &&
+                              expandedRows[rowKey] &&
+                              renderExpandedRow && (
+                                <tr>
+                                  <td
+                                    colSpan={
+                                      visibleColumns.length +
+                                      (selectableRows ? 1 : 0) +
+                                      (isRowDraggable ? 1 : 0) +
+                                      1
+                                    }
+                                    className="bg-background border-b border-border"
+                                  >
+                                    {renderExpandedRow(row)}
+                                  </td>
+                                </tr>
+                              )}
+                          </React.Fragment>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
 

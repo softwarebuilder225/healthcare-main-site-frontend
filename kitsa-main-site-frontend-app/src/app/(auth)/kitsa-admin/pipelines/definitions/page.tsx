@@ -10,7 +10,12 @@ import {
   PlaySquareOutlined,
 } from "@ant-design/icons";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Table from "@/components/ui/table/Table";
+import Button from "@/components/ui/Button";
+import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { FilterField } from "@/types";
 import { websiteGeneralFilterValues } from "@/app/api/common";
@@ -48,6 +53,7 @@ import RecurringRunModal from "./RecurringRunModal";
 
 export default function PipelineDefinitionsPage() {
   const router = useRouter();
+  const pathname = usePathname();
   const [data, setData] = useState<PipelineDefinition[]>([]);
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -225,16 +231,6 @@ export default function PipelineDefinitionsPage() {
     }
     fetchPipelines(false);
   }, [pagination.page, pagination.pageSize]);
-
-  const tableButtons = [
-    {
-      icon: <PlusOutlined />,
-      onClick: handleAddPipeline,
-      ariaLabel: "add-pipeline",
-      title: "Add New",
-      variant: "primary" as const,
-    },
-  ];
 
   const onSave = async (data: any) => {
     setLoading(true);
@@ -439,22 +435,59 @@ export default function PipelineDefinitionsPage() {
 
   return (
     <>
-      <div className="flex-1 min-h-0">
-        <Table
-          id={"pipeline-definitions-table"}
-          buttons={tableButtons}
-          columns={columns}
-          data={data}
-          loading={loading}
-          filters={filters}
-          pagination={pagination}
-          searchPlaceholder="search pipeline definitions..."
-          onFilterChange={handleFilterChange}
-          onApplyFilters={handleApplyFilters}
-          onResetFilters={handleResetFilters}
-          onRemoveFilter={handleRemoveFilter}
-        />
-      </div>
+      <PageHeader
+        label="Pipeline Management"
+        title="Pipeline Definitions"
+        actions={
+          <Button
+            key="add-new"
+            title="New Pipeline"
+            size="sm"
+            startIcon={<PlusOutlined />}
+            onClick={handleAddPipeline}
+            className="gap-1.5 rounded-full bg-gradient-to-r from-[hsl(210_65%_57%)] to-[hsl(160_35%_52%)] px-5 text-xs text-white shadow-sm hover:opacity-95"
+          />
+        }
+      />
+      <MainCard
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
+        border={true}
+      >
+        <div className="border-b border-border/70 mb-2 md:mb-4">
+          <div className="flex min-w-0 items-end justify-center gap-8 overflow-x-auto">
+            {[
+              { name: "Pipelines", href: "/kitsa-admin/pipelines/definitions" },
+              { name: "Jobs", href: "/kitsa-admin/pipelines/runs" },
+            ].map((tab) => (
+              <Link key={tab.name} href={tab.href}>
+                <span
+                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${pathname?.startsWith(tab.href)
+                      ? "border-b-2 border-primary font-bold text-primary"
+                      : "font-semibold text-muted-foreground hover:text-foreground"
+                    }`}
+                >
+                  {tab.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="flex-1 min-h-0">
+          <Table
+            id={"pipeline-definitions-table"}
+            columns={columns}
+            data={data}
+            loading={loading}
+            filters={filters}
+            pagination={pagination}
+            searchPlaceholder="search pipeline definitions..."
+            onFilterChange={handleFilterChange}
+            onApplyFilters={handleApplyFilters}
+            onResetFilters={handleResetFilters}
+            onRemoveFilter={handleRemoveFilter}
+          />
+        </div>
+      </MainCard>
       <PipelineDefinitionModal
         isOpen={showModal}
         onClose={() => {

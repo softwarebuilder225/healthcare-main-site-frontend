@@ -1,26 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import PageHeader from "@/components/ui/PageHeader";
-import { TeamOutlined, SettingOutlined } from "@ant-design/icons";
-
-const tabs = [
-  {
-    name: "IE Source Management",
-    href: "/kitsa-admin/manage-ie/source",
-    icon: <SettingOutlined />,
-    shortName: "IESources",
-  },
-  {
-    name: "PreScreening Management",
-    href: "/kitsa-admin/manage-ie/prescreenings",
-    icon: <TeamOutlined />,
-    shortName: "PreScreenings",
-  },
-];
 
 export default function ManagePreScreeningsLayout({
   children,
@@ -28,37 +9,19 @@ export default function ManagePreScreeningsLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const title = pathname?.includes('/source') ? "IE Source Management" : "IE Pre-Screenings";
+  const title = pathname?.includes("/source")
+    ? "IE Source Management"
+    : "Pre-Screening Management";
+
+  const breadcrumbLinks = [
+    { title: "Kitsa", to: "/" },
+    { title },
+  ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <Breadcrumbs links={[{ title }]} />
-      <PageHeader label="Admin" title={title} />
-      <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
-        border={true}
-      >
-
-        <div className="border-b border-border/70 mb-2 md:mb-4">
-          <div className="flex min-w-0 items-end justify-center gap-8 overflow-x-auto">
-            {tabs.map((tab) => (
-              <Link key={tab.name} href={tab.href}>
-                <span
-                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${
-                    pathname?.startsWith(tab.href)
-                      ? "border-b-2 border-primary font-bold text-primary"
-                      : "font-semibold text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {tab.name}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <div className="w-full">{children}</div>
-      </MainCard>
+      <Breadcrumbs links={breadcrumbLinks} />
+      {children}
     </div>
   );
 }

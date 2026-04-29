@@ -1,11 +1,15 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import countryList from "react-select-country-list";
 import { formatDate } from "date-fns";
 
 import Table from "@/components/ui/table/Table";
+import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
+import Button from "@/components/ui/Button";
+import { PlusOutlined, DownloadOutlined } from "@ant-design/icons";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import { showSuccessToast } from "@/components/ui/Toast";
@@ -269,6 +273,7 @@ const ExpandedRow = ({
 };
 
 export default function SiteCurationMainPage() {
+  const pathname = usePathname();
   const router = useRouter();
 
   const FILTERS_STORAGE_KEY = "site-curation-main-table-filters";
@@ -2321,13 +2326,8 @@ export default function SiteCurationMainPage() {
       id: "download-result",
       label: "Download",
       buttonType: "primary" as const,
+      customIcon: <DownloadOutlined />,
       onClick: handleDownloadResult,
-    },
-    {
-      id: "add-new-site",
-      label: "Add New Site",
-      buttonType: "primary" as const,
-      onClick: handleAddNewSite,
     },
     {
       id: "delete-site",
@@ -2449,11 +2449,50 @@ export default function SiteCurationMainPage() {
     },
   ];
 
+  const tabs = [
+    { name: "Main", href: "/kitsa-admin/site-curation/main" },
+    { name: "Approval Requests", href: "/kitsa-admin/site-curation/approval" },
+  ];
+
   return (
     <>
-      <div className="flex-1 min-h-0">
-        <Table
-          id={"site-curation-main-table"}
+      <PageHeader
+        label="Site Curation Management"
+        title="Site Curation"
+        actions={
+          <Button
+            title="Add New Site"
+            size="sm"
+            startIcon={<PlusOutlined />}
+            onClick={handleAddNewSite}
+            className="gap-1.5 rounded-full bg-gradient-to-r from-[hsl(210_65%_57%)] to-[hsl(160_35%_52%)] px-5 text-xs text-white shadow-sm hover:opacity-95"
+          />
+        }
+      />
+      <MainCard
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
+        border={true}
+      >
+        <div className="border-b border-border/70 mb-2 md:mb-4">
+          <div className="flex min-w-0 items-end justify-center gap-8 overflow-x-auto">
+            {tabs.map((tab) => (
+              <Link key={tab.name} href={tab.href}>
+                <span
+                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${
+                    pathname?.startsWith(tab.href)
+                      ? "border-b-2 border-primary font-bold text-primary"
+                      : "font-semibold text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {tab.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="flex-1 min-h-0">
+          <Table
+            id={"site-curation-main-table"}
           columns={columns}
           data={data}
           loading={loading}
@@ -2492,7 +2531,8 @@ export default function SiteCurationMainPage() {
           onRowSelectionChange={handleRowSelectionChange}
           onFilteredDataChange={setFilteredData}
         />
-      </div>
+        </div>
+      </MainCard>
 
       <DeleteSiteModal
         isOpen={isDeleteSiteModalOpen}

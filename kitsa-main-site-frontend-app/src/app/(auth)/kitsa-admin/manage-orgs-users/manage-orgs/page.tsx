@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Button from "@/components/ui/Button";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import {
@@ -12,6 +13,8 @@ import {
 } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
+import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import OrganizationModal from "./AddEditOrgModal";
 import { DeleteConfirmModal } from "./DeleteOrgModal";
@@ -175,6 +178,7 @@ const ProfileIdCell: React.FC<{
 };
 
 export default function OrganizationManagementPage() {
+  const pathname = usePathname();
   const { user, fetchUserOrgData } = useAuth();
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
@@ -836,39 +840,69 @@ export default function OrganizationManagementPage() {
   };
 
   // Define the Add buttons for the table
-  const tableButtons = [
-    {
-      icon: <PlusOutlined />,
-      onClick: handleAddOrganization,
-      ariaLabel: "add-organization",
-      title: "Add New",
-      variant: "primary" as const,
-      disabled:
-        !["admin", "superadmin"].includes(activeOrganization.role) ||
-        !activeOrganization?.id,
-    },
+  const isAddButtonDisabled =
+    !["admin", "superadmin"].includes(activeOrganization.role) ||
+    !activeOrganization?.id;
+
+  const tabs = [
+    { name: "Organization Management", href: "/kitsa-admin/manage-orgs-users/manage-orgs" },
+    { name: "Users Management", href: "/kitsa-admin/manage-orgs-users/manage-users" },
   ];
 
   return (
     <>
-      <div className="flex-1 min-h-0">
-        <Table
-          id={"organization-management-table"}
-          columns={columns}
-          data={data}
-          loading={loading}
-          searchValue={search}
-          onSearch={handleSearch}
-          pagination={pagination}
-          filters={filters}
-          buttons={tableButtons}
-          onFilterChange={handleFilterChange}
-          onApplyFilters={handleApplyFilters}
-          onResetFilters={handleResetFilters}
-          onRemoveFilter={handleRemoveFilter}
-          searchPlaceholder="Search organizations..."
-        />
-      </div>
+      <PageHeader
+        label="Organizations & Users"
+        title="Organization Management"
+        actions={
+          <Button
+            title="New Organization"
+            size="sm"
+            startIcon={<PlusOutlined />}
+            onClick={handleAddOrganization}
+            disabled={isAddButtonDisabled}
+            className="gap-1.5 rounded-full bg-gradient-to-r from-[hsl(210_65%_57%)] to-[hsl(160_35%_52%)] px-5 text-xs text-white shadow-sm hover:opacity-95 disabled:opacity-50"
+          />
+        }
+      />
+      <MainCard
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
+        border={true}
+      >
+        <div className="border-b border-border/70 mb-2 md:mb-4">
+          <div className="flex min-w-0 items-end justify-center gap-8 overflow-x-auto">
+            {tabs.map((tab) => (
+              <Link key={tab.name} href={tab.href}>
+                <span
+                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${pathname?.startsWith(tab.href)
+                      ? "border-b-2 border-primary font-bold text-primary"
+                      : "font-semibold text-muted-foreground hover:text-foreground"
+                    }`}
+                >
+                  {tab.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="flex-1 min-h-0">
+          <Table
+            id={"organization-management-table"}
+            columns={columns}
+            data={data}
+            loading={loading}
+            searchValue={search}
+            onSearch={handleSearch}
+            pagination={pagination}
+            filters={filters}
+            onFilterChange={handleFilterChange}
+            onApplyFilters={handleApplyFilters}
+            onResetFilters={handleResetFilters}
+            onRemoveFilter={handleRemoveFilter}
+            searchPlaceholder="Search organizations..."
+          />
+        </div>
+      </MainCard>
       {/* Edit Modal */}
       <OrganizationModal
         isOpen={isEditModalOpen}
