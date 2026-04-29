@@ -21,6 +21,10 @@ import SiteInfoHeader from "@/components/ui/manage/site/SiteInfoHeader";
 import Table from "@/components/ui/table/Table";
 
 import { PrivateContact } from "@/types/sites/profile";
+import {
+  normalizeContactInfo,
+  type KeyContactEntry,
+} from "@/components/ui/manage/org/KeyContactModal";
 
 import { getSiteInfo } from "@/app/api/profiles/sites/info";
 import { getSitePhotos } from "@/app/api/profiles/sites/photos";
@@ -351,14 +355,14 @@ export default function SiteViewPage() {
     [addressDetails.city, addressDetails.state, addressDetails.zip]
   );
 
-  const primaryContact = useMemo(
-    () => siteDetails?.primary_contact_info || {},
-    [
-      siteDetails?.primary_contact_info?.name,
-      siteDetails?.primary_contact_info?.role,
-      siteDetails?.primary_contact_info?.email,
-      siteDetails?.primary_contact_info?.phone,
-    ]
+  const primaryContactsList = useMemo(
+    () => normalizeContactInfo(siteDetails?.primary_contact_info as any),
+    [siteDetails?.primary_contact_info]
+  );
+
+  const secondaryContactsList = useMemo(
+    () => normalizeContactInfo(siteDetails?.secondary_contact_info as any),
+    [siteDetails?.secondary_contact_info]
   );
 
   const socialProfiles = useMemo(() => {
@@ -524,55 +528,64 @@ export default function SiteViewPage() {
               </div>
             )}
 
-          {/* Primary Contact Section */}
-          {(primaryContact?.name ||
-            primaryContact?.role ||
-            primaryContact?.email ||
-            primaryContact?.phone) && (
+          {/* Key Contacts Section */}
+          {(() => {
+            const allContacts = [
+              ...primaryContactsList
+                .filter((c) => c.name || c.role || c.email || c.phone)
+                .map((c) => ({ ...c, type: "Primary" as const })),
+              ...secondaryContactsList
+                .filter((c) => c.name || c.role || c.email || c.phone)
+                .map((c) => ({ ...c, type: "Secondary" as const })),
+            ];
+            if (allContacts.length === 0) return null;
+            return (
               <MainCard
-                className="p-4"
+                className="overflow-hidden"
                 border={true}
                 boxShadow={true}
                 rounded="rounded-lg"
               >
-                <div className="flex items-center gap-2 mb-4">
+                <div className="px-4 pt-4 pb-3 flex items-center gap-2 border-b border-gray-100">
                   <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
                     <Icon icon="tabler:users" className="w-4 h-4" />
                   </div>
-                  <h2 className="text-[14px] font-semibold text-gray-800">
-                    Primary Contact
-                  </h2>
+                  <h2 className="text-[14px] font-semibold text-gray-800">Key Contacts</h2>
                 </div>
-
-                <div className="space-y-4">
-                  {/* Primary Contact */}
-                  {primaryContact?.name && (
-                    <div className="flex items-start gap-4">
+                <div className="p-6">
+                  <div className="space-y-3">
+                    {allContacts.map((contact, index) => (
                       <div
-                        className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold bg-green-500`}
+                        key={index}
+                        className="flex items-center gap-3 p-3 bg-white border border-gray-200 shadow-sm rounded-xl"
                       >
-                        {getInitials(primaryContact.name)}
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-medium text-gray-800">
-                            {primaryContact.name}
-                          </h3>
-                          <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-[#007BFF] rounded-xl">
-                            Primary
-                          </span>
+                        <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-semibold bg-indigo-500 flex-shrink-0 text-xs">
+                          {getInitials(contact.name || "?")}
                         </div>
-                        {primaryContact.role && (
-                          <p className="text-sm text-gray-500">
-                            {primaryContact.role}
-                          </p>
-                        )}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-gray-800 truncate">
+                              {contact.name || "—"}
+                            </span>
+                            <span className={`px-2 py-0.5 text-[11px] font-medium rounded-full flex-shrink-0 ${
+                              contact.type === "Primary"
+                                ? "bg-blue-50 text-blue-600"
+                                : "bg-gray-100 text-gray-500"
+                            }`}>
+                              {contact.type}
+                            </span>
+                          </div>
+                          {contact.role && (
+                            <p className="text-xs text-gray-400 truncate mt-0.5">{contact.role}</p>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    ))}
+                  </div>
                 </div>
               </MainCard>
-            )}
+            );
+          })()}
 
           {/* Conditions */}
           {formattedConditions.length > 0 && (
