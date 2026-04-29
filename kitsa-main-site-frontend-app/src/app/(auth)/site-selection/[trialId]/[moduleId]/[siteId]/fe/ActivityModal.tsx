@@ -738,14 +738,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             Add New Documents
           </label>
           {documents.length < 10 && (
-            <Button
-              variant="tertiary"
-              title="Add Document"
-              size="small"
+            <button
+              type="button"
               onClick={handleAddDocument}
               disabled={isSaving}
-              startIcon={<PlusOutlined />}
-            />
+              className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-primary/5 text-xs font-medium text-primary hover:bg-primary/10 transition-colors disabled:opacity-40"
+            >
+              <PlusOutlined style={{ fontSize: "10px" }} /> Add Document
+            </button>
           )}
         </div>
         {documents.map((doc) => (
@@ -910,14 +910,14 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             Documents
           </label>
           {documents.length < 10 && (
-            <Button
-              variant="tertiary"
-              title="Add Document"
-              size="small"
+            <button
+              type="button"
               onClick={handleAddDocument}
               disabled={isSaving}
-              startIcon={<PlusOutlined />}
-            />
+              className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-primary/5 text-xs font-medium text-primary hover:bg-primary/10 transition-colors disabled:opacity-40"
+            >
+              <PlusOutlined style={{ fontSize: "10px" }} /> Add Document
+            </button>
           )}
         </div>
         {documents.map((doc) => (

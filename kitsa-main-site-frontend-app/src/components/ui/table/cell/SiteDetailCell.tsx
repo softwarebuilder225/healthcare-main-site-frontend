@@ -60,18 +60,16 @@ export default function SiteDetailCell({
       <div>
         {/* View Site Details Button */}
         {onViewDetails && (
-          <div>
-            <Button
-              variant="outline"
-              size="small"
-              title={title}
-              className="whitespace-nowrap"
-              onClick={(e) => {
-                e.stopPropagation();
-                onViewDetails();
-              }}
-            />
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            title={title}
+            className="h-7 px-3 text-xs shadow-none text-foreground hover:bg-secondary whitespace-nowrap"
+            onClick={(e) => {
+              e.stopPropagation();
+              onViewDetails();
+            }}
+          />
         )}
       </div>
     </div>

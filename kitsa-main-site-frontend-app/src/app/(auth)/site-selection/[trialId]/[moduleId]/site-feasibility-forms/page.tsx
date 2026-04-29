@@ -430,7 +430,20 @@ export default function SiteFeasibilityForms({
   return (
     <div className="flex-1 min-h-0">
       <Breadcrumbs links={breadcrumbLinks} />
-      <PageHeader label="Site Selection" title="Site Feasibility Forms" />
+      <PageHeader
+        label="Site Selection"
+        title="Site Feasibility Forms"
+        actions={
+          <Button
+            title="Create New Form"
+            variant="gradient"
+            size="sm"
+            startIcon={<PlusOutlined />}
+            aria-label="create-form"
+            onClick={() => setIsCreateModalOpen(true)}
+          />
+        }
+      />
       {formToDelete ? (
         <ConfirmModal
           isOpen={showDeleteModal}
@@ -512,89 +525,51 @@ export default function SiteFeasibilityForms({
         </div>
       </Modal>
       <div className="mb-4 sm:mb-6 flex-shrink-0">
-        <h2 className="text-lg font-medium text-foreground">
-          Site Feasibility Forms
-        </h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          Create and manage feasibility questionnaires to assess site
-          eligibility
+        <p className="text-sm text-muted-foreground">
+          Create and manage feasibility questionnaires to assess site eligibility
         </p>
       </div>
 
-      {/* Top stats and create button */}
-      <div className="grid grid-cols-12 gap-4 mb-6">
-        <div className="col-span-12">
-          <div className="grid grid-cols-4 gap-4 w-full">
-            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-primary">
-                {stats.totalForms}
-              </div>
-              <div className="text-sm text-primary font-medium">
-                Total Forms
-              </div>
-            </div>
-            <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-indigo-600">
-                {stats.active}
-              </div>
-              <div className="text-sm text-indigo-600 font-medium">Active</div>
-            </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-green-600">
-                {stats.completed}
-              </div>
-              <div className="text-sm text-green-600 font-medium">
-                Completed
-              </div>
-            </div>
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-yellow-600">
-                {stats.drafts}
-              </div>
-              <div className="text-sm text-yellow-600 font-medium">Drafts</div>
-            </div>
-          </div>
+      {/* Stats */}
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-foreground/15 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:bg-primary/[0.025] hover:shadow-md">
+          <p className="text-xs font-semibold leading-snug text-foreground transition-colors group-hover:text-foreground">Total Forms</p>
+          <p className="shrink-0 rounded-md bg-muted/45 px-2 py-1 text-lg font-semibold leading-none tabular-nums text-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">{stats.totalForms}</p>
+        </div>
+        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-foreground/15 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:bg-primary/[0.025] hover:shadow-md">
+          <p className="text-xs font-semibold leading-snug text-foreground transition-colors group-hover:text-foreground">Active</p>
+          <p className="shrink-0 rounded-md bg-muted/45 px-2 py-1 text-lg font-semibold leading-none tabular-nums text-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">{stats.active}</p>
+        </div>
+        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-foreground/15 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:bg-primary/[0.025] hover:shadow-md">
+          <p className="text-xs font-semibold leading-snug text-foreground transition-colors group-hover:text-foreground">Completed</p>
+          <p className="shrink-0 rounded-md bg-muted/45 px-2 py-1 text-lg font-semibold leading-none tabular-nums text-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">{stats.completed}</p>
+        </div>
+        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-foreground/15 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:bg-primary/[0.025] hover:shadow-md">
+          <p className="text-xs font-semibold leading-snug text-foreground transition-colors group-hover:text-foreground">Drafts</p>
+          <p className="shrink-0 rounded-md bg-muted/45 px-2 py-1 text-lg font-semibold leading-none tabular-nums text-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">{stats.drafts}</p>
         </div>
       </div>
 
       {/* Forms table */}
-      <div className="border border-border rounded-lg p-4">
-        <div className="flex justify-between items-center">
-          <div className="flex-shrink-0">
-            <h2 className="text font-medium text-foreground">Your Forms</h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              Click on a form to edit
-            </p>
-          </div>
-          <Button
-            title="Create New Form"
-            variant="secondary"
-            size="default"
-            startIcon={<PlusOutlined />}
-            aria-label="create-form"
-            onClick={() => setIsCreateModalOpen(true)}
-          />
-        </div>
+      <div className="rounded-lg border border-border">
         {formsError ? (
-          <div className="mt-3 text-sm text-red-600">{formsError}</div>
+          <div className="px-4 pt-4 text-sm text-red-600">{formsError}</div>
         ) : null}
-        <div className="mt-4">
-          <Table
-            id="site-feasibility-forms-table"
-            columns={columns as any}
-            isBasicTable={true}
-            data={forms as any}
-            loading={loading}
-            filters={[]}
-            onFilterChange={() => {}}
-            onApplyFilters={() => {}}
-            onResetFilters={() => {}}
-            onRemoveFilter={() => {}}
-            searchPlaceholder="Search forms..."
-            onSearch={() => {}}
-            isColumnVisibilityEnabled={true}
-          />
-        </div>
+        <Table
+          id="site-feasibility-forms-table"
+          columns={columns as any}
+          isBasicTable={true}
+          data={forms as any}
+          loading={loading}
+          filters={[]}
+          onFilterChange={() => {}}
+          onApplyFilters={() => {}}
+          onResetFilters={() => {}}
+          onRemoveFilter={() => {}}
+          searchPlaceholder="Search forms..."
+          onSearch={() => {}}
+          isColumnVisibilityEnabled={true}
+        />
       </div>
     </div>
   );

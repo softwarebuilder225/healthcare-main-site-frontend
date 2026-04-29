@@ -6,6 +6,7 @@ import {
   LoadingOutlined,
   FileTextOutlined,
   SendOutlined,
+  PlusOutlined,
 } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
@@ -175,7 +176,7 @@ export default function SiteSelectionDashboardPage({
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -408,10 +409,10 @@ export default function SiteSelectionDashboardPage({
         return (
           <div className="flex gap-2 items-center">
             <Button
-              variant="primary"
+              variant="outline"
               title={"Feasibility"}
-              size="small"
-              className="h-8 px-3.5 text-xs"
+              size="sm"
+              className="h-7 px-3 text-xs shadow-none text-foreground hover:bg-secondary whitespace-nowrap"
               onClick={() => {
                 // Temporarily store section name in localStorage for use in feasibility page
                 localStorage.setItem(
@@ -903,9 +904,9 @@ export default function SiteSelectionDashboardPage({
     const newFilters = filters.map((f) =>
       f.key === key
         ? {
-            ...f,
-            value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
-          }
+          ...f,
+          value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+        }
         : f
     );
     setFilters(newFilters);
@@ -943,36 +944,19 @@ export default function SiteSelectionDashboardPage({
       onClick: handleOpenSendFeasibilityModal,
       disabled: selectedSiteSelectionSiteIds.length < 1,
     },
-    {
-      id: "site-feasibility-form",
-      label: "Site Feasibility Form",
-      buttonType: "primary" as const,
-      customIcon: <FileTextOutlined />,
-      onClick: () => {
-        router.push(
-          `/site-selection/${trialId}/${moduleId}/site-feasibility-forms`
-        );
-      },
-    },
   ];
 
   const tableButtons = [
     ...(isKitsaAdmin
       ? [
-          {
-            type: "ActionButton",
-            title: "Actions",
-            menuItems: feasibilityMenuItems,
-            defaultSelected: "send-feasibility-form",
-          },
-        ]
+        {
+          type: "ActionButton",
+          title: "Send Feasibility Form",
+          menuItems: feasibilityMenuItems,
+          defaultSelected: "send-feasibility-form",
+        },
+      ]
       : []),
-    {
-      onClick: () => openAddSiteModal(),
-      ariaLabel: "add-site",
-      title: "Add Site",
-      variant: "secondary" as const,
-    },
   ];
 
   const breadcrumbLinks = [
@@ -1013,8 +997,7 @@ export default function SiteSelectionDashboardPage({
       await fetchSiteSelectionSites();
 
       showSuccessToast(
-        `Successfully deleted site "${
-          siteToDelete.site?.name || "Unknown Site"
+        `Successfully deleted site "${siteToDelete.site?.name || "Unknown Site"
         }".`
       );
     } catch (error: any) {
@@ -1032,52 +1015,69 @@ export default function SiteSelectionDashboardPage({
       <PageHeader
         label="Site Selection"
         title={trialDetails?.trial_title || trialDetails?.trial_display_id || "..."}
+        actions={
+          <div className="flex items-center gap-2">
+            {isKitsaAdmin && (
+              <Button
+                variant="outline"
+                size="sm"
+                startIcon={<FileTextOutlined />}
+                title="Feasibility Form"
+                onClick={() =>
+                  router.push(`/site-selection/${trialId}/${moduleId}/site-feasibility-forms`)
+                }
+              />
+            )}
+            <Button
+              variant="gradient"
+              size="sm"
+              startIcon={<PlusOutlined />}
+              title="Add Site"
+              onClick={() => openAddSiteModal()}
+            />
+          </div>
+        }
       />
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border/60 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md">
-          <p className="text-xs font-semibold text-foreground">Total Sites</p>
-          <p className="shrink-0 rounded-md bg-muted px-2 py-1 text-lg font-semibold tabular-nums text-foreground group-hover:bg-primary/10 group-hover:text-primary">{statistics.totalSites}</p>
+      <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-foreground/15 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:bg-primary/[0.025] hover:shadow-md">
+          <div className="min-w-0"><p className="text-xs font-semibold leading-snug text-foreground transition-colors group-hover:text-foreground">Total Sites</p></div>
+          <p className="shrink-0 rounded-md bg-muted/45 px-2 py-1 text-lg font-semibold leading-none tabular-nums text-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">{statistics.totalSites}</p>
         </div>
-        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border/60 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md">
-          <p className="text-xs font-semibold text-foreground">In Progress</p>
-          <p className="shrink-0 rounded-md bg-muted px-2 py-1 text-lg font-semibold tabular-nums text-foreground group-hover:bg-primary/10 group-hover:text-primary">{statistics.inProgress}</p>
+        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-foreground/15 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:bg-primary/[0.025] hover:shadow-md">
+          <div className="min-w-0"><p className="text-xs font-semibold leading-snug text-foreground transition-colors group-hover:text-foreground">In Progress</p></div>
+          <p className="shrink-0 rounded-md bg-muted/45 px-2 py-1 text-lg font-semibold leading-none tabular-nums text-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">{statistics.inProgress}</p>
         </div>
-        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border/60 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md">
-          <p className="text-xs font-semibold text-foreground">Qualified</p>
-          <p className="shrink-0 rounded-md bg-muted px-2 py-1 text-lg font-semibold tabular-nums text-foreground group-hover:bg-primary/10 group-hover:text-primary">{statistics.qualified}</p>
+        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-foreground/15 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:bg-primary/[0.025] hover:shadow-md">
+          <div className="min-w-0"><p className="text-xs font-semibold leading-snug text-foreground transition-colors group-hover:text-foreground">Qualified</p></div>
+          <p className="shrink-0 rounded-md bg-muted/45 px-2 py-1 text-lg font-semibold leading-none tabular-nums text-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">{statistics.qualified}</p>
         </div>
-        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border/60 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md">
-          <p className="text-xs font-semibold text-foreground">Disqualified</p>
-          <p className="shrink-0 rounded-md bg-muted px-2 py-1 text-lg font-semibold tabular-nums text-foreground group-hover:bg-primary/10 group-hover:text-primary">{statistics.disqualified}</p>
+        <div className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-foreground/15 bg-card px-3 py-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:bg-primary/[0.025] hover:shadow-md">
+          <div className="min-w-0"><p className="text-xs font-semibold leading-snug text-foreground transition-colors group-hover:text-foreground">Disqualified</p></div>
+          <p className="shrink-0 rounded-md bg-muted/45 px-2 py-1 text-lg font-semibold leading-none tabular-nums text-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">{statistics.disqualified}</p>
         </div>
       </div>
 
-      <MainCard
-        className="relative w-full p-[20px] flex-1"
-        border={true}
-      >
-        <Table
-          id={"site-selection-dashboard-table"}
-          columns={columns}
-          data={sites}
-          loading={loading}
-          searchValue={search}
-          onSearch={setSearch}
-          pagination={pagination}
-          filters={filters}
-          buttons={tableButtons}
-          onFilterChange={handleFilterChange}
-          onApplyFilters={handleApplyFilters}
-          onResetFilters={handleResetFilters}
-          onRemoveFilter={handleRemoveFilter}
-          selectableRows={true}
-          isMultipleSelectable={true}
-          selectedRows={selectedRows}
-          onRowSelectionChange={handleRowSelectionChange}
-        />
-      </MainCard>
+      <Table
+        id={"site-selection-dashboard-table"}
+        columns={columns}
+        data={sites}
+        loading={loading}
+        searchValue={search}
+        onSearch={setSearch}
+        pagination={pagination}
+        filters={filters}
+        buttons={tableButtons}
+        onFilterChange={handleFilterChange}
+        onApplyFilters={handleApplyFilters}
+        onResetFilters={handleResetFilters}
+        onRemoveFilter={handleRemoveFilter}
+        selectableRows={true}
+        isMultipleSelectable={true}
+        selectedRows={selectedRows}
+        onRowSelectionChange={handleRowSelectionChange}
+      />
 
       {/* Send Feasibility Form Modal */}
       <ConfirmModal

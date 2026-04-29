@@ -9,6 +9,7 @@ import {
   FileOutlined,
   PlusOutlined,
   DeleteOutlined,
+  CloseOutlined,
 } from "@ant-design/icons";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
@@ -688,17 +689,13 @@ export default function TeamMemberModal({
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className="text-sm font-semibold text-foreground">Social Profiles</label>
-            <Button
-              variant="primary"
-              size="small"
-              title="Add Profile"
-              onClick={addSocialRow}
+            <button
               type="button"
+              onClick={addSocialRow}
+              className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-primary/5 text-xs font-medium text-primary hover:bg-primary/10 transition-colors"
             >
-              <span className="inline-flex items-center gap-1">
-                <PlusOutlined /> Add
-              </span>
-            </Button>
+              <PlusOutlined style={{ fontSize: "10px" }} /> Add Profile
+            </button>
           </div>
 
           {socialProfiles.length === 0 && (
@@ -728,16 +725,16 @@ export default function TeamMemberModal({
                     fullWidth
                   />
                 </div>
-                <div className="flex items-end justify-end col-span-1">
-                  <Button
-                    variant="tertiary"
-                    title="Remove"
-                    size="small"
+                <div className="flex items-center justify-center col-span-1 pt-5">
+                  <button
+                    type="button"
                     onClick={() => removeSocialRow(idx)}
                     disabled={isSubmitting}
-                    className="text-red-600 hover:text-red-700"
-                    type="button"
-                  />
+                    className="flex items-center justify-center h-7 w-7 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-40"
+                    aria-label="Remove"
+                  >
+                    <CloseOutlined style={{ fontSize: "11px" }} />
+                  </button>
                 </div>
               </div>
             ))}

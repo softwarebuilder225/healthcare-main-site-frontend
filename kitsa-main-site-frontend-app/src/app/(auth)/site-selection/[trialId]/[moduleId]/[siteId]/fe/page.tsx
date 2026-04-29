@@ -13,6 +13,7 @@ import {
   MailOutlined,
   PhoneOutlined,
   MobileOutlined,
+  PlusOutlined,
 } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
@@ -336,7 +337,7 @@ export default function SiteFeasibilityPage() {
   ];
 
   const subheadingComponent = (
-    <div className="flex items-center text-sm text-secondary">
+    <div className="flex items-center text-sm text-muted-foreground">
       <EnvironmentOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
       <span
         className="truncate"
@@ -738,26 +739,7 @@ export default function SiteFeasibilityPage() {
     setShowTeamMemberModal(true);
   };
 
-  const tableButtons = [
-    {
-      onClick: handleAddActivity,
-      ariaLabel: "add-activity",
-      title: "Add Activity",
-      variant: "secondary" as const,
-    },
-    {
-      onClick: handleAddMySiteTeamMember,
-      ariaLabel: "add-my-site-team-member",
-      title: "Add Contact",
-      variant: "primary" as const,
-    },
-    // {
-    //   onClick: () => { },
-    //   ariaLabel: "evaluate-site",
-    //   title: "Evaluate Site",
-    //   variant: "primary" as const,
-    // },
-  ];
+  const tableButtons: any[] = [];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -765,12 +747,69 @@ export default function SiteFeasibilityPage() {
       <PageHeader
         label="Site Selection"
         title={siteFeasibilityData ? siteFeasibilityData.name : "Site Feasibility"}
-        meta={subheadingComponent}
-        actions={breadcrumbActionsComponent}
+        meta={
+          <div className="flex flex-wrap items-center gap-3 mt-1">
+            {subheadingComponent}
+            {siteFeasibilityData && (
+              <>
+                <span className="text-border">·</span>
+                <StatusCell
+                  availableStatus={siteFeasibilityData.availableStatus || []}
+                  row={{
+                    id:
+                      siteFeasibilityData.siteSelectionSiteId ||
+                      parseInt(Array.isArray(siteId) ? siteId[0] : siteId),
+                    status: siteFeasibilityData.status || "shortlisted",
+                  }}
+                  valueKey="status"
+                  api={updateSiteSelectionSite}
+                  buildPayload={(row, status) => ({
+                    site_selection_id: parseInt(moduleId as string),
+                    site_selection_site_id: row.id,
+                    trial_id: parseInt(trialId as string),
+                    status,
+                  })}
+                  className="min-w-[120px]"
+                  onSave={async (newStatus) => {
+                    const updatedData = { ...siteFeasibilityData, status: newStatus };
+                    localStorage.setItem(`site-feasibility-data-${siteId}`, JSON.stringify(updatedData));
+                    setSiteFeasibilityData(updatedData);
+                  }}
+                />
+                <span className="text-border">·</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  title="View Site Details"
+                  className="h-7 px-3 text-xs shadow-none"
+                  onClick={() => window.open(`/s/${siteFeasibilityData.profileId}`, "_blank")}
+                />
+              </>
+            )}
+          </div>
+        }
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              startIcon={<PlusOutlined />}
+              title="Add Contact"
+              onClick={handleAddMySiteTeamMember}
+            />
+            <Button
+              variant="gradient"
+              size="sm"
+              startIcon={<PlusOutlined />}
+              title="Add Activity"
+              onClick={handleAddActivity}
+            />
+          </div>
+        }
       />
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
-        border={true}
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
+        border={false}
       >
 
         {/* Contacts (Public + Private in one grid) */}

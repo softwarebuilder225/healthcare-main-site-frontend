@@ -420,7 +420,7 @@ export function FormPreviewModal({
       footer={
         <div className="flex items-center justify-between gap-2">
           <Button
-            variant="primary"
+            variant="tertiary"
             title="Cancel"
             type="button"
             onClick={(e) => {
@@ -432,7 +432,7 @@ export function FormPreviewModal({
           <div className="flex items-center gap-2">
             {canGoBack ? (
               <Button
-                variant="tertiary"
+                variant="primary"
                 title="Back"
                 type="button"
                 onClick={(e) => {
@@ -446,7 +446,7 @@ export function FormPreviewModal({
 
             {canGoNext ? (
               <Button
-                variant="tertiary"
+                variant="primary"
                 title="Next"
                 type="button"
                 onClick={(e) => {
