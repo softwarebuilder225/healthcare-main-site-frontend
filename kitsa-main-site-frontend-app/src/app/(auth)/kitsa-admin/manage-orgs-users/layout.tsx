@@ -22,7 +22,7 @@ export default function ManageOrgsUsersLayout({
     : "User Management";
 
   const breadcrumbLinks = [
-    { title: "Kitsa", to: "/" },
+    { title: "Kitsa Admin" },
     { title },
   ];
 

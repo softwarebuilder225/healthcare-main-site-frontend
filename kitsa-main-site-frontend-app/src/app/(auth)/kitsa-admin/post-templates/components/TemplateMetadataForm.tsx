@@ -39,7 +39,7 @@ export default function TemplateMetadataForm({
           placeholder="e.g. Trial Announcement"
         />
         <div>
-          <label className="block text-sm text-muted-foreground mb-1 h-6">Icon</label>
+          <label className="block text-sm font-medium text-foreground mb-1 h-6">Icon</label>
           <Select
             options={ICON_OPTIONS.map((ic) => ({ value: ic, label: ic }))}
             value={icon ? { value: icon, label: icon } : null}

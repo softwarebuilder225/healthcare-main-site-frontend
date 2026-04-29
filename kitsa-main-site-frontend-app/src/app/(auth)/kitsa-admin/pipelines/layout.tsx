@@ -14,7 +14,7 @@ export default function PipelinesLayout({
     : "Pipeline Jobs";
 
   const breadcrumbLinks = [
-    { title: "Kitsa", to: "/" },
+    { title: "Kitsa Admin" },
     { title },
   ];
 

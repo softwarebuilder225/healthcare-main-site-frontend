@@ -1,6 +1,7 @@
 import React from "react";
 
 import { ResourceOption } from "@/types/pipelines";
+import Select from "@/components/ui/Select";
 
 const resourceOptions: ResourceOption[] = [
   { cpu: 512, memory: 1024 },
@@ -18,6 +19,13 @@ const resourceOptions: ResourceOption[] = [
   { cpu: 16384, memory: 122880 }, // 120 GB (max)
 ];
 
+type SelectOption = { label: string; value: string };
+
+const selectOptions: SelectOption[] = resourceOptions.map((opt) => ({
+  label: `${opt.cpu} vCPU / ${opt.memory} MB`,
+  value: `${opt.cpu}-${opt.memory}`,
+}));
+
 export default function FargateResourceSelector({
   value,
   onChange,
@@ -31,39 +39,50 @@ export default function FargateResourceSelector({
   error?: boolean;
   helperText?: string;
 }) {
+  const selectedValue = value
+    ? selectOptions.find((o) => o.value === `${value.cpu}-${value.memory}`) ?? null
+    : selectOptions[1]; // default: 1024/2048
+
   return (
     <div className="flex flex-col w-full">
       <label
         className={`block text-sm font-medium mb-1 ${
-          error ? "text-red-600" : "text-foreground"
+          error ? "text-destructive" : "text-foreground"
         }`}
       >
         Fargate Resources
       </label>
-      <select
-        className={`w-full border rounded p-2 ${error ? "border-red-500" : ""}`}
-        value={
-          value
-            ? `${value.cpu}-${value.memory}`
-            : `${resourceOptions[0].cpu}-${resourceOptions[0].memory}`
-        }
-        onChange={(e) => {
-          const [cpu, memory] = e.target.value.split("-").map(Number);
+      <Select
+        options={selectOptions}
+        value={selectedValue}
+        onChange={(option) => {
+          if (!option) return;
+          const [cpu, memory] = (option as SelectOption).value.split("-").map(Number);
           onChange({ cpu, memory });
         }}
-        disabled={disabled}
-      >
-        {resourceOptions.map((opt) => (
-          <option
-            key={`${opt.cpu}-${opt.memory}`}
-            value={`${opt.cpu}-${opt.memory}`}
-          >
-            {opt.cpu} vCPU / {opt.memory} MB
-          </option>
-        ))}
-      </select>
+        isDisabled={disabled}
+        styles={
+          error
+            ? {
+                control: (provided: any, state: any) => ({
+                  ...provided,
+                  minHeight: "41.7px",
+                  borderRadius: "8px",
+                  borderWidth: "2px",
+                  borderStyle: "solid",
+                  borderColor: "#ef4444",
+                  boxShadow: state.isFocused
+                    ? "0 0 0 4px rgba(239,68,68,0.15)"
+                    : "none",
+                  transition: "border-color 0.15s ease, box-shadow 0.15s ease",
+                  "&:hover": { borderColor: "#ef4444" },
+                }),
+              }
+            : undefined
+        }
+      />
       {helperText && (
-        <div className="text-green-500 text-xs mt-1">{helperText}</div>
+        <div className="text-destructive text-xs mt-1">{helperText}</div>
       )}
     </div>
   );

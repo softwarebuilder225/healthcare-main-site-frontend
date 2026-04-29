@@ -14,7 +14,7 @@ export default function ManagePreScreeningsLayout({
     : "Pre-Screening Management";
 
   const breadcrumbLinks = [
-    { title: "Kitsa", to: "/" },
+    { title: "Kitsa Admin" },
     { title },
   ];
 

@@ -12,7 +12,7 @@ export default function ClaimRequestSiteLayout({
   const title = pathname?.includes("/register-site") ? "Register Site" : "Claim Site";
 
   const breadcrumbLinks = [
-    { title: "Kitsa", to: "/" },
+    { title: "Kitsa Admin" },
     { title },
   ];
 

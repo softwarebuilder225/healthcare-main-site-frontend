@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { Eye, EyeOff, Save, ArrowLeft } from "lucide-react";
 
 import Spin from "@/components/ui/Spin";
+import PageHeader from "@/components/ui/PageHeader";
+import Button from "@/components/ui/Button";
 import TemplatePalette from "../components/TemplatePalette";
 import TemplateCanvas from "../components/TemplateCanvas";
 import BlockPropertyEditor from "../components/BlockPropertyEditor";
 import TemplatePreview from "../components/TemplatePreview";
-import TemplateBuilderTopBar from "../components/TemplateBuilderTopBar";
 import TemplateMetadataForm from "../components/TemplateMetadataForm";
 import { useTemplateBuilder } from "../hooks/useTemplateBuilder";
 
@@ -53,85 +55,130 @@ export default function TemplateBuilderPage() {
 
   return (
     <div className="space-y-4">
-      <TemplateBuilderTopBar
-        isNew={isNew}
-        name={name}
-        saving={saving}
-        showPreview={showPreview}
-        onBack={() => router.push("/kitsa-admin/post-templates")}
-        onTogglePreview={() => setShowPreview((v) => !v)}
-        onSave={handleSave}
+      <PageHeader
+        label="Content Management"
+        title={isNew ? "New Template" : `Edit: ${name}`}
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              title="Back"
+              startIcon={<ArrowLeft className="w-3.5 h-3.5" />}
+              onClick={() => router.push("/kitsa-admin/post-templates")}
+            />
+            <Button
+              variant="outline"
+              title={showPreview ? "Hide Preview" : "Show Preview"}
+              startIcon={
+                showPreview ? (
+                  <EyeOff className="w-3.5 h-3.5" />
+                ) : (
+                  <Eye className="w-3.5 h-3.5" />
+                )
+              }
+              onClick={() => setShowPreview((v) => !v)}
+            />
+            <Button
+              variant="gradient"
+              title={saving ? "Saving..." : "Save Template"}
+              startIcon={
+                saving ? (
+                  <Spin size="small" color="white" />
+                ) : (
+                  <Save className="w-3.5 h-3.5" />
+                )
+              }
+              onClick={handleSave}
+              disabled={saving}
+              className="min-w-[135px]"
+            />
+          </div>
+        }
       />
 
-      <TemplateMetadataForm
-        name={name}
-        description={description}
-        icon={icon}
-        isPublic={isPublic}
-        onNameChange={setName}
-        onDescriptionChange={setDescription}
-        onIconChange={setIcon}
-        onIsPublicChange={setIsPublic}
-      />
+      <div className="rounded-xl border border-border bg-card shadow-sm p-4 md:p-6">
+        <TemplateMetadataForm
+          name={name}
+          description={description}
+          icon={icon}
+          isPublic={isPublic}
+          onNameChange={setName}
+          onDescriptionChange={setDescription}
+          onIconChange={setIcon}
+          onIsPublicChange={setIsPublic}
+        />
+      </div>
 
       {/* 3-panel builder */}
       <div
-        className={`grid gap-4 ${
-          showPreview ? "grid-cols-1 lg:grid-cols-12" : "grid-cols-1 lg:grid-cols-8"
-        }`}
+        className={`grid gap-4 ${showPreview ? "grid-cols-1 lg:grid-cols-12" : "grid-cols-1 lg:grid-cols-8"
+          }`}
       >
         {/* Left: Palette */}
-        <div className="lg:col-span-2 bg-background rounded-xl p-3 max-h-[70vh] overflow-y-auto">
-          <TemplatePalette onAdd={handleAddBlock} disabled={saving} />
+        <div className="lg:col-span-2 rounded-xl border border-border bg-card shadow-sm flex flex-col">
+          <div className="px-3 pt-3 pb-2 border-b border-border">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Block Types</p>
+          </div>
+          <div className="p-3 overflow-y-auto flex-1 max-h-[65vh]">
+            <TemplatePalette onAdd={handleAddBlock} disabled={saving} />
+          </div>
         </div>
 
         {/* Center: Canvas */}
         <div
-          className={`${
-            showPreview ? "lg:col-span-3" : "lg:col-span-4"
-          } rounded-xl border border-border p-3 max-h-[70vh] overflow-y-auto`}
+          className={`${showPreview ? "lg:col-span-3" : "lg:col-span-4"
+            } rounded-xl border border-border bg-card shadow-sm flex flex-col`}
         >
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-            Block Order ({blocks.length})
-          </p>
-          <TemplateCanvas
-            blocks={blocks}
-            selectedBlockId={selectedBlockId}
-            onSelectBlock={setSelectedBlockId}
-            onReorder={setBlocks}
-            onRemoveBlock={handleRemoveBlock}
-          />
+          <div className="px-3 pt-3 pb-2 border-b border-border">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              Block Order ({blocks.length})
+            </p>
+          </div>
+          <div className="p-3 overflow-y-auto flex-1 max-h-[65vh]">
+            <TemplateCanvas
+              blocks={blocks}
+              selectedBlockId={selectedBlockId}
+              onSelectBlock={setSelectedBlockId}
+              onReorder={setBlocks}
+              onRemoveBlock={handleRemoveBlock}
+            />
+          </div>
         </div>
 
         {/* Right: Property editor */}
         <div
-          className={`${
-            showPreview ? "lg:col-span-3" : "lg:col-span-4"
-          } bg-background rounded-xl p-3 max-h-[70vh] overflow-y-auto`}
+          className={`${showPreview ? "lg:col-span-3" : "lg:col-span-4"
+            } rounded-xl border border-border bg-card shadow-sm flex flex-col`}
         >
-          {selectedBlock ? (
-            <BlockPropertyEditor
-              block={selectedBlock}
-              onChange={handleUpdateBlock}
-            />
-          ) : (
-            <div className="flex items-center justify-center h-32 text-sm text-muted-foreground">
-              Select a block to edit its properties
-            </div>
-          )}
+          <div className="px-3 pt-3 pb-2 border-b border-border">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Properties</p>
+          </div>
+          <div className="p-3 overflow-y-auto flex-1 max-h-[65vh]">
+            {selectedBlock ? (
+              <BlockPropertyEditor
+                block={selectedBlock}
+                onChange={handleUpdateBlock}
+              />
+            ) : (
+              <div className="flex items-center justify-center h-32 text-sm text-muted-foreground">
+                Select a block to edit its properties
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Live Preview */}
         {showPreview && (
-          <div className="lg:col-span-4 max-h-[70vh] overflow-y-auto">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              Live Preview
-            </p>
-            <TemplatePreview template={currentTemplate} />
+          <div className="lg:col-span-4 rounded-xl border border-border bg-card shadow-sm flex flex-col">
+            <div className="px-3 pt-3 pb-2 border-b border-border">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Live Preview</p>
+            </div>
+            <div className="p-3 overflow-y-auto flex-1 max-h-[65vh]">
+              <TemplatePreview template={currentTemplate} />
+            </div>
           </div>
         )}
       </div>
     </div>
   );
 }
-
