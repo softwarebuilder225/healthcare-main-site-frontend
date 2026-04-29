@@ -1188,7 +1188,7 @@ export default function Table<T extends object>({
         )}
 
         {/* Main Content */}
-        <div className="flex-1 overflow-x-auto min-w-0">
+        <div className="flex-1 min-w-0">
           {filters.length > 0 && (
             <FilterChips
               filters={filters}
@@ -1204,6 +1204,7 @@ export default function Table<T extends object>({
 
             {/* Table */}
             <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+              <div className="overflow-x-auto">
               <table className="min-w-full">
                 <thead>
                   <tr className="border-b border-border bg-muted/55">
@@ -1494,6 +1495,7 @@ export default function Table<T extends object>({
                   )}
                 </tbody>
               </table>
+              </div>
             </div>
 
             {!isBasicTable && pagination && (

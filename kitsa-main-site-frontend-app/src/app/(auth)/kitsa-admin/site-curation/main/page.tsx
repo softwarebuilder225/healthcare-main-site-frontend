@@ -301,7 +301,6 @@ export default function SiteCurationMainPage() {
       type: "creatableautocomplete" as const,
       value: [],
       options: [],
-      placeholder: "Please add a list of conditions...",
     },
     {
       key: "org_id",
