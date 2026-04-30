@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 
 import MainCard from "@/components/ui/MainCard";
+import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import { showErrorToast } from "@/components/ui/Toast";
@@ -42,7 +43,7 @@ export default function SmartMatchJobsPage({
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -146,13 +147,13 @@ export default function SmartMatchJobsPage({
     try {
       const payload = isReset
         ? {
-            org_name: "",
-            status: "",
-          }
+          org_name: "",
+          status: "",
+        }
         : {
-            org_name: filters.find((f) => f.key === "org_name")?.value || "",
-            status: filters.find((f) => f.key === "status")?.value || "",
-          };
+          org_name: filters.find((f) => f.key === "org_name")?.value || "",
+          status: filters.find((f) => f.key === "status")?.value || "",
+        };
 
       const {
         data: {
@@ -201,9 +202,9 @@ export default function SmartMatchJobsPage({
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value: "",
-            }
+            ...f,
+            value: "",
+          }
           : f
       )
     );
