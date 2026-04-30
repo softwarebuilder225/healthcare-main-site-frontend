@@ -183,6 +183,7 @@ const OrgMultiSelect: React.FC<OrgMultiSelectProps> = ({
               }
               noGap
               className="border-none px-[0px]"
+              data-edit-trigger="true"
             />
           )}
         </>

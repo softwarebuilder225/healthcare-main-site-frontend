@@ -3,10 +3,8 @@ import { twMerge } from "tailwind-merge";
 import {
   MinusOutlined,
   PlusOutlined,
-  CaretDownOutlined,
-  CaretRightOutlined,
 } from "@ant-design/icons";
-import { PanelLeftClose, PanelLeftOpen, ArrowUpDown, ArrowUp, ArrowDown, Search, ChevronDown } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, ArrowUpDown, ArrowUp, ArrowDown, Search, ChevronDown, ChevronRight } from "lucide-react";
 import { Range } from "react-range";
 
 import Button, { ButtonSize, ButtonVariant } from "@/components/ui/Button";
@@ -843,17 +841,21 @@ export default function Table<T extends object>({
     return updated;
   }, [data, searchValue, sortBy, sortDirection, columns, visibleColumns]);
 
-  // Expand rows uses stable keys
+  // Expand rows uses stable keys. Only one row can be expanded at a time —
+  // opening a new row collapses any other expanded row.
   const handleExpand = (rowKey: number | string) => {
     setExpandedRows((prev) => {
-      const next = { ...prev, [rowKey]: !prev[rowKey] };
+      const wasOpen = !!prev[rowKey];
+      const next: Record<number | string, boolean> = wasOpen
+        ? {}
+        : { [rowKey]: true };
       const rowIdx = searchedAndSortedData.findIndex(
         (row: any, idx) =>
           String(getRowId?.(row, idx) ?? row.id ?? row.uuid ?? idx) ===
           String(rowKey)
       );
       if (rowIdx >= 0)
-        onRowExpand?.(searchedAndSortedData[rowIdx], !!next[rowKey]);
+        onRowExpand?.(searchedAndSortedData[rowIdx], !wasOpen);
       return next;
     });
   };
@@ -1210,7 +1212,7 @@ export default function Table<T extends object>({
               <div className="overflow-x-auto">
                 <table className="min-w-full">
                   <thead>
-                    <tr className="border-b border-border bg-muted/55">
+                    <tr className="border-b border-border bg-muted/60">
                       {selectableRows && (
                         <th className="w-8 px-5 py-3.5">
                           {isMultipleSelectable ? (
@@ -1229,7 +1231,7 @@ export default function Table<T extends object>({
                       {visibleColumns.map((col) => (
                         <th
                           key={col.accessor as string}
-                          className={col.headerCellClassName ?? `px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-foreground/70 select-none whitespace-nowrap`}
+                          className={col.headerCellClassName ?? `px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground select-none whitespace-nowrap`}
                           style={col.width ? { width: col.width, minWidth: col.width, maxWidth: col.width } : undefined}
                         >
                           {col.sortable ? (
@@ -1317,10 +1319,11 @@ export default function Table<T extends object>({
                         const rowIsLoading = isRowLoading(rowKey);
                         const disableDnD = rowIsLoading || disableDnDGlobal;
 
+                        const rowExpanded = !!expandedRows[rowKey];
                         return (
                           <React.Fragment key={rowKey}>
                             <tr
-                              className={`hover:bg-background border-b border-border ${expandableRows ? "cursor-pointer" : ""
+                              className={`group/row border-b border-border transition-colors ${rowExpanded ? "bg-primary/[0.03]" : "hover:bg-primary/[0.04]"} ${expandableRows ? "cursor-pointer" : ""
                                 } ${isRowDraggable ? "draggable" : ""} ${rowIsLoading ? "opacity-80" : ""
                                 }`}
                               onClick={
@@ -1410,15 +1413,16 @@ export default function Table<T extends object>({
                                   className="pl-4 border-b border-border"
                                   onClick={(e) => e.stopPropagation()}
                                 >
-                                  <button onClick={() => handleExpand(rowKey)}>
-                                    {expandedRows[rowKey] ? (
-                                      <CaretDownOutlined
-                                        style={{ fontSize: 12, color: "#0000008a" }}
-                                      />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleExpand(rowKey)}
+                                    className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                                    aria-label={rowExpanded ? "Collapse row" : "Expand row"}
+                                  >
+                                    {rowExpanded ? (
+                                      <ChevronDown className="h-4 w-4" />
                                     ) : (
-                                      <CaretRightOutlined
-                                        style={{ fontSize: 12, color: "#0000008a" }}
-                                      />
+                                      <ChevronRight className="h-4 w-4" />
                                     )}
                                   </button>
                                 </td>
@@ -1476,9 +1480,9 @@ export default function Table<T extends object>({
                             </tr>
 
                             {expandableRows &&
-                              expandedRows[rowKey] &&
+                              rowExpanded &&
                               renderExpandedRow && (
-                                <tr>
+                                <tr className="bg-primary/[0.03]">
                                   <td
                                     colSpan={
                                       visibleColumns.length +
@@ -1486,7 +1490,7 @@ export default function Table<T extends object>({
                                       (isRowDraggable ? 1 : 0) +
                                       1
                                     }
-                                    className="bg-background border-b border-border"
+                                    className="border-b border-border p-0"
                                   >
                                     {renderExpandedRow(row)}
                                   </td>

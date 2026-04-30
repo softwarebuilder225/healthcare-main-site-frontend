@@ -183,6 +183,7 @@ export default function NoteCell({
                 }}
                 className="h-7 w-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                 aria-label={editTooltip}
+                data-edit-trigger="true"
               >
                 <Pencil className="h-3.5 w-3.5" />
               </button>

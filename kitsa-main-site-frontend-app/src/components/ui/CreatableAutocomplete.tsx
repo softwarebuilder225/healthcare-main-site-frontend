@@ -174,10 +174,10 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
       hideCreateLabel = true,
       menuPortalTarget,
       styles,
-    isDisabled = false,
-    backgroundColor = "white",
-    controlMinHeight = "41.7px",
-    ...otherProps
+      isDisabled = false,
+      backgroundColor = "white",
+      controlMinHeight = "41.7px",
+      ...otherProps
     },
     ref
   ) => {

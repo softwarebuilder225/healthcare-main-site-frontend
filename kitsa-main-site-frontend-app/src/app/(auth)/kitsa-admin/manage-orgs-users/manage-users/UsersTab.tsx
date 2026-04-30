@@ -1,21 +1,22 @@
 // Updated UserManagementPage.tsx - Complete with inline message handling and edit permissions
 "use client";
-import React, { useEffect, useState, useRef } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import React, {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import {
   DeleteOutlined,
   EditOutlined,
   CheckOutlined,
   CloseOutlined,
   LoadingOutlined,
-  PlusOutlined,
 } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
 import MainCard from "@/components/ui/MainCard";
-import PageHeader from "@/components/ui/PageHeader";
-import Button from "@/components/ui/Button";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { useAuth } from "@/components/contexts/AuthContext";
@@ -42,8 +43,11 @@ import { SelectOption } from "@/types/sites/site-finder";
 import { USER_ROLE_TYPES } from "@/constants";
 import { showSuccessToast } from "@/components/ui/Toast";
 
-export default function UserManagementPage() {
-  const pathname = usePathname();
+export interface UsersTabHandle {
+  openAddUser: () => void;
+}
+
+const UsersTab = forwardRef<UsersTabHandle>(function UsersTab(_props, ref) {
   const { user, fetchUserOrgData } = useAuth();
 
   const activeOrganization = localStorage.getItem("active-org")
@@ -111,6 +115,14 @@ export default function UserManagementPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<OrgUserData | null>(null);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      openAddUser: () => setIsAddModalOpen(true),
+    }),
+    []
+  );
 
   // Modal state for delete confirmation
   const [isRemoveOrgUserModalOpen, setIsRemoveOrgUserModalOpen] =
@@ -225,10 +237,6 @@ export default function UserManagementPage() {
         {role}
       </span>
     );
-  };
-
-  const handleClickAddUser = () => {
-    setIsAddModalOpen(true);
   };
 
   const handleClickEditUserProfile = (targetUserId: number) => {
@@ -835,10 +843,6 @@ export default function UserManagementPage() {
     return !hasUserWithOrg;
   };
 
-  const isAddUserDisabled =
-    !["admin", "superadmin"].includes(activeOrganization.role) ||
-    !activeOrganization?.id;
-
   const tableButtons = [
     {
       icon: <DeleteOutlined />,
@@ -850,48 +854,12 @@ export default function UserManagementPage() {
     },
   ];
 
-  const tabs = [
-    { name: "Organization Management", href: "/kitsa-admin/manage-orgs-users/manage-orgs" },
-    { name: "Users Management", href: "/kitsa-admin/manage-orgs-users/manage-users" },
-  ];
-
   return (
     <>
-      <PageHeader
-        label="Organizations & Users"
-        title="User Management"
-        actions={
-          <Button
-            title="New User"
-            size="sm"
-            startIcon={<PlusOutlined />}
-            onClick={handleClickAddUser}
-            disabled={isAddUserDisabled}
-            className="gap-1.5 rounded-full bg-gradient-to-r from-[hsl(210_65%_57%)] to-[hsl(160_35%_52%)] px-5 text-xs text-white shadow-sm hover:opacity-95 disabled:opacity-50"
-          />
-        }
-      />
       <MainCard
         className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <div className="border-b border-border/70 mb-2 md:mb-4">
-          <div className="flex min-w-0 items-end justify-center gap-8 overflow-x-auto">
-            {tabs.map((tab) => (
-              <Link key={tab.name} href={tab.href}>
-                <span
-                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${pathname?.startsWith(tab.href)
-                    ? "border-b-2 border-primary font-bold text-primary"
-                    : "font-semibold text-muted-foreground hover:text-foreground"
-                    }`}
-                >
-                  {tab.name}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-
         {/* Page-level message banner */}
         {pageMessage && (
           <InlineMessage
@@ -963,4 +931,6 @@ export default function UserManagementPage() {
       />
     </>
   );
-}
+});
+
+export default UsersTab;
