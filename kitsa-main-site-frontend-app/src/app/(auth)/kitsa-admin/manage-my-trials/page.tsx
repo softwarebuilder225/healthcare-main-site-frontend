@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import PageHeader from "@/components/ui/PageHeader";
 import MainCard from "@/components/ui/MainCard";
+import { ChevronRight } from "lucide-react";
 import {
   DeleteOutlined,
   PlusOutlined,
@@ -133,18 +134,20 @@ export default function ManageMyTrialsPage() {
                   onClick: () => { },
                   ariaLabel: "my-trials-manage",
                   render: (
-                    <Button
-                      title="Manage"
-                      size="small"
-                      variant="primary"
+                    <button
+                      type="button"
                       aria-label="my-trials-manage"
+                      className="inline-flex items-center justify-center gap-2 whitespace-nowrap ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-border bg-card text-foreground hover:bg-secondary shadow-sm px-4 h-8 rounded-md text-xs font-medium"
                       onClick={(event) => {
                         event.stopPropagation();
                         router.push(
                           `/kitsa-admin/manage-my-trials/${row.id}/manage`
                         );
                       }}
-                    />
+                    >
+                      Manage
+                      <ChevronRight className="ml-0.5 h-3.5 w-3.5" />
+                    </button>
                   ),
                 },
                 {
@@ -309,7 +312,7 @@ export default function ManageMyTrialsPage() {
   };
 
   const breadcrumbLinks = [
-    { title: "Kitsa", to: "/" },
+    { title: "Kitsa Admin" },
     { title: "Manage My Trials" },
   ];
 

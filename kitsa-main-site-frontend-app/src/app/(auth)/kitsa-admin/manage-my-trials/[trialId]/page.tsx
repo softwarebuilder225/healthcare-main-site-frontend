@@ -180,6 +180,7 @@ export default function KitsaManagementEditMyTrialPage() {
   };
 
   const breadcrumbLinks = [
+    { title: "Kitsa Admin" },
     { title: "Manage My Trials", to: "/kitsa-admin/manage-my-trials" },
     { title: myTrial.trial_id || String(trialId) },
   ];

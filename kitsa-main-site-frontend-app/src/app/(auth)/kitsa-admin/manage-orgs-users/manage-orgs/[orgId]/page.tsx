@@ -155,7 +155,7 @@ export default function UserManagementPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <Breadcrumbs links={[{ title: "Manage Organizations", to: "/kitsa-admin/manage-orgs-users/manage-orgs" }, { title: organizationData?.name || String(orgId) }]} />
+      <Breadcrumbs links={[{ title: "Kitsa Admin" }, { title: "Manage Organizations", to: "/kitsa-admin/manage-orgs-users/manage-orgs" }, { title: organizationData?.name || String(orgId) }]} />
       <PageHeader label="Admin" title={organizationData?.name || String(orgId)} />
       {pageNotification && (
         <InlineMessage

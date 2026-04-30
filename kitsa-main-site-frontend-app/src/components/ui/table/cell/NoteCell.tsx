@@ -6,7 +6,6 @@ import {
 } from "@ant-design/icons";
 
 import TextField from "@/components/ui/TextField";
-import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
@@ -112,7 +111,7 @@ export default function NoteCell({
   return (
     <div
       ref={containerRef}
-      className="flex items-center gap-2"
+      className="group flex items-center gap-2"
       onClick={(e) => {
         e.stopPropagation();
       }}
@@ -133,51 +132,31 @@ export default function NoteCell({
             rows={1}
             fullWidth
           />
-          <div className="group relative">
-            <Button
-              variant="tertiary"
-              size="small"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleCancel();
-              }}
-              title=""
-              endIcon={
-                <CloseCircleOutlined
-                  style={{ fontSize: "16px", color: "#1890ff" }}
-                />
-              }
-              noGap
-              className="border-none px-[0px]"
+          <div className="group/cancel relative">
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); handleCancel(); }}
               disabled={saving}
-            />
-            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-background bg-foreground rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+              className="flex items-center justify-center h-6 w-6 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-40"
+              aria-label="Cancel"
+            >
+              <CloseCircleOutlined style={{ fontSize: "13px" }} />
+            </button>
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-1 text-xs text-background bg-foreground rounded opacity-0 group-hover/cancel:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
               Cancel
             </div>
           </div>
-          <div className="group relative">
-            <Button
-              variant="primary"
-              size="small"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleSave();
-              }}
-              title=""
-              endIcon={
-                saving ? (
-                  <Spin size="small" />
-                ) : (
-                  <SaveOutlined
-                    style={{ fontSize: "16px", color: "#22c55e" }}
-                  />
-                )
-              }
+          <div className="group/save relative">
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); handleSave(); }}
               disabled={saving}
-              noGap
-              className="border-none px-[0px]"
-            />
-            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-background bg-foreground rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+              className="flex items-center justify-center h-6 w-6 rounded-md text-muted-foreground hover:text-success hover:bg-success/10 transition-colors disabled:opacity-40"
+              aria-label="Save Notes"
+            >
+              {saving ? <Spin size="small" /> : <SaveOutlined style={{ fontSize: "13px" }} />}
+            </button>
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-1 text-xs text-background bg-foreground rounded opacity-0 group-hover/save:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
               Save Notes
             </div>
           </div>
@@ -192,26 +171,22 @@ export default function NoteCell({
             multiple={true}
             rows={1}
             fullWidth
+            variant="secondary"
           />
           {!readonly && (
-            <div className="group relative">
-              <Button
-                variant="primary"
-                size="small"
+            <div className="group/editbtn relative flex-shrink-0">
+              <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setEdit(true);
                 }}
-                title=""
-                endIcon={
-                  <EditOutlined
-                    style={{ fontSize: "16px", color: "#1890ff" }}
-                  />
-                }
-                noGap
-                className="border-none px-[0px]"
-              />
-              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-background bg-foreground rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                className="flex items-center justify-center h-6 w-6 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                aria-label={editTooltip}
+              >
+                <EditOutlined style={{ fontSize: "13px" }} />
+              </button>
+              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-1 text-xs text-background bg-foreground rounded opacity-0 group-hover/editbtn:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
                 {editTooltip}
               </div>
             </div>

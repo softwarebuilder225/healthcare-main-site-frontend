@@ -120,9 +120,6 @@ interface TemplatePaletteProps {
 const TemplatePalette = ({ onAdd, disabled }: TemplatePaletteProps) => {
   return (
     <div className="space-y-1">
-      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-        Block Types
-      </p>
       {PALETTE_ITEMS.map((item) => (
         <button
           key={item.type}

@@ -14,7 +14,7 @@ export default function SiteCurationLayout({
     : "Site Curation";
 
   const breadcrumbLinks = [
-    { title: "Kitsa", to: "/" },
+    { title: "Kitsa Admin" },
     { title },
   ];
 

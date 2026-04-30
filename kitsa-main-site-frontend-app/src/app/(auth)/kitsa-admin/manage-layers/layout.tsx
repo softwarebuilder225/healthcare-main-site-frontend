@@ -14,7 +14,7 @@ export default function ManageLayersLayout({
     : "Org-Centric Layers";
 
   const breadcrumbLinks = [
-    { title: "Kitsa", to: "/" },
+    { title: "Kitsa Admin" },
     { title },
   ];
 

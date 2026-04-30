@@ -304,8 +304,8 @@ export default function SiteFeasibilityFormsBuilderPage({
         const fields = Array.isArray(s?.fields)
           ? s.fields
           : Array.isArray(s?.items)
-          ? s.items
-          : [];
+            ? s.items
+            : [];
         const items: BuiltItem[] = fields.map((f: any) => {
           const id = uid();
           const type = toPaletteType(f?.type);
@@ -327,8 +327,8 @@ export default function SiteFeasibilityFormsBuilderPage({
             items: Array.isArray(f?.items)
               ? f.items
               : Array.isArray(f?.options)
-              ? f.options
-              : undefined,
+                ? f.options
+                : undefined,
           } as BuiltItem;
         });
 
@@ -761,15 +761,15 @@ export default function SiteFeasibilityFormsBuilderPage({
             selectedItem.type === "text_field" ? draftInputType : x.inputType,
           placeholder:
             selectedItem.type === "text_field" ||
-            selectedItem.type === "textarea" ||
-            selectedItem.type === "checkbox"
+              selectedItem.type === "textarea" ||
+              selectedItem.type === "checkbox"
               ? draftPlaceholder
               : x.placeholder,
           required: draftRequired,
           items:
             selectedItem.type === "radio" ||
-            selectedItem.type === "checklist" ||
-            selectedItem.type === "dropdown"
+              selectedItem.type === "checklist" ||
+              selectedItem.type === "dropdown"
               ? draftItems
               : x.items,
         };
@@ -1084,14 +1084,14 @@ export default function SiteFeasibilityFormsBuilderPage({
       const seeded = hasStep
         ? prev
         : [
-            ...prev,
-            {
-              id: opts.stepId,
-              heading: "",
-              subheading: "",
-              items: [],
-            },
-          ];
+          ...prev,
+          {
+            id: opts.stepId,
+            heading: "",
+            subheading: "",
+            items: [],
+          },
+        ];
 
       return seeded.map((step) => {
         if (step.id !== opts.stepId) return step;
@@ -1142,28 +1142,28 @@ export default function SiteFeasibilityFormsBuilderPage({
       items: step.items.map((x) =>
         x.id === selectedItem.id
           ? {
-              ...x,
-              label: draftLabel,
-              key: draftKey,
-              inputType:
-                selectedItem.type === "text_field"
-                  ? draftInputType
-                  : x.inputType,
-              placeholder:
-                selectedItem.type === "text_field" ||
+            ...x,
+            label: draftLabel,
+            key: draftKey,
+            inputType:
+              selectedItem.type === "text_field"
+                ? draftInputType
+                : x.inputType,
+            placeholder:
+              selectedItem.type === "text_field" ||
                 selectedItem.type === "textarea" ||
                 selectedItem.type === "checkbox"
-                  ? draftPlaceholder
-                  : x.placeholder,
-              required: draftRequired,
-              colSpan: selectedItem.type === "divider" ? 12 : draftColSpan,
-              items:
-                selectedItem.type === "radio" ||
+                ? draftPlaceholder
+                : x.placeholder,
+            required: draftRequired,
+            colSpan: selectedItem.type === "divider" ? 12 : draftColSpan,
+            items:
+              selectedItem.type === "radio" ||
                 selectedItem.type === "checklist" ||
                 selectedItem.type === "dropdown"
-                  ? draftItems
-                  : x.items,
-            }
+                ? draftItems
+                : x.items,
+          }
           : x
       ),
     }));
@@ -1186,10 +1186,10 @@ export default function SiteFeasibilityFormsBuilderPage({
     const nextSteps = workflowSteps.map((s) =>
       s.id === selectedStep.id
         ? {
-            ...s,
-            heading: draftContainerHeading,
-            subheading: draftContainerSubheading,
-          }
+          ...s,
+          heading: draftContainerHeading,
+          subheading: draftContainerSubheading,
+        }
         : s
     );
 
@@ -1268,9 +1268,9 @@ export default function SiteFeasibilityFormsBuilderPage({
         items: step.items.map((x) =>
           x.id === selectedItem.id
             ? {
-                ...x,
-                items: nextItems,
-              }
+              ...x,
+              items: nextItems,
+            }
             : x
         ),
       }));
@@ -1669,7 +1669,51 @@ export default function SiteFeasibilityFormsBuilderPage({
   return (
     <div className="flex-1 min-h-0">
       <Breadcrumbs links={breadcrumbLinks} />
-      <PageHeader label="Site Selection" title={formTitle || "Form Builder"} />
+      <PageHeader
+        label="Site Selection"
+        title={formTitle || "Form Builder"}
+        actions={
+          <div className="flex items-center gap-2 flex-wrap">
+            <Button
+              title="Cancel"
+              variant="tertiary"
+              size="sm"
+              disabled={loading || isSavingStructure || isSavingTitle || isPublishing}
+              onClick={() =>
+                router.push(
+                  `/site-selection/${trialId}/${moduleId}/site-feasibility-forms`
+                )
+              }
+            />
+            <Button
+              title="Question Bank"
+              variant="outline"
+              size="sm"
+              startIcon={<UnorderedListOutlined />}
+              disabled={loading || isSavingStructure || isSavingTitle || isPublishing}
+              className="border-violet-400 text-violet-600 hover:bg-violet-50 hover:border-violet-500"
+              onClick={openQuestionBank}
+            />
+            <Button
+              title="Preview"
+              variant="outline"
+              size="sm"
+              startIcon={<EyeOutlined />}
+              disabled={loading || isPublishing}
+              className="border-sky-400 text-sky-600 hover:bg-sky-50 hover:border-sky-500"
+              onClick={() => setIsPreviewOpen(true)}
+            />
+            <Button
+              title={isPublishing ? "Publishing..." : "Publish"}
+              variant="gradient"
+              size="sm"
+              startIcon={<UploadOutlined />}
+              disabled={loading || isSavingStructure || isSavingTitle || isPublishing}
+              onClick={validateAndPublish}
+            />
+          </div>
+        }
+      />
       <QuestionBankModal
         isOpen={isQuestionBankOpen}
         onClose={() => setIsQuestionBankOpen(false)}
@@ -1687,12 +1731,6 @@ export default function SiteFeasibilityFormsBuilderPage({
         onRegister={onRegisterNewField}
       />
 
-      <FormPreviewModal
-        isOpen={isPreviewOpen}
-        onClose={() => setIsPreviewOpen(false)}
-        title={formTitle}
-        steps={previewSteps}
-      />
       <FormPreviewModal
         isOpen={isPreviewOpen}
         onClose={() => setIsPreviewOpen(false)}
@@ -1757,67 +1795,9 @@ export default function SiteFeasibilityFormsBuilderPage({
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
       >
-        {/* Header (match create page style) */}
-        <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-medium text-foreground">
-                {formTitle || "Create Feasibility Form"}
-              </h2>
-              {loading ? (
-                <LoadingOutlined
-                  className="animate-spin text-muted-foreground"
-                  title="Loading"
-                />
-              ) : null}
-            </div>
-            <p className="text-sm text-muted-foreground mt-1">
-              Design questions to assess site eligibility for your trial
-            </p>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-            <Button
-              title="Cancel"
-              variant="tertiary"
-              size="default"
-              disabled={
-                loading || isSavingStructure || isSavingTitle || isPublishing
-              }
-              onClick={() =>
-                router.push(
-                  `/site-selection/${trialId}/${moduleId}/site-feasibility-forms`
-                )
-              }
-            />
-            <Button
-              title="Question Bank"
-              variant="primary"
-              size="default"
-              disabled={
-                loading || isSavingStructure || isSavingTitle || isPublishing
-              }
-              onClick={openQuestionBank}
-            />
-            <Button
-              title="Preview"
-              variant="primary"
-              size="default"
-              startIcon={<EyeOutlined />}
-              disabled={loading || isPublishing}
-              onClick={() => setIsPreviewOpen(true)}
-            />
-            <Button
-              title="Publish"
-              variant="secondary"
-              size="default"
-              startIcon={<UploadOutlined />}
-              disabled={
-                loading || isSavingStructure || isSavingTitle || isPublishing
-              }
-              onClick={validateAndPublish}
-            />
-          </div>
-        </div>
+        <p className="text-sm text-muted-foreground mb-4">
+          Design questions to assess site eligibility for your trial
+        </p>
 
         {/* Responsive layout:
             - <lg: stacked
@@ -2044,7 +2024,7 @@ export default function SiteFeasibilityFormsBuilderPage({
                       />
 
                       {didSelectAvailableField &&
-                      (selectedFieldOption?.key || draftKey) ? (
+                        (selectedFieldOption?.key || draftKey) ? (
                         <div className="-mt-2 text-xs text-muted-foreground">
                           Key:{" "}
                           <span className="font-mono">
@@ -2064,12 +2044,12 @@ export default function SiteFeasibilityFormsBuilderPage({
                   {(selectedItem.type === "text_field" ||
                     selectedItem.type === "textarea" ||
                     selectedItem.type === "checkbox") && (
-                    <FieldsetInput
-                      label="Field Placeholder"
-                      value={draftPlaceholder}
-                      onChange={setDraftPlaceholder}
-                    />
-                  )}
+                      <FieldsetInput
+                        label="Field Placeholder"
+                        value={draftPlaceholder}
+                        onChange={setDraftPlaceholder}
+                      />
+                    )}
 
                   {selectedItem.type !== "divider" ? (
                     <FieldsetSelect
@@ -2102,138 +2082,138 @@ export default function SiteFeasibilityFormsBuilderPage({
                   {(selectedItem.type === "radio" ||
                     selectedItem.type === "checklist" ||
                     selectedItem.type === "dropdown") && (
-                    <div className="pt-1">
-                      <div className="text-sm font-semibold text-foreground">
-                        List Items
-                      </div>
-
-                      <div className="mt-3 space-y-3">
-                        <FieldsetInput
-                          label="Item Name"
-                          value={draftNewItemName}
-                          onChange={setDraftNewItemName}
-                        />
-
-                        <div>
-                          <Button
-                            title="ADD ITEM"
-                            variant="tertiary"
-                            size="default"
-                            onClick={onAddOrUpdateListItem}
-                          />
+                      <div className="pt-1">
+                        <div className="text-sm font-semibold text-foreground">
+                          List Items
                         </div>
 
-                        <div className="pt-2 space-y-4">
-                          {draftItems.map((name, idx) => (
-                            <div
-                              key={`${name}-${idx}`}
-                              className="flex items-center justify-between gap-3"
-                            >
-                              {inlineEditingItemIndex === idx ? (
-                                <div className="min-w-0 flex-1">
-                                  <TextField
-                                    fullWidth
-                                    variant="outlined"
-                                    className="px-4"
-                                    value={inlineEditingItemValue}
-                                    onChange={(e) =>
-                                      setInlineEditingItemValue(e.target.value)
-                                    }
-                                    onKeyDown={(e) => {
-                                      if (e.key === "Enter") {
-                                        e.preventDefault();
-                                        onSaveInlineEditListItem();
-                                      }
-                                      if (e.key === "Escape") {
-                                        e.preventDefault();
-                                        onCancelInlineEditListItem();
-                                      }
-                                    }}
-                                    aria-label={`Edit item ${idx + 1}`}
-                                    autoFocus
-                                  />
-                                </div>
-                              ) : (
-                                <div className="min-w-0 flex-1 text-sm text-foreground">
-                                  {name}
-                                </div>
-                              )}
-                              <div className="flex items-center gap-2">
+                        <div className="mt-3 space-y-3">
+                          <FieldsetInput
+                            label="Item Name"
+                            value={draftNewItemName}
+                            onChange={setDraftNewItemName}
+                          />
+
+                          <div>
+                            <Button
+                              title="ADD ITEM"
+                              variant="tertiary"
+                              size="default"
+                              onClick={onAddOrUpdateListItem}
+                            />
+                          </div>
+
+                          <div className="pt-2 space-y-4">
+                            {draftItems.map((name, idx) => (
+                              <div
+                                key={`${name}-${idx}`}
+                                className="flex items-center justify-between gap-3"
+                              >
                                 {inlineEditingItemIndex === idx ? (
-                                  <>
+                                  <div className="min-w-0 flex-1">
+                                    <TextField
+                                      fullWidth
+                                      variant="outlined"
+                                      className="px-4"
+                                      value={inlineEditingItemValue}
+                                      onChange={(e) =>
+                                        setInlineEditingItemValue(e.target.value)
+                                      }
+                                      onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                          e.preventDefault();
+                                          onSaveInlineEditListItem();
+                                        }
+                                        if (e.key === "Escape") {
+                                          e.preventDefault();
+                                          onCancelInlineEditListItem();
+                                        }
+                                      }}
+                                      aria-label={`Edit item ${idx + 1}`}
+                                      autoFocus
+                                    />
+                                  </div>
+                                ) : (
+                                  <div className="min-w-0 flex-1 text-sm text-foreground">
+                                    {name}
+                                  </div>
+                                )}
+                                <div className="flex items-center gap-2">
+                                  {inlineEditingItemIndex === idx ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        className="text-muted-foreground hover:text-foreground"
+                                        aria-label="Cancel"
+                                        title="Cancel"
+                                        onClick={onCancelInlineEditListItem}
+                                        disabled={isSavingInlineListItem}
+                                      >
+                                        <CloseCircleOutlined
+                                          style={{
+                                            fontSize: 16,
+                                            color: "#1890ff",
+                                          }}
+                                        />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="text-muted-foreground hover:text-foreground"
+                                        aria-label="Save"
+                                        title="Save"
+                                        onClick={onSaveInlineEditListItem}
+                                        disabled={
+                                          isSavingInlineListItem ||
+                                          !inlineEditingItemValue.trim()
+                                        }
+                                      >
+                                        {isSavingInlineListItem ? (
+                                          <LoadingOutlined
+                                            className="animate-spin"
+                                            style={{
+                                              fontSize: 16,
+                                              color: "#22c55e",
+                                            }}
+                                          />
+                                        ) : (
+                                          <SaveOutlined
+                                            style={{
+                                              fontSize: 16,
+                                              color: "#22c55e",
+                                            }}
+                                          />
+                                        )}
+                                      </button>
+                                    </>
+                                  ) : (
                                     <button
                                       type="button"
                                       className="text-muted-foreground hover:text-foreground"
-                                      aria-label="Cancel"
-                                      title="Cancel"
-                                      onClick={onCancelInlineEditListItem}
-                                      disabled={isSavingInlineListItem}
-                                    >
-                                      <CloseCircleOutlined
-                                        style={{
-                                          fontSize: 16,
-                                          color: "#1890ff",
-                                        }}
-                                      />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      className="text-muted-foreground hover:text-foreground"
-                                      aria-label="Save"
-                                      title="Save"
-                                      onClick={onSaveInlineEditListItem}
-                                      disabled={
-                                        isSavingInlineListItem ||
-                                        !inlineEditingItemValue.trim()
+                                      aria-label="Edit"
+                                      title="Edit"
+                                      onClick={() =>
+                                        onStartInlineEditListItem(idx)
                                       }
                                     >
-                                      {isSavingInlineListItem ? (
-                                        <LoadingOutlined
-                                          className="animate-spin"
-                                          style={{
-                                            fontSize: 16,
-                                            color: "#22c55e",
-                                          }}
-                                        />
-                                      ) : (
-                                        <SaveOutlined
-                                          style={{
-                                            fontSize: 16,
-                                            color: "#22c55e",
-                                          }}
-                                        />
-                                      )}
+                                      <EditOutlined />
                                     </button>
-                                  </>
-                                ) : (
+                                  )}
                                   <button
                                     type="button"
-                                    className="text-muted-foreground hover:text-foreground"
-                                    aria-label="Edit"
-                                    title="Edit"
-                                    onClick={() =>
-                                      onStartInlineEditListItem(idx)
-                                    }
+                                    className={`rounded-full px-2 py-1 text-md bg-card text-red-600 hover:bg-red-50`}
+                                    aria-label="Delete"
+                                    title="Delete"
+                                    onClick={() => onDeleteListItem(idx)}
                                   >
-                                    <EditOutlined />
+                                    <DeleteOutlined />
                                   </button>
-                                )}
-                                <button
-                                  type="button"
-                                  className={`rounded-full px-2 py-1 text-md bg-card text-red-600 hover:bg-red-50`}
-                                  aria-label="Delete"
-                                  title="Delete"
-                                  onClick={() => onDeleteListItem(idx)}
-                                >
-                                  <DeleteOutlined />
-                                </button>
+                                </div>
                               </div>
-                            </div>
-                          ))}
+                            ))}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
                   <div className="pt-2 flex items-center gap-3">
                     <Button
@@ -2253,9 +2233,9 @@ export default function SiteFeasibilityFormsBuilderPage({
                       }
                       startIcon={
                         isUpdatingFieldProps ||
-                        isSavingStructure ||
-                        isSavingTitle ||
-                        isPublishing ? (
+                          isSavingStructure ||
+                          isSavingTitle ||
+                          isPublishing ? (
                           <LoadingOutlined className="animate-spin" />
                         ) : undefined
                       }
@@ -2292,9 +2272,9 @@ export default function SiteFeasibilityFormsBuilderPage({
                       }
                       startIcon={
                         isUpdatingContainerProps ||
-                        isSavingStructure ||
-                        isSavingTitle ||
-                        isPublishing ? (
+                          isSavingStructure ||
+                          isSavingTitle ||
+                          isPublishing ? (
                           <LoadingOutlined className="animate-spin" />
                         ) : undefined
                       }

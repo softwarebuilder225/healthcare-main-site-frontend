@@ -14,7 +14,7 @@ export default function ManageAppsLayout({
     : "Apps List";
 
   const breadcrumbLinks = [
-    { title: "Kitsa", to: "/" },
+    { title: "Kitsa Admin" },
     { title },
   ];
 

@@ -71,7 +71,11 @@ type RawStage = { id: number; module_id: number; deliverable_id: number; section
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-export default function WorkflowTab() {
+interface WorkflowTabProps {
+  setHeaderActions?: (node: React.ReactNode) => void;
+}
+
+export default function WorkflowTab({ setHeaderActions }: WorkflowTabProps = {}) {
   const params = useParams();
   const trialId = Number(params?.trialId);
 
@@ -842,51 +846,34 @@ export default function WorkflowTab() {
   const isBulkLoading = addUsersLoading || removeUsersLoading;
 
   const bulkActionsNode = (
-    <div
-      ref={bulkContainerRef}
-      className="flex flex-col items-end space-y-3 relative"
-    >
-      <div className="flex items-center gap-3">
-        {hasSelection && (
-          <span className="text-sm text-muted-foreground whitespace-nowrap">
-            {selectedStageIds.length} selected
-          </span>
-        )}
-
-        {/* Split button: primary action "Add Users", down arrow reveals "Remove Users" */}
-        <div className="flex items-stretch">
-          <Button
-            variant="primary"
-            title="Add Users"
-            disabled={!hasSelection || isBulkLoading}
-            onClick={() => {
-              setIsRemoveUsersDropdownOpen(false);
-              setIsAddUsersModalOpen(true);
-            }}
-            norightborder={true}
-          />
-          <Button
-            variant="primary"
-            title=""
-            disabled={!hasSelection || isBulkLoading}
-            onClick={() => setIsRemoveUsersDropdownOpen((v) => !v)}
-            endIcon={
-              isBulkLoading ? (
-                <Spin size="small" color="#007BFF" />
-              ) : (
-                <DownOutlined />
-              )
-            }
-            noleftborder={true}
-            className="min-w-0 w-9 px-2"
-            noGap={true}
-          />
-        </div>
+    <div ref={bulkContainerRef} className="flex items-center gap-2 relative">
+      {/* Split pill: "Add Users" | chevron → "Remove Users" */}
+      <div className="flex items-stretch">
+        <button
+          type="button"
+          disabled={!hasSelection || isBulkLoading}
+          onClick={() => {
+            setIsRemoveUsersDropdownOpen(false);
+            setIsAddUsersModalOpen(true);
+          }}
+          className="inline-flex items-center gap-1 h-7 pl-3.5 pr-2.5 rounded-l-full bg-primary/5 text-xs font-medium text-primary hover:bg-primary/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed border-r border-primary/20"
+        >
+          <PlusOutlined />
+          Add Users
+        </button>
+        <button
+          type="button"
+          disabled={!hasSelection || isBulkLoading}
+          onClick={() => setIsRemoveUsersDropdownOpen((v) => !v)}
+          className="inline-flex items-center justify-center h-7 w-7 rounded-r-full bg-primary/5 text-xs text-primary hover:bg-primary/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          {isBulkLoading ? <Spin size="small" color="currentColor" /> : <DownOutlined />}
+        </button>
       </div>
 
       {/* Remove Users dropdown */}
       {isRemoveUsersDropdownOpen && (
-        <div className="absolute top-10 right-0 z-40 w-52 rounded-[10px] border border-border bg-card shadow-lg overflow-hidden">
+        <div className="absolute top-8 right-0 z-40 w-52 rounded-[10px] border border-border bg-card shadow-lg overflow-hidden">
           <button
             type="button"
             onClick={() => {
