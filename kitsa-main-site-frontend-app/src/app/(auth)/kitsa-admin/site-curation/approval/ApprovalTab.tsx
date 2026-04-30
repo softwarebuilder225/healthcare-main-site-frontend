@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 import { EyeOutlined } from "@ant-design/icons";
 import { formatDate } from "date-fns";
@@ -9,7 +8,6 @@ import { formatDate } from "date-fns";
 import Chip from "@/components/ui/Chip";
 import Table from "@/components/ui/table/Table";
 import MainCard from "@/components/ui/MainCard";
-import PageHeader from "@/components/ui/PageHeader";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { ViewRequestModal } from "./ViewRequestModal";
@@ -25,8 +23,7 @@ import {
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { FilterField } from "@/types";
 
-export default function SiteCurationApprovalPage() {
-  const pathname = usePathname();
+export default function ApprovalTab() {
   const FILTERS_STORAGE_KEY = "site-curation-approval-table-filters";
 
   const defaultFilters: FilterField[] = [
@@ -486,35 +483,12 @@ export default function SiteCurationApprovalPage() {
     }
   };
 
-  const tabs = [
-    { name: "Main", href: "/kitsa-admin/site-curation/main" },
-    { name: "Approval Requests", href: "/kitsa-admin/site-curation/approval" },
-  ];
-
   return (
     <>
-      <PageHeader label="Site Curation Management" title="Site Curation Approval" />
       <MainCard
         className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <div className="border-b border-border/70 mb-2 md:mb-4">
-          <div className="flex min-w-0 items-end justify-center gap-8 overflow-x-auto">
-            {tabs.map((tab) => (
-              <Link key={tab.name} href={tab.href}>
-                <span
-                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${
-                    pathname?.startsWith(tab.href)
-                      ? "border-b-2 border-primary font-bold text-primary"
-                      : "font-semibold text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {tab.name}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
         <Table
           id={"site-curation-approval-table"}
           columns={columns}
