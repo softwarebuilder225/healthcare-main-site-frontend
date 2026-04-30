@@ -251,16 +251,14 @@ export default function DirectContent({
       {/* Header */}
       <div className="h-[65px] p-[13px] border-b bg-card flex items-center justify-between flex-shrink-0">
         <h2 className="text-base font-medium text-foreground">Content</h2>
-        {hasWorkflowStages && (
-          <Button
-            variant="primary"
-            size="small"
-            className="flex items-center gap-2 rounded-full"
-            onClick={handleOpenAddModal}
-            title="Add Content Block"
-            startIcon={<PlusOutlined />}
-          />
-        )}
+        <Button
+          variant="primary"
+          size="small"
+          className="flex items-center gap-2 rounded-full"
+          onClick={handleOpenAddModal}
+          title="Add Content Block"
+          startIcon={<PlusOutlined />}
+        />
       </div>
 
       {/* Blocks list */}
