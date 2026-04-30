@@ -228,7 +228,7 @@ export const mobileAuthMenu: HeaderItem[] = [
       {
         label: "Manage Orgs & Users",
         id: "kitsa-admin-manage-orgs-users",
-        href: "/kitsa-admin/manage-orgs-users/manage-orgs",
+        href: "/kitsa-admin/manage-orgs-users",
       },
       {
         label: "Manage Apps",
@@ -500,7 +500,7 @@ export const desktopAuthMenu: HeaderItem[] = [
       {
         label: "Manage Orgs & Users",
         id: "kitsa-admin-manage-orgs-users",
-        href: "/kitsa-admin/manage-orgs-users/manage-orgs",
+        href: "/kitsa-admin/manage-orgs-users",
       },
       {
         label: "Manage Apps",

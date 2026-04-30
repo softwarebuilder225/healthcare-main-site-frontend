@@ -109,7 +109,7 @@ export default function ApproveRequestModal({
             <p>
               If you can't find the organization, please create a new one{" "}
               <a
-                href="/kitsa-admin/manage-orgs-users/manage-orgs"
+                href="/kitsa-admin/manage-orgs-users"
                 target="_blank"
               >
                 here

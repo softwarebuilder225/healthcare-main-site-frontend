@@ -339,7 +339,7 @@ export default function AddUserModal({
               <label className="block text-sm font-medium text-foreground">
                 Email Address <span className="text-red-500">*</span>
               </label>
-              <div className="flex gap-2">
+              <div className="flex gap-2 items-center">
                 <div className="flex-1">
                   <TextField
                     type="email"
@@ -361,7 +361,7 @@ export default function AddUserModal({
                 <Button
                   title="Verify"
                   variant="secondary"
-                  size="medium"
+                  size="small"
                   onClick={handleVerifyEmail}
                   disabled={
                     loading ||
@@ -374,7 +374,6 @@ export default function AddUserModal({
                       <Spin size="small" color="white" />
                     ) : undefined
                   }
-                  className="h-[40px]"
                 />
               </div>
               {emailVerificationResult && (

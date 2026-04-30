@@ -184,6 +184,7 @@ const UserMultiSelect: React.FC<UserMultiSelectProps> = ({
               }
               noGap
               className="border-none px-[0px]"
+              data-edit-trigger="true"
             />
           )}
         </>

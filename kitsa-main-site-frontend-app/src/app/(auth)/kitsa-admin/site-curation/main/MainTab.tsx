@@ -14,11 +14,11 @@ import Table from "@/components/ui/table/Table";
 import MainCard from "@/components/ui/MainCard";
 import { DownloadOutlined } from "@ant-design/icons";
 import TagCell from "@/components/ui/table/cell/TagCell";
+import InlineTagsCell from "@/components/ui/table/cell/InlineTagsCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
-import Chip from "@/components/ui/Chip";
 import OrgMultiSelect from "@/components/ui/OrgMultiSelect";
 import UserMultiSelect from "@/components/ui/UserMultiSelect";
 
@@ -121,23 +121,46 @@ const ExpandedRow = ({
     is_verified: row?.is_verified ? "verified" : "unverified",
   };
 
+  const labelClass =
+    "text-[10px] font-semibold uppercase tracking-wider text-muted-foreground";
+  const valueClass =
+    "text-[13px] leading-snug truncate text-foreground font-medium";
+  const notSetClass =
+    "text-[13px] leading-snug truncate text-muted-foreground/60 italic font-normal";
+
   return (
-    <div className="flex flex-row px-16 py-5 justify-between">
-      <div className="flex gap-6 w-full">
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-foreground">Site ID</h3>
-          {updatedRow.site_id}
+    <div className="border-t border-border/70 bg-card px-5 py-4 [&_[data-edit-trigger]]:opacity-0 [&_[data-edit-trigger]]:transition-opacity [&:hover_[data-edit-trigger]]:opacity-100">
+      <div className="mb-3 flex items-center gap-2">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+          Site Detail
+        </span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+      <div className="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-3 lg:grid-cols-6">
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className={labelClass}>Site ID</span>
+          {updatedRow.site_id != null && updatedRow.site_id !== "" ? (
+            <div className={valueClass}>{updatedRow.site_id}</div>
+          ) : (
+            <div className={notSetClass}>Not set</div>
+          )}
         </div>
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-foreground">
-            Profile ID
-          </h3>
-          {updatedRow.profile_id}
+
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className={labelClass}>Profile ID</span>
+          {updatedRow.profile_id ? (
+            <div className={valueClass}>
+              <span className="font-mono text-[12px]">
+                {updatedRow.profile_id}
+              </span>
+            </div>
+          ) : (
+            <div className={notSetClass}>Not set</div>
+          )}
         </div>
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-foreground">
-            Team Members
-          </h3>
+
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className={labelClass}>Team Members</span>
           <UserMultiSelect
             row={row}
             api={updateTeamMembers}
@@ -156,11 +179,9 @@ const ExpandedRow = ({
             }}
           />
         </div>
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-foreground">
-            Organization Association
-          </h3>
 
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className={labelClass}>Organization</span>
           <OrgMultiSelect
             row={row}
             api={updateOrgSiteAssociation}
@@ -180,10 +201,9 @@ const ExpandedRow = ({
             }}
           />
         </div>
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-foreground">
-            Affiliated Groups
-          </h3>
+
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className={labelClass}>Affiliated Groups</span>
           <TagCell
             row={row}
             api={updateAffiliatedGroups}
@@ -201,15 +221,13 @@ const ExpandedRow = ({
             saveTooltip="Save Affiliated Groups"
           />
         </div>
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-foreground">
-            Verified Status
-          </h3>
+
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className={labelClass}>Verified Status</span>
           <StatusCell
             row={updatedRow}
             api={updateSiteBadges}
             buildPayload={(row, status) => ({
-              // use profile_id per updated API
               profile_id: row.profile_id,
               is_verified: status === "verified" ? true : false,
             })}
@@ -224,27 +242,19 @@ const ExpandedRow = ({
             }}
           />
         </div>
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-foreground">
-            EHR Connected
-          </h3>
+
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className={labelClass}>EHR Connected</span>
           <StatusCell
             row={updatedRow}
             api={updateSiteBadges}
             buildPayload={(row, status) => ({
-              // use profile_id per updated API
               profile_id: row.profile_id,
               is_ehr_connected: status === "yes" ? true : false,
             })}
             availableStatus={[
-              {
-                label: "Yes",
-                value: "yes",
-              },
-              {
-                label: "No",
-                value: "no",
-              },
+              { label: "Yes", value: "yes" },
+              { label: "No", value: "no" },
             ]}
             valueKey="is_ehr_connected"
             className="min-w-[120px]"
@@ -253,22 +263,21 @@ const ExpandedRow = ({
             }}
           />
         </div>
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-foreground">Notes</h3>
-          <div className="w-[180px]">
-            <NoteCell
-              row={updatedRow}
-              value={updatedRow.notes}
-              api={updateSiteTagsNotes}
-              buildPayload={(row, notes) => ({
-                kitsa_id: row.kitsa_id,
-                notes: notes,
-              })}
-              onSave={(updatedNotes: string) => {
-                handleAfterUpdateNotes(updatedNotes, updatedRow.site_id);
-              }}
-            />
-          </div>
+
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className={labelClass}>Notes</span>
+          <NoteCell
+            row={updatedRow}
+            value={updatedRow.notes}
+            api={updateSiteTagsNotes}
+            buildPayload={(row, notes) => ({
+              kitsa_id: row.kitsa_id,
+              notes: notes,
+            })}
+            onSave={(updatedNotes: string) => {
+              handleAfterUpdateNotes(updatedNotes, updatedRow.site_id);
+            }}
+          />
         </div>
       </div>
     </div>
@@ -628,9 +637,11 @@ const MainTab = forwardRef<MainTabHandle>(function MainTab(_props, ref) {
       accessor: "updated_at",
       sortable: true,
       renderCell: (row: any) => (
-        <span>{formatDate(row?.updated_at, "dd MMM yyyy hh:mm a")}</span>
+        <span className="text-[13px] leading-tight text-foreground/90">
+          {formatDate(row?.updated_at, "dd MMM yyyy hh:mm a")}
+        </span>
       ),
-      width: "180px",
+      width: "170px",
     },
     {
       label: "Kitsa ID",
@@ -638,7 +649,7 @@ const MainTab = forwardRef<MainTabHandle>(function MainTab(_props, ref) {
       renderCell: (row: any) => (
         <Link
           href={`/manage-sites/${row?.profile_id}`}
-          className="text-primary hover:underline cursor-pointer"
+          className="cursor-pointer font-mono text-[13px] font-medium text-primary hover:underline"
           target="_blank"
         >
           {row?.kitsa_id}
@@ -650,9 +661,23 @@ const MainTab = forwardRef<MainTabHandle>(function MainTab(_props, ref) {
     {
       label: "Action Type",
       accessor: "action_type",
-      renderCell: (row: any) => (
-        <Chip label={row?.action_type} status={row?.action_type} />
-      ),
+      renderCell: (row: any) => {
+        const action = String(row?.action_type ?? "").toUpperCase();
+        const palette: Record<string, string> = {
+          CREATED: "bg-emerald-50 text-emerald-700",
+          UPDATED: "bg-blue-50 text-blue-700",
+          MERGED: "bg-violet-50 text-violet-700",
+          DELETED: "bg-rose-50 text-rose-700",
+        };
+        const tone = palette[action] ?? "bg-zinc-100 text-zinc-600";
+        return (
+          <span
+            className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide ${tone}`}
+          >
+            {action}
+          </span>
+        );
+      },
       sortable: true,
       sortValue: (row: any) => {
         return row.action_type;
@@ -662,49 +687,65 @@ const MainTab = forwardRef<MainTabHandle>(function MainTab(_props, ref) {
     {
       label: "Site Name",
       accessor: "site_name",
+      renderCell: (row: any) => (
+        <div className="line-clamp-2 text-[13.5px] font-semibold leading-snug text-foreground">
+          {row?.site_name}
+        </div>
+      ),
       sortable: true,
     },
     {
       label: "Location",
       accessor: "location",
       renderCell: (row: any) => (
-        <>
+        <div className="line-clamp-2 text-[13px] leading-snug text-foreground/80">
           {row?.address || ""}{" "}
           {[row?.city, row?.state, row?.zip].filter(Boolean).join(", ")}{" "}
           {row?.country || ""}
-        </>
+        </div>
       ),
     },
     {
       label: "Parent",
       accessor: "is_parent",
-      renderCell: (row: any) => (
-        <Chip
-          label={row?.is_parent ? "Yes" : "No"}
-          status={row?.is_parent ? "yes" : "no"}
-        />
-      ),
+      renderCell: (row: any) =>
+        row?.is_parent ? (
+          <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+            Yes
+          </span>
+        ) : (
+          <span className="inline-flex items-center rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold text-zinc-600 ring-1 ring-inset ring-zinc-200">
+            No
+          </span>
+        ),
       sortable: true,
       width: "100px",
     },
     {
       label: "Site Groups",
       accessor: "site_tags",
-      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
-        <TagCell
+      renderCell: (row: any) => (
+        <InlineTagsCell
           row={row}
+          value={row.site_tags || []}
           api={updateSiteTags}
-          buildPayload={(row: any, tags: any) => ({
+          buildPayload={(row: any, tags: string[]) => ({
             kitsa_id: row.kitsa_id,
             site_tags: tags,
           })}
-          tagOptions={filters.find((f) => f.key === "site_tags")?.options?.map((o) => o.value) || []}
+          tagOptions={
+            filters
+              .find((f) => f.key === "site_tags")
+              ?.options?.map((o) => o.value) || []
+          }
           onSave={(updatedTags: string[]) => {
             handleAfterSaveSiteTag(updatedTags, row.site_id);
             setFilters((prev) =>
               prev.map((f) => {
                 if (f.key !== "site_tags") return f;
-                const existing = new Set(f.options?.map((o: any) => o.value) || []);
+                const existing = new Set(
+                  f.options?.map((o: any) => o.value) || []
+                );
                 const merged = [...(f.options || [])];
                 updatedTags.forEach((tag) => {
                   if (!existing.has(tag)) merged.push({ value: tag, label: tag });
@@ -713,31 +754,38 @@ const MainTab = forwardRef<MainTabHandle>(function MainTab(_props, ref) {
               })
             );
           }}
-          value={row.site_tags || []}
+          addLabel="Add group"
           editTooltip="Edit Site Groups"
           saveTooltip="Save Site Groups"
         />
       ),
-      width: "150px",
+      width: "180px",
     },
     {
       label: "Tags",
       accessor: "tags",
-      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
-        <TagCell
+      renderCell: (row: any) => (
+        <InlineTagsCell
           row={row}
+          value={row.tags || []}
           api={updateSiteTagsNotes}
-          buildPayload={(row: any, tags: any) => ({
+          buildPayload={(row: any, tags: string[]) => ({
             kitsa_id: row.kitsa_id,
             tags: tags,
           })}
-          tagOptions={filters.find((f) => f.key === "tags")?.options?.map((o) => o.value) || []}
+          tagOptions={
+            filters
+              .find((f) => f.key === "tags")
+              ?.options?.map((o) => o.value) || []
+          }
           onSave={(updatedTags: string[]) => {
             handleAfterSaveTag(updatedTags, row.site_id);
             setFilters((prev) =>
               prev.map((f) => {
                 if (f.key !== "tags") return f;
-                const existing = new Set(f.options?.map((o: any) => o.value) || []);
+                const existing = new Set(
+                  f.options?.map((o: any) => o.value) || []
+                );
                 const merged = [...(f.options || [])];
                 updatedTags.forEach((tag) => {
                   if (!existing.has(tag)) merged.push({ value: tag, label: tag });
@@ -746,10 +794,12 @@ const MainTab = forwardRef<MainTabHandle>(function MainTab(_props, ref) {
               })
             );
           }}
-          value={row.tags || []}
+          addLabel="Add tag"
+          editTooltip="Edit Tags"
+          saveTooltip="Save Tags"
         />
       ),
-      width: "150px",
+      width: "180px",
     },
     // {
     //   label: "Notes",

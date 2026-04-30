@@ -1,12 +1,18 @@
 "use client";
-import React, { useEffect, useState, useRef, useMemo, useCallback } from "react";
+import React, {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import Button from "@/components/ui/Button";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import {
   EditOutlined,
-  PlusOutlined,
   DeleteOutlined,
   SaveOutlined,
   CloseCircleOutlined,
@@ -14,7 +20,6 @@ import {
 
 import Table from "@/components/ui/table/Table";
 import MainCard from "@/components/ui/MainCard";
-import PageHeader from "@/components/ui/PageHeader";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import OrganizationModal from "./AddEditOrgModal";
 import { DeleteConfirmModal } from "./DeleteOrgModal";
@@ -177,8 +182,12 @@ const ProfileIdCell: React.FC<{
   );
 };
 
-export default function OrganizationManagementPage() {
-  const pathname = usePathname();
+export interface OrganizationsTabHandle {
+  openAddOrganization: () => void;
+}
+
+const OrganizationsTab = forwardRef<OrganizationsTabHandle>(
+  function OrganizationsTab(_props, ref) {
   const { user, fetchUserOrgData } = useAuth();
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
@@ -254,16 +263,20 @@ export default function OrganizationManagementPage() {
   } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  useImperativeHandle(
+    ref,
+    () => ({
+      openAddOrganization: () => setIsAddModalOpen(true),
+    }),
+    []
+  );
+
   const handleEditOrganization = (orgId: number) => {
     const organization = data.find((org) => org.id === orgId);
     if (organization) {
       setSelectedOrganization(organization);
       setIsEditModalOpen(true);
     }
-  };
-
-  const handleAddOrganization = () => {
-    setIsAddModalOpen(true);
   };
 
   const handleSaveOrganization = async (formData: OrganizationFormData) => {
@@ -839,52 +852,12 @@ export default function OrganizationManagementPage() {
     setSearch(searchValue);
   };
 
-  // Define the Add buttons for the table
-  const isAddButtonDisabled =
-    !["admin", "superadmin"].includes(activeOrganization.role) ||
-    !activeOrganization?.id;
-
-  const tabs = [
-    { name: "Organization Management", href: "/kitsa-admin/manage-orgs-users/manage-orgs" },
-    { name: "Users Management", href: "/kitsa-admin/manage-orgs-users/manage-users" },
-  ];
-
   return (
     <>
-      <PageHeader
-        label="Organizations & Users"
-        title="Organization Management"
-        actions={
-          <Button
-            title="New Organization"
-            size="sm"
-            startIcon={<PlusOutlined />}
-            onClick={handleAddOrganization}
-            disabled={isAddButtonDisabled}
-            className="gap-1.5 rounded-full bg-gradient-to-r from-[hsl(210_65%_57%)] to-[hsl(160_35%_52%)] px-5 text-xs text-white shadow-sm hover:opacity-95 disabled:opacity-50"
-          />
-        }
-      />
       <MainCard
         className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <div className="border-b border-border/70 mb-2 md:mb-4">
-          <div className="flex min-w-0 items-end justify-center gap-8 overflow-x-auto">
-            {tabs.map((tab) => (
-              <Link key={tab.name} href={tab.href}>
-                <span
-                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${pathname?.startsWith(tab.href)
-                      ? "border-b-2 border-primary font-bold text-primary"
-                      : "font-semibold text-muted-foreground hover:text-foreground"
-                    }`}
-                >
-                  {tab.name}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
         <div className="flex-1 min-h-0">
           <Table
             id={"organization-management-table"}
@@ -934,4 +907,6 @@ export default function OrganizationManagementPage() {
       />
     </>
   );
-}
+});
+
+export default OrganizationsTab;
