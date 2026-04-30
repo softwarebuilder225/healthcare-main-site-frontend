@@ -97,7 +97,7 @@ export default function SiteSelectionPage() {
         );
       },
       sortable: true,
-      width: "150px",
+      width: "180px",
     },
     {
       label: "Trial Title",
@@ -117,14 +117,14 @@ export default function SiteSelectionPage() {
         />
       ),
       sortable: true,
-      width: "140px",
+      width: "160px",
     },
     {
       label: "Phase",
       accessor: "phase",
       renderCell: (row: SiteSelectionTrialListItem) => row.phase || "-",
       sortable: true,
-      width: "140px",
+      width: "180px",
     },
   ];
 

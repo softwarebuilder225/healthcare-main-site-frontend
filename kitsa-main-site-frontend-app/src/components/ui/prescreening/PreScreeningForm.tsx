@@ -1,10 +1,7 @@
 import React from "react";
-import { DeleteOutlined } from "@ant-design/icons";
 
-import Button from "../Button";
 import TextField from "../TextField";
 import CreatableAutocomplete from "../CreatableAutocomplete";
-import FileUploader from "../FileUploader";
 import Select from "../Select";
 import { PreScreeningDetails } from "@/types/prescreenings";
 
@@ -41,15 +38,13 @@ export default function PreScreeningForm({
   onChangeSponsors: (values: string[]) => void;
 }) {
   return (
-    <div className="max-w-[83%] mx-auto">
-      <div className="grid grid-cols-12 gap-6">
+    <div className="rounded-xl border border-border bg-card shadow-sm p-6 flex flex-col gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Trial Identifier */}
-        <div className="col-span-3">
-          <label className="block text-sm font-medium text-foreground mb-2">
-            Trial Identifier <span className="text-red-500">*</span>
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-semibold text-foreground">
+            Trial Identifier <span className="text-destructive">*</span>
           </label>
-        </div>
-        <div className="col-span-9">
           <TextField
             placeholder="Enter your Trial Identifier here"
             value={data.trial_identifier}
@@ -58,49 +53,41 @@ export default function PreScreeningForm({
           />
         </div>
 
-        {/* Trial Title */}
-        {(isAddMode || !isAdmin) && (
-          <>
-            <div className="col-span-3">
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Trial Title
-              </label>
-            </div>
-            <div className="col-span-9">
-              <TextField
-                placeholder="Enter your Trial Title here"
-                value={data.trial_title || ""}
-                onChange={onChange("trial_title")}
-                variant="primary"
-                className="w-full"
-              />
-            </div>
-          </>
-        )}
-
         {/* Protocol Version Name */}
-        <div className="col-span-3">
-          <label className="block text-sm font-medium text-foreground mb-2">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-semibold text-foreground">
             Protocol Version Name
           </label>
-        </div>
-        <div className="col-span-9">
           <TextField
-            placeholder="Enter your Protocol Version Name here"
+            placeholder="Enter Protocol Version Name here"
             value={data.protocol_version_name || ""}
             onChange={onChange("protocol_version_name")}
             variant="primary"
-            className="w-full"
           />
         </div>
+      </div>
 
+      {/* Trial Title */}
+      {(isAddMode || !isAdmin) && (
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-semibold text-foreground">
+            Trial Title
+          </label>
+          <TextField
+            placeholder="Enter your Trial Title here"
+            value={data.trial_title || ""}
+            onChange={onChange("trial_title")}
+            variant="primary"
+          />
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Conditions */}
-        <div className="col-span-3">
-          <label className="block text-sm font-medium text-foreground mb-2">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-semibold text-foreground">
             Conditions
           </label>
-        </div>
-        <div className="col-span-9">
           <CreatableAutocomplete
             isMulti
             options={[]}
@@ -112,17 +99,14 @@ export default function PreScreeningForm({
               onChangeConditions((newValues || []).map((v: any) => v.value))
             }
             placeholder="Enter conditions"
-            className="w-full"
           />
         </div>
 
         {/* Sponsors */}
-        <div className="col-span-3">
-          <label className="block text-sm font-medium text-foreground mb-2">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-semibold text-foreground">
             Sponsors
           </label>
-        </div>
-        <div className="col-span-9">
           <CreatableAutocomplete
             isMulti
             options={[]}
@@ -134,81 +118,52 @@ export default function PreScreeningForm({
               onChangeSponsors((newValues || []).map((v: any) => v.value))
             }
             placeholder="Enter sponsors"
-            className="w-full"
           />
         </div>
+      </div>
 
-        {!isAdmin && (
-          <>
-            {/* Upload Trial Documents */}
-            {/* <div className="col-span-3">
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Upload Trial Documents
-              </label>
-            </div>
-            <div className="col-span-9">
-              <div className="space-y-2">
-                {docFiles.map((file) => (
-                  <div key={file.id} className="flex gap-2 items-center">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <FileUploader
-                          handleChange={(newFile) =>
-                            onChangeDocFile(newFile, file.id)
-                          }
-                          name={`file-${file.id}`}
-                          types={["PDF", "DOC", "DOCX"]}
-                          className="flex-1"
-                        />
-                        <span className="text-sm text-muted-foreground whitespace-nowrap">
-                          {file.name
-                            ? `File name: ${file.name}`
-                            : "no files uploaded yet"}
-                        </span>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => onRemoveDocFile(file.id)}
-                      className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg"
-                    >
-                      <DeleteOutlined />
-                    </button>
-                  </div>
-                ))}
-                <Button
-                  title="Add New Document"
-                  size="small"
-                  onClick={onAddDocFile}
-                />
-              </div>
-            </div> */}
+      {!isAdmin && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {/* Status */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-foreground">
+              Status
+            </label>
+            <Select
+              value={statusOptions.find((o) => o.value === (data.status || "draft")) || null}
+              onChange={(option: any) =>
+                onChange("status")({ target: { value: option?.value ?? "" } } as any)
+              }
+              options={statusOptions}
+            />
+          </div>
 
-            {/* Status */}
-            <div className="col-span-3">
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Status
-              </label>
-            </div>
-            <div className="col-span-9">
-              <Select
-                value={statusOptions.find((o) => o.value === (data.status || "draft")) || null}
-                onChange={(option: any) =>
-                  onChange("status")({ target: { value: option?.value ?? "" } } as any)
-                }
-                options={statusOptions}
-                className="w-full"
-              />
-            </div>
-          </>
-        )}
-
-        {/* Tags */}
-        <div className="col-span-3">
-          <label className="block text-sm font-medium text-foreground mb-2">
-            Tags
-          </label>
+          {/* Tags */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-foreground">
+              Tags
+            </label>
+            <CreatableAutocomplete
+              isMulti
+              options={[]}
+              value={(data.tags || []).map((tag: string) => ({
+                label: tag,
+                value: tag,
+              }))}
+              onChange={(newValues) =>
+                onChange("tags")({
+                  target: { value: (newValues || []).map((v: any) => v.value) },
+                } as any)
+              }
+              placeholder="Add tags"
+            />
+          </div>
         </div>
-        <div className="col-span-9">
+      )}
+
+      {isAdmin && (
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-semibold text-foreground">Tags</label>
           <CreatableAutocomplete
             isMulti
             options={[]}
@@ -222,27 +177,21 @@ export default function PreScreeningForm({
               } as any)
             }
             placeholder="Add tags"
-            className="w-full"
           />
         </div>
+      )}
 
-        {/* Notes */}
-        <div className="col-span-3">
-          <label className="block text-sm font-medium text-foreground mb-2">
-            Notes
-          </label>
-        </div>
-        <div className="col-span-9">
-          <TextField
-            multiple
-            rows={6}
-            placeholder="Add any additional notes"
-            value={data.notes || ""}
-            onChange={onChange("notes")}
-            variant="primary"
-            className="w-full"
-          />
-        </div>
+      {/* Notes */}
+      <div className="flex flex-col gap-1.5">
+        <label className="text-sm font-semibold text-foreground">Notes</label>
+        <TextField
+          multiple
+          rows={6}
+          placeholder="Add any additional notes"
+          value={data.notes || ""}
+          onChange={onChange("notes")}
+          variant="primary"
+        />
       </div>
     </div>
   );

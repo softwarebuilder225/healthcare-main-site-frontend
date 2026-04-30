@@ -404,9 +404,9 @@ const ConditionRow: React.FC<ConditionRowProps> = ({
             type="button"
             onClick={() => onDelete(index)}
             aria-label="Remove Condition"
-            className="h-[41.13px] w-[41.13px] rounded-lg border border-border bg-card hover:bg-background flex justify-center items-center transition-colors"
+            className="group h-[41.13px] w-[41.13px] rounded-lg border border-border bg-card hover:bg-red-50 hover:border-red-300 flex justify-center items-center transition-colors"
           >
-            <DeleteOutlined className="w-4 h-4 text-muted-foreground hover:text-red-500" />
+            <DeleteOutlined className="w-4 h-4 text-red-500 group-hover:text-red-600" />
           </button>
         </div>
       )}

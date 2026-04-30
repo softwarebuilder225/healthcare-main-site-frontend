@@ -660,7 +660,9 @@ export default function UserManagementSection({
         onClick: handleClickAddUser,
         ariaLabel: "add-user",
         title: "Add User",
-        variant: "primary" as const,
+        variant: "outline" as const,
+        size: "sm" as const,
+        className: "inline-flex items-center gap-1 h-7 px-3.5 rounded-full bg-primary/5 border-0 shadow-none text-xs font-medium text-primary hover:bg-primary/10 transition-colors",
         disabled: !["admin", "superadmin"].includes(
           activeOrganization?.role || ""
         ),

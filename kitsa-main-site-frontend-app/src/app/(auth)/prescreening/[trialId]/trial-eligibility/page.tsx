@@ -3,7 +3,6 @@ import React, { useState, useEffect, useCallback } from "react";
 
 // UI Components
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import MainCard from "@/components/ui/MainCard";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import { showSuccessToast } from "@/components/ui/Toast";
@@ -456,14 +455,9 @@ const TrialEligibilityPage = ({
   if (isLoading) {
     return (
       <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-        <MainCard
-          className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
-          border={true}
-        >
-          <div className="flex justify-center items-center w-full py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-          </div>
-        </MainCard>
+        <div className="flex justify-center items-center w-full py-12">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
       </div>
     );
   }
@@ -479,15 +473,11 @@ const TrialEligibilityPage = ({
             : "Trial Eligibility"
         }
       />
-      <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
-        border={true}
-      >
+      <div className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible">
         <div className="space-y-6">
 
           {/* Query Builder card */}
           <div className="bg-card rounded-xl border border-border shadow-sm p-6">
-            <h2 className="text-base font-semibold text-foreground mb-4">Local Query Builder</h2>
             <QueryBuilder
               tableDefinitions={tableDefinitions}
               queryData={queryData}
@@ -499,22 +489,22 @@ const TrialEligibilityPage = ({
           </div>
 
           {/* Criteria card */}
-          <div className="bg-card rounded-xl border border-border shadow-sm">
+          <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
             {/* Tab bar */}
-            <div className="flex items-center justify-between border-b border-border px-6">
-              <div className="flex">
+            <div className="flex items-center justify-between bg-background border-b border-border px-3 py-2">
+              <div className="flex gap-1">
                 {["Inclusion Criteria", "Exclusion Criteria"].map((label, idx) => (
                   <button
                     key={idx}
                     onClick={() => setActiveTab(idx)}
-                    className={`px-5 py-4 text-sm font-medium transition-colors focus:outline-none ${activeTab === idx
-                        ? "border-b-2 border-primary text-primary"
+                    className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm transition-colors focus:outline-none ${activeTab === idx
+                        ? "bg-card text-foreground font-semibold shadow-sm"
                         : "text-muted-foreground hover:text-foreground"
                       }`}
                   >
                     {label}
                     <span
-                      className={`ml-2 px-2 py-0.5 rounded-full text-xs font-medium ${activeTab === idx
+                      className={`px-2 py-0.5 rounded-full text-xs font-medium ${activeTab === idx
                           ? "bg-primary/10 text-primary"
                           : "bg-muted text-muted-foreground"
                         }`}
@@ -529,15 +519,15 @@ const TrialEligibilityPage = ({
                 title="Save Weights"
                 onClick={handleClickSaveWeights}
                 disabled={!weightChanged}
-                className="rounded-full px-5"
+                className="h-8 rounded-full px-4 text-xs font-medium bg-primary/10 text-primary border-0 shadow-none hover:bg-primary/15 hover:shadow-none active:scale-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               />
             </div>
 
             {/* Column headers */}
             <div className="flex gap-4 px-6 py-3 bg-background border-b border-border text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              <div className="w-[160px] shrink-0">Weights</div>
+              <div className="w-[120px] shrink-0">Weights</div>
               <div className="flex-1">Criteria Text</div>
-              <div className="w-[60px] shrink-0 text-center">Map</div>
+              <div className="w-[100px] shrink-0 text-center">Map</div>
               <div className="flex-[2] text-center">Queries</div>
             </div>
 
@@ -549,7 +539,7 @@ const TrialEligibilityPage = ({
                 ) : (
                   updatedInCriteriaList.map((criteria, index) => (
                     <div key={index} className="flex gap-4 px-6 py-4 hover:bg-background transition-colors">
-                      <div className="w-[160px] shrink-0">
+                      <div className="w-[120px] shrink-0">
                         <WeightSelector
                           value={criteria.criteria_weight_category || ""}
                           onChange={(newWeight) =>
@@ -560,8 +550,8 @@ const TrialEligibilityPage = ({
                       <div className="flex-1">
                         <p className="text-sm text-foreground leading-relaxed">{criteria.criteria_text}</p>
                       </div>
-                      <div className="w-[60px] shrink-0 flex justify-center pt-0.5">
-                        <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded">
+                      <div className="w-[100px] shrink-0 pt-0.5">
+                        <span className="block text-center text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded">
                           {criteria.query_map}
                         </span>
                       </div>
@@ -594,7 +584,7 @@ const TrialEligibilityPage = ({
                 ) : (
                   updatedExCriteriaList.map((criteria, index) => (
                     <div key={index} className="flex gap-4 px-6 py-4 hover:bg-background transition-colors">
-                      <div className="w-[160px] shrink-0">
+                      <div className="w-[120px] shrink-0">
                         <WeightSelector
                           value={criteria.criteria_weight_category || ""}
                           onChange={(newWeight) =>
@@ -605,8 +595,8 @@ const TrialEligibilityPage = ({
                       <div className="flex-1">
                         <p className="text-sm text-foreground leading-relaxed">{criteria.criteria_text}</p>
                       </div>
-                      <div className="w-[60px] shrink-0 flex justify-center pt-0.5">
-                        <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded">
+                      <div className="w-[100px] shrink-0 pt-0.5">
+                        <span className="block text-center text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded">
                           {criteria.query_map}
                         </span>
                       </div>
@@ -632,7 +622,7 @@ const TrialEligibilityPage = ({
             </TabPanel>
           </div>
         </div>
-      </MainCard>
+      </div>
     </div>
   );
 };

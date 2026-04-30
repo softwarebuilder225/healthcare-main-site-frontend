@@ -184,24 +184,21 @@ const QueryBuilder: React.FC<QueryBuilderProps> = ({
   return (
     <div className="w-full space-y-4">
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <h3 className="text-base font-medium text-foreground">
-          Patient Filtering Criteria
-        </h3>
+      <div className="flex justify-between items-center pb-4 border-b border-border">
         <div>
-          <Button
-            variant="secondary"
-            title="Save Filter"
-            onClick={handleSaveFilter}
-            disabled={isSaving}
-            className="rounded-full px-6"
-            endIcon={
-              isSaving ? <LoadingOutlined className="animate-spin" /> : null
-            }
-          >
-            {isSaving ? "Saving..." : "Save Filter"}
-          </Button>
+          <h2 className="text-lg font-semibold text-foreground">Patient Filtering Criteria</h2>
+          <p className="text-sm text-muted-foreground mt-1">Build a query to filter eligible volunteers</p>
         </div>
+        <Button
+          variant="secondary"
+          title={isSaving ? "Saving..." : "Save Filter"}
+          onClick={handleSaveFilter}
+          disabled={isSaving}
+          className="rounded-full px-6"
+          endIcon={
+            isSaving ? <LoadingOutlined className="animate-spin" /> : undefined
+          }
+        />
       </div>
 
       {/* Query Display */}
@@ -267,10 +264,8 @@ const QueryBuilder: React.FC<QueryBuilderProps> = ({
           title="Add Condition"
           onClick={addCondition}
           className="rounded-full px-6"
-          endIcon={<PlusOutlined />}
-        >
-          Add Condition
-        </Button>
+          startIcon={<PlusOutlined />}
+        />
       </div>
     </div>
   );

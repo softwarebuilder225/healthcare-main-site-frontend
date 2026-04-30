@@ -1,21 +1,16 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import MainCard from "@/components/ui/MainCard";
 import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-// import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
-import Chip from "@/components/ui/Chip";
 import Button from "@/components/ui/Button";
+import Chip from "@/components/ui/Chip";
 import Table from "@/components/ui/table/Table";
 import { showSuccessToast } from "@/components/ui/Toast";
-import { LoadingOutlined, SaveOutlined } from "@ant-design/icons";
 import { FilterField } from "@/types";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
   getPrescreeningDetails,
-  updatePrescreeningDetails,
   requestPrescreeningSmartMatch,
   filterPrescreeningTrials,
 } from "@/app/api/pre-screening";
@@ -53,7 +48,6 @@ export default function PrescreeningDetailsPage({
     []
   );
   const [loading, setLoading] = useState(false);
-  const [isNoteUpdating, setIsNoteUpdating] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [statusOptions, setStatusOptions] = useState<AutocompleteOption[]>([]);
   const [pagination, setPagination] = useState({
@@ -286,7 +280,6 @@ export default function PrescreeningDetailsPage({
       try {
         const { data } = await getPrescreeningDetails(trialId);
         setPreScreening(data);
-        setNotes(data?.notes || "");
       } catch (err: any) {
         console.error(err?.message || "Failed to fetch trial details");
       }
@@ -473,18 +466,6 @@ export default function PrescreeningDetailsPage({
     }
   };
 
-  const handleUpdateNotes = async () => {
-    setIsNoteUpdating(true);
-    try {
-      await updatePrescreeningDetails({ prescreening_id: trialId, notes });
-      showSuccessToast("Notes updated successfully");
-    } catch (err: any) {
-      console.error(err?.message || "Failed to update notes");
-    } finally {
-      setIsNoteUpdating(false);
-    }
-  };
-
   const handleClickRequestSmartMatch = useCallback(async () => {
     setLoadingSmartmatchRequest(true);
     try {
@@ -562,144 +543,45 @@ export default function PrescreeningDetailsPage({
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <Breadcrumbs links={breadcrumbLinks} />
-      <PageHeader label="Pre-Screening" title={heading} />
-      <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
-        border={true}
-      >
+      <PageHeader
+        label="Pre-Screening"
+        title={heading}
+        actions={
+          <Button
+            variant="gradient"
+            size="sm"
+            title="Trial Eligibility"
+            onClick={() => router.push(`/prescreening/${trialId}/trial-eligibility`)}
+            disabled={loadingSmartmatchRequest}
+          />
+        }
+      />
 
-        {preScreening && (
-          <div className="space-y-4">
-            {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-              <div className="flex-1 min-w-0">
-                <div className="space-y-4">
-                  <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
-                    {/* {preScreening?.trial_source === "ctgov_data" && (
-                      <Button
-                        variant="primary"
-                        title="Go to Trial Detail"
-                        onClick={() => handleGoTrialDetail(data?.nct_id)}
-                      />
-                    )} */}
+      {preScreening && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {preScreening?.tags?.map((tag: string, index: number) => (
+            <Chip key={index} label={tag} status="tag" className="text-xs" />
+          ))}
+          {preScreening?.conditions && preScreening.conditions.length > 0 && (
+            <>
+              <span className="text-sm text-muted-foreground">Conditions:</span>
+              {preScreening.conditions.slice(0, 10).map((c: string, i: number) => (
+                <Chip key={i} label={c} status="tag" className="text-xs" />
+              ))}
+              {preScreening.conditions.length > 10 && (
+                <Chip label={`+${preScreening.conditions.length - 10} more`} status="tag" className="text-xs" />
+              )}
+            </>
+          )}
+          {preScreening?.sponsors && preScreening.sponsors.length > 0 && (
+            <span className="text-sm text-muted-foreground ml-2">
+              Sponsor: {preScreening.sponsors.join(", ")}
+            </span>
+          )}
+        </div>
+      )}
 
-                    <div className="flex gap-2">
-                      {preScreening?.tags?.map((tag: string, index: number) => (
-                        <Chip
-                          key={index}
-                          label={tag}
-                          status="tag"
-                          className="text-xs"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex-shrink-0 flex items-center">
-                <Button
-                  variant="secondary"
-                  title="Trial Eligibility"
-                  onClick={() => {
-                    router.push(`/prescreening/${trialId}/trial-eligibility`);
-                  }}
-                  disabled={loadingSmartmatchRequest}
-                />
-              </div>
-            </div>
-
-            {/* Divider */}
-            <hr className="border-border my-6" />
-
-            {/* Content Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-              <div className="lg:col-span-3">
-                <div className="space-y-4">
-                  {/* Conditions */}
-                  {preScreening?.conditions &&
-                    Array.isArray(preScreening?.conditions) &&
-                    preScreening.conditions.length > 0 && (
-                      <div className="flex gap-2">
-                        <div className="flex-shrink-0 w-24">
-                          <h6 className="text-sm">Conditions:</h6>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex flex-wrap gap-2">
-                            {preScreening?.conditions
-                              ?.slice(0, 15)
-                              .map((condition: string, index: number) => (
-                                <Chip
-                                  key={index}
-                                  label={condition}
-                                  status="tag"
-                                  className="text-xs"
-                                />
-                              ))}
-                            {preScreening?.conditions?.length > 15 && (
-                              <Chip
-                                label={`+${
-                                  preScreening.conditions.length - 15
-                                } more`}
-                                status="tag"
-                                className="text-xs"
-                              />
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  {/* Sponsors */}
-                  {preScreening?.sponsors &&
-                    Array.isArray(preScreening.sponsors) &&
-                    preScreening.sponsors.length > 0 && (
-                      <div className="flex gap-2">
-                        <div className="flex-shrink-0 w-24">
-                          <h6 className="text-sm">Sponsor:</h6>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">
-                            {preScreening.sponsors?.map(
-                              (item: string, i: number) => (
-                                <React.Fragment key={i}>
-                                  {i > 0 && ", "}
-                                  {item}
-                                </React.Fragment>
-                              )
-                            )}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                </div>
-              </div>
-
-              <div className="lg:col-span-1 flex justify-end">
-                <div className="flex items-center gap-2 w-full max-w-md">
-                  <div className="flex-1">
-                    <TextField
-                      multiple
-                      rows={2}
-                      placeholder="Notes"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      variant="primary"
-                      className="w-full"
-                    />
-                  </div>
-                  <button
-                    onClick={handleUpdateNotes}
-                    disabled={!notes.trim() || isNoteUpdating}
-                    className="p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                    aria-label="save-notes"
-                  >
-                    {isNoteUpdating ? <LoadingOutlined /> : <SaveOutlined />}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+      <div className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible">
 
         {/* Smart Match Dashboard Table */}
         <div className="mt-8">
@@ -718,7 +600,7 @@ export default function PrescreeningDetailsPage({
             onRemoveFilter={handleRemoveFilter}
           />
         </div>
-      </MainCard>
+      </div>
     </div>
   );
 }

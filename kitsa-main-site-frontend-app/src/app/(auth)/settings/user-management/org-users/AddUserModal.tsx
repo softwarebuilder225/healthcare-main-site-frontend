@@ -262,8 +262,8 @@ export default function AddUserModal({
             }}
           />
 
-          <div className="space-y-2">
-            <label className="block text-sm font-normal text-muted-foreground">
+          <div className="space-y-1">
+            <label className={`block text-sm font-medium mb-1 ${errors.role ? "text-destructive" : "text-foreground"}`}>
               Role <span className="text-red-500">*</span>
             </label>
             <Controller
@@ -281,39 +281,22 @@ export default function AddUserModal({
                   onBlur={field.onBlur}
                   isDisabled={loading}
                   placeholder="Select a role"
-                  styles={{
-                    control: (provided: any, state: any) => ({
-                      ...provided,
-                      borderRadius: "10px",
-                      borderWidth: "1px",
-                      borderColor: errors.role
-                        ? "#ef4444"
-                        : state.isFocused
-                          ? "#3b82f6"
-                          : "#d1d5db",
-                      boxShadow: state.isFocused
-                        ? "0 0 0 1px #3b82f6"
-                        : "0 1px 2px 0 rgba(0,0,0,0.05)",
-                      fontSize: "14px",
-                      "&:hover": {
-                        borderColor: errors.role ? "#ef4444" : "#d1d5db",
-                      },
-                    }),
-                    singleValue: (provided: any) => ({
-                      ...provided,
-                      color: "#111111",
-                      fontSize: "14px",
-                    }),
-                    placeholder: (provided: any) => ({
-                      ...provided,
-                      color: "#9ca3af",
-                      fontSize: "14px",
-                    }),
-                    input: (provided: any) => ({
-                      ...provided,
-                      fontSize: "14px",
-                    }),
-                  }}
+                  styles={
+                    errors.role
+                      ? {
+                          control: (provided: any, state: any) => ({
+                            ...provided,
+                            minHeight: "41.7px",
+                            borderRadius: "8px",
+                            borderWidth: "2px",
+                            borderColor: "#ef4444",
+                            boxShadow: state.isFocused ? "0 0 0 4px rgba(239,68,68,0.15)" : "none",
+                            transition: "border-color 0.15s ease, box-shadow 0.15s ease",
+                            "&:hover": { borderColor: "#ef4444" },
+                          }),
+                        }
+                      : undefined
+                  }
                 />
               )}
             />
