@@ -11,6 +11,7 @@ import Header from "@/components/layout/header";
 import FooterWrapper from "@/components/layout/footer/FooterWrapper";
 import ScrollToTop from "@/components/ui/ScrollToTop";
 import ClientProviders from "@/components/contexts/ClientProviders";
+import SitePasswordGate from "@/components/ui/SitePasswordGate";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -103,13 +104,15 @@ export default function RootLayout({
         />
       </head>
       <body className="font-roboto">
-        <ClientProviders>
-          <Header />
-          {children}
-          <ToastContainer position="top-right" newestOnTop limit={5} />
-          <FooterWrapper />
-          <ScrollToTop />
-        </ClientProviders>
+        <SitePasswordGate>
+          <ClientProviders>
+            <Header />
+            {children}
+            <ToastContainer position="top-right" newestOnTop limit={5} />
+            <FooterWrapper />
+            <ScrollToTop />
+          </ClientProviders>
+        </SitePasswordGate>
 
         {process.env.NODE_ENV === "production" && (
           <>
