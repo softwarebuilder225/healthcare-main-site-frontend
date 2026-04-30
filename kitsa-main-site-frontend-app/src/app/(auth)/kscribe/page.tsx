@@ -84,13 +84,13 @@ export default function KScribeDashboardPage() {
         const label = row.trial_display_id || row.trial_uq_id || row.id;
 
         if (!moduleId) {
-          return <span className="text-muted-foreground">{label}</span>;
+          return <span className="text-sm text-muted-foreground">{label}</span>;
         }
 
         return (
           <Link
             href={`/kscribe/${row.id}/${moduleId}`}
-            className="text-primary hover:underline cursor-pointer font-normal"
+            className="text-sm font-bold tabular-nums text-primary hover:underline cursor-pointer"
           >
             {label}
           </Link>
@@ -103,7 +103,11 @@ export default function KScribeDashboardPage() {
       label: "Trial Title",
       accessor: "trial_title",
       sortable: true,
-      renderCell: (row: KScribeTrialListItem) => row.trial_title || "",
+      renderCell: (row: KScribeTrialListItem) => {
+        return (
+          <span className="text-sm text-foreground font-semibold">{row.trial_title || ""}</span>
+        );
+      },
     },
     {
       label: "Status",
@@ -121,7 +125,11 @@ export default function KScribeDashboardPage() {
     {
       label: "Phase",
       accessor: "phase",
-      renderCell: (row: KScribeTrialListItem) => row.phase || "",
+      renderCell: (row: KScribeTrialListItem) => {
+        return (
+          <span className="text-sm text-foreground font-semibold">{row.phase || ""}</span>
+        );
+      },
       sortable: true,
     },
   ];
@@ -272,15 +280,16 @@ export default function KScribeDashboardPage() {
   };
 
   const breadcrumbLinks = [
+    { title: "Kitsa", to: "/" },
     { title: "KScribe" },
   ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <Breadcrumbs links={breadcrumbLinks} />
-      <PageHeader label="KScribe" title="KScribe" />
+      <PageHeader label="Trial Documentation" title="KScribe" />
       <MainCard
-        className="relative w-full p-[20px] flex-1"
+        className="relative w-full flex-1"
         border={true}
       >
         <Table

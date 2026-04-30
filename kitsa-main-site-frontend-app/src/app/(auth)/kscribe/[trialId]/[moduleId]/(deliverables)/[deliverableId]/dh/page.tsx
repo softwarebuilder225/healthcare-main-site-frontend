@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { DeleteOutlined } from "@ant-design/icons";
 import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
@@ -23,6 +22,7 @@ import UploadDocumentsModal from "../../../dh/UploadModal";
 
 import { type HubRow, formatFileSize } from "../../../dh/types";
 import { useDataHub } from "./useDataHub";
+import { Pencil, Trash2 } from 'lucide-react';
 
 export default function MyTrialDataHubPage({
   params,
@@ -94,7 +94,7 @@ export default function MyTrialDataHubPage({
       renderCell: (row: HubRow) => (
         <button
           type="button"
-          className="text-sm text-primary hover:underline font-medium"
+          className="text-sm font-bold tabular-nums text-primary hover:underline cursor-pointer"
           onClick={() => handleOpenDocument(row)}
         >
           {row.title}
@@ -144,7 +144,7 @@ export default function MyTrialDataHubPage({
       accessor: "category",
       sortable: true,
       renderCell: (row: HubRow) => (
-        <span className="text-sm text-foreground">{row.category}</span>
+        <span className="text-sm text-foreground font-semibold">{row.category}</span>
       ),
     },
     {
@@ -152,7 +152,7 @@ export default function MyTrialDataHubPage({
       accessor: "source",
       sortable: true,
       renderCell: (row: HubRow) => (
-        <span className="text-sm text-foreground">{row.source}</span>
+        <span className="text-sm text-foreground font-semibold">{row.source}</span>
       ),
     },
     {
@@ -214,7 +214,7 @@ export default function MyTrialDataHubPage({
       accessor: "file_size_bytes",
       sortable: false,
       renderCell: (row: HubRow) => (
-        <span className="text-sm text-muted-foreground">
+        <span className="text-sm text-foreground font-semibold">
           {formatFileSize(row.file_size_bytes)}
         </span>
       ),
@@ -225,14 +225,7 @@ export default function MyTrialDataHubPage({
       renderCell: (row: HubRow) => {
         const buttons = [
           {
-            icon: (
-              <Icon
-                icon="bi:pencil-square"
-                color="#1890ff"
-                width="14"
-                height="14"
-              />
-            ),
+            icon: <Pencil className="h-3.5 w-3.5 text-muted-foreground hover:text-primary hover:bg-primary/10" />,
             onClick: () => {
               setEditingRow(row);
               setUploadModalMode("edit");
@@ -242,7 +235,7 @@ export default function MyTrialDataHubPage({
             title: "Edit",
           },
           {
-            icon: <DeleteOutlined className="text-[#EF4444]" />,
+            icon: <Trash2 className="h-4 w-4 rounded-lg text-red-400 transition-colors hover:bg-red-50 hover:text-red-600" />,
             onClick: () => {
               setRowToDelete(row);
               setShowDeleteModal(true);
@@ -346,7 +339,7 @@ export default function MyTrialDataHubPage({
         }
       />
       <MainCard
-        className="relative w-full p-[20px] flex-1"
+        className="relative w-full flex-1"
         border={true}
       >
 
@@ -382,10 +375,10 @@ export default function MyTrialDataHubPage({
           </nav>
           <div className="sm:shrink-0">
             <Button
-              variant="secondary"
+              size="small"
               title="Upload File"
               onClick={() => setUploadModalOpen(true)}
-              className="w-full sm:w-auto"
+              className="bg-primary text-white rounded-full px-5 text-xs gap-1.5 shadow-sm hover:bg-primary/90 transition-colors"
             />
           </div>
         </div>
@@ -395,45 +388,43 @@ export default function MyTrialDataHubPage({
             <Spin size="medium" color="#1677ff" />
           </div>
         ) : (
-          <div className="space-y-6">
-            <section className="border border-border rounded-lg p-4 mt-4">
-              {activeTab === "all" && (
+          <div className="space-y-6 mt-2">
+            {activeTab === "all" && (
+              <Table
+                id="document-hub-table-all"
+                columns={hubColumnsAll}
+                data={hubRows}
+                loading={tableLoading}
+                filters={filters}
+                onFilterChange={handleFilterChange}
+                onApplyFilters={handleApplyFilters}
+                onResetFilters={handleResetFilters}
+                onRemoveFilter={handleRemoveFilter}
+                pagination={hubPagination}
+              />
+            )}
+
+            {activeTab === "deliverable" && (
+              <div className="space-y-2">
                 <Table
-                  id="document-hub-table-all"
-                  columns={hubColumnsAll}
-                  data={hubRows}
+                  id="document-hub-table-deliverable"
+                  columns={hubColumnsDeliverable}
+                  data={deliverableRows}
                   loading={tableLoading}
                   filters={filters}
+                  staticFilterChips={
+                    deliverableName
+                      ? [`Associated Deliverable: ${deliverableName}`]
+                      : []
+                  }
                   onFilterChange={handleFilterChange}
                   onApplyFilters={handleApplyFilters}
                   onResetFilters={handleResetFilters}
                   onRemoveFilter={handleRemoveFilter}
-                  pagination={hubPagination}
+                  pagination={deliverablePagination}
                 />
-              )}
-
-              {activeTab === "deliverable" && (
-                <div className="space-y-2">
-                  <Table
-                    id="document-hub-table-deliverable"
-                    columns={hubColumnsDeliverable}
-                    data={deliverableRows}
-                    loading={tableLoading}
-                    filters={filters}
-                    staticFilterChips={
-                      deliverableName
-                        ? [`Associated Deliverable: ${deliverableName}`]
-                        : []
-                    }
-                    onFilterChange={handleFilterChange}
-                    onApplyFilters={handleApplyFilters}
-                    onResetFilters={handleResetFilters}
-                    onRemoveFilter={handleRemoveFilter}
-                    pagination={deliverablePagination}
-                  />
-                </div>
-              )}
-            </section>
+              </div>
+            )}
           </div>
         )}
       </MainCard>

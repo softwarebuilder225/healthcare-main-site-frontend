@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
-  EditOutlined,
   CloseCircleOutlined,
   SaveOutlined,
 } from "@ant-design/icons";
+import { Pencil } from "lucide-react";
 
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
@@ -59,7 +59,7 @@ export default function NoteCell({
 
     // Calculate new height based on scrollHeight
     const scrollHeight = textarea.scrollHeight;
-    const minHeight = 40; // Minimum height for 1 row
+    const minHeight = 36; // Minimum height for 1 row
     const maxHeight = edit ? 400 : 200; // Max height: 400px when editing, 200px when displaying
 
     // Set the height, clamping between min and max
@@ -181,10 +181,10 @@ export default function NoteCell({
                   e.stopPropagation();
                   setEdit(true);
                 }}
-                className="flex items-center justify-center h-6 w-6 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                className="h-7 w-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                 aria-label={editTooltip}
               >
-                <EditOutlined style={{ fontSize: "13px" }} />
+                <Pencil className="h-3.5 w-3.5" />
               </button>
               <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-1 text-xs text-background bg-foreground rounded opacity-0 group-hover/editbtn:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
                 {editTooltip}

@@ -23,6 +23,7 @@ import {
 } from "@/app/api/my-trials/apb";
 import { myTrialsDetail } from "@/app/api/my-protocols";
 import type { MyTrial } from "@/types/my-trials";
+import { Trash2 } from 'lucide-react';
 
 /** Local row aligned with API `info_type` / `info_content`. */
 interface DeliverableContextRow {
@@ -210,9 +211,43 @@ export default function DeliverableContextPage() {
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <Breadcrumbs links={breadcrumbLinks} />
-      <PageHeader label="KScribe" title="Deliverable Context" />
+      <PageHeader
+        label="KScribe"
+        title="Deliverable Context"
+        meta={
+          <span className="text-muted-foreground text-xs leading-relaxed">
+            Manage context for {deliverableName || "this deliverable"} (types
+            such as background, rationale, or documentation).
+          </span>
+        }
+        actions={
+          <>
+            <Button
+              title="Back"
+              variant="ghost"
+              size="small"
+              startIcon={<ArrowLeftOutlined />}
+              onClick={handleBack}
+              className="text-muted-foreground hover:text-foreground hover:bg-[#f8fafc] gap-1.5 text-xs rounded-full px-4"
+            />
+            <Button
+              variant="default"
+              size="small"
+              title="Save"
+              onClick={handleSave}
+              disabled={isSaving || !changed}
+              endIcon={
+                isSaving ? (
+                  <LoadingOutlined className="animate-spin" />
+                ) : null
+              }
+              className="px-6"
+            />
+          </>
+        }
+      />
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
 
@@ -222,43 +257,7 @@ export default function DeliverableContextPage() {
           </div>
         ) : (
           <>
-            <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-xl p-6 mb-8 border border-primary/20">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div className="flex-1">
-                  <h1 className="text-3xl font-bold text-foreground mb-2">
-                    Deliverable context
-                  </h1>
-                  <p className="text-muted-foreground text-base leading-relaxed">
-                    Manage context for{" "}
-                    {deliverableName || "this deliverable"} (types such as
-                    background, rationale, or documentation).
-                  </p>
-                </div>
-                <div className="flex gap-3 flex-shrink-0">
-                  <Button
-                    title="Back"
-                    variant="tertiary"
-                    startIcon={<ArrowLeftOutlined />}
-                    onClick={handleBack}
-                    className="px-4"
-                  />
-                  <Button
-                    variant="primary"
-                    title="Save Changes"
-                    onClick={handleSave}
-                    disabled={isSaving || !changed}
-                    endIcon={
-                      isSaving ? (
-                        <LoadingOutlined className="animate-spin" />
-                      ) : null
-                    }
-                    className="px-6"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="max-w-[95%] mx-auto">
+            <div className="mx-auto">
               <div className="grid grid-cols-12 gap-4 mb-4 pb-3 border-b border-border">
                 <div className="col-span-5">
                   <label className="block text-sm font-semibold text-foreground">
@@ -321,7 +320,7 @@ export default function DeliverableContextPage() {
                         className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
                         aria-label="Remove row"
                       >
-                        <DeleteOutlined />
+                        <Trash2 className="h-4 w-4 rounded-lg text-red-400 transition-colors hover:bg-red-50 hover:text-red-600" />
                       </button>
                     </div>
                   </div>
@@ -330,11 +329,12 @@ export default function DeliverableContextPage() {
 
               <div className="mt-6">
                 <Button
-                  title="Add Row"
+                  title="New Row"
+                  size="small"
                   variant="secondary"
                   onClick={handleAddRow}
                   startIcon={<PlusOutlined />}
-                  className="mt-2"
+                  className="mt-2 gap-1.5 rounded-full bg-gradient-to-r from-[hsl(210_65%_57%)] to-[hsl(160_35%_52%)] px-5 text-xs text-white shadow-sm hover:opacity-95"
                 />
               </div>
             </div>

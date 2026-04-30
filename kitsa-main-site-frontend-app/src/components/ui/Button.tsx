@@ -37,10 +37,10 @@ type ButtonSize =
 // ─── Class maps ──────────────────────────────────────────────────────────────
 
 const BASE =
-  "inline-flex items-center font-semibold text-sm justify-center border border-solid rounded-full cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0";
+  "inline-flex items-center font-medium text-sm justify-center border border-solid rounded-full cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0";
 
 // Shared style strings so aliases always stay in sync
-const FILLED_PRIMARY = "border-transparent text-white bg-primary hover:bg-primary/85 shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] active:scale-[0.98]";
+const FILLED_PRIMARY = "border-transparent text-white bg-primary hover:bg-primary/85 shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] active:scale-[0.98] hover:shadow-md";
 const OUTLINED_PRIMARY = "border-primary text-primary bg-card hover:bg-primary/5";
 const SUBTLE_OUTLINE = "border-border text-muted-foreground bg-card hover:bg-muted/50";
 

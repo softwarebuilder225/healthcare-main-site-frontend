@@ -86,6 +86,8 @@ export const legacyStatusMap: Record<string, { color: ChipColor; variant: ChipVa
   Archived: { color: "slate", variant: "status" },
   initialized: { color: "sky", variant: "status" },
   Initialized: { color: "sky", variant: "status" },
+  on_hold: { color: "yellow", variant: "status" },
+  On_Hold: { color: "yellow", variant: "status" },
   verified: { color: "green", variant: "status" },
   unverified: { color: "red", variant: "status" },
   undetermined: { color: "amber", variant: "status" },

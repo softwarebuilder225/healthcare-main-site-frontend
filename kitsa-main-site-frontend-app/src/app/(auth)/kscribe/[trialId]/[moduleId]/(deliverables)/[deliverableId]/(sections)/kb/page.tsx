@@ -24,6 +24,7 @@ import { getKScribeDeliverables, getKScribeSections } from '@/app/api/kscribe';
 import { convertSingleOptions } from "@/utils";
 import { AutocompleteOption } from "@/types/pipelines";
 import { DeliverableSection, MyTrial } from "@/types/my-trials";
+import { Trash2 } from 'lucide-react';
 
 interface KnowledgeBaseItem {
   id: number;
@@ -133,7 +134,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
             href={`https://clinicaltrials.gov/study/${row.nct_id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:underline font-normal"
+            className="text-sm font-bold tabular-nums text-primary hover:underline cursor-pointer"
           >
             {row.nct_id}
           </a>
@@ -152,7 +153,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
             href={row.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:text-kitsa-navy hover:underline no-underline"
+            className="text-sm font-bold tabular-nums text-primary hover:underline cursor-pointer"
           >
             {row.title}
           </a>
@@ -166,6 +167,11 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
       accessor: "source_type",
       sortable: true,
       width: "120px",
+      renderCell: (row: KnowledgeBaseItem) => {
+        return (
+          <span className="text-sm text-foreground font-semibold">{row.source_type || ""}</span>
+        );
+      },
     },
     {
       label: "Tags",
@@ -240,16 +246,8 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
       accessor: "action",
       renderCell: (row: KnowledgeBaseItem) => {
         const buttons = [
-          // {
-          //   icon: (
-          //     <Icon icon="bi:pencil-square" color="#1890ff" width="14" height="14" />
-          //   ),
-          //   onClick: () => {},
-          //   ariaLabel: "edit-knowledge-base",
-          //   title: "Edit",
-          // },
           {
-            icon: <DeleteOutlined className="text-[#EF4444]" />,
+            icon: <Trash2 className="h-4 w-4 rounded-lg text-red-400 transition-colors hover:bg-red-50 hover:text-red-600" />,
             onClick: () => {
               setRowToDelete(row);
               setShowDeleteModal(true);
@@ -533,7 +531,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
 
   const baseButtons = [
     {
-      icon: <PlusOutlined />,
+      icon: <PlusOutlined className="h-3.5 w-3.5" />,
       onClick: () => {
         router.push(
           `/kscribe/${trialId}/${moduleId}/${deliverableId}/kb/ct`
@@ -541,7 +539,8 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
       },
       ariaLabel: "add-clinical-trials",
       title: "Add Clinical Trials",
-      variant: "primary" as const,
+      size: "small",
+      className: "gap-1.5 text-xs rounded-full px-4 bg-primary/10 text-primary hover:bg-primary/20 border-0 shadow-none"
     },
   ];
 
@@ -556,7 +555,8 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
         },
         ariaLabel: "research-agent",
         title: "Research Agent",
-        variant: "secondary" as const,
+        size: "small",
+        className: "gap-1.5 text-xs rounded-full px-4 bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-0 shadow-none font-medium"
       },
     ]
     : baseButtons;
@@ -566,7 +566,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
       <Breadcrumbs links={breadcrumbLinks} />
       <PageHeader label="KScribe" title="Knowledge Base" />
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
 
@@ -579,7 +579,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
           onSearch={setSearch}
           pagination={pagination}
           filters={filters}
-          buttons={buttons}
+          buttons={buttons as any[]}
           onFilterChange={handleFilterChange}
           onApplyFilters={handleApplyFilters}
           onResetFilters={handleResetFilters}

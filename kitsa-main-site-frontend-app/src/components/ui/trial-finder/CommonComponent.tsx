@@ -208,7 +208,7 @@ export default function TrialFinderCommon({
         <Link
           href={`https://clinicaltrials.gov/study/${row.nct_id}`}
           target="_blank"
-          className="text-primary hover:underline cursor-pointer font-normal"
+          className="text-sm font-bold tabular-nums text-primary hover:underline cursor-pointer"
         >
           {row.nct_id}
         </Link>
@@ -231,12 +231,24 @@ export default function TrialFinderCommon({
       sortable: true,
       width: "500px",
     },
-    { label: "Phase", accessor: "phase", sortable: true },
+    {
+      label: "Phase", accessor: "phase", sortable: true,
+      renderCell: (row: any) => {
+        return (
+          <span className="text-sm text-foreground font-semibold">{row.phase || ""}</span>
+        );
+      },
+    },
     {
       label: "Lead Sponsor",
       accessor: "lead_sponsor",
       sortable: true,
       width: "300px",
+      renderCell: (row: any) => {
+        return (
+          <span className="text-sm text-foreground font-semibold">{row.lead_sponsor || ""}</span>
+        );
+      },
     },
     {
       label: "Conditions",
