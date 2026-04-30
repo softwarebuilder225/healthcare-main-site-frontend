@@ -23,7 +23,7 @@ export default function SiteDetailCell({
 }: SiteDetailCellProps) {
   return (
     <div
-      className="px-3 md:px-4 py-2 flex flex-col md:flex-row md:items-center cursor-pointer relative"
+      className="py-2 flex flex-col md:flex-row md:items-center cursor-pointer relative"
       data-no-expand
     >
       {/* <div

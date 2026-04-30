@@ -1,14 +1,14 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2 } from "lucide-react";
+import { Building2, Globe, Mail, Phone, MapPin, EditIcon } from "lucide-react";
 
-import Table from "@/components/ui/table/Table";
 import { OrganizationData } from "@/types/org";
 import { getOrgInfo } from "@/app/api/organization";
 
 import ProfileImage from "@/components/ui/ProfileImage";
 import Button from "@/components/ui/Button";
+import Spin from "@/components/ui/Spin";
 
 export default function OrganizationManagementSection({
   activeOrganization,
@@ -23,211 +23,48 @@ export default function OrganizationManagementSection({
   >;
 }) {
   const router = useRouter();
-
-  const [data, setData] = useState<OrganizationData[]>([]);
-
-  const isEditingDisabled = (row: OrganizationData) => {
-    if (!activeOrganization?.id) return true;
-
-    if (activeOrganization.org_uq_id === "kitsa") {
-      return !["admin", "superadmin"].includes(activeOrganization.role);
-    } else {
-      return (
-        row.org_uq_id !== activeOrganization.org_uq_id ||
-        !["admin", "superadmin"].includes(activeOrganization.role)
-      );
-    }
-  };
-
-  const columns = [
-    {
-      label: "",
-      accessor: "logo_url",
-      sortable: false,
-      renderCell: (row: OrganizationData) => {
-        const initial = (row?.name || "").trim().charAt(0).toUpperCase() || "";
-        const hasThumb = Boolean((row as any)?.logo_url);
-        if (hasThumb) {
-          return (
-            <ProfileImage
-              src={(row as any)?.logo_url}
-              fallbackSrc="/images/profile.png"
-              alt={initial}
-              className="w-10 h-10 rounded-full object-cover border"
-            />
-          );
-        }
-        return (
-          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-sm border">
-            {initial}
-          </div>
-        );
-      },
-    },
-    {
-      label: "Organization Name",
-      accessor: "name",
-      sortable: true,
-    },
-    {
-      label: "Type",
-      accessor: "org_type",
-      sortable: true,
-      renderCell: (row: OrganizationData) => (
-        <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            row.org_type === "kitsa"
-              ? "bg-orange-100 text-orange-800"
-              : row.org_type === "company"
-              ? "bg-primary/10 text-kitsa-navy"
-              : "bg-green-100 text-green-800"
-          }`}
-        >
-          {row.org_type}
-        </span>
-      ),
-    },
-    {
-      label: "Website",
-      accessor: "website",
-      sortable: true,
-      renderCell: (row: OrganizationData) =>
-        row.website ? (
-          <a
-            href={
-              row.website.startsWith("http")
-                ? row.website
-                : `https://${row.website}`
-            }
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary hover:text-kitsa-navy underline"
-          >
-            {row.website}
-          </a>
-        ) : (
-          <span className="text-muted-foreground">No website</span>
-        ),
-    },
-    {
-      label: "Contact Email",
-      accessor: "contact_email",
-      sortable: false,
-      renderCell: (row: OrganizationData) =>
-        row.contact?.email ? (
-          <a
-            href={`mailto:${row.contact.email}`}
-            className="text-primary hover:text-kitsa-navy underline"
-          >
-            {row.contact.email}
-          </a>
-        ) : (
-          <span className="text-muted-foreground">No email</span>
-        ),
-    },
-    {
-      label: "Contact Phone",
-      accessor: "contact_phone",
-      sortable: false,
-      renderCell: (row: OrganizationData) =>
-        row.contact?.phone ? (
-          <span>{row.contact.phone}</span>
-        ) : (
-          <span className="text-muted-foreground">No phone</span>
-        ),
-    },
-    {
-      label: "Location",
-      accessor: "address",
-      sortable: false,
-      renderCell: (row: OrganizationData) => {
-        const { address1, address2, city, state, country, postal_code } =
-          row.address || {};
-        const location = [address1, address2, city, state, country, postal_code]
-          .filter(Boolean)
-          .join(", ");
-        return location || <span className="text-muted-foreground">No location</span>;
-      },
-    },
-    {
-      label: "",
-      accessor: "action",
-      renderCell: (row: OrganizationData) => (
-        <Button
-          variant="quaternary"
-          size="small"
-          title={"Edit Profile"}
-          className="whitespace-nowrap shadow-md"
-          disabled={isEditingDisabled(row)}
-          onClick={(e) => {
-            router.push(`/manage-org/${row.profile_id}`);
-          }}
-        />
-      ),
-    },
-  ];
-
+  const [org, setOrg] = useState<OrganizationData | null>(null);
   const [loading, setLoading] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
+
+  const isEditingDisabled = !activeOrganization?.id ||
+    (activeOrganization.org_uq_id === "kitsa"
+      ? !["admin", "superadmin"].includes(activeOrganization.role)
+      : !["admin", "superadmin"].includes(activeOrganization.role));
 
   useEffect(() => {
-    const initializeData = async () => {
+    const init = async () => {
       setLoading(true);
       try {
-        await fetchOrganizationData(Number(activeOrganization?.id));
-      } catch (error) {
-        console.log("Error initializing data: " + error);
+        const responseData = await getOrgInfo({ org_id: Number(activeOrganization?.id) });
+        if (responseData?.status === "success" && responseData?.data) {
+          const d = responseData.data;
+          setOrg({
+            id: d.id,
+            org_uq_id: d.org_uq_id,
+            profile_id: d.profile_id || "",
+            name: d.name,
+            org_type: d.org_type,
+            description: d.description || null,
+            website: d.website || null,
+            logo_url: d.logo_url || null,
+            address: d.address || { address1: null, address2: null, city: null, state: null, postal_code: null, country: null },
+            contact: { phone: d.phone || null, email: d.email || null },
+            is_profile_visible: d.is_profile_visible || false,
+          });
+        }
+      } catch (err: any) {
+        setPageNotification({ type: "error", text: err?.message || "Failed to fetch organization" });
       } finally {
         setLoading(false);
-        setIsInitialLoad(false);
       }
     };
-    initializeData();
+    init();
   }, []);
 
-  const fetchOrganizationData = async (orgId: number) => {
-    setLoading(true);
-    try {
-      const responseData = await getOrgInfo({ org_id: Number(orgId) });
-
-      if (responseData?.status === "success" && responseData?.data) {
-        const orgData = responseData.data;
-        // Map the response to match OrganizationData structure
-        const mappedOrg: OrganizationData = {
-          id: orgData.id,
-          org_uq_id: orgData.org_uq_id,
-          profile_id: orgData.profile_id || "",
-          name: orgData.name,
-          org_type: orgData.org_type,
-          description: orgData.description || null,
-          website: orgData.website || null,
-          logo_url: orgData.logo_url || null,
-          address: orgData.address || {
-            address1: null,
-            address2: null,
-            city: null,
-            state: null,
-            postal_code: null,
-            country: null,
-          },
-          contact: {
-            phone: orgData.phone || null,
-            email: orgData.email || null,
-          },
-          is_profile_visible: orgData.is_profile_visible || false,
-        };
-        setData([mappedOrg]);
-      }
-    } catch (err: any) {
-      console.error("Error fetching organizations:", err);
-      setPageNotification({
-        type: "error",
-        text: err?.message || "Failed to fetch organizations",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
+  const initial = (org?.name || "").trim().charAt(0).toUpperCase() || "O";
+  const address = org?.address
+    ? [org.address.address1, org.address.address2, org.address.city, org.address.state, org.address.postal_code, org.address.country].filter(Boolean).join(", ")
+    : null;
 
   return (
     <div className="flex flex-col rounded-xl bg-card border border-border shadow-md overflow-hidden">
@@ -241,18 +78,101 @@ export default function OrganizationManagementSection({
 
       {/* Card body */}
       <div className="p-6">
-        <Table
-          id={"organization-management-table"}
-          columns={columns}
-          data={data}
-          loading={loading}
-          filters={[]}
-          onFilterChange={() => {}}
-          onApplyFilters={() => {}}
-          onResetFilters={() => {}}
-          onRemoveFilter={() => {}}
-          isBasicTable={true}
-        />
+        {loading ? (
+          <div className="flex items-center justify-center py-10">
+            <Spin size="medium" />
+          </div>
+        ) : org ? (
+          <div className="flex flex-col sm:flex-row sm:items-start gap-5">
+            {/* Logo */}
+            <div className="flex-shrink-0">
+              {org.logo_url ? (
+                <ProfileImage
+                  src={org.logo_url}
+                  fallbackSrc="/images/profile.png"
+                  alt={org.name}
+                  className="w-16 h-16 rounded-2xl object-cover border border-border shadow-sm"
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center text-white font-bold text-2xl shadow-sm select-none">
+                  {initial}
+                </div>
+              )}
+            </div>
+
+            {/* Info */}
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h3 className="text-base font-semibold text-foreground">{org.name}</h3>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                    org.org_type === "kitsa"
+                      ? "bg-orange-100 text-orange-700"
+                      : org.org_type === "company"
+                      ? "bg-primary/10 text-primary"
+                      : "bg-green-100 text-green-700"
+                  }`}>
+                    {org.org_type}
+                  </span>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  title="Edit Profile"
+                  className="h-7 px-3 text-xs shadow-none text-foreground hover:bg-secondary whitespace-nowrap self-start sm:self-auto"
+                  disabled={isEditingDisabled}
+                  onClick={() => router.push(`/manage-org/${org.profile_id}`)}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3">
+                <div className="flex items-start gap-2 min-w-0">
+                  <Globe className="h-3.5 w-3.5 text-muted-foreground mt-0.5 flex-shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground uppercase tracking-wide font-medium mb-0.5">Website</p>
+                    {org.website ? (
+                      <a href={org.website.startsWith("http") ? org.website : `https://${org.website}`} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline truncate block">
+                        {org.website}
+                      </a>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">—</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2 min-w-0">
+                  <Mail className="h-3.5 w-3.5 text-muted-foreground mt-0.5 flex-shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground uppercase tracking-wide font-medium mb-0.5">Email</p>
+                    {org.contact?.email ? (
+                      <a href={`mailto:${org.contact.email}`} className="text-sm text-primary hover:underline truncate block">{org.contact.email}</a>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">—</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2 min-w-0">
+                  <Phone className="h-3.5 w-3.5 text-muted-foreground mt-0.5 flex-shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground uppercase tracking-wide font-medium mb-0.5">Phone</p>
+                    <p className="text-sm text-foreground">{org.contact?.phone || "—"}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2 min-w-0 sm:col-span-2 lg:col-span-3">
+                  <MapPin className="h-3.5 w-3.5 text-muted-foreground mt-0.5 flex-shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground uppercase tracking-wide font-medium mb-0.5">Location</p>
+                    <p className="text-sm text-foreground">{address || "—"}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">No organization data found.</p>
+        )}
       </div>
     </div>
   );

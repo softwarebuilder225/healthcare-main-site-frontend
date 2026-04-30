@@ -241,7 +241,7 @@ export default function SiteSelectionDashboardPage({
         />
       ),
       sortable: true,
-      width: "35%",
+      width: "34%",
       searchable_columns: [
         "site.name",
         "site.profile_id",
@@ -254,7 +254,7 @@ export default function SiteSelectionDashboardPage({
       label: "Organization Association",
       accessor: "site.organizations",
       sortable: false,
-      width: "15%",
+      width: "14%",
       renderCell: (row: any) => {
         const orgs = row?.site?.organizations || [];
 
@@ -311,6 +311,7 @@ export default function SiteSelectionDashboardPage({
         );
       },
       sortable: true,
+      width: "12%",
     },
     {
       label: "Tags",
@@ -353,7 +354,7 @@ export default function SiteSelectionDashboardPage({
           value={row.tags || []}
         />
       ),
-      width: "12%",
+      width: "11%",
     },
     {
       label: "Notes",
@@ -374,11 +375,12 @@ export default function SiteSelectionDashboardPage({
         />
       ),
       sortable: true,
-      width: "18%",
+      width: "17%",
     },
     {
       label: "Action",
       accessor: "action",
+      width: "12%",
       renderCell: (row: any) => {
         const siteName = row.site?.name || "";
         const kitsaId = row.site?.kitsa_id || "N/A";

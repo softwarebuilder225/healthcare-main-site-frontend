@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import MainCard from "@/components/ui/MainCard";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import UserManagementSection from "./org-users";
 import OrganizationManagementSection from "./org-settings";
@@ -27,7 +26,7 @@ export default function UserManagementPage() {
   }, [pageNotification]);
 
   return (
-    <div className="w-full">
+    <div className="w-full flex flex-col gap-6">
       {pageNotification && (
         <InlineMessage
           type={pageNotification.type}
@@ -35,18 +34,14 @@ export default function UserManagementPage() {
           onClose={() => setPageNotification(null)}
         />
       )}
-      <MainCard className="p-6 mb-6" border={true} boxShadow={true}>
-        <OrganizationManagementSection
-          activeOrganization={activeOrganization}
-          setPageNotification={setPageNotification}
-        />
-      </MainCard>
-      <MainCard className="p-6" border={true} boxShadow={true}>
-        <UserManagementSection
-          activeOrganization={activeOrganization}
-          setPageNotification={setPageNotification}
-        />
-      </MainCard>
+      <OrganizationManagementSection
+        activeOrganization={activeOrganization}
+        setPageNotification={setPageNotification}
+      />
+      <UserManagementSection
+        activeOrganization={activeOrganization}
+        setPageNotification={setPageNotification}
+      />
     </div>
   );
 }

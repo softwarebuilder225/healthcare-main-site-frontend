@@ -79,6 +79,7 @@ export default function ManageMyTrialsPage() {
         label: "Trial ID",
         accessor: "trial_display_id",
         sortable: true,
+        width: "180px",
       },
       {
         label: "Trial Title",

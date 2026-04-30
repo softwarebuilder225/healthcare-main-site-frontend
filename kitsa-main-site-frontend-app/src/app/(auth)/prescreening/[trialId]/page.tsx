@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { LoadingOutlined, ArrowLeftOutlined } from "@ant-design/icons";
 
 import Button from "@/components/ui/Button";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { PreScreeningDetails } from "@/types/prescreenings";
 import Spin from "@/components/ui/Spin";
@@ -141,53 +143,51 @@ export default function PreScreeningEditPage({
     );
   }
 
+  const breadcrumbLinks = [
+    { title: "Pre-Screening", to: "/prescreening" },
+    { title: preScreeningDetails.trial_title || preScreeningDetails.trial_identifier || String(trialId) || "..." },
+  ];
+
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <>
-        {/* Header */}
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 mb-8">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
-              <h1 className="text-2xl font-bold text-foreground mb-2">
-                Edit Prescreening
-              </h1>
-              <p className="text-muted-foreground">
-                Update your existing prescreening details
-              </p>
-            </div>
-            <div className="flex gap-3">
-              <Button
-                title="Back"
-                variant="tertiary"
-                startIcon={<ArrowLeftOutlined />}
-                onClick={handleBack}
-              />
-              <Button
-                variant="primary"
-                title="Update Prescreening"
-                onClick={handleSave}
-                disabled={isSaving || !changed}
-                endIcon={isSaving ? <LoadingOutlined /> : null}
-                className="px-6"
-              />
-            </div>
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader
+        label="Pre-Screening"
+        title={preScreeningDetails.trial_title || preScreeningDetails.trial_identifier || "Edit Prescreening"}
+        actions={
+          <div className="flex gap-3">
+            <Button
+              title="Back"
+              variant="tertiary"
+              size="sm"
+              startIcon={<ArrowLeftOutlined />}
+              onClick={handleBack}
+            />
+            <Button
+              variant="gradient"
+              title={isSaving ? "Saving..." : "Update Prescreening"}
+              size="sm"
+              onClick={handleSave}
+              disabled={isSaving || !changed}
+              endIcon={isSaving ? <LoadingOutlined /> : null}
+            />
           </div>
-        </div>
+        }
+      />
 
-        {/* Form */}
-        <PreScreeningForm
-          data={preScreeningDetails}
-          isAddMode={false}
-          isAdmin={false}
-          docFiles={docFiles}
-          onChange={handlePreScreeningChange}
-          onChangeConditions={handleConditionsChange}
-          onChangeSponsors={handleSponsorsChange}
-          onAddDocFile={handleAddFileUploader}
-          onChangeDocFile={handleChangeDocFile}
-          onRemoveDocFile={handleRemoveFileUploader}
-        />
-      </>
+      {/* Form */}
+      <PreScreeningForm
+        data={preScreeningDetails}
+        isAddMode={false}
+        isAdmin={false}
+        docFiles={docFiles}
+        onChange={handlePreScreeningChange}
+        onChangeConditions={handleConditionsChange}
+        onChangeSponsors={handleSponsorsChange}
+        onAddDocFile={handleAddFileUploader}
+        onChangeDocFile={handleChangeDocFile}
+        onRemoveDocFile={handleRemoveFileUploader}
+      />
     </div>
   );
 }

@@ -60,6 +60,7 @@ export default function AddUserModal({
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isDirty },
     clearErrors,
     watch,
@@ -271,8 +272,7 @@ export default function AddUserModal({
                   value={roles.find(r => r.value === watch("role")) || null}
                   onChange={(option: any) => {
                     handleInputChange();
-                    const event = { target: { value: option?.value || "" } } as any;
-                    register("role").onChange(event);
+                    setValue("role", option?.value || "", { shouldValidate: true, shouldDirty: true });
                   }}
                   options={roles}
                   placeholder="Select a role"
