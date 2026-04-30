@@ -40,8 +40,8 @@ export default function FargateResourceSelector({
   helperText?: string;
 }) {
   const selectedValue = value
-    ? selectOptions.find((o) => o.value === `${value.cpu}-${value.memory}`) ?? null
-    : selectOptions[1]; // default: 1024/2048
+    ? (selectOptions.find((o) => o.value === `${value.cpu}-${value.memory}`) ?? null)
+    : selectOptions[1]; // default: 1024 vCPU / 2048 MB
 
   return (
     <div className="flex flex-col w-full">
@@ -69,11 +69,8 @@ export default function FargateResourceSelector({
                   minHeight: "41.7px",
                   borderRadius: "8px",
                   borderWidth: "2px",
-                  borderStyle: "solid",
                   borderColor: "#ef4444",
-                  boxShadow: state.isFocused
-                    ? "0 0 0 4px rgba(239,68,68,0.15)"
-                    : "none",
+                  boxShadow: state.isFocused ? "0 0 0 4px rgba(239,68,68,0.15)" : "none",
                   transition: "border-color 0.15s ease, box-shadow 0.15s ease",
                   "&:hover": { borderColor: "#ef4444" },
                 }),
