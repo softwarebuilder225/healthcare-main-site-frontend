@@ -6,7 +6,6 @@ import MainCard from "@/components/ui/MainCard";
 import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
-import PageHeader from "@/components/ui/PageHeader";
 import { FilterField } from "@/types";
 import { filterSmartMatchJobs } from "@/app/api/pre-screening/smartmatch";
 
