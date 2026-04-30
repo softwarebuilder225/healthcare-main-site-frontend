@@ -145,7 +145,7 @@ export default function MyTrialDeliverablesPage() {
             onClick={() => {
               router.push(`/kscribe/${trialId}/${moduleId}/${row.id}`);
             }}
-            className="whitespace-nowrap"
+            className="whitespace-nowrap h-7 rounded-full px-3 text-xs text-foreground font-semibold shadow-none"
           />
         );
       },
@@ -156,7 +156,7 @@ export default function MyTrialDeliverablesPage() {
       accessor: "description",
       hidden: true,
       renderCell: (row: DeliverableRow, value: any) => (
-        <span className="text-sm text-foreground">
+        <span className="text-sm text-foreground font-semibold">
           {value || (row as any).deliverable_description || row.description || ""}
         </span>
       ),
@@ -166,7 +166,7 @@ export default function MyTrialDeliverablesPage() {
       label: "Regulatory Stage",
       accessor: "stage",
       renderCell: (row: DeliverableRow) => (
-        <span className="text-sm text-foreground">{row.stage || ""}</span>
+        <span className="text-sm text-foreground font-semibold">{row.stage || ""}</span>
       ),
       sortable: true,
     },
@@ -175,7 +175,7 @@ export default function MyTrialDeliverablesPage() {
       accessor: "category",
       hidden: true,
       renderCell: (row: DeliverableRow) => (
-        <span className="text-sm text-foreground">{row.category || ""}</span>
+        <span className="text-sm text-foreground font-semibold">{row.category || ""}</span>
       ),
       sortable: true,
     },
@@ -306,7 +306,7 @@ export default function MyTrialDeliverablesPage() {
                   <>
                     <span className="font-medium text-foreground">Conditions:</span>
                     {trialDetails.conditions.slice(0, 5).map((condition: string, index: number) => (
-                      <Chip key={index} label={condition} status="tag" className="text-xs" />
+                      <Chip key={index} label={condition} status="tag" className="text-xs" color="primary" />
                     ))}
                     {trialDetails.conditions.length > 5 && (
                       <span className="text-muted-foreground">

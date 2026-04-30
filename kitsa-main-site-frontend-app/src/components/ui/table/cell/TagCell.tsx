@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { twMerge } from "tailwind-merge";
 import {
-  EditOutlined,
   CloseCircleOutlined,
   SaveOutlined,
 } from "@ant-design/icons";
+import { Pencil } from "lucide-react";
 
 import Spin from "@/components/ui/Spin";
 import ChipItems from "@/components/ui/ChipItems";
@@ -157,6 +157,7 @@ const TagCell: React.FC<TagCellProps> = ({
             onInputChange={handleInputChange}
             inputValue={inputValue}
             fullWidth={true}
+            controlMinHeight='36px'
           />
           <div className="group/cancel relative">
             <button
@@ -192,12 +193,13 @@ const TagCell: React.FC<TagCellProps> = ({
           <CreatableAutocomplete
             isMulti
             value={tags}
-            onChange={() => {}}
+            onChange={() => { }}
             options={tagOptions.map((t: any) => ({ label: t, value: t }))}
             className={autocompleteClasses}
             placeholder=""
             fullWidth={true}
             backgroundColor="#f3f4f6"
+            controlMinHeight='36px'
             {...({ isDisabled: true } as any)}
           />
           {!readonly && (
@@ -208,10 +210,10 @@ const TagCell: React.FC<TagCellProps> = ({
                   e.stopPropagation();
                   setEdit(true);
                 }}
-                className="flex items-center justify-center h-6 w-6 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                className="h-7 w-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                 aria-label={editTooltip}
               >
-                <EditOutlined style={{ fontSize: "13px" }} />
+                <Pencil className="h-3.5 w-3.5" />
               </button>
               <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-1 text-xs text-background bg-foreground rounded opacity-0 group-hover/editbtn:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
                 {editTooltip}

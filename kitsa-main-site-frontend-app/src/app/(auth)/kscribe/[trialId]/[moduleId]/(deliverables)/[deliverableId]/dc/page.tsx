@@ -23,6 +23,7 @@ import {
 } from "@/app/api/my-trials/apb";
 import { myTrialsDetail } from "@/app/api/my-protocols";
 import type { MyTrial } from "@/types/my-trials";
+import { Trash2 } from 'lucide-react';
 
 /** Local row aligned with API `info_type` / `info_content`. */
 interface DeliverableContextRow {
@@ -232,7 +233,7 @@ export default function DeliverableContextPage() {
             <Button
               variant="default"
               size="small"
-              title="Save Changes"
+              title="Save"
               onClick={handleSave}
               disabled={isSaving || !changed}
               endIcon={
@@ -319,7 +320,7 @@ export default function DeliverableContextPage() {
                         className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
                         aria-label="Remove row"
                       >
-                        <DeleteOutlined />
+                        <Trash2 className="h-4 w-4 rounded-lg text-red-400 transition-colors hover:bg-red-50 hover:text-red-600" />
                       </button>
                     </div>
                   </div>

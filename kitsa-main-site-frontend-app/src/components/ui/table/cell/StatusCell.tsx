@@ -211,9 +211,8 @@ const StatusCell: React.FC<StatusCellProps> = ({
       <button
         ref={buttonRef}
         type="button"
-        className={`w-full flex items-center justify-between px-2 py-1 rounded-lg focus:ring-2 focus:ring-ring focus:outline-none transition min-h-[38px] ${
-          open ? "ring-2 ring-ring" : ""
-        } ${readonly ? "bg-transparent" : "bg-card"}`}
+        className={`w-full flex items-center justify-between px-2 py-1 rounded-lg focus:ring-2 focus:ring-ring focus:outline-none transition min-h-[38px] ${open ? "ring-2 ring-ring" : ""
+          } ${readonly ? "bg-transparent" : "bg-transparent"}`}
         onClick={() => {
           if (!saving && !readonly) setOpen((v) => !v);
         }}
@@ -221,17 +220,7 @@ const StatusCell: React.FC<StatusCellProps> = ({
         tabIndex={0}
       >
         <span>{displayChip}</span>
-        <span className="ml-2 flex items-center">
-          {saving ? (
-            <Spin size="small" />
-          ) : !readonly ? (
-            <CaretDownOutlined
-              className={`transition-transform ${open ? "rotate-180" : ""}`}
-            />
-          ) : (
-            <></>
-          )}
-        </span>
+
       </button>
 
       {open && !saving && !readonly && availableStatus && typeof document !== "undefined" &&
@@ -253,9 +242,8 @@ const StatusCell: React.FC<StatusCellProps> = ({
               <button
                 key={s.value}
                 type="button"
-                className={`w-full flex items-center px-3 py-1.5 hover:bg-background focus:bg-muted transition text-left ${
-                  status === s.value ? "bg-primary/5" : ""
-                }`}
+                className={`w-full flex items-center px-3 py-1.5 hover:bg-background focus:bg-muted transition text-left ${status === s.value ? "bg-primary/5" : ""
+                  }`}
                 onClick={() => handleSelect(s.value)}
                 tabIndex={0}
               >

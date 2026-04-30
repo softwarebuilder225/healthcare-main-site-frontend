@@ -282,7 +282,7 @@ export default function MyTrialDeliverableSectionsPage() {
                   <>
                     <span className="font-medium text-foreground">Conditions:</span>
                     {myTrialDetails.conditions.slice(0, 5).map((condition: string, index: number) => (
-                      <Chip key={index} label={condition} status="tag" className="text-xs" />
+                      <Chip key={index} label={condition} status="tag" className="text-xs" color="primary" />
                     ))}
                     {myTrialDetails.conditions.length > 5 && (
                       <span className="text-muted-foreground">
@@ -480,7 +480,7 @@ export default function MyTrialDeliverableSectionsPage() {
             <Button
               title="Cancel"
               variant="tertiary"
-              size="large"
+              size="small"
               onClick={closeTagModal}
               disabled={tagSaving}
               className="rounded-full px-6"
@@ -488,7 +488,7 @@ export default function MyTrialDeliverableSectionsPage() {
             <Button
               title="Save"
               variant="secondary"
-              size="large"
+              size="small"
               onClick={saveTagsForSection}
               disabled={tagSaving}
               className="rounded-full px-6"

@@ -24,13 +24,14 @@ interface CreatableAutocompleteProps {
   styles?: any;
   isDisabled?: boolean;
   backgroundColor?: string;
+  controlMinHeight?: string;
   // Any other react-select props can be added as needed
 }
 
-const makeBaseStyles = (backgroundColor = "white") => ({
+const makeBaseStyles = (backgroundColor = "white", controlMinHeight = "41.7px") => ({
   control: (provided: any, state: any) => ({
     ...provided,
-    minHeight: "41.7px",
+    minHeight: controlMinHeight,
     borderRadius: "8px",
     borderWidth: "2px",
     borderStyle: "solid",
@@ -118,8 +119,8 @@ const makeBaseStyles = (backgroundColor = "white") => ({
     backgroundColor: state.isSelected
       ? "#E0F2FE"
       : state.isFocused
-      ? "#F0F7FF"
-      : "#fff",
+        ? "#F0F7FF"
+        : "#fff",
     fontWeight: 400,
     borderRadius: "8px",
     padding: "8px 12px",
@@ -173,9 +174,10 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
       hideCreateLabel = true,
       menuPortalTarget,
       styles,
-      isDisabled = false,
-      backgroundColor = "white",
-      ...otherProps
+    isDisabled = false,
+    backgroundColor = "white",
+    controlMinHeight = "41.7px",
+    ...otherProps
     },
     ref
   ) => {
@@ -190,7 +192,7 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
             "block w-full text-sm shadow-sm focus:outline-none",
             className
           )}
-          styles={{ ...makeBaseStyles(backgroundColor), ...styles }}
+          styles={{ ...makeBaseStyles(backgroundColor, controlMinHeight), ...styles }}
           isMulti={isMulti}
           options={options}
           value={value}
@@ -215,9 +217,8 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
         />
         {helperText && (
           <p
-            className={`mt-1 text-sm ${
-              error ? "text-red-600" : "text-muted-foreground"
-            }`}
+            className={`mt-1 text-sm ${error ? "text-red-600" : "text-muted-foreground"
+              }`}
           >
             {helperText}
           </p>

@@ -24,6 +24,7 @@ import { getKScribeDeliverables, getKScribeSections } from '@/app/api/kscribe';
 import { convertSingleOptions } from "@/utils";
 import { AutocompleteOption } from "@/types/pipelines";
 import { DeliverableSection, MyTrial } from "@/types/my-trials";
+import { Trash2 } from 'lucide-react';
 
 interface KnowledgeBaseItem {
   id: number;
@@ -133,7 +134,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
             href={`https://clinicaltrials.gov/study/${row.nct_id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:underline font-normal"
+            className="text-sm font-bold tabular-nums text-primary hover:underline cursor-pointer"
           >
             {row.nct_id}
           </a>
@@ -152,7 +153,7 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
             href={row.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:text-kitsa-navy hover:underline no-underline"
+            className="text-sm font-bold tabular-nums text-primary hover:underline cursor-pointer"
           >
             {row.title}
           </a>
@@ -166,6 +167,11 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
       accessor: "source_type",
       sortable: true,
       width: "120px",
+      renderCell: (row: KnowledgeBaseItem) => {
+        return (
+          <span className="text-sm text-foreground font-semibold">{row.source_type || ""}</span>
+        );
+      },
     },
     {
       label: "Tags",
@@ -240,16 +246,8 @@ export default function MyTrialDeliverableSectionKnowledgeBasePage() {
       accessor: "action",
       renderCell: (row: KnowledgeBaseItem) => {
         const buttons = [
-          // {
-          //   icon: (
-          //     <Icon icon="bi:pencil-square" color="#1890ff" width="14" height="14" />
-          //   ),
-          //   onClick: () => {},
-          //   ariaLabel: "edit-knowledge-base",
-          //   title: "Edit",
-          // },
           {
-            icon: <DeleteOutlined className="text-[#EF4444]" />,
+            icon: <Trash2 className="h-4 w-4 rounded-lg text-red-400 transition-colors hover:bg-red-50 hover:text-red-600" />,
             onClick: () => {
               setRowToDelete(row);
               setShowDeleteModal(true);

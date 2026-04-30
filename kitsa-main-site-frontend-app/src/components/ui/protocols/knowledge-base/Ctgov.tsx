@@ -290,7 +290,7 @@ export default function Ctgov({ trialId, moduleId, deliverableId, sectionId }: C
         ariaLabel: "add-to-knowledge-base",
         title: "Add to Knowledge Base",
         size: "small",
-        className: "gap-1.5 text-xs rounded-full px-4 bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-0 shadow-none font-medium",
+        className: "gap-1.5 text-xs rounded-full px-4 bg-primary/10 text-primary hover:bg-primary/20 border-0 shadow-none",
         disabled: !hasSelection || isAddingToKB,
         isLoading: isAddingToKB,
       },

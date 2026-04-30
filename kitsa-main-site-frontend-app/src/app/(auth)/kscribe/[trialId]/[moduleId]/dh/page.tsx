@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import { DeleteOutlined } from "@ant-design/icons";
-import { Icon } from "@iconify/react";
+import { Pencil, Trash2 } from "lucide-react";
 
 import MainCard from "@/components/ui/MainCard";
 import PageHeader from "@/components/ui/PageHeader";
@@ -83,7 +82,7 @@ export default function MyTrialDataHubPage({
       renderCell: (row: HubRow) => (
         <button
           type="button"
-          className="text-sm text-primary hover:underline font-medium"
+          className="text-sm font-bold tabular-nums text-primary hover:underline cursor-pointer"
           onClick={() => handleOpenDocument(row)}
         >
           {row.title}
@@ -133,7 +132,7 @@ export default function MyTrialDataHubPage({
       accessor: "category",
       sortable: true,
       renderCell: (row: HubRow) => (
-        <span className="text-sm text-foreground">{row.category}</span>
+        <span className="text-sm text-foreground font-semibold">{row.category}</span>
       ),
     },
     {
@@ -141,7 +140,7 @@ export default function MyTrialDataHubPage({
       accessor: "source",
       sortable: true,
       renderCell: (row: HubRow) => (
-        <span className="text-sm text-foreground">{row.source}</span>
+        <span className="text-sm text-foreground font-semibold">{row.source}</span>
       ),
     },
     {
@@ -203,7 +202,7 @@ export default function MyTrialDataHubPage({
       accessor: "file_size_bytes",
       sortable: false,
       renderCell: (row: HubRow) => (
-        <span className="text-sm text-muted-foreground">
+        <span className="text-sm text-foreground font-semibold">
           {formatFileSize(row.file_size_bytes)}
         </span>
       ),
@@ -214,14 +213,7 @@ export default function MyTrialDataHubPage({
       renderCell: (row: HubRow) => {
         const buttons = [
           {
-            icon: (
-              <Icon
-                icon="bi:pencil-square"
-                color="#1890ff"
-                width="14"
-                height="14"
-              />
-            ),
+            icon: <Pencil className="h-3.5 w-3.5 text-muted-foreground hover:text-primary hover:bg-primary/10" />,
             onClick: () => {
               setEditingRow(row);
               setUploadModalMode("edit");
@@ -231,7 +223,7 @@ export default function MyTrialDataHubPage({
             title: "Edit",
           },
           {
-            icon: <DeleteOutlined className="text-[#EF4444]" />,
+            icon: <Trash2 className="h-4 w-4 rounded-lg text-red-400 transition-colors hover:bg-red-50 hover:text-red-600" />,
             onClick: () => {
               setRowToDelete(row);
               setShowDeleteModal(true);
