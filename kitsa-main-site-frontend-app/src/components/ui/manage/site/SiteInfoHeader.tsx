@@ -80,13 +80,13 @@ const SiteInfoHeader: React.FC<SiteInfoHeaderProps> = ({
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-semibold text-foreground">{siteName}</h1>
           {isManagePage && onViewProfile && (
-            <Button
-              variant="quaternary"
-              size="small"
-              title="View Profile"
+            <button
+              type="button"
               onClick={onViewProfile}
-              className="whitespace-nowrap shadow-md"
-            />
+              className="inline-flex items-center gap-1 px-3 py-[3px] text-xs font-medium rounded-full border border-border bg-card text-foreground shadow-sm hover:bg-background transition-colors whitespace-nowrap"
+            >
+              View Profile
+            </button>
           )}
         </div>
         {isManagePage && onEdit && (

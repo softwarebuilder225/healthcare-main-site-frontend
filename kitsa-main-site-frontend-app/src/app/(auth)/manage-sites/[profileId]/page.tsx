@@ -1420,7 +1420,7 @@ export default function SiteManagePage() {
       </button> */}
       {/* Profile Header Card */}
       <MainCard
-        className="p-6 pr-4 mb-6"
+        className="p-6 pr-4 mb-6 bg-white"
         border={true}
         boxShadow={true}
         rounded="rounded-lg"
@@ -1468,7 +1468,7 @@ export default function SiteManagePage() {
 
       {/* Google Maps Fetch Section */}
       <MainCard
-        className="mb-6 overflow-hidden"
+        className="mb-6 overflow-hidden bg-white"
         border={true}
         boxShadow={true}
         rounded="rounded-lg"
@@ -1483,7 +1483,7 @@ export default function SiteManagePage() {
           </div>
         </div>
         <div className="p-6">
-          <div className="flex flex-row justify-start gap-4 w-full">
+          <div className="flex flex-row justify-start gap-4 w-full items-center">
             <div className="flex-1">
               <TextField
                 label=""
@@ -1499,6 +1499,7 @@ export default function SiteManagePage() {
               title={"Fetch Info"}
               variant="secondary"
               type="button"
+              size="small"
               onClick={handleFetchGoogleInfo}
               disabled={isFetchingGoogleMaps}
               endIcon={
@@ -1559,7 +1560,7 @@ export default function SiteManagePage() {
 
           {/* Primary Contact Section */}
           <MainCard
-            className="overflow-hidden"
+            className="overflow-hidden bg-white"
             border={true}
             boxShadow={true}
             rounded="rounded-lg"
@@ -1705,7 +1706,7 @@ export default function SiteManagePage() {
       {activeTab === "private" && (
         <div className="space-y-4">
           <MainCard
-            className="overflow-hidden"
+            className="overflow-hidden bg-white"
             border={true}
             boxShadow={true}
             rounded="rounded-lg"
@@ -1729,6 +1730,7 @@ export default function SiteManagePage() {
                   setIsPrivateMemberModalOpen(true);
                 }}
                 startIcon={<PlusOutlined />}
+                className="inline-flex items-center gap-1 h-7 px-3.5 rounded-full bg-primary/5 border-0 shadow-none text-xs font-medium text-primary hover:bg-primary/10 transition-colors"
               />
             </div>
             <div className="p-6">

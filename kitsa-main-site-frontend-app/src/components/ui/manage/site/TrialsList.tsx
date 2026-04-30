@@ -129,7 +129,7 @@ export default function TrialsList({
 
   if (trials.length === 0) {
     return (
-      <MainCard className="p-6" border={true}>
+      <MainCard className="p-6 bg-white" border={true}>
         <p className="text-sm text-muted-foreground text-center py-8">
           No trials found
         </p>
@@ -138,7 +138,7 @@ export default function TrialsList({
   }
 
   return (
-    <MainCard className={`p-6 ${className}`} border={true}>
+    <MainCard className={`p-6 bg-white ${className}`} border={true}>
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h2 className="text-lg font-medium text-[#212121]">

@@ -8,7 +8,6 @@ import { EditOutlined, EyeOutlined } from "@ant-design/icons";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import PageHeader from "@/components/ui/PageHeader";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
@@ -83,7 +82,7 @@ export default function PreScreeningPage() {
         </Link>
       ),
       sortable: true,
-      width: "150px",
+      width: "180px",
     },
     {
       label: "Trial Title",
@@ -372,7 +371,6 @@ export default function PreScreeningPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <Breadcrumbs links={[{ title: "Kitsa", to: "/" }, { title: "Pre-Screenings" }]} />
       <PageHeader
         label="Patient Recruitment"
         title="My Pre-Screenings"

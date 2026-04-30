@@ -1,8 +1,21 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
+
+export interface PageHeaderTab {
+  /** Stable identifier; used for `activeTabKey` matching and as React key */
+  key: string;
+  /** Tab label */
+  label: React.ReactNode;
+  /** If provided, the tab renders as a Next.js Link */
+  href?: string;
+  /** If provided (and no `href`), the tab renders as a button */
+  onClick?: () => void;
+}
 
 export interface PageHeaderProps {
   /** Small uppercase context label, e.g. "SITE SELECTION" */
@@ -18,6 +31,15 @@ export interface PageHeaderProps {
    * Action buttons / links rendered on the right side of the card.
    */
   actions?: React.ReactNode;
+  /**
+   * Tabs rendered as a section at the bottom of the header card.
+   */
+  tabs?: PageHeaderTab[];
+  /**
+   * Explicit active tab key. If omitted, the active tab is auto-detected
+   * by matching `tab.href` against the current pathname (`startsWith`).
+   */
+  activeTabKey?: string;
   /**
    * Show the thin gradient accent bar at the very top of the card.
    * @default true
@@ -36,10 +58,27 @@ const PageHeader: React.FC<PageHeaderProps> = ({
   title,
   meta,
   actions,
+  tabs,
+  activeTabKey,
   accentBar = true,
   className = "",
   cardClassName = "",
 }) => {
+  const pathname = usePathname();
+
+  const isTabActive = (tab: PageHeaderTab): boolean => {
+    if (activeTabKey !== undefined) return activeTabKey === tab.key;
+    if (tab.href && pathname) return pathname.startsWith(tab.href);
+    return false;
+  };
+
+  const tabClass = (active: boolean): string =>
+    `relative inline-flex h-11 shrink-0 items-center px-1 text-[14px] tracking-tight transition-colors ${
+      active
+        ? "border-b-[3px] border-primary font-bold text-primary"
+        : "font-semibold text-muted-foreground hover:text-foreground"
+    }`;
+
   return (
     <div className={className}>
       {/* Card */}
@@ -77,6 +116,38 @@ const PageHeader: React.FC<PageHeaderProps> = ({
             </div>
           )}
         </div>
+
+        {/* Tabs */}
+        {tabs && tabs.length > 0 && (
+          <div className="border-t border-border/60 bg-muted/20 px-4">
+            <div className="flex min-w-0 items-end justify-center gap-8 overflow-x-auto">
+              {tabs.map((tab) => {
+                const active = isTabActive(tab);
+                if (tab.href) {
+                  return (
+                    <Link
+                      key={tab.key}
+                      href={tab.href}
+                      className={tabClass(active)}
+                    >
+                      {tab.label}
+                    </Link>
+                  );
+                }
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={tab.onClick}
+                    className={tabClass(active)}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

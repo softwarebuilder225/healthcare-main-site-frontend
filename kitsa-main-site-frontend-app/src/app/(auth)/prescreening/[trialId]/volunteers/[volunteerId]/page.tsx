@@ -500,7 +500,7 @@ const SmartMatchDetailPage = ({
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <Breadcrumbs
           links={[
-            { title: "My PreScreenings", to: "/prescreening" },
+            { title: "Pre-Screening", to: "/prescreening" },
             ...(preScreening
               ? [
                 {

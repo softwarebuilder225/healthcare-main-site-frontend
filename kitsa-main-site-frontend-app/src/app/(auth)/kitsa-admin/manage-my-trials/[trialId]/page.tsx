@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { LoadingOutlined, ArrowLeftOutlined } from "@ant-design/icons";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import PageHeader from "@/components/ui/PageHeader";
 
 import Button from "@/components/ui/Button";
@@ -179,15 +178,8 @@ export default function KitsaManagementEditMyTrialPage() {
     setChanged(true);
   };
 
-  const breadcrumbLinks = [
-    { title: "Kitsa Admin" },
-    { title: "Manage My Trials", to: "/kitsa-admin/manage-my-trials" },
-    { title: myTrial.trial_id || String(trialId) },
-  ];
-
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <Breadcrumbs links={breadcrumbLinks} />
       <PageHeader
         label="Admin"
         title={myTrial.trial_title ? `${myTrial.trial_id}: ${myTrial.trial_title}` : (myTrial.trial_id || "Edit My Trial")}

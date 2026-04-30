@@ -6,7 +6,6 @@ import MainCard from "@/components/ui/MainCard";
 import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
-import { showErrorToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { filterSmartMatchJobs } from "@/app/api/pre-screening/smartmatch";
 
@@ -211,7 +210,7 @@ export default function SmartMatchJobsPage({
   };
 
   const breadcrumbLinks = [
-    { title: "Prescreening", to: "/prescreening" },
+    { title: "Pre-Screening", to: "/prescreening" },
     { title: trialId.toString(), to: `/prescreening/details/${trialId}` },
     { title: "SmartMatch Jobs" },
   ];

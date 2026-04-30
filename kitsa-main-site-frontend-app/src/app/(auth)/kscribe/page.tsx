@@ -5,7 +5,6 @@ import Link from "next/link";
 
 import MainCard from "@/components/ui/MainCard";
 import PageHeader from "@/components/ui/PageHeader";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import { FilterField } from "@/types";
@@ -97,7 +96,7 @@ export default function KScribeDashboardPage() {
         );
       },
       sortable: true,
-      width: "150px",
+      width: "180px",
     },
     {
       label: "Trial Title",
@@ -279,14 +278,8 @@ export default function KScribeDashboardPage() {
     );
   };
 
-  const breadcrumbLinks = [
-    { title: "Kitsa", to: "/" },
-    { title: "KScribe" },
-  ];
-
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <Breadcrumbs links={breadcrumbLinks} />
       <PageHeader label="Trial Documentation" title="KScribe" />
       <MainCard
         className="relative w-full flex-1"

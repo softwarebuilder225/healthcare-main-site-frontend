@@ -1,16 +1,13 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 
 import MainCard from "@/components/ui/MainCard";
 import PageHeader from "@/components/ui/PageHeader";
 import Table from "@/components/ui/table/Table";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import ProfileImage from "@/components/ui/ProfileImage";
 
 import type { BuiltItem, PaletteElementType } from "@/types/form-builder";
 import { uid } from "@/types/form-builder";
@@ -491,7 +488,6 @@ export default function SiteFeasibilityPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <Breadcrumbs links={[{ title: "Kitsa", to: "/" }, { title: "Site Feasibility" }]} />
       <PageHeader label="Feasibility Assessment" title="Site Feasibility" />
       <MainCard
         className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"

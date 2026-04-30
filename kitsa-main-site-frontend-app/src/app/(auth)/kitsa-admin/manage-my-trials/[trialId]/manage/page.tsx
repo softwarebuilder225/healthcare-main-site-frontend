@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import PageHeader from "@/components/ui/PageHeader";
 import { TabPanel, a11yProps } from "@/components/ui/TabPanel";
 import { adminGetTrialDetail } from "@/app/api/kitsa-admin/manage/my-trials";
@@ -56,14 +55,8 @@ export default function ManageMyTrialTabsPage() {
       : trialDetails.trial_id || String(trialId);
   }, [trialDetails, trialId]);
 
-  const breadcrumbLinks = [
-    { title: "Kitsa Admin" },
-    { title: "Manage My Trials", to: "/kitsa-admin/manage-my-trials" },
-    { title: trialDetails?.trial_id ?? (trialId ? String(trialId) : "") },
-  ];
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <Breadcrumbs links={breadcrumbLinks} />
       <PageHeader label="Trial Management" title={breadcrumbTitle || String(trialId)} />
       <div className="border-b border-border mb-4 flex items-center justify-between">
         <nav className="flex">
@@ -72,8 +65,8 @@ export default function ManageMyTrialTabsPage() {
               key={tab.index}
               onClick={() => handleTabChange(tab.index)}
               className={`px-4 py-2 text-sm transition-colors duration-200 ${value === tab.index
-                  ? "border-b-2 border-primary font-medium text-primary"
-                  : "text-muted-foreground hover:text-foreground"
+                ? "border-b-2 border-primary font-medium text-primary"
+                : "text-muted-foreground hover:text-foreground"
                 }`}
               {...a11yProps(tab.index)}
               type="button"

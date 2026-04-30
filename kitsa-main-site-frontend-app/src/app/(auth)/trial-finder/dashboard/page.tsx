@@ -1,9 +1,6 @@
 "use client";
 import React from "react";
-import TrialFinderCommon, {
-  TrialFinderCommonProps,
-} from "@/components/ui/trial-finder/CommonComponent";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import TrialFinderCommon from "@/components/ui/trial-finder/CommonComponent";
 import PageHeader from "@/components/ui/PageHeader";
 import { FilterField } from "@/types";
 
@@ -215,14 +212,8 @@ export default function TrialFinderDashboardPage() {
     };
   };
 
-  const breadcrumbLinks = [
-    { title: "Kitsa", to: "/" },
-    { title: "Trial Finder" },
-  ];
-
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <Breadcrumbs links={breadcrumbLinks} />
       <PageHeader label="Clinical Research" title="Trial Finder" />
       <TrialFinderCommon
         filtersStorageKey={FILTERS_STORAGE_KEY}

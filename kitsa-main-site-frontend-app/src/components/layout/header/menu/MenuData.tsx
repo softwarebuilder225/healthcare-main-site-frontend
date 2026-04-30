@@ -223,7 +223,7 @@ export const mobileAuthMenu: HeaderItem[] = [
       {
         label: "Site Curation",
         id: "kitsa-admin-site-curation",
-        href: "/kitsa-admin/site-curation/main",
+        href: "/kitsa-admin/site-curation",
       },
       {
         label: "Manage Orgs & Users",
@@ -495,7 +495,7 @@ export const desktopAuthMenu: HeaderItem[] = [
       {
         label: "Site Curation",
         id: "kitsa-admin-site-curation",
-        href: "/kitsa-admin/site-curation/main",
+        href: "/kitsa-admin/site-curation",
       },
       {
         label: "Manage Orgs & Users",

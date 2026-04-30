@@ -5,7 +5,6 @@ import Link from "next/link";
 
 import MainCard from "@/components/ui/MainCard";
 import PageHeader from "@/components/ui/PageHeader";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import { FilterField } from "@/types";
@@ -273,14 +272,8 @@ export default function SiteSelectionPage() {
     );
   };
 
-  const breadcrumbLinks = [
-    { title: "Kitsa", to: "/" },
-    { title: "Site Selection" },
-  ];
-
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <Breadcrumbs links={breadcrumbLinks} />
       <PageHeader
         label="Trial Planning"
         title="Site Selection"
