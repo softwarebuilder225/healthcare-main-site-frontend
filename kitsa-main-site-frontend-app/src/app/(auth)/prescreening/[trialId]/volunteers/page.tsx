@@ -526,11 +526,11 @@ export default function PrescreeningDetailsPage({
 
   const breadcrumbLinks = preScreening
     ? [
-        { title: "My PreScreenings", to: "/prescreening" },
+        { title: "Pre-Screening", to: "/prescreening" },
         { title: preScreening.trial_identifier },
       ]
     : [
-        { title: "My PreScreenings", to: "/prescreening" },
+        { title: "Pre-Screening", to: "/prescreening" },
         { title: "Loading..." },
       ];
 

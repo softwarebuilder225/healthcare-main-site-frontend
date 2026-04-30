@@ -26,24 +26,24 @@ function ExpandedRow({ row }: { row: any }) {
       {/* Header Row */}
       <div className="grid grid-cols-12 gap-4 mb-4">
         <div className="col-span-3">
-          <h6 className="text-sm font-medium text-[#222222]">Trial Title</h6>
+          <h6 className="text-xs font-medium uppercase">Trial Title</h6>
         </div>
         <div className="col-span-2">
-          <h6 className="text-sm font-medium text-[#222222]">Type</h6>
+          <h6 className="text-xs font-medium uppercase">Type</h6>
         </div>
         <div className="col-span-2">
-          <h6 className="text-sm font-medium text-[#222222]">Status</h6>
+          <h6 className="text-xs font-medium uppercase">Status</h6>
         </div>
         <div className="col-span-2">
-          <h6 className="text-sm font-medium text-[#222222]">
+          <h6 className="text-xs font-medium uppercase">
             Study Started From
           </h6>
         </div>
         <div className="col-span-2">
-          <h6 className="text-sm font-medium text-[#222222]">Age Range</h6>
+          <h6 className="text-xs font-medium uppercase">Age Range</h6>
         </div>
         <div className="col-span-1">
-          <h6 className="text-sm font-medium text-[#222222]">Gender</h6>
+          <h6 className="text-xs font-medium uppercase">Gender</h6>
         </div>
       </div>
 
@@ -229,7 +229,7 @@ export default function TrialFinderCommon({
         </div>
       ),
       sortable: true,
-      width: "500px",
+      width: "300px",
     },
     {
       label: "Phase", accessor: "phase", sortable: true,

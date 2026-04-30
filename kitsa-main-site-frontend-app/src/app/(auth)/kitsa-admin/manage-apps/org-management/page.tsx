@@ -70,14 +70,13 @@ export default function ManageAppsListPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
   });
 
   const [data, setData] = useState<any[]>([]);
-  const [allOrgs, setAllOrgs] = useState<any[]>([]);
   const [allApps, setAllApps] = useState<any[]>([]);
   const [selectedOrg, setSelectedOrg] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -99,7 +98,7 @@ export default function ManageAppsListPage() {
       label: "Org Name",
       accessor: "org_name",
       sortable: true,
-      width: "200px",
+      width: "350px",
     },
     {
       label: "Org Type",
@@ -220,10 +219,10 @@ export default function ManageAppsListPage() {
         prev.map((f) =>
           f.key === "app_uq_name_id"
             ? {
-                ...f,
-                type: "select",
-                options: appOptions,
-              }
+              ...f,
+              type: "select",
+              options: appOptions,
+            }
             : f
         )
       );
@@ -247,7 +246,6 @@ export default function ManageAppsListPage() {
 
       // Set the organizations data from the correct response path
       const orgsData: OrganizationInfo[] = response?.organizations || [];
-      setAllOrgs(orgsData);
 
       setFilters((prev) =>
         prev.map((f) => {
@@ -271,29 +269,29 @@ export default function ManageAppsListPage() {
     try {
       const payload = isReset
         ? {
-            // app_uq_name_id: undefined,
-            org_id: undefined,
-            tags: undefined,
-            notes: undefined,
-          }
+          // app_uq_name_id: undefined,
+          org_id: undefined,
+          tags: undefined,
+          notes: undefined,
+        }
         : {
-            // app_uq_name_id:
-            //   filters
-            //     .filter((f) => f.key === "app_uq_name_id")
-            //     .map((f) => f.value)[0] || undefined,
-            org_id:
-              filters
-                .filter((f) => f.key === "org_id")
-                .map((f) => f.value)[0] || undefined,
-            tags:
-              filters
-                .filter((f) => f.key === "tags")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || undefined,
-            notes:
-              filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
-              undefined,
-          };
+          // app_uq_name_id:
+          //   filters
+          //     .filter((f) => f.key === "app_uq_name_id")
+          //     .map((f) => f.value)[0] || undefined,
+          org_id:
+            filters
+              .filter((f) => f.key === "org_id")
+              .map((f) => f.value)[0] || undefined,
+          tags:
+            filters
+              .filter((f) => f.key === "tags")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || undefined,
+          notes:
+            filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
+            undefined,
+        };
 
       const response = await listOrgAppAccess({
         page: pagination.page - 1,
@@ -341,14 +339,14 @@ export default function ManageAppsListPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "autocomplete" ||
                 f.type === "creatableautocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );
@@ -433,11 +431,10 @@ export default function ManageAppsListPage() {
             {tabs.map((tab) => (
               <Link key={tab.name} href={tab.href}>
                 <span
-                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${
-                    pathname?.startsWith(tab.href)
+                  className={`relative inline-flex h-10 shrink-0 items-center px-1 text-sm transition-colors cursor-pointer ${pathname?.startsWith(tab.href)
                       ? "border-b-2 border-primary font-bold text-primary"
                       : "font-semibold text-muted-foreground hover:text-foreground"
-                  }`}
+                    }`}
                 >
                   {tab.name}
                 </span>

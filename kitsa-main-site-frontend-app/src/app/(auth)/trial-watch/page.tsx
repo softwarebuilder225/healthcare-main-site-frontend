@@ -5,7 +5,6 @@ import CreatePostBox from "@/components/ui/trial-watch/compose/CreatePost";
 import GeneralPost from "@/components/ui/trial-watch/feed/GeneralPost";
 import NewPostsBanner from "@/components/ui/trial-watch/feed/NewPostsBanner";
 import { useFeedPosts } from "@/hooks/useFeedPosts";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import PageHeader from "@/components/ui/PageHeader";
 
 export default function TrialWatchPage() {
@@ -26,7 +25,6 @@ export default function TrialWatchPage() {
 
   return (
     <div className="px-2 py-1 max-w-7xl mx-auto md:px-10 md:py-4 flex-1 font-roboto">
-      <Breadcrumbs links={[{ title: "Trial Watch" }]} />
       <PageHeader label="Trial Watch" title="Trial Watch" />
       <div className="flex flex-row gap-4">
         <div className="hidden sm:block sm:w-[20%]"></div>
@@ -61,11 +59,10 @@ export default function TrialWatchPage() {
               <div
                 key={post.post_uq_id}
                 id={`post-${post.post_uq_id}`}
-                className={`rounded-xl transition-shadow duration-700 ${
-                  highlightPostId === post.post_uq_id
+                className={`rounded-xl transition-shadow duration-700 ${highlightPostId === post.post_uq_id
                     ? "ring-2 ring-ring shadow-lg shadow-blue-100"
                     : ""
-                }`}
+                  }`}
               >
                 <GeneralPost
                   post={post}
@@ -76,10 +73,10 @@ export default function TrialWatchPage() {
                         prev.map((p) =>
                           p.post_uq_id === post.post_uq_id
                             ? {
-                                ...p,
-                                content: updated.content,
-                                post_metadata: updated.post_metadata,
-                              }
+                              ...p,
+                              content: updated.content,
+                              post_metadata: updated.post_metadata,
+                            }
                             : p
                         )
                       );

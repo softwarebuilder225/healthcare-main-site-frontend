@@ -641,7 +641,7 @@ export default function SiteCurationMainPage() {
         </Link>
       ),
       sortable: true,
-      width: "130px",
+      width: "120px",
     },
     {
       label: "Action Type",
@@ -653,12 +653,12 @@ export default function SiteCurationMainPage() {
       sortValue: (row: any) => {
         return row.action_type;
       },
+      width: "120px"
     },
     {
       label: "Site Name",
       accessor: "site_name",
       sortable: true,
-      width: "200px",
     },
     {
       label: "Location",
@@ -670,7 +670,6 @@ export default function SiteCurationMainPage() {
           {row?.country || ""}
         </>
       ),
-      width: "250px",
     },
     {
       label: "Parent",
@@ -682,6 +681,7 @@ export default function SiteCurationMainPage() {
         />
       ),
       sortable: true,
+      width: "100px",
     },
     {
       label: "Site Groups",
@@ -714,6 +714,7 @@ export default function SiteCurationMainPage() {
           saveTooltip="Save Site Groups"
         />
       ),
+      width: "150px",
     },
     {
       label: "Tags",
@@ -744,6 +745,7 @@ export default function SiteCurationMainPage() {
           value={row.tags || []}
         />
       ),
+      width: "150px",
     },
     // {
     //   label: "Notes",

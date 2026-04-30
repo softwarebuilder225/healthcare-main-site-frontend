@@ -432,7 +432,7 @@ const TrialEligibilityPage = ({
 
   const breadcrumbLinks = preScreening
     ? [
-      { title: "My PreScreenings", to: "/prescreening" },
+      { title: "Pre-Screening", to: "/prescreening" },
       {
         title: preScreening.trial_identifier,
         to: `/prescreening/${trialId}/volunteers`,
@@ -443,7 +443,7 @@ const TrialEligibilityPage = ({
     ]
     : [
       {
-        title: "My PreScreenings",
+        title: "Pre-Screening",
         to: "/prescreening",
       },
       {

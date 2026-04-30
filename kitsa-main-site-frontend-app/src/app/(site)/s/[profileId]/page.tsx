@@ -434,7 +434,7 @@ export default function SiteViewPage() {
       </div>
       {/* Profile Header Card */}
       <MainCard
-        className="p-6 mb-6"
+        className="p-6 mb-6 bg-white"
         border={true}
         boxShadow={true}
         rounded="rounded-lg"

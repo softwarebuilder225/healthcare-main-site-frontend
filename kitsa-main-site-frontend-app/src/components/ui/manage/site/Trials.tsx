@@ -394,7 +394,7 @@ export default function Trials({ profileId }: TrialsProps) {
   }, [filters, searchValue]);
 
   return (
-    <MainCard className="p-4 mb-6" border={true}>
+    <MainCard className="py-4 mb-6" border={true}>
       {/* Filters Section */}
       {/* <TrialFilters
         filters={filters}
@@ -423,7 +423,7 @@ export default function Trials({ profileId }: TrialsProps) {
         </div>
       ) : filteredTrials.length > 0 ? (
         <>
-          <div className="flex flex-col gap-4 px-2.5">
+          <div className="flex flex-col gap-4">
             {filteredTrials
               .slice(
                 0,

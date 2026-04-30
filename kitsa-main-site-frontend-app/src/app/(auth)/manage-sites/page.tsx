@@ -1,59 +1,134 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MailOutlined, PhoneOutlined } from "@ant-design/icons";
+import { Pencil } from "lucide-react";
 
 import MainCard from "@/components/ui/MainCard";
 import PageHeader from "@/components/ui/PageHeader";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
-import ChipItems from "@/components/ui/ChipItems";
 import { FilterField } from "@/types";
 import { getManagedSites } from "@/app/api/profiles/org/sites";
 
-const ExpandedRow = ({ row }: { row: any }) => {
-  const { all_conditions, all_sponsors } = row;
+type DetailFieldProps = {
+  label: string;
+  value?: React.ReactNode;
+  editable?: boolean;
+  onEdit?: () => void;
+  mono?: boolean;
+};
+
+const DetailField = ({
+  label,
+  value,
+  editable,
+  onEdit,
+  mono,
+}: DetailFieldProps) => {
+  const hasValue = value !== undefined && value !== null && value !== "";
   return (
-    <div className="flex flex-row px-16 py-5 justify-between">
-      <div className="flex flex-row gap-4 w-full">
-        {all_conditions && all_conditions.length > 0 && (
-          <div className="flex flex-col gap-2 w-1/2">
-            <h3 className="text-sm font-semibold text-muted-foreground">
-              Conditions
-            </h3>
-            <ChipItems items={all_conditions} />
-          </div>
+    <div className="group flex flex-col gap-1 min-w-0">
+      <div className="flex items-center gap-1.5">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {label}
+        </span>
+        {editable && (
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label="Edit"
+            className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded text-muted-foreground hover:text-primary hover:bg-primary/10"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </button>
         )}
-        {all_sponsors && all_sponsors.length > 0 && (
-          <div className="flex flex-col gap-2 w-1/3">
-            <h3 className="text-sm font-semibold text-muted-foreground">
-              Sponsors
-            </h3>
-            <ChipItems items={all_sponsors} chipColor="warning" />
+      </div>
+      {hasValue ? (
+        <div
+          className={`text-[13px] leading-snug truncate text-foreground font-medium${mono ? " font-mono text-[12px]" : ""}`}
+        >
+          {value}
+        </div>
+      ) : (
+        <div className="text-[13px] leading-snug truncate text-muted-foreground/60 italic font-normal">
+          Not set
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ExpandedRow = ({ row }: { row: any }) => {
+  const isVerified = !!row?.is_verified;
+  const isEhrConnected = !!row?.is_ehr_connected;
+
+  return (
+    <div className="border-t border-border/70 bg-card px-5 py-4">
+      <div className="mb-3 flex items-center gap-2">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+          Site Detail
+        </span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-6 gap-y-4">
+        <DetailField label="Site ID" value={row?.site_id} />
+        <DetailField label="Profile ID" value={row?.profile_id} mono />
+        <DetailField
+          label="Team Members"
+          value={
+            row?.team_members && row.team_members.length > 0
+              ? row.team_members.length
+              : undefined
+          }
+          editable
+        />
+        <DetailField
+          label="Organization"
+          value={row?.organization?.name || row?.organization}
+          editable
+        />
+        <DetailField
+          label="Affiliated Groups"
+          value={
+            row?.affiliated_groups && row.affiliated_groups.length > 0
+              ? row.affiliated_groups
+                .map((g: any) => (typeof g === "string" ? g : g?.name))
+                .filter(Boolean)
+                .join(", ")
+              : undefined
+          }
+          editable
+        />
+        <div className="group flex flex-col gap-1 min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Verified Status
+            </span>
           </div>
-        )}
-        {row.email ||
-          (row.phone && (
-            <div className="flex flex-col gap-2 w-1/6">
-              <h3 className="text-sm font-semibold text-muted-foreground">
-                Contact
-              </h3>
-              {row.email && (
-                <div className="flex items-center text-sm text-muted-foreground">
-                  <MailOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
-                  <span className="truncate">{row.email}</span>
-                </div>
-              )}
-              {row.phone && (
-                <div className="flex items-center text-sm text-muted-foreground">
-                  <PhoneOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
-                  {row.phone}
-                </div>
-              )}
+          {isVerified ? (
+            <div className="flex items-center gap-1.5 text-[13px] font-semibold text-emerald-600">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Verified
             </div>
-          ))}
+          ) : (
+            <div className="flex items-center gap-1.5 text-[13px] font-semibold text-rose-600">
+              <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+              Unverified
+            </div>
+          )}
+        </div>
+        <div className="group flex flex-col gap-1 min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              EHR Connected
+            </span>
+          </div>
+          <div className="text-[13px] text-muted-foreground/70 italic font-normal">
+            {isEhrConnected ? "Yes" : "No"}
+          </div>
+        </div>
+        <DetailField label="Notes" value={row?.notes} editable />
       </div>
     </div>
   );
@@ -319,14 +394,8 @@ export default function ManageSitesPage() {
     );
   };
 
-  const breadcrumbLinks = [
-    { title: "Kitsa", to: "/" },
-    { title: "Manage Sites" },
-  ];
-
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <Breadcrumbs links={breadcrumbLinks} />
       <PageHeader
         label="My Organization"
         title="Manage Sites"

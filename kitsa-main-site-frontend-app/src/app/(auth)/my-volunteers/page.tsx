@@ -3,7 +3,6 @@ import React, { useEffect, useState, useCallback } from "react";
 
 import MainCard from "@/components/ui/MainCard";
 import PageHeader from "@/components/ui/PageHeader";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
@@ -872,14 +871,8 @@ export default function MyVolunteersPage() {
     );
   }, [queryData, generateAdvancedQueryString]);
 
-  const breadcrumbLinks = [
-    { title: "Kitsa", to: "/" },
-    { title: "My Volunteers" },
-  ];
-
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <Breadcrumbs links={breadcrumbLinks} />
       <PageHeader label="Participant Management" title="My Volunteers" />
       <MainCard
         className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"

@@ -83,7 +83,6 @@ const TrialDetail = () => {
   };
 
   const breadcrumbLinks = [
-    { title: "Kitsa", to: "/" },
     { title: "Trial Finder", to: "/trial-finder/dashboard" },
     { title: id },
   ];
@@ -168,8 +167,8 @@ const TrialDetail = () => {
                     key={tab.index}
                     onClick={(e) => handleTabChange(e, tab.index)}
                     className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${value === tab.index
-                        ? "border-primary text-primary"
-                        : "border-transparent text-[#212121] hover:text-foreground hover:border-border"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-[#212121] hover:text-foreground hover:border-border"
                       }`}
                     {...a11yProps(tab.index)}
                   >

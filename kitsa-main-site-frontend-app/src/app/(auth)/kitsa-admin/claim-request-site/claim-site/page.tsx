@@ -182,7 +182,7 @@ export default function KitsaAdminClaimSitePage() {
           value={row.tags}
         />
       ),
-      width: "180px",
+      width: "200px",
     },
     {
       label: "Notes",

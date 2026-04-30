@@ -3,7 +3,6 @@ import Image from "next/image";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { useState, useRef, useEffect } from "react";
 import { TypeAnimation } from "react-type-animation";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import MainCard from "@/components/ui/MainCard";
 import PageHeader from "@/components/ui/PageHeader";
 import {
@@ -772,7 +771,6 @@ export default function SiteAgentPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 font-roboto flex flex-col" style={{ height: "calc(100vh - 64px)" }}>
-      <Breadcrumbs links={[{ title: "Kitsa", to: "/" }, { title: "Site Agent" }]} />
       <PageHeader label="AI Assistant" title="Site Agent" />
       <MainCard
         className="relative w-full flex-1 overflow-hidden flex flex-col"

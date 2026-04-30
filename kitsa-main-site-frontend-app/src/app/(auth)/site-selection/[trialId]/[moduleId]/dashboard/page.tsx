@@ -9,7 +9,6 @@ import {
   PlusOutlined,
 } from "@ant-design/icons";
 
-import MainCard from "@/components/ui/MainCard";
 import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
