@@ -1,4 +1,5 @@
 import React, { memo, useEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import type { ResourceItem } from "@/types/chat-resources";
 
 interface Props {
@@ -29,7 +30,7 @@ const RESOURCE_TYPE_LABEL: Record<string, string> = {
 function StreamChatInput({
   onSend,
   disabled = false,
-  placeholder = "Type a message…",
+  placeholder = "Ask KScribe anything...",
   attachedResources = [],
   onDropResource,
   onRemoveResource,
@@ -116,8 +117,8 @@ function StreamChatInput({
 
   return (
     <div
-      className={`relative flex-shrink-0 border-t border-border bg-card px-4 py-2 transition-colors duration-150
-        ${isDragOver ? "ring-2 ring-inset ring-ring bg-primary/5/30" : ""}`}
+      className={`relative flex-shrink-0 border-t border-border bg-background/70 px-5 py-3 transition-colors duration-150
+        ${isDragOver ? "ring-2 ring-inset ring-ring bg-primary/5" : ""}`}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
@@ -134,6 +135,11 @@ function StreamChatInput({
           </div>
         </div>
       )}
+
+      {/* Hint text */}
+      <p className="mb-2 px-1 text-xs font-medium text-muted-foreground">
+        Drag and Drop Data Hub or Knowledge Base items into chat to ask questions about them.
+      </p>
 
       {/* Attached resource chips */}
       {attachedResources.length > 0 && (
@@ -167,7 +173,7 @@ function StreamChatInput({
       )}
 
       {/* Text input row */}
-      <div className="flex items-end gap-2 rounded-xl border border-border bg-background px-3 py-1 focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-blue-200 transition-all">
+      <div className="flex items-center gap-3 rounded-full border border-border bg-card px-4 py-2.5 shadow-sm focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15 transition-all duration-200">
         <textarea
           ref={textareaRef}
           value={value}
@@ -182,28 +188,23 @@ function StreamChatInput({
                 : placeholder
           }
           rows={1}
-          className="flex-1 bg-transparent resize-none outline-none text-sm text-foreground placeholder-muted-foreground leading-relaxed disabled:opacity-50"
-          style={{ maxHeight: "160px", minHeight: "24px" }}
+          className="flex-1 bg-transparent resize-none outline-none text-sm font-medium text-foreground placeholder:text-muted-foreground placeholder:font-normal leading-5 disabled:opacity-50 min-h-[20px]"
+          style={{ maxHeight: "96px" }}
         />
         <button
           type="button"
           onClick={handleSend}
           disabled={!canSend}
-          className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-colors
-            disabled:opacity-40 disabled:cursor-not-allowed
-            bg-primary hover:bg-primary text-white"
+          className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 self-center transition-all duration-200 active:scale-90
+            ${canSend
+              ? "bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-sm"
+              : "bg-muted text-muted-foreground"
+            }`}
           aria-label="Send message"
         >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-            <line x1="22" y1="2" x2="11" y2="13" />
-            <polygon points="22 2 15 22 11 13 2 9 22 2" />
-          </svg>
+          <ArrowRight className="h-4 w-4" />
         </button>
       </div>
-      <p className="text-[10px] text-muted-foreground mt-1 text-center">
-        Enter to send · Shift+Enter for newline
-        {onDropResource && " · Drag resources to attach"}
-      </p>
     </div>
   );
 }

@@ -13,4 +13,13 @@ export interface ResourceItem {
   url?: string;
   /** Knowledge Base: NCT ID for ClinicalTrials.gov entries */
   nct_id?: string;
+  // Extended filter fields
+  /** Data Hub: upload source (e.g. "Internal", "PubMed") */
+  source?: string;
+  /** Data Hub: file extension/type (e.g. "PDF", "DOCX") */
+  file_type?: string;
+  /** Both: user-assigned tags */
+  tags?: string[];
+  /** Knowledge Base: notes text */
+  notes?: string;
 }

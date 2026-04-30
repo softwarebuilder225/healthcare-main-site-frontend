@@ -83,7 +83,7 @@ function StreamAgentBubble({ message, onFollowUpClick }: Props) {
 
       <div className="flex-1 min-w-0 max-w-[85%]">
         {/* Message bubble */}
-        <div className="relative group px-3 py-2 rounded-lg rounded-bl-sm bg-muted text-foreground text-sm max-w-full min-w-0 overflow-hidden">
+        <div className="rounded-2xl rounded-tl-md bg-border/50 border border-border px-4 py-3.5 text-[14px] text-foreground leading-relaxed space-y-3 shadow-sm">
           {/* Hover copy button */}
           {hasContent && !isStreaming && (
             <button

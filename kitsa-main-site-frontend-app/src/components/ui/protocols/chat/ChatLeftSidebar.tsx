@@ -13,12 +13,29 @@ import {
   LinkOutlined,
   ExperimentOutlined,
 } from "@ant-design/icons";
+import { Database, Globe, Trash2, SlidersHorizontal, X } from "lucide-react";
 
 import { ConversationHistoryItem } from "@/types/protocol-agent";
 import type { ResourceItem } from "@/types/chat-resources";
 import { formatRelativeTime } from "@/utils";
+import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
+import Autocomplete from "@/components/ui/Autocomplete";
 
 type LayoutMode = "both" | "chatOnly" | "approvalOnly";
+
+type AutocompleteOption = { label: string; value: string };
+
+interface DhFormFilters {
+  search: string;
+  category: AutocompleteOption[];
+  source: AutocompleteOption[];
+  file_type: AutocompleteOption[];
+}
+
+interface KbFormFilters {
+  search: string;
+  source_type: AutocompleteOption[];
+}
 
 function ResourceIcon({ subtype }: { subtype: string }) {
   const lower = subtype.toLowerCase();
@@ -47,6 +64,8 @@ interface ConversationSidebarProps {
   loading?: boolean;
   disableNewChat?: boolean;
   // Resources
+  trialId?: number;
+  deliverableId?: number;
   datahubItems?: ResourceItem[];
   kbItems?: ResourceItem[];
   resourcesLoading?: boolean;
@@ -55,6 +74,9 @@ interface ConversationSidebarProps {
   onLoadMoreDatahub?: () => void;
   onLoadMoreKb?: () => void;
   onOpenDatahubItem?: (item: ResourceItem) => void;
+  // Filter callbacks — parent re-fetches with these params
+  onApplyDatahubFilters?: (params: { search?: string; category?: string; source?: string; file_type?: string }) => void;
+  onApplyKbFilters?: (params: { document_name?: string; source_type?: string }) => void;
 }
 
 export default function ConversationSidebar({
@@ -72,6 +94,8 @@ export default function ConversationSidebar({
   layoutMode,
   loading = false,
   disableNewChat = false,
+  trialId,
+  deliverableId,
   datahubItems = [],
   kbItems = [],
   resourcesLoading = false,
@@ -80,9 +104,22 @@ export default function ConversationSidebar({
   onLoadMoreDatahub,
   onLoadMoreKb,
   onOpenDatahubItem,
+  onApplyDatahubFilters,
+  onApplyKbFilters,
 }: ConversationSidebarProps) {
   const [resourceTab, setResourceTab] = useState<"datahub" | "kb">("datahub");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  // ── DataHub filter state ─────────────────────────────────────────────────
+  const defaultDhForm: DhFormFilters = { search: "", category: [], source: [], file_type: [] };
+  const [dhFormFilters, setDhFormFilters] = useState<DhFormFilters>(defaultDhForm);
+  const [appliedDhFilters, setAppliedDhFilters] = useState<DhFormFilters>(defaultDhForm);
+
+  // ── KB filter state ──────────────────────────────────────────────────────
+  const defaultKbForm: KbFormFilters = { search: "", source_type: [] };
+  const [kbFormFilters, setKbFormFilters] = useState<KbFormFilters>(defaultKbForm);
+  const [appliedKbFilters, setAppliedKbFilters] = useState<KbFormFilters>(defaultKbForm);
+
   const resourcesScrollRef = useRef<HTMLDivElement>(null);
   const observerTargetRef = useRef<HTMLDivElement>(null);
 
@@ -94,17 +131,113 @@ export default function ConversationSidebar({
   const showOnMobile =
     mobileMenuOpen && (mobileSidebarTarget === "left" || mobileSidebarTarget === null);
 
-  // Filtered resource items (frontend search)
-  const activeItems = resourceTab === "datahub" ? datahubItems : kbItems;
-  const filteredItems = useMemo(() => {
-    if (!searchQuery.trim()) return activeItems;
-    const q = searchQuery.toLowerCase();
-    return activeItems.filter(
-      (item) =>
-        item.title.toLowerCase().includes(q) ||
-        item.subtype.toLowerCase().includes(q)
-    );
-  }, [activeItems, searchQuery]);
+  // ── Filter options (fetched from API) ────────────────────────────────────
+  type SelectOption = { label: string; value: string };
+  const [dhCategoryOptions, setDhCategoryOptions] = useState<SelectOption[]>([]);
+  const [dhSourceOptions, setDhSourceOptions] = useState<SelectOption[]>([]);
+  const [dhFileTypeOptions, setDhFileTypeOptions] = useState<SelectOption[]>([]);
+  const [kbSourceTypeOptions, setKbSourceTypeOptions] = useState<SelectOption[]>([]);
+
+  useEffect(() => {
+    if (!trialId) return;
+    agenticPlatformGeneralFilterValues({ module: "data_hub_dashboard", trial_id: trialId } as any)
+      .then((resp: any) => {
+        const toOpts = (arr: string[]) => arr.map((v) => ({ label: v, value: v }));
+        setDhCategoryOptions(toOpts(resp?.categories || []));
+        setDhSourceOptions(toOpts(resp?.sources || []));
+        setDhFileTypeOptions(toOpts(resp?.file_types || []));
+      })
+      .catch(() => { });
+  }, [trialId]);
+
+  useEffect(() => {
+    if (!deliverableId) return;
+    agenticPlatformGeneralFilterValues({ module: "knowledge_base_dashboard", deliverable_id: deliverableId } as any)
+      .then((resp: any) => {
+        const toOpts = (arr: string[]) => arr.map((v) => ({ label: v, value: v }));
+        setKbSourceTypeOptions(toOpts(resp?.sources || []));
+      })
+      .catch(() => { });
+  }, [deliverableId]);
+
+  // Items come pre-filtered from the parent (which re-fetches on Apply).
+  const rawItems = resourceTab === "datahub" ? datahubItems : kbItems;
+  const displayItems = rawItems;
+
+  // ── Active filter chips ───────────────────────────────────────────────────
+  // Chips reflect the FORM state so they appear immediately when a value is selected.
+  // Apply commits form → applied (triggering actual item filtering).
+  const activeChips = useMemo(() => {
+    const chips: { key: string; label: string }[] = [];
+    if (resourceTab === "datahub") {
+      const s = dhFormFilters;
+      if (s.search) chips.push({ key: "search", label: `Search: ${s.search}` });
+      if (s.category.length) chips.push({ key: "category", label: `Category: ${s.category.map((o) => o.label).join(", ")}` });
+      if (s.source.length) chips.push({ key: "source", label: `Source: ${s.source.map((o) => o.label).join(", ")}` });
+      if (s.file_type.length) chips.push({ key: "file_type", label: `File Type: ${s.file_type.map((o) => o.label).join(", ")}` });
+    } else {
+      const s = kbFormFilters;
+      if (s.search) chips.push({ key: "search", label: `Search: ${s.search}` });
+      if (s.source_type.length) chips.push({ key: "source_type", label: `Source: ${s.source_type.map((o) => o.label).join(", ")}` });
+    }
+    return chips;
+  }, [resourceTab, dhFormFilters, kbFormFilters]);
+
+  // ── Helpers to build API params from form state ───────────────────────────
+  const buildDhApiParams = (f: DhFormFilters) => ({
+    search: f.search || undefined,
+    category: f.category[0]?.value || undefined,
+    source: f.source[0]?.value || undefined,
+    file_type: f.file_type[0]?.value || undefined,
+  });
+
+  const buildKbApiParams = (f: KbFormFilters) => ({
+    document_name: f.search || undefined,
+    source_type: f.source_type[0]?.value || undefined,
+  });
+
+  // ── Filter handlers ───────────────────────────────────────────────────────
+  const handleApplyFilters = () => {
+    if (resourceTab === "datahub") {
+      setAppliedDhFilters({ ...dhFormFilters });
+      onApplyDatahubFilters?.(buildDhApiParams(dhFormFilters));
+    } else {
+      setAppliedKbFilters({ ...kbFormFilters });
+      onApplyKbFilters?.(buildKbApiParams(kbFormFilters));
+    }
+    setFiltersOpen(false);
+  };
+
+  const handleResetFilters = () => {
+    if (resourceTab === "datahub") {
+      setDhFormFilters(defaultDhForm);
+      setAppliedDhFilters(defaultDhForm);
+      onApplyDatahubFilters?.(buildDhApiParams(defaultDhForm));
+    } else {
+      setKbFormFilters(defaultKbForm);
+      setAppliedKbFilters(defaultKbForm);
+      onApplyKbFilters?.(buildKbApiParams(defaultKbForm));
+    }
+    setFiltersOpen(false);
+  };
+
+  const handleRemoveFilter = (key: string) => {
+    const dhArrayKeys = ["category", "source", "file_type"];
+    const kbArrayKeys = ["source_type"];
+    if (resourceTab === "datahub") {
+      const empty = dhArrayKeys.includes(key) ? [] : "";
+      const newForm = { ...dhFormFilters, [key]: empty } as DhFormFilters;
+      setDhFormFilters(newForm);
+      setAppliedDhFilters(newForm);
+      onApplyDatahubFilters?.(buildDhApiParams(newForm));
+    } else {
+      const empty = kbArrayKeys.includes(key) ? [] : "";
+      const newForm = { ...kbFormFilters, [key]: empty } as KbFormFilters;
+      setKbFormFilters(newForm);
+      setAppliedKbFilters(newForm);
+      onApplyKbFilters?.(buildKbApiParams(newForm));
+    }
+  };
 
   // Infinite scroll observer scoped to the resources scroll container
   const hasMore = resourceTab === "datahub" ? hasMoreDatahub : hasMoreKb;
@@ -247,62 +380,213 @@ export default function ConversationSidebar({
             {/* ── Resources Pane (flex-1, scrollable items) ── */}
             <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
 
-              {/* Sticky: tabs + search — never scrolls away */}
-              <div className="flex-shrink-0 p-3 pb-1">
-                <div className="flex gap-1 mb-2">
+              {/* Sticky: tabs + filter controls — never scrolls away */}
+              <div className="flex-shrink-0 p-3 pb-1 space-y-2">
+                {/* Tab buttons */}
+                <div className="flex gap-1">
                   <button
-                    onClick={() => { setResourceTab("datahub"); setSearchQuery(""); }}
-                    className={`flex-1 py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${resourceTab === "datahub"
-                        ? "bg-primary/10 text-primary border border-primary/20"
-                        : "text-muted-foreground hover:bg-muted"
+                    onClick={() => { setResourceTab("datahub"); setFiltersOpen(false); }}
+                    className={`flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${resourceTab === "datahub"
+                      ? "bg-primary/10 text-primary border border-primary/20"
+                      : "text-muted-foreground hover:bg-muted"
                       }`}
                   >
-                    Data Hub
+                    <Database className="h-3 w-3" /> Data Hub
                   </button>
                   <button
-                    onClick={() => { setResourceTab("kb"); setSearchQuery(""); }}
-                    className={`flex-1 py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${resourceTab === "kb"
-                        ? "bg-primary/10 text-primary border border-primary/20"
-                        : "text-muted-foreground hover:bg-muted"
+                    onClick={() => { setResourceTab("kb"); setFiltersOpen(false); }}
+                    className={`flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-md text-xs font-medium transition-colors ${resourceTab === "kb"
+                      ? "bg-primary/10 text-primary border border-primary/20"
+                      : "text-muted-foreground hover:bg-muted"
                       }`}
                   >
-                    Knowledge Base
+                    <Globe className="h-3 w-3" /> Knowledge Base
                   </button>
                 </div>
 
-                <div className="relative">
-                  <SearchOutlined className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground text-xs pointer-events-none" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search resources..."
-                    className="w-full pl-7 pr-3 py-1.5 text-xs border border-border rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-ring focus:border-ring placeholder-muted-foreground"
-                  />
+                {/* Filter toggle button + active chips + Apply/Reset */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setFiltersOpen((o) => !o)}
+                    className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors ${filtersOpen
+                      ? "border-primary/30 bg-primary/10 text-primary"
+                      : "border-border bg-background text-foreground shadow-sm hover:border-primary/40 hover:bg-muted"
+                      }`}
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5" />
+                    Filters
+                  </button>
+
+                  {/* Active filter chips — always visible, closeable */}
+                  {activeChips.map((chip) => (
+                    <span
+                      key={chip.key}
+                      className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-medium text-primary ring-1 ring-primary/20"
+                    >
+                      {chip.label}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveFilter(chip.key)}
+                        className="opacity-60 hover:opacity-100 transition-opacity focus:outline-none"
+                        aria-label="Remove filter"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  ))}
+
+                  {/* Apply + Reset — always visible */}
+                  <button
+                    type="button"
+                    onClick={handleApplyFilters}
+                    className="ml-1 text-xs font-medium text-primary transition-colors hover:text-primary/80 hover:underline"
+                  >
+                    Apply
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline transition-colors"
+                  >
+                    Reset
+                  </button>
                 </div>
+
+                {/* Collapsible filter panel */}
+                {filtersOpen && (
+                  <div className="rounded-lg border border-border bg-background p-3 shadow-sm">
+                    <div className="mb-3 flex items-center justify-between">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Filters</p>
+                      <span className="text-[11px] text-muted-foreground">{activeChips.length} active</span>
+                    </div>
+
+                    {resourceTab === "datahub" ? (
+                      <div className="space-y-3">
+                        {/* Search */}
+                        <div>
+                          <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Search</p>
+                          <div className="relative">
+                            <SearchOutlined className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground text-xs pointer-events-none z-10" />
+                            <input
+                              type="text"
+                              value={dhFormFilters.search}
+                              onChange={(e) => setDhFormFilters((p) => ({ ...p, search: e.target.value }))}
+                              placeholder="Search by title..."
+                              className="w-full pl-8 pr-3 h-8 text-xs border border-border rounded-md bg-card focus:outline-none focus:ring-1 focus:ring-ring focus:border-ring placeholder-muted-foreground"
+                            />
+                          </div>
+                        </div>
+                        {/* Category */}
+                        <div>
+                          <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Category</p>
+                          <Autocomplete
+                            isMulti
+                            options={dhCategoryOptions}
+                            value={dhFormFilters.category}
+                            onChange={(v) => setDhFormFilters((p) => ({ ...p, category: v || [] }))}
+                            placeholder="Select category..."
+                            placeholderFontSize={12}
+                          />
+                        </div>
+                        {/* Source */}
+                        <div>
+                          <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Source</p>
+                          <Autocomplete
+                            isMulti
+                            options={dhSourceOptions}
+                            value={dhFormFilters.source}
+                            onChange={(v) => setDhFormFilters((p) => ({ ...p, source: v || [] }))}
+                            placeholder="Select source..."
+                            placeholderFontSize={12}
+                          />
+                        </div>
+                        {/* File Type */}
+                        <div>
+                          <p className="mb-1.5 text-xs font-semibold text-muted-foreground">File Type</p>
+                          <Autocomplete
+                            isMulti
+                            options={dhFileTypeOptions}
+                            value={dhFormFilters.file_type}
+                            onChange={(v) => setDhFormFilters((p) => ({ ...p, file_type: v || [] }))}
+                            placeholder="Select file type..."
+                            placeholderFontSize={12}
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {/* Title/Search */}
+                        <div>
+                          <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Title</p>
+                          <div className="relative">
+                            <SearchOutlined className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground text-xs pointer-events-none z-10" />
+                            <input
+                              type="text"
+                              value={kbFormFilters.search}
+                              onChange={(e) => setKbFormFilters((p) => ({ ...p, search: e.target.value }))}
+                              placeholder="Search by title..."
+                              className="w-full pl-8 pr-3 h-8 text-xs border border-border rounded-md bg-card focus:outline-none focus:ring-1 focus:ring-ring focus:border-ring placeholder-muted-foreground"
+                            />
+                          </div>
+                        </div>
+                        {/* Source Type */}
+                        <div>
+                          <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Source Type</p>
+                          <Autocomplete
+                            isMulti
+                            options={kbSourceTypeOptions}
+                            value={kbFormFilters.source_type}
+                            onChange={(v) => setKbFormFilters((p) => ({ ...p, source_type: v || [] }))}
+                            placeholder="Select source type..."
+                            placeholderFontSize={12}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Match count + Apply/Reset inside panel */}
+                    <div className="mt-3 border-t border-border/60 pt-2.5 flex items-center justify-between">
+                      <span className="text-[11px] text-muted-foreground">{displayItems.length} matches</span>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={handleApplyFilters}
+                          className="text-xs font-medium text-primary transition-colors hover:text-primary/80 hover:underline"
+                        >
+                          Apply
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleResetFilters}
+                          className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline transition-colors"
+                        >
+                          Reset
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Scrollable resource items */}
               <div ref={resourcesScrollRef} className="flex-1 overflow-y-auto min-h-0 px-3 pb-2">
-                {resourcesLoading && activeItems.length === 0 ? (
+                {resourcesLoading && rawItems.length === 0 ? (
                   <div className="text-center py-6">
                     <LoadingOutlined className="text-lg text-muted-foreground mb-2 animate-spin" />
                     <p className="text-xs text-muted-foreground">Loading resources...</p>
                   </div>
-                ) : filteredItems.length === 0 ? (
+                ) : displayItems.length === 0 ? (
                   <div className="text-center py-6">
                     <FileOutlined className="text-2xl text-border mb-2" />
                     <p className="text-xs text-muted-foreground">
-                      {searchQuery ? "No results found" : "No items yet"}
+                      {activeChips.length > 0 ? "No results found" : "No items yet"}
                     </p>
                   </div>
                 ) : (
                   <>
-                    <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-1 px-1 pt-1">
-                      {resourceTab === "datahub" ? "Internal Resources" : "External Resources"}
-                    </p>
                     <div className="space-y-0.5">
-                      {filteredItems.map((item) => {
+                      {displayItems.map((item) => {
                         const kbHref = item.resourceType === "kb"
                           ? (item.url || (item.nct_id ? `https://clinicaltrials.gov/study/${item.nct_id}` : null))
                           : null;
@@ -344,7 +628,7 @@ export default function ConversationSidebar({
                     {/* Infinite scroll sentinel */}
                     <div ref={observerTargetRef} className="h-2" />
 
-                    {resourcesLoading && activeItems.length > 0 && (
+                    {resourcesLoading && rawItems.length > 0 && (
                       <div className="flex justify-center py-2">
                         <LoadingOutlined className="text-muted-foreground animate-spin text-sm" />
                       </div>
@@ -394,39 +678,29 @@ export default function ConversationSidebar({
                         <div
                           key={conv.conversation_id}
                           onClick={() => onSelectConversation(conv)}
-                          className={`w-full text-left px-3 py-2 rounded-lg transition-colors group relative cursor-pointer ${isActive
-                              ? "bg-primary/5 border border-primary/20"
-                              : "hover:bg-background"
+                          className={`rounded-md px-2 py-2 mb-0.5 cursor-pointer transition-colors flex items-center gap-2 border border-transparent ${isActive
+                            ? "bg-primary/10 border-primary/25 text-primary"
+                            : "hover:bg-secondary/70"
                             }`}
                         >
-                          <div className="flex items-center justify-between mb-0.5">
-                            <span
-                              className={`text-xs font-medium truncate pr-7 ${isActive ? "text-kitsa-navy" : "text-foreground"
-                                }`}
-                            >
-                              {conv.title || `Chat #${index + 1}`}
-                            </span>
-                            <div className="flex items-center gap-1 flex-shrink-0">
-                              <button
-                                onClick={(e) => handleDelete(e, conv)}
-                                className="p-0.5 rounded hover:bg-red-100 text-muted-foreground hover:text-red-600 transition-colors"
-                                title="Delete conversation"
-                              >
-                                <DeleteOutlined className="text-[10px]" />
-                              </button>
-                              {isActive && (
-                                <div className="w-1.5 h-1.5 bg-primary rounded-full flex-shrink-0" />
-                              )}
-                            </div>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className={`text-[10px] ${isActive ? "text-primary" : "text-muted-foreground"}`}>
-                              {conv.message_count} messages
-                            </span>
-                            <span className={`text-[10px] ${isActive ? "text-primary" : "text-muted-foreground"}`}>
-                              {formatRelativeTime(conv.last_updated)}
-                            </span>
-                          </div>
+                          <span
+                            className={`flex-1 text-xs font-medium truncate ${isActive ? "text-kitsa-navy" : "text-foreground"}`}
+                          >
+                            {conv.title || `Chat #${index + 1}`}
+                          </span>
+                          <span className={`text-[10px] flex-shrink-0 ${isActive ? "text-primary" : "text-muted-foreground"}`}>
+                            {formatRelativeTime(conv.last_updated)}
+                          </span>
+                          <button
+                            onClick={(e) => handleDelete(e, conv)}
+                            className="flex-shrink-0 p-0.5 rounded hover:bg-red-100 text-muted-foreground hover:text-red-600 transition-colors"
+                            title="Delete conversation"
+                          >
+                            <Trash2 className="h-4 w-4 rounded-lg text-red-400 transition-colors hover:bg-red-50 hover:text-red-600" />
+                          </button>
+                          {/* {isActive && (
+                              <div className="w-1.5 h-1.5 bg-primary rounded-full flex-shrink-0" />
+                            )} */}
                         </div>
                       );
                     })}

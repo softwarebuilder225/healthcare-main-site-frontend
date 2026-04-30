@@ -39,7 +39,7 @@ export default function ClientMainContent({
     <main
       className="flex flex-col"
       style={{
-        minHeight: `calc(100vh - ${headerHeight}px)`,
+        minHeight: `calc(120vh - ${headerHeight}px)`,
         marginTop: `${headerHeight}px`,
       }}
     >

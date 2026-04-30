@@ -72,7 +72,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({
 
           {/* Right: actions */}
           {actions && (
-            <div className="flex flex-wrap items-center gap-2 self-center">
+            <div className="flex flex-wrap items-center gap-2 self-end">
               {actions}
             </div>
           )}

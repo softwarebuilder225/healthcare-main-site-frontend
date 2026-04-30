@@ -9,7 +9,9 @@ import DocumentViewer from "@/components/ui/DocumentViewer";
 import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ChatLeftSideBar from "@/components/ui/protocols/chat/ChatLeftSidebar";
-import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
+import Chip from "@/components/ui/Chip";
 import StreamChatPanel from "@/components/ui/protocols/chat/StreamChatPanel";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
@@ -140,13 +142,22 @@ export default function KScribeValidatePage() {
   // Resource fetching (identical to rw/page)
   // ---------------------------------------------------------------------------
 
-  const fetchDatahubResources = async (page: number, append: boolean) => {
+  const datahubFilterRef = useRef<{ search?: string; category?: string; source?: string; file_type?: string }>({});
+  const kbFilterRef = useRef<{ document_name?: string; source_type?: string }>({});
+
+  const fetchDatahubResources = async (
+    page: number,
+    append: boolean,
+    filterOverride?: typeof datahubFilterRef.current,
+  ) => {
+    const activeFilters = filterOverride !== undefined ? filterOverride : datahubFilterRef.current;
     try {
       const resp = await listDataHubItems({
         my_trials_id: trialId,
         associated_deliverable_id: deliverableId,
         page,
         limit: 20,
+        ...activeFilters,
       });
       const items: any[] = Array.isArray(resp?.items) ? resp.items : [];
       const total: number = resp?.total_items ?? resp?.total ?? items.length;
@@ -166,7 +177,12 @@ export default function KScribeValidatePage() {
     }
   };
 
-  const fetchKbResources = async (page: number, append: boolean) => {
+  const fetchKbResources = async (
+    page: number,
+    append: boolean,
+    filterOverride?: typeof kbFilterRef.current,
+  ) => {
+    const activeFilters = filterOverride !== undefined ? filterOverride : kbFilterRef.current;
     try {
       const resp = await getKnowledgeBaseList({
         trial_id: trialId,
@@ -174,7 +190,8 @@ export default function KScribeValidatePage() {
         deliverable_id: deliverableId,
         page,
         limit: 20,
-      });
+        ...activeFilters,
+      } as Parameters<typeof getKnowledgeBaseList>[0]);
       const items: any[] = Array.isArray(resp?.knowledge_base_items) ? resp.knowledge_base_items : [];
       const total: number = resp?.pagination?.total_items ?? items.length;
       const mapped: ResourceItem[] = items.map((item: any) => ({
@@ -211,6 +228,28 @@ export default function KScribeValidatePage() {
     kbLoadingMoreRef.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasMoreKb, kbPage]);
+
+  const handleApplyDatahubFilters = useCallback(
+    async (params: { search?: string; category?: string; source?: string; file_type?: string }) => {
+      datahubFilterRef.current = params;
+      setResourcesLoading(true);
+      await fetchDatahubResources(1, false, params);
+      setResourcesLoading(false);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [trialId, deliverableId],
+  );
+
+  const handleApplyKbFilters = useCallback(
+    async (params: { document_name?: string; source_type?: string }) => {
+      kbFilterRef.current = params;
+      setResourcesLoading(true);
+      await fetchKbResources(0, false, params);
+      setResourcesLoading(false);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [trialId, moduleId, deliverableId],
+  );
 
   const handleOpenDatahubItem = useCallback((item: ResourceItem) => {
     if (!item.s3_url) return;
@@ -517,14 +556,28 @@ export default function KScribeValidatePage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader
+        label="Protocol Workspace"
+        title="Protocol Validation"
+        meta={
+          trialDetails?.conditions && Array.isArray(trialDetails.conditions) && trialDetails.conditions.length > 0 ? (
+            <>
+              <span className="font-medium text-foreground">Conditions:</span>
+              {trialDetails.conditions.slice(0, 5).map((condition: string, index: number) => (
+                <Chip key={index} label={condition} status="tag" className="text-xs" color="primary" />
+              ))}
+              {trialDetails.conditions.length > 5 && (
+                <span className="text-muted-foreground">+{trialDetails.conditions.length - 5} more</span>
+              )}
+            </>
+          ) : null
+        }
+      />
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <ChatHeader
-          links={breadcrumbLinks}
-          title="Protocol Validation"
-        />
 
         <MainCard className="flex relative p-0 border border-border rounded-lg h-[calc(100vh-213px)] min-h-[400px] overflow-hidden">
           {/* Mobile Overlay */}
@@ -551,6 +604,8 @@ export default function KScribeValidatePage() {
             layoutMode="chatOnly"
             loading={conversationsLoading}
             disableNewChat={newChatCreating}
+            trialId={trialId}
+            deliverableId={deliverableId}
             datahubItems={datahubResources}
             kbItems={kbResources}
             resourcesLoading={resourcesLoading}
@@ -559,6 +614,8 @@ export default function KScribeValidatePage() {
             onLoadMoreDatahub={handleLoadMoreDatahub}
             onLoadMoreKb={handleLoadMoreKb}
             onOpenDatahubItem={handleOpenDatahubItem}
+            onApplyDatahubFilters={handleApplyDatahubFilters}
+            onApplyKbFilters={handleApplyKbFilters}
           />
 
           {/* Main Content */}

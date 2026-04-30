@@ -9,7 +9,7 @@ function FollowUpQuestion({ text, onClick }: { text: string; onClick?: () => voi
   return (
     <button
       onClick={onClick}
-      className="text-left text-[13px] text-indigo-500 leading-snug px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 transition-all duration-150 w-full active:scale-[0.98] shadow-sm"
+      className="text-left text-[13px] text-primary leading-snug px-4 py-2.5 rounded-xl bg-primary/10 border border-primary/20 hover:bg-primary/20 transition-all duration-150 w-full active:scale-[0.98] shadow-sm"
     >
       <span className="line-clamp-2">{text}</span>
     </button>

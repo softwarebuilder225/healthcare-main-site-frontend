@@ -10,7 +10,9 @@ import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
 import ChatHistoryModal from "@/components/ui/protocols/chat/ChatHistoryModal";
 import ChatLeftSideBar from "@/components/ui/protocols/chat/ChatLeftSidebar";
 import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
-import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
+import Chip from "@/components/ui/Chip";
 import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
 import DirectContent from "@/components/ui/protocols/chat/DirectContent";
 import StreamChatPanel from "@/components/ui/protocols/chat/StreamChatPanel";
@@ -224,14 +226,24 @@ export default function ResearchWorkflowPage() {
   // Resource (Data Hub / Knowledge Base) helpers
   // ---------------------------------------------------------------------------
 
+  // Keeps track of active filter params so pagination re-uses them.
+  const datahubFilterRef = useRef<{ search?: string; category?: string; source?: string; file_type?: string }>({});
+  const kbFilterRef = useRef<{ document_name?: string; source_type?: string }>({});
+
   /** `page` is 1-based (matches listDataHubItems). */
-  const fetchDatahubResources = async (page: number, append: boolean) => {
+  const fetchDatahubResources = async (
+    page: number,
+    append: boolean,
+    filterOverride?: typeof datahubFilterRef.current,
+  ) => {
+    const activeFilters = filterOverride !== undefined ? filterOverride : datahubFilterRef.current;
     try {
       const resp = await listDataHubItems({
         my_trials_id: trialId,
         associated_deliverable_id: deliverableId,
         page,
         limit: 20,
+        ...activeFilters,
       });
       // Response: { org_id, items, pagination: { total_count, page, limit, ... } } plus normalized total_items
       const items: any[] = Array.isArray(resp?.items) ? resp.items : [];
@@ -252,7 +264,12 @@ export default function ResearchWorkflowPage() {
     }
   };
 
-  const fetchKbResources = async (page: number, append: boolean) => {
+  const fetchKbResources = async (
+    page: number,
+    append: boolean,
+    filterOverride?: typeof kbFilterRef.current,
+  ) => {
+    const activeFilters = filterOverride !== undefined ? filterOverride : kbFilterRef.current;
     try {
       const resp = await getKnowledgeBaseList({
         trial_id: trialId,
@@ -260,7 +277,8 @@ export default function ResearchWorkflowPage() {
         deliverable_id: deliverableId,
         page,
         limit: 20,
-      });
+        ...activeFilters,
+      } as Parameters<typeof getKnowledgeBaseList>[0]);
       // Response shape: { knowledge_base_items: [...], pagination: { total_items, ... } }
       const items: any[] = Array.isArray(resp?.knowledge_base_items) ? resp.knowledge_base_items : [];
       const total: number = resp?.pagination?.total_items ?? items.length;
@@ -298,6 +316,28 @@ export default function ResearchWorkflowPage() {
     kbLoadingMoreRef.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasMoreKb, kbPage]);
+
+  const handleApplyDatahubFilters = useCallback(
+    async (params: { search?: string; category?: string; source?: string; file_type?: string }) => {
+      datahubFilterRef.current = params;
+      setResourcesLoading(true);
+      await fetchDatahubResources(1, false, params);
+      setResourcesLoading(false);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [trialId, deliverableId],
+  );
+
+  const handleApplyKbFilters = useCallback(
+    async (params: { document_name?: string; source_type?: string }) => {
+      kbFilterRef.current = params;
+      setResourcesLoading(true);
+      await fetchKbResources(0, false, params);
+      setResourcesLoading(false);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [trialId, moduleId, deliverableId],
+  );
 
   const handleDropResource = useCallback((item: ResourceItem) => {
     setAttachedResources((prev) => {
@@ -1188,62 +1228,76 @@ export default function ResearchWorkflowPage() {
       : "w-full min-w-0";
 
   const workspaceTabClass = (active: boolean) =>
-    `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 ${active
-      ? "bg-primary/5 text-primary"
-      : "text-muted-foreground hover:text-foreground hover:bg-background"
+    `inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${active
+      ? "bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-sm"
+      : "text-muted-foreground hover:text-foreground hover:bg-secondary/70"
     }`;
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <Breadcrumbs links={breadcrumbLinks} />
+      <PageHeader
+        label="Protocol Workspace"
+        title={section ? section.section_name : "..."}
+        meta={
+          trialDetails?.conditions && Array.isArray(trialDetails.conditions) && trialDetails.conditions.length > 0 ? (
+            <>
+              <span className="font-medium text-foreground">Conditions:</span>
+              {trialDetails.conditions.slice(0, 5).map((condition: string, index: number) => (
+                <Chip key={index} label={condition} status="tag" className="text-xs" color="primary" />
+              ))}
+              {trialDetails.conditions.length > 5 && (
+                <span className="text-muted-foreground">+{trialDetails.conditions.length - 5} more</span>
+              )}
+            </>
+          ) : null
+        }
+        actions={
+          <div
+            className="inline-flex items-center gap-1 rounded-full border border-border bg-background p-1 shadow-sm"
+            role="tablist"
+            aria-label="Workspace mode"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={workspaceView === "research"}
+              className={workspaceTabClass(workspaceView === "research")}
+              onClick={() => handleWorkspaceViewChange("research")}
+            >
+              <MessageOutlined className="text-sm" aria-hidden />
+              Research
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={workspaceView === "review"}
+              className={workspaceTabClass(workspaceView === "review")}
+              onClick={() => handleWorkspaceViewChange("review")}
+            >
+              <CheckCircleOutlined className="text-sm" aria-hidden />
+              Review
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={workspaceView === "full"}
+              className={workspaceTabClass(workspaceView === "full")}
+              onClick={() => handleWorkspaceViewChange("full")}
+            >
+              <LayoutOutlined className="text-sm" aria-hidden />
+              Full Workspace
+            </button>
+          </div>
+        }
+      />
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
+        className="relative w-full flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <ChatHeader
-          links={breadcrumbLinks}
-          title={section ? section.section_name : undefined}
-          headingActions={
-            <div
-              className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-border bg-card p-0.5"
-              role="tablist"
-              aria-label="Workspace mode"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={workspaceView === "research"}
-                className={workspaceTabClass(workspaceView === "research")}
-                onClick={() => handleWorkspaceViewChange("research")}
-              >
-                <MessageOutlined className="text-sm" aria-hidden />
-                Research
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={workspaceView === "review"}
-                className={workspaceTabClass(workspaceView === "review")}
-                onClick={() => handleWorkspaceViewChange("review")}
-              >
-                <CheckCircleOutlined className="text-sm" aria-hidden />
-                Review
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={workspaceView === "full"}
-                className={workspaceTabClass(workspaceView === "full")}
-                onClick={() => handleWorkspaceViewChange("full")}
-              >
-                <LayoutOutlined className="text-sm" aria-hidden />
-                Full Workspace
-              </button>
-            </div>
-          }
-        />
 
         {/* Always render the full layout; show skeletons while loading */}
-        <MainCard className="flex relative p-0 border border-border rounded-lg h-[calc(100vh-213px)] min-h-[400px] overflow-hidden">
+        <MainCard className="flex relative p-0 border border-border rounded-lg h-[calc(120vh-213px)] min-h-[400px] overflow-hidden">
           {/* Mobile Overlay */}
           {mobileMenuOpen && (
             <div
@@ -1269,6 +1323,8 @@ export default function ResearchWorkflowPage() {
               layoutMode={layoutMode}
               loading={conversationsLoading}
               disableNewChat={newChatCreating}
+              trialId={trialId}
+              deliverableId={deliverableId}
               datahubItems={datahubResources}
               kbItems={kbResources}
               resourcesLoading={resourcesLoading}
@@ -1277,6 +1333,8 @@ export default function ResearchWorkflowPage() {
               onLoadMoreDatahub={handleLoadMoreDatahub}
               onLoadMoreKb={handleLoadMoreKb}
               onOpenDatahubItem={handleOpenDatahubItem}
+              onApplyDatahubFilters={handleApplyDatahubFilters}
+              onApplyKbFilters={handleApplyKbFilters}
             />
           )}
 
