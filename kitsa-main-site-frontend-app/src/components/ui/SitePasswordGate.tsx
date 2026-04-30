@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 
 const STORAGE_KEY = "kitsa_site_access";
 const CORRECT_PASSWORD = "kitsa@0706";
-const LIFETIME_MS = 12 * 60 * 60 * 1000; // 12 hours
+const LIFETIME_MS = 24 * 60 * 60 * 1000; // 12 hours
 
 function isAccessValid(): boolean {
   try {
@@ -70,9 +70,8 @@ export default function SitePasswordGate({
       <div className="w-full max-w-sm px-4">
         <form
           onSubmit={handleSubmit}
-          className={`bg-white rounded-2xl shadow-lg px-8 py-10 flex flex-col items-center gap-5 ${
-            shaking ? "animate-shake" : ""
-          }`}
+          className={`bg-white rounded-2xl shadow-lg px-8 py-10 flex flex-col items-center gap-5 ${shaking ? "animate-shake" : ""
+            }`}
         >
           {/* Lock icon */}
           <div className="w-14 h-14 rounded-full bg-indigo-50 flex items-center justify-center">
@@ -111,11 +110,10 @@ export default function SitePasswordGate({
                 setError(false);
               }}
               placeholder="Password"
-              className={`w-full rounded-lg border px-4 py-2.5 text-sm outline-none transition focus:ring-2 focus:ring-indigo-400 focus:border-transparent ${
-                error
+              className={`w-full rounded-lg border px-4 py-2.5 text-sm outline-none transition focus:ring-2 focus:ring-indigo-400 focus:border-transparent ${error
                   ? "border-red-400 bg-red-50 placeholder-red-300"
                   : "border-gray-300 bg-gray-50"
-              }`}
+                }`}
               autoComplete="current-password"
             />
             {error && (
