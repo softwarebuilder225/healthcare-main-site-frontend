@@ -2,19 +2,109 @@
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Map, Menu, X, Filter } from "lucide-react";
-import Select from "@/components/ui/Select";
-import Autocomplete from "@/components/ui/Autocomplete";
-import SearchableAutocomplete from "@/components/ui/SearchableAutocomplete";
+import {
+  Filter,
+  X,
+  ChevronDown,
+  FlaskConical,
+  Building2,
+  MapPin,
+  Hash,
+  Users,
+  Layers,
+  Globe,
+  Network,
+  Activity,
+} from "lucide-react";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
   FilterSidebarProps,
   FilterState,
   SelectOption,
 } from "@/types/sites/site-finder";
+import { updateUrlWithFilters } from "@/utils/urlFilters";
 import Button from "@/components/ui/Button";
-import { FilterField } from "@/types";
-import { updateUrlWithFilters, getMapPositionFromUrl } from "@/utils/urlFilters";
+import FilterTextField from "@/components/ui/table/filter/FilterTextField";
+import FilterSelect from "@/components/ui/table/filter/FilterSelect";
+import FilterAutocomplete from "@/components/ui/table/filter/FilterAutocomplete";
+import FilterSearchableAutocomplete from "@/components/ui/table/filter/FilterSearchableAutocomplete";
+
+// ─── Accordion filter field definitions ────────────────────────────────────
+interface FilterFieldDef {
+  key: string;
+  label: string;
+  icon: React.ElementType;
+  type: "text" | "text-prefix" | "select" | "autocomplete" | "searchableautocomplete";
+  placeholder?: string;
+  prefix?: string;
+  kitsaOnly?: boolean;
+  conditionalOn?: string; // only show when another field has a value
+}
+
+const FILTER_FIELD_DEFS: FilterFieldDef[] = [
+  {
+    key: "condition",
+    label: "Condition",
+    icon: FlaskConical,
+    type: "text",
+    placeholder: "Search conditions",
+  },
+  {
+    key: "sponsor",
+    label: "Sponsor",
+    icon: Building2,
+    type: "text",
+    placeholder: "Search sponsors",
+  },
+  {
+    key: "facility_name",
+    label: "Facility Name",
+    icon: MapPin,
+    type: "text",
+    placeholder: "Search facility name",
+  },
+  {
+    key: "nct_id",
+    label: "NCT ID",
+    icon: Hash,
+    type: "text-prefix",
+    placeholder: "e.g. NCT01234567",
+    prefix: "#",
+  },
+  {
+    key: "recruitmentStatus",
+    label: "Recruitment Status",
+    icon: Activity,
+    type: "select",
+    conditionalOn: "nctID",
+  },
+  {
+    key: "organizationId",
+    label: "Organization",
+    icon: Users,
+    type: "select",
+    kitsaOnly: true,
+  },
+  {
+    key: "siteGroups",
+    label: "Site Groups",
+    icon: Layers,
+    type: "autocomplete",
+    kitsaOnly: true,
+  },
+  {
+    key: "affiliatedGroups",
+    label: "Affiliated Groups",
+    icon: Network,
+    type: "autocomplete",
+  },
+  {
+    key: "country",
+    label: "Country",
+    icon: Globe,
+    type: "searchableautocomplete",
+  },
+];
 
 const FilterSidebar: React.FC<FilterSidebarProps> = ({
   children,
@@ -27,8 +117,11 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 }) => {
   const router = useRouter();
   const [isMobile, setIsMobile] = useState(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false); // Mobile sidebar state (collapsed by default)
-  const [organizations, setOrganizations] = useState<any[]>([]);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [expandedFilter, setExpandedFilter] = useState<string | null>(null);
+
+  // ─── Filter option data ──────────────────────────────────────────────────
+  const [organizations, setOrganizations] = useState<SelectOption[]>([]);
   const [isLoadingOrgs, setIsLoadingOrgs] = useState(false);
   const [siteGroups, setSiteGroups] = useState<SelectOption[]>([]);
   const [isLoadingSiteGroups, setIsLoadingSiteGroups] = useState(false);
@@ -39,170 +132,41 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   const [recruitmentStatuses, setRecruitmentStatuses] = useState<SelectOption[]>([]);
   const [isLoadingRecruitmentStatuses, setIsLoadingRecruitmentStatuses] = useState(false);
   const [isKitsa, setIsKitsa] = useState(false);
-  const [mapPreviewPosition, setMapPreviewPosition] = useState<{
-    latitude: number;
-    longitude: number;
-    zoom: number;
-  }>(() => {
-    // Initialize from URL or localStorage
-    let latitude = 41.34;
-    let longitude = -101.47;
-    let zoom = 4;
 
-    if (typeof window !== "undefined") {
-      const mapPosition = getMapPositionFromUrl();
-      if (mapPosition?.x && mapPosition?.y && mapPosition?.z) {
-        longitude = mapPosition.x;
-        latitude = mapPosition.y;
-        zoom = mapPosition.z;
-      } else {
-        const storedBounds = localStorage.getItem("map-bounds");
-        if (storedBounds) {
-          try {
-            const bounds = JSON.parse(storedBounds);
-            if (bounds.west && bounds.south && bounds.east && bounds.north) {
-              longitude = (bounds.west + bounds.east) / 2;
-              latitude = (bounds.south + bounds.north) / 2;
-              zoom = bounds.zoom || 8;
-            }
-          } catch (error) {
-            console.error("Error parsing stored map bounds:", error);
-          }
-        }
-      }
-    }
-    return { latitude, longitude, zoom };
-  });
 
-  const DEFAULT_FILTERS: FilterField[] = [
-    {
-      key: "condition" as keyof FilterState,
-      label: "Condition",
-      chipLabel: "Condition",
-      type: "text" as const,
-      value: "",
-      placeholder: "Filter Conditions",
-    },
-    {
-      key: "sponsor" as keyof FilterState,
-      label: "Sponsor",
-      chipLabel: "Sponsor",
-      type: "text" as const,
-      value: "",
-      placeholder: "Filter Sponsors",
-    },
-    {
-      key: "facility_name" as keyof FilterState,
-      label: "Facility Name",
-      chipLabel: "Facility Name",
-      type: "text" as const,
-      value: "",
-      placeholder: "Filter Facility Name",
-    },
-    {
-      key: "nct_id" as keyof FilterState,
-      label: "NCT ID",
-      chipLabel: "NCT ID",
-      type: "text" as const,
-      value: "",
-      placeholder: "Filter NCT ID",
-    },
-    {
-      key: "recruitmentStatus" as keyof FilterState,
-      label: "Recruitment Status",
-      chipLabel: "Recruitment Status",
-      type: "select" as const,
-      value: "",
-      options: [],
-    },
-    {
-      key: "organizationId" as keyof FilterState,
-      label: "Organization",
-      chipLabel: "Organization",
-      type: "select" as const,
-      value: "",
-      options: [],
-    },
-    {
-      key: "siteGroups" as keyof FilterState,
-      label: "Site Groups",
-      chipLabel: "Site Groups",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
-    {
-      key: "affiliatedGroups" as keyof FilterState,
-      label: "Affiliated Groups",
-      chipLabel: "Affiliated Groups",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
-    {
-      key: "country" as keyof FilterState,
-      label: "Country",
-      chipLabel: "Country",
-      type: "searchableautocomplete" as const,
-      value: [],
-      searchableOptions: [],
-      charLimit: 2,
-    },
-  ];
-
-  // Fetch organizations, site groups, countries, and recruitment statuses from site_finder module
+  // ─── Fetch filter option data ────────────────────────────────────────────
   const hasFetchedFilterValues = useRef(false);
   const fetchFilterValues = useCallback(async () => {
     if (hasFetchedFilterValues.current) return;
     hasFetchedFilterValues.current = true;
-
     setIsLoadingOrgs(true);
     setIsLoadingSiteGroups(true);
     setIsLoadingAffiliatedGroups(true);
     setIsLoadingCountries(true);
     setIsLoadingRecruitmentStatuses(true);
     try {
-      const response = await websiteGeneralFilterValues({
-        module: "site_finder",
-      });
+      const response = await websiteGeneralFilterValues({ module: "site_finder" });
 
-      // Set organizations
-      const orgsData = response?.organizations || [];
-      const orgOptions: SelectOption[] = orgsData.map((org: any) => ({
+      const orgOptions: SelectOption[] = (response?.organizations || []).map((org: any) => ({
         value: org.org_id,
         label: org.name,
       }));
       setOrganizations(orgOptions);
 
-      // Set site groups
-      const siteGroupsData = response?.site_tags || [];
-      const siteGroupOptions: SelectOption[] = siteGroupsData.map(
-        (group: string) => ({
-          value: group,
-          label: group,
-        })
-      );
+      const siteGroupOptions: SelectOption[] = (response?.site_tags || []).map((g: string) => ({
+        value: g,
+        label: g,
+      }));
       setSiteGroups(siteGroupOptions);
 
-      // Set affiliated groups
-      const affiliatedGroupsData = response?.affiliated_groups || [];
-      const affiliatedGroupOptions: SelectOption[] = affiliatedGroupsData.map(
-        (group: string) => ({
-          value: group,
-          label: group,
-        })
+      const affiliatedGroupOptions: SelectOption[] = (response?.affiliated_groups || []).map(
+        (g: string) => ({ value: g, label: g })
       );
       setAffiliatedGroups(affiliatedGroupOptions);
 
-      // Set countries
-      const countriesData = response?.countries || [];
-      setCountries(countriesData);
-
-      // Set recruitment statuses
-      const recruitmentStatusesData = response?.recruitment_statuses || [];
-      setRecruitmentStatuses(recruitmentStatusesData);
+      setCountries(response?.countries || []);
+      setRecruitmentStatuses(response?.recruitment_statuses || []);
     } catch (error) {
-      // Reset the flag so a retry is possible if the fetch fails
       hasFetchedFilterValues.current = false;
       console.error("Failed to fetch filter values:", error);
     } finally {
@@ -214,13 +178,11 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     }
   }, []);
 
-
-  // Load organizations, site groups, and countries on mount
   useEffect(() => {
     fetchFilterValues();
   }, [fetchFilterValues]);
 
-  // Determine if active organization is kitsa
+  // ─── Active org check ────────────────────────────────────────────────────
   const checkIsKitsa = useCallback(() => {
     try {
       const raw = localStorage.getItem("active-org");
@@ -232,33 +194,18 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   }, []);
 
   useEffect(() => {
-    // Check on mount
     checkIsKitsa();
-
-    // Listen for storage changes (cross-tab)
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === "active-org") {
-        checkIsKitsa();
-      }
+      if (e.key === "active-org") checkIsKitsa();
     };
-
-    // Listen for custom storage events (same-tab)
     const handleCustomStorageChange = (e: any) => {
-      if (e.detail?.key === "active-org") {
-        checkIsKitsa();
-      }
+      if (e.detail?.key === "active-org") checkIsKitsa();
     };
-
-    // Listen for window focus (in case active-org changed while tab was inactive)
-    const handleFocus = () => {
-      checkIsKitsa();
-    };
-
+    const handleFocus = () => checkIsKitsa();
     if (typeof window !== "undefined") {
       window.addEventListener("storage", handleStorageChange);
       window.addEventListener("localStorageChange", handleCustomStorageChange);
       window.addEventListener("focus", handleFocus);
-
       return () => {
         window.removeEventListener("storage", handleStorageChange);
         window.removeEventListener("localStorageChange", handleCustomStorageChange);
@@ -267,497 +214,399 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     }
   }, [checkIsKitsa]);
 
-  // Detect mobile based on screen size
+  // ─── Mobile detection ────────────────────────────────────────────────────
   useEffect(() => {
-    const handleResize = () => {
-      const mobile = window.innerWidth < 768;
-      setIsMobile(mobile);
-    };
-
-    // Run once on mount
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
     handleResize();
-
-    // Add resize listener
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Memoized selected organization option
-  const selectedOrgOption = useMemo(() => {
-    return (
-      organizations.find((org) => org.value === filterState.organizationId) ||
-      null
-    );
-  }, [organizations, filterState.organizationId]);
+  // ─── Memoized select values ──────────────────────────────────────────────
+  const selectedOrgOption = useMemo(
+    () => organizations.find((org) => String(org.value) === String(filterState.organizationId)) || null,
+    [organizations, filterState.organizationId]
+  );
 
-  // Memoized selected site groups
   const selectedSiteGroups = useMemo(
-    () =>
-      siteGroups.filter((group) =>
-        filterState.siteGroups?.includes(group.value)
-      ),
+    () => siteGroups.filter((g) => filterState.siteGroups?.includes(g.value)),
     [siteGroups, filterState.siteGroups]
   );
 
-  // Memoized selected affiliated groups
   const selectedAffiliatedGroups = useMemo(
-    () =>
-      affiliatedGroups.filter((group) =>
-        filterState.affiliatedGroups?.includes(group.value)
-      ),
+    () => affiliatedGroups.filter((g) => filterState.affiliatedGroups?.includes(g.value)),
     [affiliatedGroups, filterState.affiliatedGroups]
   );
 
-  // Memoized selected countries
-  const selectedCountries = useMemo(() => {
-    return (filterState.country || []).map((country) => ({
-      value: country,
-      label: country,
-    }));
-  }, [filterState.country]);
+  const selectedCountries = useMemo(
+    () => (filterState.country || []).map((c) => ({ value: c, label: c })),
+    [filterState.country]
+  );
 
-  // Memoized selected recruitment status
-  const selectedRecruitmentStatus = useMemo(() => {
-    return recruitmentStatuses.find((s) => s.value === filterState.recruitmentStatus) || null;
-  }, [recruitmentStatuses, filterState.recruitmentStatus]);
+  const selectedRecruitmentStatus = useMemo(
+    () => recruitmentStatuses.find((s) => s.value === filterState.recruitmentStatus) || null,
+    [recruitmentStatuses, filterState.recruitmentStatus]
+  );
 
-  const getFieldValue = (fieldKey: string): string => {
-    switch (fieldKey) {
-      case "condition":
-        return filterState.condition || "";
-      case "sponsor":
-        return filterState.sponsor || "";
-      case "facility_name":
-        return filterState.facilityName || "";
-      case "nct_id":
-        return filterState.nctID || "";
-      case "organizationId":
-        return "";
-      case "siteGroups":
-        return ""; // This will be handled by the Autocomplete component
-      case "country":
-        return ""; // This will be handled by the SearchableAutocomplete component
-      case "recruitmentStatus":
-        return ""; // This will be handled by the Select component
-      default:
-        return "";
-    }
-  };
+  // ─── Input handlers ──────────────────────────────────────────────────────
+  const getTextValue = useCallback(
+    (key: string): string => {
+      switch (key) {
+        case "condition": return filterState.condition || "";
+        case "sponsor": return filterState.sponsor || "";
+        case "facility_name": return filterState.facilityName || "";
+        case "nct_id": return filterState.nctID || "";
+        default: return "";
+      }
+    },
+    [filterState]
+  );
 
-  // Handle input changes with proper mapping - memoized to prevent recreation
-  const handleInputChange = useCallback((fieldKey: string, value: string) => {
-    const updates: Partial<FilterState> = {};
+  const handleTextChange = useCallback(
+    (key: string, value: string) => {
+      const updates: Partial<FilterState> = {};
+      switch (key) {
+        case "condition": updates.condition = value; break;
+        case "sponsor": updates.sponsor = value; break;
+        case "facility_name": updates.facilityName = value; break;
+        case "nct_id":
+          updates.nctID = value;
+          if (!value) updates.recruitmentStatus = "";
+          break;
+      }
+      updateFilterState(updates);
+    },
+    [updateFilterState]
+  );
 
-    switch (fieldKey) {
-      case "condition":
-        updates.condition = value;
-        break;
-      case "sponsor":
-        updates.sponsor = value;
-        break;
-      case "facility_name":
-        updates.facilityName = value;
-        break;
-      case "nct_id":
-        updates.nctID = value;
-        if (!value) updates.recruitmentStatus = "";
-        break;
-      case "organizationId":
-        updates.organizationId = parseInt(value);
-        break;
-      case "siteGroups":
-        // This will be handled by the Autocomplete component
-        break;
-    }
+  const handleSiteGroupsChange = useCallback(
+    (selected: any) => updateFilterState({ siteGroups: selected?.map((o: any) => o.value) || [] }),
+    [updateFilterState]
+  );
 
-    updateFilterState(updates);
-  }, [updateFilterState]);
+  const handleAffiliatedGroupsChange = useCallback(
+    (selected: any) => updateFilterState({ affiliatedGroups: selected?.map((o: any) => o.value) || [] }),
+    [updateFilterState]
+  );
 
-  const handleSiteGroupsChange = (selectedOptions: any) => {
-    const values = selectedOptions?.map((option: any) => option.value) || [];
-    updateFilterState({ siteGroups: values });
-  };
+  const handleCountryChange = useCallback(
+    (selected: any) => updateFilterState({ country: selected?.map((o: any) => o.value) || [] }),
+    [updateFilterState]
+  );
 
-  const handleAffiliatedGroupsChange = (selectedOptions: any) => {
-    const values = selectedOptions?.map((option: any) => option.value) || [];
-    updateFilterState({ affiliatedGroups: values });
-  };
-
-  const handleCountryChange = (selectedOptions: any) => {
-    const values = selectedOptions?.map((option: any) => option.value) || [];
-    updateFilterState({ country: values });
-  };
-
-  // Update URL when filters change in map view
+  // ─── URL sync ────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (isMapView) {
-      updateUrlWithFilters(filterState, true);
-    }
+    if (isMapView) updateUrlWithFilters(filterState, true);
   }, [filterState, isMapView]);
 
-  // Update map preview position when URL or localStorage changes
-  useEffect(() => {
-    if (isMapView) return;
 
-    const updatePosition = () => {
-      let latitude = 41.34;
-      let longitude = -101.47;
-      let zoom = 4;
+  // ─── Mobile sidebar toggle ───────────────────────────────────────────────
 
-      const mapPosition = getMapPositionFromUrl();
-      if (mapPosition?.x && mapPosition?.y && mapPosition?.z) {
-        longitude = mapPosition.x;
-        latitude = mapPosition.y;
-        zoom = mapPosition.z;
-      } else if (typeof window !== "undefined") {
-        const storedBounds = localStorage.getItem("map-bounds");
-        if (storedBounds) {
-          try {
-            const bounds = JSON.parse(storedBounds);
-            if (bounds.west && bounds.south && bounds.east && bounds.north) {
-              longitude = (bounds.west + bounds.east) / 2;
-              latitude = (bounds.south + bounds.north) / 2;
-              zoom = bounds.zoom || 8;
-            }
-          } catch (error) {
-            console.error("Error parsing stored map bounds:", error);
-          }
-        }
-      }
-
-      setMapPreviewPosition({ latitude, longitude, zoom });
-    };
-
-    updatePosition();
-
-    // Listen for URL changes (popstate for back/forward, and custom events)
-    if (typeof window !== "undefined") {
-      window.addEventListener("popstate", updatePosition);
-      // Also listen for hashchange if needed
-      window.addEventListener("hashchange", updatePosition);
-
-      return () => {
-        window.removeEventListener("popstate", updatePosition);
-        window.removeEventListener("hashchange", updatePosition);
-      };
-    }
-  }, [isMapView]);
-
-  // Handle "Show on Map" button click
-  const handleShowOnMap = useCallback(() => {
-    if (typeof window === "undefined") return;
-    const currentSearchParams = new URLSearchParams(window.location.search);
-    const searchParams = currentSearchParams.toString()
-      ? `?${currentSearchParams.toString()}`
-      : "";
-    router.push(`/s${searchParams}`);
-  }, [router]);
-
-  // Toggle sidebar on mobile
   const toggleSidebar = useCallback(() => {
     setIsSidebarOpen((prev) => {
       const newState = !prev;
-      // Dispatch event to notify parent components
       if (typeof window !== "undefined") {
         window.dispatchEvent(
-          new CustomEvent("filter-sidebar-state-changed", {
-            detail: { isOpen: newState },
-          })
+          new CustomEvent("filter-sidebar-state-changed", { detail: { isOpen: newState } })
         );
       }
       return newState;
     });
   }, []);
 
-  // Listen for custom event to toggle sidebar from child components
   useEffect(() => {
     const handleToggleFilterSidebar = () => {
-      if (isMobile) {
-        toggleSidebar();
-      }
+      if (isMobile) toggleSidebar();
     };
-
     window.addEventListener("toggle-filter-sidebar", handleToggleFilterSidebar);
-    return () => {
-      window.removeEventListener("toggle-filter-sidebar", handleToggleFilterSidebar);
-    };
+    return () => window.removeEventListener("toggle-filter-sidebar", handleToggleFilterSidebar);
   }, [isMobile, toggleSidebar]);
 
-  // Close sidebar when clicking outside on mobile
   useEffect(() => {
     if (!isMobile || !isSidebarOpen) return;
-
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      const sidebar = document.querySelector('[data-filter-sidebar]');
-      const toggleButton = document.querySelector('[data-filter-toggle]');
-      const sheetOverlay = document.querySelector('[data-sheet-overlay]');
-
+      const sidebar = document.querySelector("[data-filter-sidebar]");
+      const toggleButton = document.querySelector("[data-filter-toggle]");
+      const sheetOverlay = document.querySelector("[data-sheet-overlay]");
       if (
-        sidebar &&
-        !sidebar.contains(target) &&
-        toggleButton &&
-        !toggleButton.contains(target) &&
+        sidebar && !sidebar.contains(target) &&
+        toggleButton && !toggleButton.contains(target) &&
         !sheetOverlay?.contains(target)
       ) {
         setIsSidebarOpen(false);
       }
     };
-
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isMobile, isSidebarOpen]);
 
-  // Filter panel content component (reusable for both desktop and mobile)
-  // Using useCallback to prevent recreation on every render
-  const FilterPanelContent = useCallback(() => (
-    <>
-      <div className="bg-card w-full flex-1 overflow-y-auto scrollbar-hide-on-idle flex flex-col">
-        <div className="p-4 flex-1">
-          {/* Regular filter fields */}
-          {DEFAULT_FILTERS.filter((f) => {
-            // Exclude organizationId, siteGroups, and affiliatedGroups when not kitsa
-            const excludeKeys: string[] = !isKitsa ? ["organizationId", "siteGroups"] : [];
-            // Only show Recruitment Status when an NCT ID has been entered
-            if (!filterState.nctID) excludeKeys.push("recruitmentStatus");
-            return !excludeKeys.includes(f.key);
-          }).map((field) => (
-            <div key={field.key} className="mb-6">
-              <label
-                htmlFor={`${field.key}-input`}
-                className="block text-sm font-medium text-foreground mb-2"
+  // ─── Accordion toggle ────────────────────────────────────────────────────
+  const toggleFilter = useCallback((key: string) => {
+    setExpandedFilter((prev) => (prev === key ? null : key));
+  }, []);
+
+  // ─── Visible fields ──────────────────────────────────────────────────────
+  const visibleFields = useMemo(
+    () =>
+      FILTER_FIELD_DEFS.filter((field) => {
+        if (field.kitsaOnly && !isKitsa) return false;
+        if (field.conditionalOn === "nctID" && !filterState.nctID) return false;
+        return true;
+      }),
+    [isKitsa, filterState.nctID]
+  );
+
+  // ─── Render individual filter input ──────────────────────────────────────
+  const renderFilterInput = (field: FilterFieldDef) => {
+    const menuPortalTarget =
+      typeof document !== "undefined" ? document.body : undefined;
+
+    if (field.type === "text" || field.type === "text-prefix") {
+      return (
+        <FilterTextField
+          value={getTextValue(field.key)}
+          onChange={(val) => handleTextChange(field.key, val)}
+          placeholder={field.placeholder}
+          prefix={field.type === "text-prefix" ? field.prefix : undefined}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              onApply?.();
+            }
+          }}
+        />
+      );
+    }
+
+    if (field.key === "organizationId") {
+      return (
+        <FilterSelect
+          value={selectedOrgOption}
+          onChange={(option: any) =>
+            updateFilterState({ organizationId: option?.value || undefined })
+          }
+          options={organizations}
+          isLoading={isLoadingOrgs}
+          placeholder="Select Organization"
+          isClearable
+        />
+      );
+    }
+
+    if (field.key === "recruitmentStatus") {
+      return (
+        <FilterSelect
+          value={selectedRecruitmentStatus}
+          onChange={(option: any) =>
+            updateFilterState({ recruitmentStatus: option?.value || "" })
+          }
+          options={recruitmentStatuses}
+          isLoading={isLoadingRecruitmentStatuses}
+          placeholder="Select Recruitment Status"
+          isClearable
+        />
+      );
+    }
+
+    if (field.key === "siteGroups") {
+      return (
+        <FilterAutocomplete
+          value={selectedSiteGroups}
+          onChange={handleSiteGroupsChange}
+          options={siteGroups}
+          loading={isLoadingSiteGroups}
+          placeholder="Select Site Groups"
+          isMulti
+          menuPortalTarget={menuPortalTarget}
+          menuPosition="fixed"
+        />
+      );
+    }
+
+    if (field.key === "affiliatedGroups") {
+      return (
+        <FilterAutocomplete
+          value={selectedAffiliatedGroups}
+          onChange={handleAffiliatedGroupsChange}
+          options={affiliatedGroups}
+          loading={isLoadingAffiliatedGroups}
+          placeholder="Select Affiliated Groups"
+          isMulti
+          menuPortalTarget={menuPortalTarget}
+          menuPosition="fixed"
+        />
+      );
+    }
+
+    if (field.key === "country") {
+      return (
+        <FilterSearchableAutocomplete
+          isMulti
+          searchableOptions={countries}
+          charLimit={2}
+          value={selectedCountries}
+          onChange={handleCountryChange}
+          placeholder="Select Countries"
+          isClearable
+          isSearchable
+        />
+      );
+    }
+
+    return null;
+  };
+
+  // ─── Filter panel content (accordion + bottom) ───────────────────────────
+  const FilterPanelContent = () => (
+    <div className="flex flex-col h-full overflow-hidden">
+      {/* Scrollable accordion — divide-y creates hairline dividers between groups */}
+      <div className="flex-1 overflow-y-auto scrollbar-hide-on-idle px-4 py-2 divide-y divide-border/40">
+        {visibleFields.map((field) => {
+          const isOpen = expandedFilter === field.key;
+          const IconComp = field.icon;
+          return (
+            <div key={field.key} className="py-2">
+              <button
+                onClick={() => toggleFilter(field.key)}
+                className="group flex items-center justify-between w-full py-1.5 px-2 -mx-2 rounded-md hover:bg-secondary/50 transition-colors text-left"
               >
-                {field.label}
-              </label>
-              {field.key === "organizationId" && isKitsa ? (
-                <Select
-                  value={selectedOrgOption}
-                  onChange={(option: any) =>
-                    updateFilterState({
-                      organizationId: option?.value || undefined,
-                    })
-                  }
-                  options={organizations}
-                  isLoading={isLoadingOrgs}
-                  placeholder="Select Organization"
-                  isClearable
-                  placeholderFontSize="12px"
+                <div className="flex items-center gap-2 text-[12px] font-semibold text-foreground tracking-tight">
+                  <span className="text-primary/70 group-hover:text-primary transition-colors">
+                    <IconComp className="h-3.5 w-3.5" />
+                  </span>
+                  {field.label}
+                </div>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-muted-foreground/50 transition-transform duration-200 ${
+                    isOpen ? "rotate-180" : ""
+                  }`}
                 />
-              ) : field.key === "siteGroups" && isKitsa ? (
-                <Autocomplete
-                  value={selectedSiteGroups}
-                  onChange={handleSiteGroupsChange}
-                  options={siteGroups}
-                  loading={isLoadingSiteGroups}
-                  placeholder="Select Site Groups"
-                  isMulti
-                  placeholderFontSize="12px"
-                  menuPortalTarget={typeof document !== "undefined" ? document.body : undefined}
-                  menuPosition="fixed"
-                />
-              ) : field.key === "affiliatedGroups" ? (
-                <Autocomplete
-                  value={selectedAffiliatedGroups}
-                  onChange={handleAffiliatedGroupsChange}
-                  options={affiliatedGroups}
-                  loading={isLoadingAffiliatedGroups}
-                  placeholder="Select Affiliated Groups"
-                  isMulti
-                  placeholderFontSize="12px"
-                  menuPortalTarget={typeof document !== "undefined" ? document.body : undefined}
-                  menuPosition="fixed"
-                />
-              ) : field.key === "country" ? (
-                <SearchableAutocomplete
-                  isMulti
-                  searchableOptions={countries}
-                  charLimit={2}
-                  value={selectedCountries}
-                  onChange={handleCountryChange}
-                  placeholder="Select Countries"
-                  className="w-full"
-                  isClearable={true}
-                  isSearchable={true}
-                />
-              ) : field.key === "recruitmentStatus" ? (
-                <Select
-                  value={selectedRecruitmentStatus}
-                  onChange={(option: any) =>
-                    updateFilterState({
-                      recruitmentStatus: option?.value || "",
-                    })
-                  }
-                  options={recruitmentStatuses}
-                  isLoading={isLoadingRecruitmentStatuses}
-                  placeholder="Select Recruitment Status"
-                  isClearable
-                  placeholderFontSize="12px"
-                />
-              ) : (
-                <input
-                  key={`input-${field.key}`}
-                  id={`${field.key}-input`}
-                  name={field.key}
-                  type="text"
-                  placeholder={field.placeholder}
-                  value={getFieldValue(field.key)}
-                  onChange={(e) => handleInputChange(field.key, e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      onApply?.();
-                    }
-                  }}
-                  className="w-full px-3 py-2 text-base rounded-lg border-2 border-border bg-card text-foreground placeholder-muted-foreground placeholder:text-sm hover:border-foreground/30 focus:outline-none focus:border-primary focus:ring-4 focus:ring-ring/15 transition-colors"
-                />
+              </button>
+              {isOpen && (
+                <div className="pt-2 pb-0.5 px-0.5">
+                  {renderFilterInput(field)}
+                </div>
               )}
             </div>
-          ))}
+          );
+        })}
 
-          {/* Action Buttons */}
-          <div className="flex flex-row gap-3 mt-6">
-            <button
-              onClick={() => {
-                onReset?.();
-              }}
-              className="flex-1 h-10 py-3 px-4 rounded-full border border-border shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-card text-foreground font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-background focus:outline-none focus:ring-2 focus:ring-gray-200"
-              style={{
-                letterSpacing: 0,
-              }}
-              type="button"
-            >
-              Reset
-            </button>
-            <button
-              onClick={isFiltersLoading ? undefined : onApply}
-              disabled={isFiltersLoading}
-              className={`flex-1 h-10 py-3 px-4 rounded-full border border-border shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-primary text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-primary focus:outline-none focus:ring-2 focus:ring-ring ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                }`}
-              style={{
-                letterSpacing: 0,
-              }}
-              type="button"
-            >
-              {isFiltersLoading ? "Applying..." : "Apply"}
-            </button>
-          </div>
-
-          {/* Enhanced Register Site Section */}
-          <div className="flex mt-4 overflow-hidden border border-border rounded-[16px] shadow-xl">
-            <div className="relative bg-background rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
-              <div className="relative z-10">
-                {/* Content */}
-                <div className="mb-4">
-                  <h3 className="text-base text-start text-kitsa-navy font-bold bg-clip-text mb-1">
-                    Register Site
-                  </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Can't find the site you're looking for?
-                  </p>
-                </div>
-
-                {/* Button */}
-                <Button
-                  title="Register Site"
-                  variant="secondary"
-                  onClick={() => router.push(`/register-site`)}
-                  className="w-full"
-                />
-              </div>
-            </div>
-          </div>
+        {/* Reset / Apply — sit at the end of the scrollable list */}
+        <div className="pt-3 pb-1 flex gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onReset}
+            className="flex-1 text-[13px] font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+          >
+            Reset
+          </Button>
+          <Button
+            variant="default"
+            size="sm"
+            onClick={isFiltersLoading ? undefined : onApply}
+            disabled={isFiltersLoading}
+            className={`flex-[1.4] text-[13px] font-semibold tracking-tight px-6 shadow-sm hover:shadow-md ${
+              isFiltersLoading ? "opacity-70 cursor-wait" : ""
+            }`}
+          >
+            {isFiltersLoading ? "Applying…" : "Apply Filters"}
+          </Button>
         </div>
       </div>
-    </>
-  ), [
-    isKitsa,
-    selectedOrgOption,
-    organizations,
-    isLoadingOrgs,
-    selectedSiteGroups,
-    siteGroups,
-    isLoadingSiteGroups,
-    selectedAffiliatedGroups,
-    affiliatedGroups,
-    isLoadingAffiliatedGroups,
-    handleAffiliatedGroupsChange,
-    selectedCountries,
-    countries, selectedRecruitmentStatus,
-    recruitmentStatuses,
-    isLoadingRecruitmentStatuses, isFiltersLoading,
-    onReset,
-    onApply,
-    updateFilterState,
-    handleSiteGroupsChange,
-    handleAffiliatedGroupsChange,
-    handleCountryChange,
-    handleInputChange,
-    getFieldValue,
-    router,
-  ]);
+
+      {/* Register your site — pinned below scroll area */}
+      <div className="flex-shrink-0 px-4 py-4 border-t border-border/60 bg-card">
+        <div className="text-[13px] font-display font-semibold text-foreground mb-1 tracking-tight">
+          Register your site
+        </div>
+        <p className="text-[11px] text-muted-foreground mb-3 leading-relaxed">
+          Can't find your site in our network?
+        </p>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push("/register-site")}
+          className="w-full h-9 gap-1.5 rounded-full border-0 bg-primary/10 px-4 text-[12px] font-semibold text-primary shadow-none hover:bg-primary/15"
+        >
+          Register Site
+        </Button>
+      </div>
+    </div>
+  );
+
+  // ─── Desktop header ──────────────────────────────────────────────────────
+  const SidebarHeader = ({ onClose }: { onClose?: () => void }) => (
+    <div className="px-4 py-3 border-b border-border/60 flex items-center justify-between flex-shrink-0">
+      <h2 className="font-display font-semibold text-sm text-foreground flex items-center gap-2 tracking-tight">
+        <div className="p-1 rounded-md bg-primary/10">
+          <Filter className="h-3.5 w-3.5 text-primary" />
+        </div>
+        Filter Sites
+      </h2>
+      <div className="flex items-center gap-2">
+        <button
+          onClick={onReset}
+          className="text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+        >
+          Clear all
+        </button>
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="p-1 hover:bg-muted rounded transition-colors"
+            aria-label="Close filters"
+          >
+            <X className="w-4 h-4 text-muted-foreground" />
+          </button>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div
       className="flex h-full relative"
       style={{ marginTop: isMobile ? "44px" : "64px" }}
     >
-      {/* Desktop Sidebar - Always visible on desktop, hidden on mobile */}
+      {/* ── Desktop sidebar ─────────────────────────────────────────────── */}
       <aside
         data-filter-sidebar
-        className={`hidden md:flex shrink-0 min-w-[260px] bg-card flex-col relative z-10 border-r border-border overflow-hidden`}
-        style={{
-          width: "260px",
-          height: `calc(100dvh - 64px)`,
-        }}
+        className="hidden md:flex shrink-0 bg-card flex-col relative z-10 border-r border-border/60 overflow-hidden"
+        style={{ width: "280px", height: "calc(100dvh - 64px)" }}
       >
-        <div className="flex items-center justify-between border-b border-border px-4 h-[60px]">
-          <h2 className="text-sm font-medium text-foreground flex items-center gap-2">
-            <Filter className="h-4 w-4" />
-            Filters
-          </h2>
-        </div>
+        {SidebarHeader({})}
         {FilterPanelContent()}
       </aside>
 
-      {/* Mobile Sheet/Drawer - Only visible on mobile when open */}
+      {/* ── Mobile drawer ───────────────────────────────────────────────── */}
       {isMobile && isSidebarOpen && (
         <>
-          {/* Overlay backdrop */}
           <div
             data-sheet-overlay
-            className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
+            className="fixed inset-0 bg-black/50 z-40 md:hidden"
             onClick={toggleSidebar}
           />
-          {/* Drawer */}
           <aside
             data-filter-sidebar
-            className="fixed left-0 top-0 bottom-0 bg-card flex flex-col z-50 w-[300px] md:hidden shadow-xl"
+            className="fixed left-0 top-0 bottom-0 bg-card flex flex-col z-50 w-[300px] md:hidden shadow-xl overflow-hidden"
             style={{
               height: `calc(100dvh - ${isMobile ? "44px" : "64px"})`,
               marginTop: isMobile ? "44px" : "64px",
             }}
           >
-            <div className="flex items-center justify-between border-b border-border px-4 h-[60px]">
-              <h2 className="text-sm font-medium text-foreground flex items-center gap-2">
-                <Filter className="h-4 w-4" />
-                Filters
-              </h2>
-              <button
-                onClick={toggleSidebar}
-                className="p-1 hover:bg-muted rounded transition-colors"
-                aria-label="Close filters"
-              >
-                <X className="w-5 h-5 text-foreground" />
-              </button>
-            </div>
+            {SidebarHeader({ onClose: toggleSidebar })}
             {FilterPanelContent()}
           </aside>
         </>
       )}
 
-      {/* Main content */}
-      <main className={`flex-1 min-w-0 overflow-x-hidden relative`} style={{ height: "calc(100dvh - 64px)" }}>
-        {/* Mobile Toggle Button - Only visible on mobile when sidebar is closed */}
+      {/* ── Main content ────────────────────────────────────────────────── */}
+      <main
+        className="flex-1 min-w-0 overflow-x-hidden relative"
+        style={{ height: "calc(100dvh - 64px)" }}
+      >
         {children}
       </main>
     </div>

@@ -26,6 +26,8 @@ interface ChipItemsProps {
   onChipClick?: (item: string, index: number) => void;
   maxVisible?: number;
   showCloseIcon?: boolean;
+  /** Optional visual preset for exact UI matching */
+  preset?: "default" | "sponsorPill" | "conditionPill";
   className?: string;
 }
 
@@ -52,6 +54,7 @@ const ChipItems = ({
   onChipClick,
   maxVisible = 8,
   showCloseIcon = false,
+  preset = "default",
   className = "",
 }: ChipItemsProps) => {
   const [expanded, setExpanded] = useState(false);
@@ -66,6 +69,14 @@ const ChipItems = ({
     colorStyle === "solid" ? tokens.solid
     : colorStyle === "ring"  ? `${tokens.ring} ring-1 ring-inset`
     : tokens.subtle;
+
+  // Exact style requested for sponsor pills (e.g., "Pfizer")
+  const presetClass =
+    preset === "sponsorPill"
+      ? "border-0 bg-[hsl(210_90%_95%)] text-[hsl(215_70%_40%)] hover:bg-[hsl(210_90%_95%)] font-medium text-[10px] px-2 py-0.5 rounded-full"
+      : preset === "conditionPill"
+        ? "border-0 bg-[hsl(28_100%_94%)] text-[hsl(22_75%_42%)] hover:bg-[hsl(28_100%_94%)] font-medium text-[10px] px-2 py-0.5 rounded-full"
+        : "";
 
   const isClickable = !!onChipClick;
 
@@ -82,8 +93,9 @@ const ChipItems = ({
           onClick={() => handleChipClick(item, index)}
           className={[
             "inline-flex items-center gap-1.5 rounded-full font-medium",
-            sizeStyles[size],
-            colorClass,
+            preset === "default" ? sizeStyles[size] : "",
+            preset === "default" ? colorClass : "",
+            presetClass,
             truncate
               ? `whitespace-nowrap overflow-hidden text-ellipsis ${truncateMaxW[size]}`
               : "break-words",
@@ -117,7 +129,7 @@ const ChipItems = ({
       {hasMoreItems && (
         <button
           onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}
-          className={`inline-flex items-center gap-1.5 rounded-full font-medium hover:opacity-80 transition-opacity ${sizeStyles[size]} ${colorClass}`}
+          className={`inline-flex items-center gap-1.5 rounded-full font-medium hover:opacity-80 transition-opacity ${preset === "default" ? `${sizeStyles[size]} ${colorClass}` : presetClass}`}
         >
           {expanded ? "Show Less" : `+${items.length - maxVisible} more`}
         </button>

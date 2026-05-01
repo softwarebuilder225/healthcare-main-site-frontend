@@ -1,10 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { Icon } from "@iconify/react";
 import { useRouter } from "next/navigation";
-import { EnvironmentOutlined } from "@ant-design/icons";
-import { Map, Filter } from "lucide-react";
+import { Map, Filter, MapPin, ChevronLeft, ChevronRight, Heart } from "lucide-react";
 
 import { useAuth } from "@/components/contexts/AuthContext";
 import ChipItems from "@/components/ui/ChipItems";
@@ -419,279 +417,222 @@ export default function ListViewPage() {
       updateFilterState={updateFilterState}
       onReset={handleResetFilters}
       onApply={handleApplyFilters}
-      isFiltersLoading={
-        loadingState.isLoading && loadingState.type === "filter"
-      }
+      isFiltersLoading={loadingState.isLoading && loadingState.type === "filter"}
       isMapView={false}
     >
-      <div className="flex flex-1 min-w-0 h-full relative">
-        <div
-          className="flex-1 min-w-0 flex flex-col relative overflow-x-hidden"
-          style={{ height: "calc(100vh - 64px)" }}
-        >
-          {/* Header with White Background and Bottom Border */}
-          <div className={`bg-card border-b border-border ${isMobile ? 'pl-3' : 'pl-3'} pr-4 py-3 h-[60px] flex items-center justify-between gap-3`}>
-            <div className="flex items-center gap-2 text-sm">
-              {/* Mobile filter trigger */}
+      <div
+        ref={listContainerRef}
+        className="flex-1 overflow-auto bg-secondary/30 px-3 sm:px-6 py-4"
+      >
+        <div className="max-w-[1400px] mx-auto">
+
+          {/* Showing bar */}
+          <div className="bg-card border border-border/60 rounded-xl px-4 sm:px-5 py-3 mb-2 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-sm">
               {isMobile && (
                 <button
-                  onClick={() => {
-                    window.dispatchEvent(new CustomEvent("toggle-filter-sidebar"));
-                  }}
-                  className="md:hidden flex items-center bg-card rounded-full hover:bg-background transition-colors border h-10 px-[14px] gap-2 "
+                  onClick={() => window.dispatchEvent(new CustomEvent("toggle-filter-sidebar"))}
+                  className="inline-flex items-center justify-center border border-border bg-card text-foreground hover:bg-secondary shadow-sm px-4 md:hidden h-8 gap-2 rounded-full text-sm font-medium transition-colors"
                   aria-label="Open filters"
                 >
-                  <Filter className="h-4 w-4 text-foreground" />
-                  <span className="text-sm font-normal text-foreground">Filters</span>
+                  <Filter className="h-4 w-4" />
+                  Filters
                 </button>
               )}
-              <span className="text-muted-foreground sm:inline">Showing</span>
-              <span className="font-semibold text-foreground">{pagination.total > 100000 ? "100,000+" : pagination.total}</span>
-              <span className="text-muted-foreground sm:inline">sites</span>
+              <span className="text-[13px] text-muted-foreground/80 hidden sm:inline">Showing</span>
+              <span className="font-display font-semibold text-foreground text-base tabular-nums tracking-tight">
+                {pagination.total > 100000 ? "100,000+" : pagination.total.toLocaleString()}
+              </span>
+              <span className="text-[13px] text-muted-foreground/80">sites</span>
             </div>
             <button
               onClick={() => handleToggleView("map")}
-              className="flex items-center bg-[#E96C2E] text-white font-medium text-[0.8125rem] px-4 py-2 rounded-full hover:bg-[#d85f26] transition-colors"
-              title="Switch to map view"
+              className="inline-flex items-center justify-center h-8 gap-1.5 rounded-full bg-gradient-to-r from-[hsl(210_65%_57%)] to-[hsl(160_35%_52%)] px-5 text-xs text-white shadow-sm hover:opacity-95 transition-opacity font-semibold"
             >
-              <Map className="w-4 h-4 mr-2" />
-              <span className="font-medium hidden sm:inline">Map</span>
+              <Map className="h-4 w-4" />
+              <span className="hidden sm:inline">Map</span>
             </button>
           </div>
 
-          {/* Site Cards List */}
-          <div
-            ref={listContainerRef}
-            className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-3 relative"
-          >
-            {/* Full spinner only on initial load */}
-            {loading && isInitialLoad ? (
-              <div className="flex items-center justify-center py-12">
-                <Spin size="medium" color="#1677ff" />
-              </div>
-            ) : data.length === 0 && !loading ? (
-              <div className="text-center py-12 text-muted-foreground text-sm">
-                No results found.
-              </div>
-            ) : (
-              <div className={`space-y-3 transition-opacity duration-150 ${loading ? "opacity-40 pointer-events-none" : "opacity-100"}`}>
-                {/* Overlay spinner for page-change loads */}
-                {loading && !isInitialLoad && (
-                  <div className="absolute inset-0 flex items-center justify-center z-10">
-                    <Spin size="medium" color="#1677ff" />
-                  </div>
-                )}
-                {data.map((site) => (
-                  <a
-                    key={site.id}
-                    href={`/s/${site.profile_id}`}
-                    onClick={(e) => { e.preventDefault(); router.push(`/s/${site.profile_id}`); }}
-                    className="block w-full max-w-full overflow-hidden bg-card border border-border rounded-lg p-4 mb-3 relative cursor-pointer hover:border-[#BDBDBD] hover:shadow-md transition-all"
-                  >
-                    {/* Cards stack vertically on < 1024px, row layout on desktop */}
-                    <div className="flex min-w-0 flex-col lg:flex-row items-start lg:items-center gap-3 lg:gap-4 pr-12 lg:pr-0">
-                      {/* Part 1: Name + Location (40% on desktop) */}
-                      <div className="lg:w-[40%] w-full min-w-0">
-                        <h2 className="text-foreground text-sm font-semibold line-clamp-2 lg:truncate">
+          {/* Cards */}
+          {loading && isInitialLoad ? (
+            <div className="flex items-center justify-center py-12">
+              <Spin size="medium" color="#1677ff" />
+            </div>
+          ) : data.length === 0 && !loading ? (
+            <div className="text-center py-12 text-muted-foreground text-sm">
+              No results found.
+            </div>
+          ) : (
+            <div className={`space-y-2 relative transition-opacity duration-150 ${loading ? "opacity-40 pointer-events-none" : "opacity-100"}`}>
+              {loading && !isInitialLoad && (
+                <div className="absolute inset-0 flex items-center justify-center z-10">
+                  <Spin size="medium" color="#1677ff" />
+                </div>
+              )}
+              {data.map((site) => (
+                <a
+                  key={site.id}
+                  href={`/s/${site.profile_id}`}
+                  onClick={(e) => { e.preventDefault(); router.push(`/s/${site.profile_id}`); }}
+                  className="block group"
+                >
+                  <div className="bg-card border border-border/60 rounded-xl px-4 py-3.5 sm:px-5 sm:py-4 hover:shadow-md hover:border-primary/40 transition-all duration-200">
+                    <div className="flex items-start sm:items-center gap-3 sm:gap-5">
+
+                      {/* Part 1: Name + Location */}
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-display font-semibold text-[14px] text-foreground group-hover:text-primary transition-colors line-clamp-2 sm:truncate tracking-tight leading-snug">
                           {site.name || site.profile_id}
-                        </h2>
-                        <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
-                          <EnvironmentOutlined className="h-3 w-3 flex-shrink-0 text-muted-foreground" />
+                        </h3>
+                        <div className="flex items-center gap-1 text-[11px] text-muted-foreground/80 mt-1">
+                          <MapPin className="h-3 w-3 flex-shrink-0 text-primary/60" />
                           <span className="truncate">{formatAddress(site)}</span>
                         </div>
-
-                        {/* Mobile / tablet stats row */}
-                        <div className="flex items-center gap-3 mt-2 lg:hidden text-xs">
+                        {/* Mobile stats */}
+                        <div className="flex items-center gap-3 mt-2 sm:hidden text-xs">
                           <div className="flex items-center gap-1">
-                            <span className="font-bold text-primary">{site.recruiting_trials_count || 0}</span>
+                            <span className="font-display font-semibold text-primary">{site.active_trials_count || 0}</span>
                             <span className="text-muted-foreground">Active</span>
                           </div>
                           <div className="flex items-center gap-1">
-                            <span className="font-bold text-foreground">{site.total_trials_count || 0}</span>
-                            <span className="text-muted-foreground">Total</span>
+                            <span className="font-display font-semibold text-foreground">{site.recruiting_trials_count || 0}</span>
+                            <span className="text-muted-foreground">Recruiting</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span className="font-display font-semibold text-foreground">{site.unique_sponsors_count || 0}</span>
+                            <span className="text-muted-foreground">Sponsors</span>
                           </div>
                         </div>
-
-                        {/* Mobile / tablet sponsors & conditions */}
-                        <div className="flex flex-wrap items-center gap-1 mt-1.5 lg:hidden">
-                          {site.all_sponsors && site.all_sponsors.length > 0 && (
-                            <div className="flex items-center gap-1">
-                              <ChipItems
-                                items={site.all_sponsors}
-                                size="small"
-                                chipColor="sponsor"
-                                maxVisible={2}
-                              />
-                            </div>
-                          )}
+                        {/* Mobile chips */}
+                        <div className="flex flex-wrap items-center gap-1 mt-1.5 sm:hidden">
                           {site.all_conditions && site.all_conditions.length > 0 && (
-                            <div className="flex items-center gap-1">
-                              <ChipItems
-                                items={site.all_conditions}
-                                size="small"
-                                chipColor="condition"
-                                maxVisible={2}
-                              />
-                            </div>
+                            <ChipItems
+                              items={site.all_conditions}
+                              size="small"
+                              color="neutral"
+                              preset="conditionPill"
+                              maxVisible={2}
+                            />
                           )}
                         </div>
                       </div>
 
-                      {/* Part 2: Statistics (20% on desktop - centered) */}
-                      <div className="hidden lg:flex lg:w-[20%] items-center justify-center gap-6 flex-shrink-0">
-                        <div className="text-center">
-                          <p className="font-bold text-foreground">{site.total_trials_count || 0}</p>
-                          <p className="text-xs text-muted-foreground">Total Trials</p>
+                      {/* Part 2: Stats */}
+                      <div className="hidden sm:flex items-center w-[260px] flex-shrink-0">
+                        <div className="flex-1 text-center">
+                          <p className="font-display font-semibold text-[15px] tabular-nums tracking-tight leading-none text-primary">{site.active_trials_count || 0}</p>
+                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground/70 font-medium mt-1">Active</p>
                         </div>
-                        <div className="text-center">
-                          <p className="font-bold text-foreground">{site.recruiting_trials_count || 0}</p>
-                          <p className="text-xs text-muted-foreground">Active Trials</p>
+                        <div className="flex-1 text-center">
+                          <p className="font-display font-semibold text-[15px] tabular-nums tracking-tight leading-none text-foreground">{site.recruiting_trials_count || 0}</p>
+                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground/70 font-medium mt-1">Recruiting</p>
+                        </div>
+                        <div className="flex-1 text-center">
+                          <p className="font-display font-semibold text-[15px] tabular-nums tracking-tight leading-none text-foreground">{site.unique_sponsors_count || 0}</p>
+                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground/70 font-medium mt-1">Sponsors</p>
                         </div>
                       </div>
 
-                      {/* Part 3: Sponsors & Conditions (40% on desktop - rest) */}
-                      <div className="hidden lg:flex flex-col gap-1 lg:w-[40%] min-w-0 overflow-hidden">
-                        {/* Sponsors */}
+                      {/* Part 3: Chips */}
+                      <div className="hidden lg:flex flex-col gap-1.5 w-[240px] flex-shrink-0">
                         {site.all_sponsors && site.all_sponsors.length > 0 && (
-                          <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
+                          <div className="flex items-center gap-1.5 flex-wrap">
                             <ChipItems
                               items={site.all_sponsors}
                               size="small"
                               chipColor="sponsor"
+                              preset="sponsorPill"
                               maxVisible={2}
                             />
                           </div>
                         )}
-                        {/* Conditions */}
                         {site.all_conditions && site.all_conditions.length > 0 && (
-                          <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
+                          <div className="flex items-center gap-1.5 flex-wrap">
                             <ChipItems
                               items={site.all_conditions}
                               size="small"
-                              chipColor="condition"
+                              color="neutral"
+                              preset="conditionPill"
                               maxVisible={2}
                             />
                           </div>
                         )}
                       </div>
 
-                      {/* Right Section: Action Icons - Part of flex row on desktop, absolute on mobile */}
-                      <div className="absolute top-4 right-4 lg:relative lg:top-auto lg:right-auto flex flex-row items-center gap-2 flex-shrink-0">
-                        {/* Favorite Button */}
+                      {/* Right icons */}
+                      <div className="flex items-center gap-0.5 sm:gap-1 flex-shrink-0">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             e.preventDefault();
                             toggleFavorite(site, site.is_saved || false);
                           }}
-                          className="hover:bg-muted rounded transition-colors cursor-pointer p-1"
-                          aria-label={
-                            site.is_saved ? "Remove favorite" : "Add favorite"
-                          }
+                          className="p-2 hover:bg-secondary rounded-full transition-colors"
+                          aria-label={site.is_saved ? "Remove favorite" : "Add favorite"}
                         >
                           {loadingRowId === site.id ? (
                             <Spin size="small" />
                           ) : (
-                            <Icon
-                              icon={
-                                site.is_saved
-                                  ? "tabler:heart-filled"
-                                  : "tabler:heart"
-                              }
-                              width="20"
-                              height="20"
-                              color="#9CA3AF"
-                            />
+                            <Heart className={`h-3.5 w-3.5 transition-all ${site.is_saved ? "fill-primary text-primary" : "text-muted-foreground/60 hover:text-primary/70"}`} />
                           )}
                         </button>
-                        {/* View Details Arrow */}
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                            router.push(`/s/${site.profile_id}`);
-                          }}
-                          className="hover:bg-muted rounded transition-colors cursor-pointer p-1"
-                          aria-label="View site details"
-                        >
-                          <Icon
-                            icon="mdi:chevron-right"
-                            width="20"
-                            height="20"
-                            color="#9CA3AF"
-                          />
-                        </button>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
                       </div>
+
                     </div>
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          )}
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="px-4 py-3">
-              <div className="flex items-center justify-center gap-2">
+            <div className="bg-card border border-border/60 rounded-xl px-4 py-2 mt-2 flex justify-center">
+              <nav className="flex items-center gap-1">
                 <button
-                  onClick={() =>
-                    setPagination((p) => ({
-                      ...p,
-                      page: Math.max(1, p.page - 1),
-                    }))
-                  }
+                  onClick={() => setPagination((p) => ({ ...p, page: Math.max(1, p.page - 1) }))}
                   disabled={pagination.page === 1 || loading}
-                  className="px-3 py-1 text-sm text-foreground hover:bg-muted rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-9 w-9 rounded-md flex items-center justify-center text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  aria-label="Previous page"
                 >
-                  &lt; Previous
+                  <ChevronLeft className="h-4 w-4" />
                 </button>
-                <div className="flex items-center gap-2">
-                  {Array.from(
-                    { length: Math.min(5, totalPages) },
-                    (_, i) => {
-                      let pageNum;
-                      if (totalPages <= 5) {
-                        pageNum = i + 1;
-                      } else if (pagination.page <= 3) {
-                        pageNum = i + 1;
-                      } else if (pagination.page >= totalPages - 2) {
-                        pageNum = totalPages - 4 + i;
-                      } else {
-                        pageNum = pagination.page - 2 + i;
-                      }
-                      return (
-                        <button
-                          key={pageNum}
-                          onClick={() =>
-                            setPagination((p) => ({ ...p, page: pageNum }))
-                          }
-                          disabled={loading}
-                          className={`w-8 h-8 text-sm rounded-full flex items-center justify-center ${pagination.page === pageNum
-                            ? "bg-primary text-white border-2 border-primary"
-                            : "text-foreground hover:bg-muted border-2 border-transparent"
-                            } disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
-                        >
-                          {pageNum}
-                        </button>
-                      );
-                    }
-                  )}
-                </div>
+                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                  let pageNum: number;
+                  if (totalPages <= 5) pageNum = i + 1;
+                  else if (pagination.page <= 3) pageNum = i + 1;
+                  else if (pagination.page >= totalPages - 2) pageNum = totalPages - 4 + i;
+                  else pageNum = pagination.page - 2 + i;
+                  return (
+                    <button
+                      key={pageNum}
+                      onClick={() => setPagination((p) => ({ ...p, page: pageNum }))}
+                      disabled={loading}
+                      aria-current={pagination.page === pageNum ? "page" : undefined}
+                      className={`h-9 w-9 rounded-md text-[13px] font-semibold tabular-nums transition-colors disabled:opacity-50 disabled:pointer-events-none ${
+                        pagination.page === pageNum
+                          ? "bg-primary/15 text-primary"
+                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
                 <button
-                  onClick={() =>
-                    setPagination((p) => ({
-                      ...p,
-                      page: Math.min(totalPages, p.page + 1),
-                    }))
-                  }
+                  onClick={() => setPagination((p) => ({ ...p, page: Math.min(totalPages, p.page + 1) }))}
                   disabled={pagination.page >= totalPages || loading}
-                  className="px-3 py-1 text-sm text-foreground hover:bg-muted rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-9 w-9 rounded-md flex items-center justify-center text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  aria-label="Next page"
                 >
-                  Next &gt;
+                  <ChevronRight className="h-4 w-4" />
                 </button>
-              </div>
+              </nav>
             </div>
           )}
+
         </div>
       </div>
     </FilterSidebar>

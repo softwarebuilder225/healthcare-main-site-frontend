@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { Icon } from "@iconify/react";
-import { EnvironmentOutlined } from "@ant-design/icons";
+import { ChevronDown, ChevronRight, Heart, MapPin } from "lucide-react";
 
 import { getSiteList } from "@/app/api/site/list";
 import { Site } from "@/types/sites/list";
@@ -162,91 +161,96 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
 
   // Skeleton components
   const HeaderSkeleton = () => (
-    <div className="mb-3 px-4 py-3 bg-card rounded-lg shadow-sm h-[60px] flex items-center">
-      <div className="h-4 w-32 bg-muted rounded animate-pulse" />
+    <div className="shrink-0 px-3 pt-4 pb-2">
+      <div className="mx-auto h-9 w-48 max-w-full rounded-xl border border-border/60 bg-card/90 shadow-md animate-pulse" />
     </div>
   );
 
   const ListItemSkeleton = () => (
-    <div className="mb-3 px-4 py-3 bg-card rounded-lg shadow-sm">
+    <div className="rounded-xl border border-border/50 bg-card/95 px-3.5 py-3 shadow-lg">
       <div className="flex items-start justify-between gap-2">
-        <div className="flex-1 min-w-0 space-y-2">
-          <div className="h-4 w-3/4 bg-muted rounded animate-pulse" />
-          <div className="h-3 w-1/2 bg-muted rounded animate-pulse" />
-          <div className="flex items-center gap-4 mt-2">
-            <div className="h-3 w-24 bg-muted rounded animate-pulse" />
-            <div className="h-3 w-24 bg-muted rounded animate-pulse" />
+        <div className="min-h-[2.5rem] flex-1 min-w-0 space-y-2">
+          <div className="h-3.5 w-[85%] max-w-[220px] rounded bg-muted animate-pulse" />
+          <div className="h-3 w-3/5 max-w-[160px] rounded bg-muted animate-pulse" />
+          <div className="flex gap-3 pt-1">
+            <div className="h-3 w-16 rounded bg-muted animate-pulse" />
+            <div className="h-3 w-20 rounded bg-muted animate-pulse" />
+            <div className="h-3 w-20 rounded bg-muted animate-pulse" />
           </div>
         </div>
-        <div className="flex items-center gap-1 flex-shrink-0">
-          <div className="w-5 h-5 bg-muted rounded animate-pulse" />
-          <div className="w-5 h-5 bg-muted rounded animate-pulse" />
+        <div className="flex shrink-0 gap-0.5">
+          <div className="h-7 w-7 rounded-full bg-muted animate-pulse" />
+          <div className="h-7 w-7 rounded-full bg-muted animate-pulse" />
         </div>
       </div>
     </div>
   );
 
   const PaginationSkeleton = () => (
-    <div className="mt-3 px-4 py-3 bg-card rounded-lg shadow-sm">
-      <div className="flex items-center justify-between">
-        <div className="h-8 w-20 bg-muted rounded animate-pulse" />
-        <div className="flex items-center gap-2">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <div
-              key={i}
-              className="h-8 w-8 bg-muted rounded animate-pulse"
-            />
+    <div className="shrink-0 px-3 pt-2 pb-3 flex justify-center">
+      <div className="bg-card/95 backdrop-blur-md rounded-xl px-2 py-1 shadow-lg border border-border/50">
+        <div className="flex items-center gap-1">
+          <div className="h-7 w-7 rounded-md bg-muted animate-pulse" />
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-7 w-7 rounded-md bg-muted animate-pulse" />
           ))}
+          <div className="h-7 w-7 rounded-md bg-muted animate-pulse" />
         </div>
-        <div className="h-8 w-16 bg-muted rounded animate-pulse" />
       </div>
     </div>
   );
 
   return (
-    <div className="flex flex-col h-full">
-      {/* Header */}
+    <div className="flex h-full w-full min-h-0 min-w-0 flex-col bg-transparent">
+      {/* Header — same rhythm as split-view w-80 column (px-3 pt-4, pill not forced full width) */}
       {loading && !isPaginationLoading ? (
         <HeaderSkeleton />
       ) : (
-        <div className="mb-3 px-4 py-3 bg-card border-b border-border h-[60px] flex items-center">
-          <div className="text-sm font-medium text-foreground">
-            {pagination.total > 100000 ? (
-              <>
-                Showing <span className="font-semibold">100,000+</span>{" "}
-                sites
-              </>
-            ) : (
-              <>
-                Showing <span className="font-semibold">{pagination.total}</span>{" "}
-                sites
-              </>
-            )}
+        <div className="shrink-0 px-3 pt-4 pb-2">
+          <div className="bg-card/95 backdrop-blur-md border border-border/60 rounded-xl shadow-md px-4 py-2 flex items-center justify-center gap-1.5">
+            <span className="text-[11px] uppercase tracking-wider text-muted-foreground/70 font-medium">
+              Showing
+            </span>
+            <span className="font-display font-semibold text-foreground text-[13px] tabular-nums tracking-tight">
+              {pagination.total > 100000
+                ? "100,000+"
+                : pagination.total.toLocaleString()}
+            </span>
+            <span className="text-[11px] uppercase tracking-wider text-muted-foreground/70 font-medium">
+              Sites
+            </span>
           </div>
         </div>
       )}
 
-      {/* Site List */}
-      <div className="flex-1 overflow-y-auto scrollbar-hide-on-idle">
+      {/* Site list — px-3 pt-2 pb-2 matches reference scroll area inside w-80 */}
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 pt-2 pb-2 scrollbar-hide-on-idle">
         {loading ? (
-          <div>
+          <div className="space-y-2">
             {Array.from({ length: 5 }).map((_, index) => (
               <ListItemSkeleton key={index} />
             ))}
           </div>
         ) : sites.length === 0 ? (
-          <div className="flex items-center justify-center h-64 text-muted-foreground bg-card rounded-lg shadow-sm">
+          <div className="mx-auto mt-4 flex max-w-sm items-center justify-center rounded-xl border border-border/50 bg-card/95 px-4 py-12 text-sm text-muted-foreground shadow-md">
             No sites found
           </div>
         ) : (
-          <div className="px-2">
+          <div className="space-y-2">
             {sites.map((site) => (
               <div
                 key={site.id}
-                className="mb-3 px-4 py-3 bg-card rounded-lg shadow-sm transition-all duration-20 hover:shadow-lg hover:shadow-grey-200/50"
+                role="button"
+                tabIndex={0}
+                className="cursor-pointer rounded-xl border border-border/50 bg-card/95 px-3.5 py-3 shadow-lg backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xl"
                 onClick={(e) => handleSiteClick(site, e)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleSiteClick(site);
+                  }
+                }}
                 onMouseEnter={() => {
-                  // Highlight the corresponding marker on the map
                   if (
                     typeof window !== "undefined" &&
                     window.highlightMapMarker
@@ -255,7 +259,6 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                   }
                 }}
                 onMouseLeave={() => {
-                  // Clear the highlight when mouse leaves
                   if (
                     typeof window !== "undefined" &&
                     window.clearMapMarkerHighlight
@@ -264,77 +267,71 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
                   }
                 }}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1 min-w-0">
-                    {/* Site Name or Profile ID */}
-                    <div
-                      className="text-sm font-semibold text-foreground truncate"
-                      title={site.name || site.profile_id}
-                    >
-                      {site.name || site.profile_id}
-                    </div>
-                    {/* Address */}
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-                      <EnvironmentOutlined className="h-3 w-3 text-muted-foreground flex-shrink-0" />
-                      <span>{formatAddress(site)}</span>
-                    </div>
-                    {/* Trial Counts */}
-                    <div className="flex items-center gap-4 mt-2">
-                      <div className="text-xs text-muted-foreground">
-                        <span className="font-medium">Total Trials:</span>{" "}
-                        <span className="text-primary font-medium">
-                          {site.total_trials_count || 0}
-                        </span>
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        <span className="font-medium">Active Trials:</span>{" "}
-                        <span className="text-primary font-medium">
-                          {site.recruiting_trials_count || 0}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1 flex-shrink-0">
-                    {/* Favorite Button */}
-                    {/* <button
-                      onClick={(e) =>
-                        toggleFavorite(site, site.is_saved || false, e)
-                      }
-                      className="hover:bg-muted rounded transition-colors cursor-pointer p-1"
-                      aria-label={
-                        site.is_saved ? "Remove favorite" : "Add favorite"
-                      }
-                    >
-                      {loadingRowId === site.id ? (
-                        <Spin size="small" />
-                      ) : (
-                        <Icon
-                          icon={
-                            site.is_saved
-                              ? "tabler:heart-filled"
-                              : "tabler:heart"
+                <div className="flex items-start gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-1">
+                      <h3
+                        className="font-display min-w-0 flex-1 truncate text-[13.5px] font-semibold leading-snug tracking-tight text-foreground"
+                        title={site.name || site.profile_id}
+                      >
+                        {site.name || site.profile_id}
+                      </h3>
+                      <div className="flex shrink-0 items-center gap-0.5">
+                        <button
+                          type="button"
+                          className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                          aria-label={
+                            site.is_saved ? "Saved site" : "Save site"
                           }
-                          width="20"
-                          height="20"
-                          color="#9CA3AF"
-                        />
-                      )}
-                    </button> */}
-                    {/* View Details Arrow */}
-                    <a
-                      href={`/s/${site.profile_id}`}
-                      rel="noopener noreferrer"
-                      onClick={(e) => handleArrowClick(site, e)}
-                      className="hover:bg-muted rounded transition-colors cursor-pointer"
-                      aria-label="View site details"
-                    >
-                      <Icon
-                        icon="mdi:chevron-right"
-                        width="20"
-                        height="20"
-                        color="#9CA3AF"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Heart
+                            className={`h-3.5 w-3.5 ${site.is_saved ? "fill-primary text-primary" : ""}`}
+                            strokeWidth={2}
+                          />
+                        </button>
+                        <a
+                          href={`/s/${site.profile_id}`}
+                          rel="noopener noreferrer"
+                          onClick={(e) => handleArrowClick(site, e)}
+                          className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                          aria-label="View site details"
+                        >
+                          <ChevronRight className="h-3.5 w-3.5" strokeWidth={2} />
+                        </a>
+                      </div>
+                    </div>
+                    <div className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground/90">
+                      <MapPin
+                        className="h-3 w-3 shrink-0 text-primary/60"
+                        aria-hidden
                       />
-                    </a>
+                      <span className="truncate">{formatAddress(site)}</span>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-3 text-[11.5px]">
+                      <div className="flex items-center gap-1">
+                        <span className="font-display font-bold tabular-nums text-primary">
+                          {site.active_trials_count ?? 0}
+                        </span>
+                        <span className="text-muted-foreground/80">Active</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span className="font-display font-semibold tabular-nums text-foreground">
+                          {site.recruiting_trials_count ?? 0}
+                        </span>
+                        <span className="text-muted-foreground/80">
+                          Recruiting
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span className="font-display font-semibold tabular-nums text-foreground">
+                          {site.unique_sponsors_count ?? 0}
+                        </span>
+                        <span className="text-muted-foreground/80">
+                          Sponsors
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -343,66 +340,74 @@ const SiteListPanel: React.FC<SiteListPanelProps> = ({
         )}
       </div>
 
-      {/* Pagination */}
+      {/* Pagination — matches reference markup */}
       {loading && !isPaginationLoading ? (
         <PaginationSkeleton />
       ) : (
         totalPages > 1 && (
-          <div className="mt-3 px-4 py-3 bg-card rounded-lg shadow-sm">
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() =>
-                  setPagination((p) => ({
-                    ...p,
-                    page: Math.max(1, p.page - 1),
-                  }))
-                }
-                disabled={pagination.page === 1 || loading}
-                className="px-1 py-1 text-sm text-foreground hover:bg-muted rounded disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Previous
-              </button>
-              <div className="flex items-center gap-2">
-                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                  let pageNum;
-                  if (totalPages <= 5) {
-                    pageNum = i + 1;
-                  } else if (pagination.page <= 3) {
-                    pageNum = i + 1;
-                  } else if (pagination.page >= totalPages - 2) {
-                    pageNum = totalPages - 4 + i;
-                  } else {
-                    pageNum = pagination.page - 2 + i;
+          <div className="shrink-0 px-3 pt-2 pb-3 flex justify-center">
+            <div className="bg-card/95 backdrop-blur-md rounded-xl px-2 py-1 shadow-lg border border-border/50">
+              <nav className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    pagination.page > 1 &&
+                    !loading &&
+                    setPagination((p) => ({
+                      ...p,
+                      page: p.page - 1,
+                    }))
                   }
-                  return (
-                    <button
-                      key={pageNum}
-                      onClick={() =>
-                        setPagination((p) => ({ ...p, page: pageNum }))
-                      }
-                      disabled={loading}
-                      className={`px-3 py-1 text-sm rounded ${pagination.page === pageNum
-                        ? "bg-primary text-white"
-                        : "text-foreground hover:bg-muted"
-                        } disabled:opacity-50 disabled:cursor-not-allowed`}
-                    >
-                      {pageNum}
-                    </button>
+                  disabled={pagination.page === 1 || loading}
+                  aria-label="Previous page"
+                  className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                >
+                  <ChevronDown className="h-3.5 w-3.5 rotate-90" />
+                </button>
+                {(() => {
+                  const maxVisible = 5;
+                  const half = Math.floor(maxVisible / 2);
+                  let start = Math.max(1, pagination.page - half);
+                  let end = start + maxVisible - 1;
+                  if (end > totalPages) {
+                    end = totalPages;
+                    start = Math.max(1, end - maxVisible + 1);
+                  }
+                  return Array.from({ length: end - start + 1 }, (_, i) => start + i).map(
+                    (page) => (
+                      <button
+                        key={page}
+                        type="button"
+                        onClick={() => setPagination((p) => ({ ...p, page }))}
+                        aria-current={pagination.page === page ? "page" : undefined}
+                        className={`h-7 w-7 rounded-md text-xs font-semibold tabular-nums transition-colors ${
+                          pagination.page === page
+                            ? "bg-primary/15 text-primary"
+                            : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                        }`}
+                      >
+                        {page}
+                      </button>
+                    )
                   );
-                })}
-              </div>
-              <button
-                onClick={() =>
-                  setPagination((p) => ({
-                    ...p,
-                    page: Math.min(totalPages, p.page + 1),
-                  }))
-                }
-                disabled={pagination.page >= totalPages || loading}
-                className="px-1 py-1 text-sm text-foreground hover:bg-muted rounded disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Next
-              </button>
+                })()}
+                <button
+                  type="button"
+                  onClick={() =>
+                    pagination.page < totalPages &&
+                    !loading &&
+                    setPagination((p) => ({
+                      ...p,
+                      page: p.page + 1,
+                    }))
+                  }
+                  disabled={pagination.page >= totalPages || loading}
+                  aria-label="Next page"
+                  className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                >
+                  <ChevronDown className="h-3.5 w-3.5 -rotate-90" />
+                </button>
+              </nav>
             </div>
           </div>
         )

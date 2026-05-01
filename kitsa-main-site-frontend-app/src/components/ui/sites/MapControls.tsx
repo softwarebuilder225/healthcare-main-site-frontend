@@ -4,8 +4,10 @@ import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { useRouter } from "next/navigation";
-import { List } from "lucide-react";
+import { twMerge } from "tailwind-merge";
+import { ChevronDown, Layers, List } from "lucide-react";
 import { Layer } from "@/types/sites/site-finder";
+import Button from "@/components/ui/Button";
 
 interface MapControlsProps {
   layers: Layer[];
@@ -284,34 +286,42 @@ const MapControls: React.FC<MapControlsProps> = ({
   ]);
 
   return (
-    <div className={`absolute ${isMobile ? 'top-[10px]' : 'top-4'} right-4 z-10 flex items-center gap-2`}>
-      {/* Map Layers Button */}
+    <div
+      className={`absolute ${isMobile ? "top-[10px]" : "top-4"} right-4 z-30 flex items-center gap-2`}
+    >
+      {/* Map Layers — frosted glass (matches split-view screenshot) */}
       <div ref={dataLayersDropdownRef} className="relative">
-        <button
+        <Button
+          type="button"
+          variant="ghost"
+          size="small"
           onClick={toggleDataLayers}
-          className={`flex items-center bg-card rounded-full hover:bg-background transition-colors border h-10 px-[14px] gap-2 ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-            } ${selectedLayer ? "border-primary" : "border-border"}`}
           disabled={!mapLoaded || isLayerLoading}
+          aria-expanded={isDataLayersOpen}
+          aria-haspopup="dialog"
+          className={twMerge(
+            "h-9 min-h-9 gap-1.5 border border-white/60 bg-white/80 px-3.5 text-[12px] font-medium text-foreground/80 shadow-md backdrop-blur-xl ring-1 ring-foreground/5 hover:bg-white hover:text-foreground hover:shadow-lg hover:border-white/60 [&_svg]:!size-3.5",
+            selectedLayer && "border-primary/30 ring-primary/25",
+            (!mapLoaded || isLayerLoading) && "cursor-wait opacity-75",
+          )}
         >
-          <span className="text-sm font-normal text-foreground">Map Layers</span>
-          <Icon
-            icon="mingcute:down-line"
-            color="#3E3E3E"
-            width="16"
-            height="16"
-          />
-        </button>
+          <Layers className="text-primary/70" aria-hidden />
+          <span className="hidden sm:inline">Map Layers</span>
+          <ChevronDown className="opacity-50" aria-hidden />
+        </Button>
         {dropdownPanel}
       </div>
 
-      {/* List Button */}
-      <button
+      {/* List — gradient pill (matches split-view screenshot) */}
+      <Button
+        type="button"
+        size="small"
         onClick={handleListViewToggle}
-        className="flex items-center bg-[#E96C2E] text-white font-medium text-[0.8125rem] px-4 py-2 rounded-full hover:bg-[#d85f26] transition-colors gap-2"
+        className="h-9 gap-1.5 rounded-full bg-gradient-to-r from-[hsl(210_65%_57%)] to-[hsl(160_35%_52%)] px-5 text-xs text-white shadow-sm hover:opacity-95"
       >
-        <List className="w-4 h-4" />
-        <span className="font-medium">List</span>
-      </button>
+        <List aria-hidden />
+        List
+      </Button>
     </div>
   );
 };

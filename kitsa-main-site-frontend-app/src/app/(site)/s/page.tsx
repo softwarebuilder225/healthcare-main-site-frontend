@@ -581,7 +581,7 @@ export default function SiteFinder() {
                   width: isMobile && isMobileFiltersOpen
                     ? "0px" // Collapsed on mobile when filters are open
                     : isSiteListExpanded
-                      ? "350px"
+                      ? "20rem" /* Tailwind w-80 — matches split-view list column */
                       : "0px",
                   background: "transparent"
                 }}
@@ -607,7 +607,7 @@ export default function SiteFinder() {
                   onClick={() => setIsSiteListExpanded(!isSiteListExpanded)}
                   className="absolute top-1/2 -translate-y-1/2 z-40 bg-card border border-border rounded-lg p-2 shadow-md hover:bg-background transition-colors"
                   style={{
-                    left: isSiteListExpanded ? "350px" : "0px",
+                    left: isSiteListExpanded ? "20rem" : "0px",
                     transition: "left 0.3s ease-in-out",
                   }}
                   aria-label={isSiteListExpanded ? "Collapse site list" : "Expand site list"}
