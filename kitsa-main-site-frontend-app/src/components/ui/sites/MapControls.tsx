@@ -287,7 +287,7 @@ const MapControls: React.FC<MapControlsProps> = ({
 
   return (
     <div
-      className={`absolute ${isMobile ? "top-[10px]" : "top-4"} right-4 z-30 flex items-center gap-2`}
+      className={`absolute ${isMobile ? "top-[10px]" : "top-6"} right-6 z-30 flex items-center gap-2`}
     >
       {/* Map Layers — frosted glass (matches split-view screenshot) */}
       <div ref={dataLayersDropdownRef} className="relative">
