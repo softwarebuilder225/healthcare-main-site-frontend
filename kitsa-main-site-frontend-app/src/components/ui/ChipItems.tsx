@@ -3,12 +3,12 @@ import { colorTokens, type ChipColor } from "@/components/ui/Chip";
 
 // Legacy chipColor preset → new ChipColor
 const legacyColorMap: Record<string, ChipColor> = {
-  default:   "neutral",
-  warning:   "orange",
+  default: "neutral",
+  warning: "orange",
   condition: "amber",
-  sponsor:   "blue",
-  tag:       "cyan",
-  primary:   "primary",
+  sponsor: "blue",
+  tag: "cyan",
+  primary: "primary",
 };
 
 interface ChipItemsProps {
@@ -32,15 +32,15 @@ interface ChipItemsProps {
 }
 
 const sizeStyles: Record<string, string> = {
-  small:  "px-2 py-0.5 text-xs",
+  small: "px-2 py-0.5 text-xs",
   medium: "px-2.5 py-1 text-xs",
-  large:  "px-3 py-1.5 text-sm",
+  large: "px-3 py-1.5 text-sm",
 };
 
 const truncateMaxW: Record<string, string> = {
-  small:  "max-w-[120px]",
+  small: "max-w-[120px]",
   medium: "max-w-[150px]",
-  large:  "max-w-[180px]",
+  large: "max-w-[180px]",
 };
 
 const ChipItems = ({
@@ -67,15 +67,15 @@ const ChipItems = ({
 
   const colorClass =
     colorStyle === "solid" ? tokens.solid
-    : colorStyle === "ring"  ? `${tokens.ring} ring-1 ring-inset`
-    : tokens.subtle;
+      : colorStyle === "ring" ? `${tokens.ring} ring-1 ring-inset`
+        : tokens.subtle;
 
   // Exact style requested for sponsor pills (e.g., "Pfizer")
   const presetClass =
     preset === "sponsorPill"
-      ? "border-0 bg-[hsl(210_90%_95%)] text-[hsl(215_70%_40%)] hover:bg-[hsl(210_90%_95%)] font-medium text-[10px] px-2 py-0.5 rounded-full"
+      ? "inline-flex items-center rounded-full bg-sky-50 px-2.5 py-0.5 text-[12px] font-medium text-sky-700 ring-1 ring-sky-200/70"
       : preset === "conditionPill"
-        ? "border-0 bg-[hsl(28_100%_94%)] text-[hsl(22_75%_42%)] hover:bg-[hsl(28_100%_94%)] font-medium text-[10px] px-2 py-0.5 rounded-full"
+        ? "inline-flex items-center rounded-full bg-orange-50 px-2.5 py-0.5 text-[12px] font-medium text-orange-700 ring-1 ring-orange-200/70"
         : "";
 
   const isClickable = !!onChipClick;

@@ -536,7 +536,7 @@ export default function ListViewPage() {
                         </div>
 
                         {/* Part 3: Chips */}
-                        <div className="hidden lg:flex flex-col gap-1.5 w-[240px] flex-shrink-0">
+                        <div className="hidden lg:flex flex-col gap-1.5 w-[320px] flex-shrink-0">
                           {site.all_sponsors && site.all_sponsors.length > 0 && (
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <ChipItems
