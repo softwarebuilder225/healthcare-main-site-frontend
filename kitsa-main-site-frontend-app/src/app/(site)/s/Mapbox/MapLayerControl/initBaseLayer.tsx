@@ -423,7 +423,7 @@ const createPopupHeader = (
         </button>
       </div>
     </div>
-    <h2 class="text-sm font-bold text-secondary mx-3 mb-3">${name}</h2>
+    <h2 class="text-sm font-bold text-muted-foreground mx-3 mb-3">${name}</h2>
   `;
 };
 

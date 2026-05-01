@@ -118,7 +118,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   const router = useRouter();
   const [isMobile, setIsMobile] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [expandedFilter, setExpandedFilter] = useState<string | null>(null);
+  const [expandedFilters, setExpandedFilters] = useState<Record<string, boolean>>({});
 
   // ─── Filter option data ──────────────────────────────────────────────────
   const [organizations, setOrganizations] = useState<SelectOption[]>([]);
@@ -343,7 +343,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
   // ─── Accordion toggle ────────────────────────────────────────────────────
   const toggleFilter = useCallback((key: string) => {
-    setExpandedFilter((prev) => (prev === key ? null : key));
+    setExpandedFilters((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
 
   // ─── Visible fields ──────────────────────────────────────────────────────
@@ -463,7 +463,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       {/* Scrollable accordion — divide-y creates hairline dividers between groups */}
       <div className="flex-1 overflow-y-auto scrollbar-hide-on-idle px-4 py-2 divide-y divide-border/40">
         {visibleFields.map((field) => {
-          const isOpen = expandedFilter === field.key;
+          const isOpen = !!expandedFilters[field.key];
           const IconComp = field.icon;
           return (
             <div key={field.key} className="py-2">

@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 
 const STORAGE_KEY = "kitsa_site_access";
 const CORRECT_PASSWORD = "kitsa@0706";
-const LIFETIME_MS = 12 * 60 * 60 * 1000; // 12 hours
+const LIFETIME_MS = 24 * 60 * 60 * 1000; // 12 hours
 
 function isAccessValid(): boolean {
   try {
@@ -112,8 +112,8 @@ export default function SitePasswordGate({
               }}
               placeholder="Password"
               className={`w-full rounded-lg border px-4 py-2.5 text-sm outline-none transition focus:ring-2 focus:ring-indigo-400 focus:border-transparent ${error
-                  ? "border-red-400 bg-red-50 placeholder-red-300"
-                  : "border-gray-300 bg-gray-50"
+                ? "border-red-400 bg-red-50 placeholder-red-300"
+                : "border-gray-300 bg-gray-50"
                 }`}
               autoComplete="current-password"
             />

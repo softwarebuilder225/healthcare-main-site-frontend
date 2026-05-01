@@ -9,22 +9,23 @@ import { Range } from "react-range";
 
 import Button, { ButtonSize, ButtonVariant } from "@/components/ui/Button";
 import MainCard from "@/components/ui/MainCard";
-import TextField from "@/components/ui/TextField";
-import Select from "@/components/ui/Select";
 import Checkbox from "@/components/ui/Checkbox";
 import DebouncedInput from "@/components/ui/DebouncedInput";
 import ColumnVisibility from "@/components/ui/table/ColumnVisibility";
 import FilterChips from "@/components/ui/table/FilterChips";
 import TableFooter from "@/components/ui/table/TableFooter";
 import { FilterField } from "@/types";
-import Autocomplete from "@/components/ui/Autocomplete";
-import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
-import SearchableAutocomplete from "@/components/ui/SearchableAutocomplete";
 import Spin from "@/components/ui/Spin";
 import DateTimePicker from "@/components/ui/DateTimePicker";
 import ActionButtons from "@/components/ui/ActionButtons";
 import { MenuItem } from "@/components/ui/ActionButtons";
 import TrialSearchAutocomplete from "@/components/ui/manage/site/TrialSearchAutocomplete";
+import FilterTextField from "@/components/ui/table/filter/FilterTextField";
+import FilterSelect from "@/components/ui/table/filter/FilterSelect";
+import FilterAutocomplete from "@/components/ui/table/filter/FilterAutocomplete";
+import FilterSearchableAutocomplete from "@/components/ui/table/filter/FilterSearchableAutocomplete";
+import FilterCheckbox from "@/components/ui/table/filter/FilterCheckbox";
+import FilterDatePicker, { FilterDateTimeRange } from "@/components/ui/table/filter/FilterDatePicker";
 
 type Column<T> = {
   label: string;
@@ -137,36 +138,44 @@ type LeftDrawerProps = {
 
 function DrawerSection({
   label,
+  icon,
+  open,
+  onToggle,
   count = 0,
-  defaultOpen = false,
   children,
 }: {
   label: string;
+  icon?: React.ReactNode;
+  open: boolean;
+  onToggle: () => void;
   count?: number;
-  defaultOpen?: boolean;
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
   return (
     <div className="border-b border-border/40 last:border-b-0">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between rounded-md px-2 py-2 text-left text-[12px] font-semibold text-foreground hover:bg-muted/50"
+        onClick={onToggle}
+        className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-secondary/40 transition-colors group"
       >
-        <span className="flex items-center gap-1.5">
-          {label}
+        <span className="flex items-center gap-2.5">
+          {icon && (
+            <span className="flex-shrink-0 text-primary/70 group-hover:text-primary transition-colors [&>svg]:h-4 [&>svg]:w-4">
+              {icon}
+            </span>
+          )}
+          <span className="text-[13px] font-medium text-foreground">{label}</span>
           {count > 0 && (
-            <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary/15 px-1 text-[10px] font-semibold text-primary">
+            <span className="inline-flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-primary/15 px-1 text-[10px] font-semibold text-primary">
               {count}
             </span>
           )}
         </span>
         <ChevronDown
-          className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+          className={`h-3.5 w-3.5 text-muted-foreground/60 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         />
       </button>
-      {open && <div className="px-2 pb-3 pt-1">{children}</div>}
+      {open && <div className="px-4 pb-3 pt-1">{children}</div>}
     </div>
   );
 }
@@ -181,6 +190,18 @@ export function LeftDrawer({
   onReset,
   filteredCount = 0,
 }: LeftDrawerProps) {
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setExpandedSections((prev) => {
+      const next = { ...prev };
+      for (const filter of filters) {
+        if (typeof next[filter.key] === "undefined") next[filter.key] = false;
+      }
+      return next;
+    });
+  }, [filters]);
+
   const getFilterCount = (filter: FilterField): number => {
     if (filter.value === null || filter.value === undefined || filter.value === "") return 0;
     if (Array.isArray(filter.value)) return filter.value.length;
@@ -202,26 +223,30 @@ export function LeftDrawer({
       )}
     >
       <div className="flex max-h-[70vh] flex-col rounded-xl border border-border bg-card shadow-sm md:sticky md:top-20 md:max-h-[calc(100vh-6rem)]">
-        <div className="flex-1 space-y-1 overflow-y-auto px-2 py-2">
+        <div className="flex-1 overflow-y-auto divide-y divide-border/40">
           {filters.map((filter, idx) => (
             <DrawerSection
               key={filter.key}
               label={filter.label}
+              icon={filter.icon}
+              open={!!expandedSections[filter.key]}
+              onToggle={() =>
+                setExpandedSections((prev) => ({
+                  ...prev,
+                  [filter.key]: !prev[filter.key],
+                }))
+              }
               count={getFilterCount(filter)}
-              defaultOpen
             >
               <div className={`flex ${filter.showNot ? "flex-row gap-1 justify-between" : "flex-col"}`}>
                 <div className={`${filter.showNot ? "flex-1" : ""}`}>
-                  {/* label removed — now shown in DrawerSection header */}
-                  {false && (<></>)}
+
                   {filter.type === "text" && (
-                    <TextField
-                      variant="primary"
-                      type="text"
+                    <FilterTextField
                       value={filter.value || ""}
-                      onChange={(e) => {
+                      onChange={(val) => {
                         const newFilters = [...filters];
-                        newFilters[idx].value = e.target.value;
+                        newFilters[idx].value = val;
                         onChange(newFilters);
                       }}
                       onKeyDown={(e) => {
@@ -233,8 +258,9 @@ export function LeftDrawer({
                       placeholder={filter.placeholder || ""}
                     />
                   )}
+
                   {filter.type === "autocomplete" && (
-                    <Autocomplete
+                    <FilterAutocomplete
                       isMulti
                       options={filter.options || []}
                       value={filter.value}
@@ -244,65 +270,13 @@ export function LeftDrawer({
                         onChange(newFilters);
                       }}
                       placeholder={filter.placeholder || ""}
-                      className="min-w-[200px]"
                     />
                   )}
-                </div>
-                {filter.type === "number" && (
-                  <div className="flex flex-wrap items-center gap-2 mt-1">
-                    <input
-                      type="number"
-                      className="flex-1 border border-border rounded-[10px] w-20 h-[41px] px-2"
-                      value={filter.value ?? 0}
-                      min={filter.min ?? 0}
-                      max={filter.max ?? 10000}
-                      onChange={(e) => {
-                        const newFilters = [...filters];
-                        newFilters[idx].value =
-                          e.target.value === "" ? "" : Number(e.target.value);
-                        onChange(newFilters);
-                      }}
-                    />
 
-                    <button
-                      type="button"
-                      className="border border-border rounded-[10px] w-9 h-[41px] flex items-center justify-center text-lg disabled:opacity-50"
-                      onClick={() => {
-                        const newFilters = [...filters];
-                        const val = Number(filter.value) || 0;
-                        newFilters[idx].value = Math.max(0, val - 1);
-                        onChange(newFilters);
-                      }}
-                      disabled={Number(filter.value) <= (filter.min ?? 0)}
-                      tabIndex={-1}
-                    >
-                      <MinusOutlined style={{ color: "#595959" }} />
-                    </button>
-
-                    <button
-                      type="button"
-                      className="border border-border rounded-[10px] w-9 h-[41px] flex items-center justify-center text-lg disabled:opacity-50"
-                      onClick={() => {
-                        const newFilters = [...filters];
-                        const val = Number(filter.value) || 0;
-                        newFilters[idx].value = Math.min(
-                          val + 1,
-                          filter.max ?? 10000
-                        );
-                        onChange(newFilters);
-                      }}
-                      disabled={Number(filter.value) >= (filter.max ?? 10000)}
-                      tabIndex={-1}
-                    >
-                      <PlusOutlined style={{ color: "#595959" }} />
-                    </button>
-                  </div>
-                )}
-                {filter.type === "creatableautocomplete" && (
-                  <div onClick={(e) => e.stopPropagation()}>
-                    <CreatableAutocomplete
+                  {filter.type === "creatableautocomplete" && (
+                    <FilterSearchableAutocomplete
                       isMulti
-                      options={filter.options || []}
+                      searchableOptions={(filter.options || []).map((o) => o.label)}
                       value={filter.value}
                       onChange={(newValue) => {
                         const newFilters = [...filters];
@@ -310,15 +284,13 @@ export function LeftDrawer({
                         onChange(newFilters);
                       }}
                       placeholder={filter.placeholder}
-                      className="min-w-[200px]"
-                      isClearable={true}
-                      isSearchable={true}
+                      isClearable
+                      isSearchable
                     />
-                  </div>
-                )}
-                {filter.type === "searchableautocomplete" && (
-                  <div onClick={(e) => e.stopPropagation()}>
-                    <SearchableAutocomplete
+                  )}
+
+                  {filter.type === "searchableautocomplete" && (
+                    <FilterSearchableAutocomplete
                       isMulti
                       searchableOptions={filter.searchableOptions || []}
                       charLimit={filter.charLimit || 3}
@@ -329,107 +301,190 @@ export function LeftDrawer({
                         onChange(newFilters);
                       }}
                       placeholder={filter.placeholder}
-                      className="min-w-[200px]"
-                      isClearable={true}
-                      isSearchable={true}
+                      isClearable
+                      isSearchable
                     />
-                  </div>
-                )}
-                {filter.type === "select" && (
-                  <Select
-                    options={filter.options || []}
-                    value={
-                      filter.options?.find((opt) => opt.value === filter.value) ||
-                      null
-                    }
-                    onChange={(selected) => {
-                      const newFilters = [...filters];
-                      newFilters[idx].value =
-                        typeof selected === "object" &&
-                          selected !== null &&
-                          "value" in selected
-                          ? selected.value
-                          : "";
-                      onChange(newFilters);
-                    }}
-                    isClearable={true}
-                  />
-                )}
-                {filter.type === "range" && (
-                  <div className="w-full mt-2">
-                    {(() => {
-                      const STEP = filter.step ?? 1;
-                      const MIN = filter.min ?? 0;
-                      const MAX = filter.max ?? 100;
-                      const markerStep = filter.marker_step ?? 10;
-                      return (
-                        <>
-                          <label className="block font-medium text-sm mb-1">
-                            {filter.label} (
-                            {Array.isArray(filter.value) &&
-                              filter.value[0] !== null
-                              ? filter.value[0]
-                              : MIN}{" "}
-                            -{" "}
-                            {Array.isArray(filter.value) &&
-                              filter.value[1] !== null
-                              ? filter.value[1]
-                              : MAX}
-                            )
-                          </label>
-                          <Range
-                            values={
-                              Array.isArray(filter.value) &&
-                                filter.value[0] !== null &&
-                                filter.value[1] !== null
-                                ? filter.value
-                                : [MIN, MAX]
-                            }
-                            step={STEP}
-                            min={MIN}
-                            max={MAX}
-                            onChange={(vals) => {
-                              const newFilters = [...filters];
-                              newFilters[idx].value = vals;
-                              onChange(newFilters);
-                            }}
-                            renderTrack={({ props, children }) => {
-                              // Calculate left and width for the colored track
-                              const left =
-                                (((Array.isArray(filter.value) &&
-                                  filter.value[0] !== null
-                                  ? filter.value[0]
-                                  : MIN) -
-                                  MIN) /
-                                  (MAX - MIN)) *
-                                100;
-                              const right =
-                                (((Array.isArray(filter.value) &&
-                                  filter.value[1] !== null
-                                  ? filter.value[1]
-                                  : MAX) -
-                                  MIN) /
-                                  (MAX - MIN)) *
-                                100;
-                              return (
+                  )}
+
+                  {filter.type === "select" && (
+                    <FilterSelect
+                      options={filter.options || []}
+                      value={
+                        filter.options?.find((opt) => opt.value === filter.value) || null
+                      }
+                      onChange={(selected) => {
+                        const newFilters = [...filters];
+                        newFilters[idx].value =
+                          typeof selected === "object" && selected !== null && "value" in selected
+                            ? (selected as any).value
+                            : "";
+                        onChange(newFilters);
+                      }}
+                      isClearable
+                    />
+                  )}
+
+                  {filter.type === "date" && (
+                    <FilterDatePicker
+                      cacheKey={`${filter.key}-${filter.value || "empty"}`}
+                      value={filter.value || ""}
+                      minDate={filter.min_date || ""}
+                      maxDate={filter.max_date || ""}
+                      dateOnly
+                      onChange={(newValue) => {
+                        const newFilters = [...filters];
+                        newFilters[idx].value = newValue;
+                        onChange(newFilters);
+                      }}
+                    />
+                  )}
+
+                  {filter.type === "datetimerange" && (
+                    <FilterDateTimeRange
+                      value={filter.value}
+                      minDate={filter.min_date}
+                      maxDate={filter.max_date}
+                      onChange={(newValue) => {
+                        const newFilters = [...filters];
+                        newFilters[idx].value = newValue;
+                        onChange(newFilters);
+                      }}
+                    />
+                  )}
+
+                  {filter.type === "checkbox" &&
+                    Array.isArray(filter.options) &&
+                    filter.options.length > 0 && (
+                      <FilterCheckbox
+                        options={filter.options}
+                        value={Array.isArray(filter.value) ? filter.value : []}
+                        onChange={(newValue) => {
+                          const newFilters = [...filters];
+                          newFilters[idx].value = newValue;
+                          onChange(newFilters);
+                        }}
+                        horizontal={filter.horizontal}
+                      />
+                    )}
+
+                  {filter.type === "boolean" && (
+                    <div className="flex items-center gap-3 pt-1">
+                      <span className="text-[13px] text-muted-foreground">No</span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={filter.value === true}
+                        onClick={() => {
+                          const newFilters = [...filters];
+                          newFilters[idx].value = !filter.value;
+                          onChange(newFilters);
+                        }}
+                        className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary/30 ${
+                          filter.value === true ? "bg-primary" : "bg-muted-foreground/30"
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 ${
+                            filter.value === true ? "translate-x-4" : "translate-x-0"
+                          }`}
+                        />
+                      </button>
+                      <span className="text-[13px] text-muted-foreground">Yes</span>
+                    </div>
+                  )}
+
+                  {filter.type === "number" && (
+                    <div className="flex items-center gap-2 mt-1">
+                      <button
+                        type="button"
+                        className="h-10 w-10 flex-shrink-0 rounded-xl border border-border/80 bg-background flex items-center justify-center text-foreground hover:border-foreground/40 disabled:opacity-40 transition-colors"
+                        onClick={() => {
+                          const newFilters = [...filters];
+                          const val = Number(filter.value) || 0;
+                          newFilters[idx].value = Math.max(filter.min ?? 0, val - 1);
+                          onChange(newFilters);
+                        }}
+                        disabled={Number(filter.value) <= (filter.min ?? 0)}
+                        tabIndex={-1}
+                      >
+                        <span className="text-lg leading-none">−</span>
+                      </button>
+                      <input
+                        type="number"
+                        className="flex-1 h-10 bg-background border border-border/80 rounded-xl px-3 text-[13px] text-foreground text-center hover:border-foreground/40 focus:outline-none focus:border-primary/60 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.12)] transition-all"
+                        value={filter.value ?? 0}
+                        min={filter.min ?? 0}
+                        max={filter.max ?? 10000}
+                        onChange={(e) => {
+                          const newFilters = [...filters];
+                          newFilters[idx].value = e.target.value === "" ? "" : Number(e.target.value);
+                          onChange(newFilters);
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="h-10 w-10 flex-shrink-0 rounded-xl border border-border/80 bg-background flex items-center justify-center text-foreground hover:border-foreground/40 disabled:opacity-40 transition-colors"
+                        onClick={() => {
+                          const newFilters = [...filters];
+                          const val = Number(filter.value) || 0;
+                          newFilters[idx].value = Math.min(val + 1, filter.max ?? 10000);
+                          onChange(newFilters);
+                        }}
+                        disabled={Number(filter.value) >= (filter.max ?? 10000)}
+                        tabIndex={-1}
+                      >
+                        <span className="text-lg leading-none">+</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {filter.type === "range" && (
+                    <div className="w-full mt-2">
+                      {(() => {
+                        const STEP = filter.step ?? 1;
+                        const MIN = filter.min ?? 0;
+                        const MAX = filter.max ?? 100;
+                        const markerStep = filter.marker_step ?? 10;
+                        const vals = Array.isArray(filter.value) &&
+                          filter.value[0] !== null &&
+                          filter.value[1] !== null
+                          ? filter.value
+                          : [MIN, MAX];
+                        const left = ((vals[0] - MIN) / (MAX - MIN)) * 100;
+                        const right = ((vals[1] - MIN) / (MAX - MIN)) * 100;
+                        return (
+                          <>
+                            <p className="text-[12px] text-muted-foreground mb-2">
+                              {vals[0]} – {vals[1]}
+                            </p>
+                            <Range
+                              values={vals}
+                              step={STEP}
+                              min={MIN}
+                              max={MAX}
+                              onChange={(newVals) => {
+                                const newFilters = [...filters];
+                                newFilters[idx].value = newVals;
+                                onChange(newFilters);
+                              }}
+                              renderTrack={({ props, children }) => (
                                 <div
                                   {...props}
                                   style={{
                                     ...props.style,
                                     height: "4px",
                                     width: "100%",
-                                    background: "#FFE0D1", // light orange rail
+                                    background: "hsl(var(--border))",
                                     borderRadius: "4px",
                                     position: "relative",
                                   }}
                                 >
-                                  {/* Track (selected range) */}
                                   <div
                                     style={{
                                       position: "absolute",
                                       height: "4px",
                                       borderRadius: "4px",
-                                      background: "#FF5722",
+                                      background: "hsl(var(--primary))",
                                       left: `${left}%`,
                                       width: `${right - left}%`,
                                       top: 0,
@@ -438,185 +493,42 @@ export function LeftDrawer({
                                   />
                                   {children}
                                 </div>
-                              );
-                            }}
-                            renderThumb={({ props }) => (
-                              <div
-                                {...props}
-                                key={props.key}
-                                style={{
-                                  ...props.style,
-                                  height: "15px",
-                                  width: "15px",
-                                  borderRadius: "50%",
-                                  background: "#fff",
-                                  border: "3px solid #FF5722",
-                                  boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  zIndex: 2,
-                                }}
-                              />
-                            )}
-                          />
-                          {/* Marks */}
-                          <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                            {Array.from(
-                              {
-                                length: Math.floor((MAX - MIN) / markerStep) + 1,
-                              },
-                              (_, i) => MIN + i * markerStep
-                            ).map((val) => (
-                              <span key={val}>{val}</span>
-                            ))}
-                          </div>
-                        </>
-                      );
-                    })()}
-                  </div>
-                )}
-                {filter.type === "date" && (
-                  <DateTimePicker
-                    key={`${filter.key}-${filter.value || "empty"}`}
-                    value={filter.value || ""}
-                    minDate={filter.min_date || ""}
-                    maxDate={filter.max_date || ""}
-                    dateOnly={true}
-                    onChange={(newValue) => {
-                      const newFilters = [...filters];
-                      newFilters[idx].value = newValue;
-                      onChange(newFilters);
-                    }}
-                  />
-                )}
-                {filter.type === "datetimerange" && (
-                  <div className="flex flex-col gap-2">
-                    <div className="flex flex-col gap-1">
-                      <label className="text-xs text-muted-foreground">
-                        Start Date & Time
-                      </label>
-                      <DateTimePicker
-                        key={`${filter.key}-start-${filter.value?.start_date_time || "empty"
-                          }`}
-                        value={filter.value?.start_date_time || ""}
-                        minDate={filter.min_date || ""}
-                        maxDate={filter.max_date || ""}
-                        onChange={(newValue) => {
-                          const newFilters = [...filters];
-                          const currentValue = newFilters[idx].value || {
-                            start_date_time: "",
-                            end_date_time: "",
-                          };
-                          newFilters[idx].value = {
-                            ...currentValue,
-                            start_date_time: newValue,
-                          };
-                          onChange(newFilters);
-                        }}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <label className="text-xs text-muted-foreground">
-                        End Date & Time
-                      </label>
-                      <DateTimePicker
-                        key={`${filter.key}-end-${filter.value?.end_date_time || "empty"
-                          }`}
-                        value={filter.value?.end_date_time || ""}
-                        minDate={
-                          filter.value?.start_date_time || filter.min_date || ""
-                        }
-                        maxDate={filter.max_date || ""}
-                        onChange={(newValue) => {
-                          const newFilters = [...filters];
-                          const currentValue = newFilters[idx].value || {
-                            start_date_time: "",
-                            end_date_time: "",
-                          };
-                          newFilters[idx].value = {
-                            ...currentValue,
-                            end_date_time: newValue,
-                          };
-                          onChange(newFilters);
-                        }}
-                      />
-                    </div>
-                  </div>
-                )}
-                {filter.type === "checkbox" &&
-                  Array.isArray(filter.options) &&
-                  filter.options.length > 0 && (
-                    <div
-                      className={`flex ${filter.horizontal
-                        ? "flex-wrap justify-between flex-row gap-4"
-                        : "flex-col gap-2"
-                        } mt-1`}
-                    >
-                      {filter.options.map((opt, optIdx) => (
-                        <label
-                          key={opt.value}
-                          className="flex items-center gap-2 cursor-pointer text-sm font-normal"
-                        >
-                          <Checkbox
-                            checked={
-                              Array.isArray(filter.value)
-                                ? filter.value.includes(opt.value)
-                                : false
-                            }
-                            onChange={() => {
-                              const newFilters = [...filters];
-                              let newValue: any[] = Array.isArray(filter.value)
-                                ? [...filter.value]
-                                : [];
-                              if (newValue.includes(opt.value)) {
-                                newValue = newValue.filter(
-                                  (v) => v !== opt.value
-                                );
-                              } else {
-                                newValue.push(opt.value);
-                              }
-                              newFilters[idx].value = newValue;
-                              onChange(newFilters);
-                            }}
-                          />
-                          {opt.label}
-                        </label>
-                      ))}
+                              )}
+                              renderThumb={({ props }) => (
+                                <div
+                                  {...props}
+                                  key={props.key}
+                                  style={{
+                                    ...props.style,
+                                    height: "16px",
+                                    width: "16px",
+                                    borderRadius: "50%",
+                                    background: "#fff",
+                                    border: "2px solid hsl(var(--primary))",
+                                    boxShadow: "0 1px 4px rgba(0,0,0,0.10)",
+                                    zIndex: 2,
+                                  }}
+                                />
+                              )}
+                            />
+                            <div className="flex justify-between text-[11px] text-muted-foreground mt-2">
+                              {Array.from(
+                                { length: Math.floor((MAX - MIN) / markerStep) + 1 },
+                                (_, i) => MIN + i * markerStep
+                              ).map((val) => (
+                                <span key={val}>{val}</span>
+                              ))}
+                            </div>
+                          </>
+                        );
+                      })()}
                     </div>
                   )}
-                {filter.type === "boolean" && (
-                  <div className="flex items-center gap-3 mt-2">
-                    <label className="text-sm text-muted-foreground">No</label>
-                    <div className="relative inline-block w-12 h-6 transition duration-200 ease-in-out">
-                      <input
-                        type="checkbox"
-                        className="opacity-0 w-0 h-0"
-                        checked={filter.value === true}
-                        onChange={(e) => {
-                          const newFilters = [...filters];
-                          newFilters[idx].value = e.target.checked;
-                          onChange(newFilters);
-                        }}
-                      />
-                      <label
-                        className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors duration-200 ${filter.value === true ? "bg-primary" : "bg-muted-foreground/30"
-                          }`}
-                      >
-                        <span
-                          className={`block h-4 w-4 rounded-full bg-card shadow transform transition-transform duration-200 ${filter.value === true
-                            ? "translate-x-6"
-                            : "translate-x-1"
-                            }`}
-                          style={{ marginTop: "2px" }}
-                        />
-                      </label>
-                    </div>
-                    <label className="text-sm text-muted-foreground">Yes</label>
-                  </div>
-                )}
+
+                </div>
+
                 {filter.showNot && (
-                  <label className="flex font-medium items-center gap-2 text-xs mt-5">
+                  <label className="flex font-medium items-center gap-2 text-xs mt-4">
                     NOT
                     <Checkbox
                       checked={!!filter.not}
