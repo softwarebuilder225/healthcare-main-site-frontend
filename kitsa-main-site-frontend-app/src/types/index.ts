@@ -1,7 +1,11 @@
+import type { ReactNode } from "react";
+
 export type FilterField = {
   key: string;
   label: string;
   chipLabel: string;
+  /** Lucide icon element rendered in the filter accordion header */
+  icon?: ReactNode;
   type:
     | "text"
     | "select"
