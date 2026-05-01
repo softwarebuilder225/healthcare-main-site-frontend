@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 
 const STORAGE_KEY = "kitsa_site_access";
 const CORRECT_PASSWORD = "kitsa@0706";
-const LIFETIME_MS = 24 * 60 * 60 * 1000; // 12 hours
+const LIFETIME_MS = 12 * 60 * 60 * 1000; // 12 hours
 
 function isAccessValid(): boolean {
   try {
@@ -35,8 +35,9 @@ export default function SitePasswordGate({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // Skip gate entirely in production
-    if (process.env.NODE_ENV === "production") {
+    // Only enforce the gate when explicitly enabled via env var.
+    // Set NEXT_PUBLIC_ENABLE_PASSWORD_GATE=true in dev/staging deployments.
+    if (process.env.NEXT_PUBLIC_ENABLE_PASSWORD_GATE !== "true") {
       setStatus("unlocked");
       return;
     }
