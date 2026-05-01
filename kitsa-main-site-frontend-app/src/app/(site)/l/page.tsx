@@ -425,7 +425,7 @@ export default function ListViewPage() {
           ref={listContainerRef}
           className="flex-1 overflow-auto bg-secondary/30 px-3 sm:px-3 py-4"
         >
-          <div className="max-w-[1400px] mx-auto">
+          <div className="mx-auto">
 
             {/* Showing bar */}
             <div className="bg-card border border-border/60 rounded-xl px-3 sm:px-3 py-3 mb-2 flex items-center justify-between gap-3">
@@ -593,8 +593,8 @@ export default function ListViewPage() {
 
         {/* Pagination — fixed at bottom */}
         {totalPages > 1 && (
-          <div className="flex-shrink-0 bg-secondary/30 px-3 sm:px-6 pb-3 pt-2">
-            <div className="max-w-[1400px] mx-auto">
+          <div className="flex-shrink-0 bg-secondary/30 px-3 sm:px-3 pb-3 pt-2">
+            <div className="mx-auto">
               <div className="bg-card border border-border/60 rounded-xl px-4 py-2 flex justify-center">
                 <nav className="flex items-center gap-1">
                   <button
@@ -618,8 +618,8 @@ export default function ListViewPage() {
                         disabled={loading}
                         aria-current={pagination.page === pageNum ? "page" : undefined}
                         className={`h-9 w-9 rounded-md text-[13px] font-semibold tabular-nums transition-colors disabled:opacity-50 disabled:pointer-events-none ${pagination.page === pageNum
-                            ? "bg-primary/15 text-primary"
-                            : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                          ? "bg-primary/15 text-primary"
+                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                           }`}
                       >
                         {pageNum}
